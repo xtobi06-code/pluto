@@ -321,7 +321,7 @@ function drawWorld(alpha){
 
 // ---------- HUD & Touch-Steuerung -------------------------------
 function font(px,w=800){return `${w} ${Math.round(px)}px system-ui,-apple-system,Segoe UI,sans-serif`;}
-function hudButtons(){ const s=Math.min(SH*0.11,70*DPR), m=s*0.35+SAFE*DPR; const b={pause:{x:SW-m-s,y:m,s}, mute:{x:SW-m*2-s*2,y:m,s}}; if(playOpts.test) b.edit={x:SW-m*3-s*3,y:m,s}; return b; }
+function hudButtons(){ const s=Math.min(SH*0.11,70*DPR), m=s*0.35+SAFE*DPR, my=s*0.3+SAFE_T*DPR, g=s*0.35; const b={pause:{x:SW-m-s,y:my,s}, mute:{x:SW-m-g-s*2,y:my,s}}; if(playOpts.test) b.edit={x:SW-m-g*2-s*3,y:my,s}; return b; }
 let perfOn=false; const perf={frames:[],worst:0,steps:0};
 function hudTap(x,y){ const b=hudButtons(); const inB=o=>x>=o.x&&x<=o.x+o.s&&y>=o.y&&y<=o.y+o.s;
   if(x<SH*0.3+SAFE*DPR&&y<SH*0.15){ perfOn=!perfOn; if(perfOn){ perf.frames.length=0; Object.assign(DIAG,{long:0,longT:0,longJ:0,longM:0,touch:0,tMax:0,cancel:0,vv:0,resize:0,rebuild:0}); } return true; }
@@ -333,13 +333,13 @@ function togglePause(){ if(state!=="play") return; paused=!paused; pointers.clea
 function roundBtn(x,y,s,draw,alpha=0.85){ cx.save();cx.globalAlpha=alpha;cx.fillStyle="rgba(20,18,60,.55)";rr(cx,x,y,s,s,s*0.3);cx.fill();
   cx.strokeStyle="rgba(255,255,255,.25)";cx.lineWidth=2*DPR;cx.stroke();cx.translate(x+s/2,y+s/2);cx.fillStyle="#fff";cx.strokeStyle="#fff";draw(s);cx.restore(); }
 function drawHUD(){
-  const s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR;
+  const s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR, my=s*0.45+SAFE_T*DPR;
   // Münzen
-  cx.drawImage(SPR.coin[0],m-s*0.05,m-s*0.05,s*1.1,s*1.1);
+  cx.drawImage(SPR.coin[0],m-s*0.05,my-s*0.05,s*1.1,s*1.1);
   cx.font=font(s*0.72);cx.textBaseline="middle";cx.textAlign="left";
-  cx.fillStyle="rgba(0,0,0,.35)";cx.fillText(L.coins,m+s*1.1+2*DPR,m+s*0.5+2*DPR);cx.fillStyle="#fff";cx.fillText(L.coins,m+s*1.1,m+s*0.5);
+  cx.fillStyle="rgba(0,0,0,.35)";cx.fillText(L.coins,m+s*1.1+2*DPR,my+s*0.5+2*DPR);cx.fillStyle="#fff";cx.fillText(L.coins,m+s*1.1,my+s*0.5);
   // Sterne
-  for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=m+s*0.5; starPath(cx,x,y,s*0.42,s*0.19);
+  for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; starPath(cx,x,y,s*0.42,s*0.19);
     cx.fillStyle=L.stars[i]?"#ff8fda":"rgba(255,255,255,.18)";cx.fill();cx.lineWidth=2*DPR;cx.strokeStyle=L.stars[i]?"#fff":"rgba(255,255,255,.35)";cx.stroke(); }
   // Buttons oben rechts
   const b=hudButtons();
@@ -362,15 +362,15 @@ function drawHUD(){
   if(P.blaster){ const on=[...pointers.values()].some(p=>p.role==="fire"); cx.save(); cx.globalAlpha=on?0.85:0.5; cx.fillStyle=on?"rgba(255,150,60,.75)":"rgba(20,18,60,.6)"; cx.beginPath(); cx.arc(g.fx,g.fy,g.fr,0,7); cx.fill();
     cx.lineWidth=2.5*DPR; cx.strokeStyle="rgba(255,255,255,.55)"; cx.stroke(); cx.globalAlpha=1; drawItem("blaster",g.fx,g.fy,0); cx.restore(); }
   { let px0=m+s*3.4+L.starTotal*s+s*0.4; const pw=[]; if(P.shield) pw.push(["shield",1]); if(P.blaster) pw.push(["blaster",1]); if(P.nova>0) pw.push(["nova",P.nova/9]); if(P.shoes>0) pw.push(["shoes",P.shoes/15]);
-    for(const [t2,f] of pw){ cx.save(); cx.translate(px0+s*0.5,m+s*0.5); cx.scale(s/TS*1.25,s/TS*1.25); drawItem(t2,0,0,performance.now()/1000); cx.restore();
-      if(f<1){ cx.strokeStyle="#fff"; cx.lineWidth=2.5*DPR; cx.beginPath(); cx.arc(px0+s*0.5,m+s*0.5,s*0.55,-Math.PI/2,-Math.PI/2+f*Math.PI*2); cx.stroke(); } px0+=s*1.25; } }
+    for(const [t2,f] of pw){ cx.save(); cx.translate(px0+s*0.5,my+s*0.5); cx.scale(s/TS*1.25,s/TS*1.25); drawItem(t2,0,0,performance.now()/1000); cx.restore();
+      if(f<1){ cx.strokeStyle="#fff"; cx.lineWidth=2.5*DPR; cx.beginPath(); cx.arc(px0+s*0.5,my+s*0.5,s*0.55,-Math.PI/2,-Math.PI/2+f*Math.PI*2); cx.stroke(); } px0+=s*1.25; } }
   if(perfOn){ const f=perf.frames, n=f.length, avg=n?f.reduce((a,b)=>a+b,0)/n:0, worst=n?Math.max(...f):0, over=f.filter(v=>v>avg*1.8).length;
-    cx.save(); cx.font=font(SH*0.035,700); cx.textAlign="left"; cx.textBaseline="top"; cx.fillStyle="rgba(0,0,0,.6)"; cx.fillRect(m,m+s*1.3,SH*0.62,SH*0.13);
-    cx.fillStyle="#8fffc4"; cx.fillText(`${avg?Math.round(1000/avg):0} fps · max ${worst.toFixed(1)} ms`,m+SH*0.015,m+s*1.3+SH*0.012);
-    cx.fillText(`Hänger (2 s): ${over} · Partikel ${parts.length}`,m+SH*0.015,m+s*1.3+SH*0.065);
-    cx.fillStyle="rgba(0,0,0,.6)"; cx.fillRect(m,m+s*1.3+SH*0.13,SH*0.95,SH*0.13); cx.fillStyle="#ffd48a";
-    cx.fillText(`Frames >25 ms: ${DIAG.long} · nach Sprung ${DIAG.longJ} · nach Tipp ohne Sprung ${DIAG.longM}`,m+SH*0.015,m+s*1.3+SH*0.142);
-    cx.fillText(`Touch ${DIAG.touch} · Touch-Code max ${DIAG.tMax.toFixed(1)} ms · Resize ${DIAG.rebuild}`,m+SH*0.015,m+s*1.3+SH*0.195); cx.restore(); }
+    cx.save(); cx.font=font(SH*0.035,700); cx.textAlign="left"; cx.textBaseline="top"; cx.fillStyle="rgba(0,0,0,.6)"; cx.fillRect(m,my+s*1.3,SH*0.62,SH*0.13);
+    cx.fillStyle="#8fffc4"; cx.fillText(`${avg?Math.round(1000/avg):0} fps · max ${worst.toFixed(1)} ms`,m+SH*0.015,my+s*1.3+SH*0.012);
+    cx.fillText(`Hänger (2 s): ${over} · Partikel ${parts.length}`,m+SH*0.015,my+s*1.3+SH*0.065);
+    cx.fillStyle="rgba(0,0,0,.6)"; cx.fillRect(m,my+s*1.3+SH*0.13,SH*0.95,SH*0.13); cx.fillStyle="#ffd48a";
+    cx.fillText(`Frames >25 ms: ${DIAG.long} · nach Sprung ${DIAG.longJ} · nach Tipp ohne Sprung ${DIAG.longM}`,m+SH*0.015,my+s*1.3+SH*0.142);
+    cx.fillText(`Touch ${DIAG.touch} · Touch-Code max ${DIAG.tMax.toFixed(1)} ms · Resize ${DIAG.rebuild}`,m+SH*0.015,my+s*1.3+SH*0.195); cx.restore(); }
   if(toast&&toast.end>performance.now()){ toast.t=(toast.end-performance.now())/1000; const a=Math.min(1,toast.t*2,(2.6-toast.t)*5), [nm,hint]=POWER_INFO[toast.type]; cx.save(); cx.globalAlpha=clamp(a,0,1);
     cx.font=font(SH*0.06,900); const w=Math.max(cx.measureText(nm).width,(cx.font=font(SH*0.038,700),cx.measureText(hint).width))+SH*0.32, h=SH*0.16, x=SW/2-w/2, y=SH*0.17;
     cx.fillStyle="rgba(12,9,34,.88)"; rr(cx,x,y,w,h,h*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.2)"; cx.lineWidth=1.5*DPR; cx.stroke();

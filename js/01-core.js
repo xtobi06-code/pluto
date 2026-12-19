@@ -40,7 +40,7 @@ function resize(){
   if(nw===SW&&nh===SH&&nd===DPR) return;          // iOS meldet oft „Größe geändert“, obwohl nichts passiert ist
   DIAG.rebuild++; DPR=nd; SW=nw; SH=nh;
   cv.width = SW; cv.height = SH;
-  try{const st=getComputedStyle(document.documentElement);SAFE=Math.max(parseFloat(st.getPropertyValue('--sal'))||0,parseFloat(st.getPropertyValue('--sar'))||0);}catch(e){SAFE=0;}
+  try{const st=getComputedStyle(document.documentElement), v=k=>parseFloat(st.getPropertyValue(k))||0; SAFE=Math.max(v('--sal'),v('--sar')); SAFE_T=v('--sat'); SAFE_B=v('--sab');}catch(e){SAFE=SAFE_T=SAFE_B=0;}
   TS = Math.max(16, Math.round(SH/VIEW_H));
   VIEW_W = SW/TS;
   buildSprites(); if(BG.theme) buildBackground(); else ensureBG("krater"); bmpAll();

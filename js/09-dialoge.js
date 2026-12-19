@@ -141,15 +141,15 @@ function drawMap(dt){
     const bob=tr?Math.abs(Math.sin(MAP.walk*1.2))*R*0.12:Math.sin(t*2)*R*0.05; const k=R*1.3/TS;
     cx.save(); cx.translate(p.x,p.y-(tr?R*0.35:R*(MAP.cur===6&&!tr?1.15:0.95))-bob); cx.scale(k,k);
     drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:tr?MAP.walk:0,air:false,blink:((t*60)|0)%200<6}); cx.restore(); }
-  uiButtons=[]; const m=SH*0.04+SAFE*DPR, bs=Math.min(SH*0.11,64*DPR);
-  uiButtons.push({x:m,y:m,w:bs,h:bs,act:()=>toMenu()});
-  edIconBtn({x:m,y:m,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
-  cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText(W.name,SW/2,m+bs/2);
+  uiButtons=[]; const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR);
+  uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()});
+  edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
+  cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText(W.name,SW/2,my+bs/2);
   const tw=cx.measureText(W.name).width/2+bs*0.9;
-  const arrow=(d,on)=>{ const b={x:SW/2+d*tw-bs*0.4,y:m+bs*0.1,w:bs*0.8,h:bs*0.8}; if(!on) cx.globalAlpha=0.25; edIconBtn(b,q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); cx.globalAlpha=1; if(on) uiButtons.push({...b,act:()=>mapWorld(d)}); };
+  const arrow=(d,on)=>{ const b={x:SW/2+d*tw-bs*0.4,y:my+bs*0.1,w:bs*0.8,h:bs*0.8}; if(!on) cx.globalAlpha=0.25; edIconBtn(b,q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); cx.globalAlpha=1; if(on) uiButtons.push({...b,act:()=>mapWorld(d)}); };
   arrow(-1,MAP.w>0&&worldOpen(MAP.w-1)); arrow(1,MAP.w<3&&worldOpen(MAP.w+1));
-  const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; starPath(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,m+bs/2,SH*0.03,SH*0.013); cx.fillStyle="#ff8fda"; cx.fill();
-  cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,m+bs/2); cx.restore();
+  const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; starPath(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.03,SH*0.013); cx.fillStyle="#ff8fda"; cx.fill();
+  cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2); cx.restore();
   if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;
     cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.15)"; cx.lineWidth=1.5*DPR; cx.stroke();
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);

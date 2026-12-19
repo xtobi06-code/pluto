@@ -68,16 +68,16 @@ function edTest(here){
 
 // ---------- Editor-Layout ---------------------------------------
 function edLayout(){
-  const m=SAFE*DPR+SH*0.02, top=Math.min(SH*0.13,64*DPR), bs=top*0.82, pal=Math.min(SH*0.17,84*DPR);
+  const m=SAFE*DPR+SH*0.02, my=SAFE_T*DPR+SH*0.02, mb=SAFE_B*0.5*DPR+SH*0.02, top=Math.min(SH*0.13,64*DPR), bs=top*0.82, pal=Math.min(SH*0.17,84*DPR);
   const btns=[]; let x=SW-m-bs;
-  const add=(id,w=bs)=>{ btns.push({id,x:x-(w-bs),y:m,w,h:bs}); x-=w+bs*0.18; };
+  const add=(id,w=bs)=>{ btns.push({id,x:x-(w-bs),y:my,w,h:bs}); x-=w+bs*0.18; };
   add("test",bs*1.5); add("here",bs*1.5); add("export"); add("settings"); add("frame"); add("redo"); add("undo");
-  btns.push({id:"back",x:m,y:m,w:bs,h:bs});
+  btns.push({id:"back",x:m,y:my,w:bs,h:bs});
   const n=TOOLS.length, pw=SW-2*m, gap=pal*0.06, it=Math.min(pal*0.86,Math.max((pw-gap*(n-1))/n,46*DPR));
   const tw=n*it+(n-1)*gap, scroll=tw>pw, maxX=Math.max(0,tw-pw); if(ED) ED.palX=clamp(ED.palX||0,0,maxX);
-  const tx0=scroll?m-(ED?ED.palX:0):(SW-tw)/2, py=SH-m-it;
+  const tx0=scroll?m-(ED?ED.palX:0):(SW-tw)/2, py=SH-mb-it;
   const tools=TOOLS.map((t,i)=>({c:t.c,x:tx0+i*(it+gap),y:py,w:it,h:it}));
-  return {m,top:m+bs+m*0.5,bs,btns,tools,palTop:py-m*0.6,nameX:m+bs*1.3,nameMax:x+bs-m-bs*1.3,scroll,maxX,palL:m,palR:SW-m};
+  return {m,top:my+bs+m*0.5,bs,btns,tools,palTop:py-m*0.6,nameX:m+bs*1.3,nameMax:x+bs-m-bs*1.3,scroll,maxX,palL:m,palR:SW-m};
 }
 function edHit(px,py){ const Lo=edLayout(); const inR=r=>px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h;
   for(const b of Lo.btns) if(inR(b)) return {btn:b.id};

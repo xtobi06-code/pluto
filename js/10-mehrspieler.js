@@ -256,7 +256,7 @@ function mpNameTag(x,y,n,col,extra){ cx.save(); cx.font=font(TS*0.3,800); cx.tex
   cx.fillStyle="#fff"; cx.fillText(n,x+TS*0.06,y+TS*0.01);
   if(extra){ cx.font=font(TS*0.24,900); cx.fillStyle="#ff6060"; cx.fillText(extra,x,y-TS*0.36); } cx.restore(); }
 function mpDrawHUD(){
-  if(!MP.inGame) return; const c=MP.cfg||{}, s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR, now=performance.now();
+  if(!MP.inGame) return; const c=MP.cfg||{}, s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR, my=s*0.45+SAFE_T*DPR, now=performance.now();
   // Randpfeile zu Mitspielern außerhalb des Bildes
   const ox=cam.x, oy=cam.y;
   for(const r of MP.remotes.values()){ const q=r.cur; if(!q||r.vis||(q.fl&4)) continue; const sx=(q.x-ox)*TS, sy=(q.y-oy-0.5)*TS;
@@ -269,13 +269,13 @@ function mpDrawHUD(){
   if(c.m==="race"){ const ps=mpParticipants(); const my=P.win?MP.game.fin:null; const arr=ps.map(p=>({me:p.me,fin:p.me?my:(typeof p.pres.fin==="number"?p.pres.fin:null),x:p.me?P.x:(p.r&&p.r.cur?p.r.cur.x:0)}));
     arr.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x); info+=` · Platz ${arr.findIndex(a=>a.me)+1}/${arr.length}`; }
   if(c.m==="tag"){ const itR=MP.remotes.get(c.it); info+=c.it===MP.myPeer?" · DU bist Fänger!":` · Fänger: ${itR?itR.n:"…"}`; }
-  cx.save(); cx.font=font(s*0.5,900); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(info).width+s; const y=m+s*0.5;
+  cx.save(); cx.font=font(s*0.5,900); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(info).width+s; const y=my+s*0.5;
   cx.fillStyle=c.m==="tag"&&c.it===MP.myPeer?"rgba(140,20,30,.8)":"rgba(10,8,30,.6)"; rr(cx,SW/2-w/2,y-s*0.42,w,s*0.84,s*0.42); cx.fill(); cx.fillStyle="#fff"; cx.fillText(info,SW/2,y); cx.restore();
   // Rangliste links (Münzen / Fänger-Zeit)
   if(c.m==="coins"||c.m==="tag"||c.m==="koop"){ const ps=mpParticipants().map(p=>{ const pr=p.me?MP.lastPres||{}:p.pres; return {n:p.me?(MP.name||"Du"):(mpSafeName(pr.n)||"Spieler"),c:p.me?MP.color:clamp(pr.c|0,0,7),me:p.me,
       v:c.m==="coins"?(p.me?L.coins:(pr.sc|0)):c.m==="tag"?(p.me?MP.game.ft:(pr.ft||0)):(p.me?(P.win?"✓":P.dead?"✗":""):(pr.st==="done"?"✓":(pr.s&&(pr.s[3]&2))?"✗":""))}; });
     if(c.m==="coins") ps.sort((a,b)=>b.v-a.v); if(c.m==="tag") ps.sort((a,b)=>a.v-b.v);
-    cx.save(); cx.font=font(s*0.36,800); cx.textBaseline="middle"; let yy=m+s*1.75;
+    cx.save(); cx.font=font(s*0.36,800); cx.textBaseline="middle"; let yy=my+s*1.75;
     for(const p of ps.slice(0,8)){ const txt=c.m==="tag"?`${p.v.toFixed(0)} s`:String(p.v); cx.fillStyle="rgba(10,8,30,.5)"; rr(cx,m-s*0.1,yy-s*0.26,s*4.4,s*0.52,s*0.2); cx.fill();
       cx.fillStyle=MP_COLORS[p.c]; cx.beginPath(); cx.arc(m+s*0.15,yy,s*0.13,0,7); cx.fill(); cx.fillStyle=p.me?"#ffe9a8":"#fff"; cx.textAlign="left"; cx.fillText(p.n,m+s*0.38,yy);
       cx.textAlign="right"; cx.fillText(txt,m+s*4.15,yy); yy+=s*0.6; } cx.restore(); }
