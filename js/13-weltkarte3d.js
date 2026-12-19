@@ -317,7 +317,7 @@ function mapUp(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; M3.drag=null;
 // Welten im Hintergrund vorbereiten (Aufbau + Shader), damit das Betreten nicht hängt
 function m3Prebuild(){ if(M3.pre) return; M3.pre=true;
   const step=()=>{ if(M3.broken||!ensure3D()) return; if(state==="play"||state==="editor"){ setTimeout(step,800); return; }
-    const want=state==="solar"?solMod(Math.round(SOL.target)):MAP.w, order=[want,0,1,2,3].filter(w=>w>=0&&w<4&&!M3.scenes[w]);
+    const want=state==="solar"?clamp(Math.round(SOL.target),0,3):MAP.w, order=[want,0,1,2,3].filter(w=>w>=0&&w<4&&!M3.scenes[w]);
     if(!order.length) return; try{ const S=m3Build(order[0]); S.cam.aspect=SW/SH; S.cam.position.set(0,5,14); S.cam.lookAt(0,0,0); S3.r.compile(S.sc,S.cam); }catch(e){ M3.broken=true; return; }
     setTimeout(step,180); };
   setTimeout(step,300); }
