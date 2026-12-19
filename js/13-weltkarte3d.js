@@ -252,7 +252,8 @@ const M3_WORLD=[
       const end=m3Rock(1.9,rnd,0xffffff,5,{flat:0.55}); end.position.set(N[6].x,N[6].y-1.0,N[6].z); sc.add(end); m3Surface(end,M3_COL.ast,12,6); m3Shadow(end);
     } } ];
 
-function m3Build(w){ ensure3D(); const C=M3_WORLD[w], sc=new THREE.Scene(); sc.background=new THREE.Color(C.sky); sc.fog=new THREE.Fog(C.fog[0],C.fog[1],C.fog[2]);
+function m3Build(w){ ensure3D(); if(typeof M3A_BUILD!=="undefined"&&M3A_BUILD[w]&&!M3A.failed){ if(!M3A.ready){ m3aLoad(); return null; } return m3aBuild(w); }
+  const C=M3_WORLD[w], sc=new THREE.Scene(); sc.background=new THREE.Color(C.sky); sc.fog=new THREE.Fog(C.fog[0],C.fog[1],C.fog[2]);
   sc.add(new THREE.HemisphereLight(C.hemi[0],C.hemi[1],C.hemi[2]));
   // Sonnenlicht mit weichen Schatten; die Schattenkamera wandert mit dem Blick
   const dl=new THREE.DirectionalLight(C.sun[0],C.sun[1]); dl.castShadow=true; dl.shadow.mapSize.set(1536,1536); const sc2=dl.shadow.camera; sc2.left=-16; sc2.right=16; sc2.top=14; sc2.bottom=-14; sc2.near=1; sc2.far=90; dl.shadow.bias=-0.0006; dl.shadow.normalBias=0.03;
@@ -269,7 +270,8 @@ function m3Active(){ return state==="map"&&!M3.broken&&ensure3D()&&!!M3.scenes[M
 function m3PlutoF(){ const tr=MAP.travel; return tr?tr.seg+clamp(tr.t,0,1):MAP.cur; }
 function m3Render(dt){ if(M3.broken) return false; try{ return m3RenderInner(dt); }catch(e){ M3.broken=true; console.warn("3D-Karte aus:",e); if(S3.el) S3.el.style.display="none"; return false; } }
 function m3RenderInner(dt){
-  if(!ensure3D()) return false; const S=M3.scenes[MAP.w]||m3Build(MAP.w), t=MAP.t, W=WORLDS[MAP.w];
+  if(!ensure3D()) return false; const S=M3.scenes[MAP.w]||m3Build(MAP.w), t=MAP.t, W=WORLDS[MAP.w]; if(!S) return false;
+  S3.r.outputEncoding=S.assets?THREE.sRGBEncoding:THREE.LinearEncoding; S3.r.toneMapping=S.assets?THREE.ACESFilmicToneMapping:THREE.NoToneMapping; S3.r.toneMappingExposure=0.85;
   const w=Math.round(SW/DPR), h=Math.round(SH/DPR); if(S3.w!==w||S3.h!==h||S3.dpr!==DPR){ S3.w=w; S3.h=h; S3.dpr=DPR; S3.r.setPixelRatio(DPR); S3.r.setSize(w,h,false); }
   S.cam.aspect=w/h; S.cam.updateProjectionMatrix();
   // Kamera folgt Pluto, außer man wischt gerade bzw. hat sich weggewischt
@@ -280,8 +282,8 @@ function m3RenderInner(dt){
   { const L=S.C.sun[2], k=Math.hypot(...L)||1; S.dl.target.position.set(foc.x+2+fk*2,foc.y,foc.z-2); S.dl.position.set(foc.x+2+fk*2+L[0]/k*40,foc.y+L[1]/k*40,foc.z-2+L[2]/k*40); }
   // Wegstücke: sichtbar wenn freigeschaltet, neue bauen sich Stück für Stück auf
   S.o.segs.forEach((seg,i)=>{ const done=idDone(W.ids[i])&&idBuilt(W.ids[i+1]); let v=done?1:0; if(MAP.reveal&&MAP.reveal.seg===i) v=clamp(MAP.reveal.t,0,1);
-    seg.forEach((m,k)=>{ const e=clamp(v*seg.length-k,0,1), s=e<1?e*e*(3-2*e)*1.15-Math.max(0,e-0.8)*0.75:1; m.visible=e>0.01; m.scale.setScalar(Math.max(0.001,s)); }); });
-  S.o.pads.forEach((p,k)=>{ if(!p) return; const id=W.ids[k], un=slotOpen(MAP.w,k), dn=idDone(id), sel=k===MAP.sel;
+    seg.forEach((m,k)=>{ const e=clamp(v*seg.length-k,0,1), s=Math.max(0.001,e<1?e*e*(3-2*e)*1.15-Math.max(0,e-0.8)*0.75:1); m.visible=e>0.01; if(m.userData.s) m.scale.set(m.userData.s[0]*s,m.userData.s[1]*s,m.userData.s[2]*s); else m.scale.setScalar(s); }); });
+  if(S.assets) m3aPads(S,W,t); else S.o.pads.forEach((p,k)=>{ if(!p) return; const id=W.ids[k], un=slotOpen(MAP.w,k), dn=idDone(id), sel=k===MAP.sel;
     const col=!un?0x55546a:dn?0xffd45a:S.C.pad; p.ring.material.color.setHex(col); p.disc.material.color.setHex(col); p.disc.material.opacity=un?0.3+(sel?0.25+0.15*Math.sin(t*4):0):0.15;
     p.ring.scale.setScalar(sel&&un?1.08+0.05*Math.sin(t*4):1); });
   S.o.bob.forEach(([m,ph])=>{ if(m.userData.y0===undefined) m.userData.y0=m.position.y; m.position.y=m.userData.y0+Math.sin(t*1.2+ph)*0.08; m.rotation.y+=dt*0.05; });
@@ -318,6 +320,6 @@ function mapUp(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; M3.drag=null;
 function m3Prebuild(){ if(M3.pre) return; M3.pre=true;
   const step=()=>{ if(M3.broken||!ensure3D()) return; if(state==="play"||state==="editor"){ setTimeout(step,800); return; }
     const want=state==="solar"?clamp(Math.round(SOL.target),0,3):MAP.w, order=[want,0,1,2,3].filter(w=>w>=0&&w<4&&!M3.scenes[w]);
-    if(!order.length) return; try{ const S=m3Build(order[0]); S.cam.aspect=SW/SH; S.cam.position.set(0,5,14); S.cam.lookAt(0,0,0); S3.r.compile(S.sc,S.cam); }catch(e){ M3.broken=true; return; }
+    if(!order.length) return; try{ const S=m3Build(order[0]); if(!S){ setTimeout(step,300); return; } S.cam.aspect=SW/SH; S.cam.position.set(0,5,14); S.cam.lookAt(0,0,0); S3.r.compile(S.sc,S.cam); }catch(e){ M3.broken=true; return; }
     setTimeout(step,180); };
   setTimeout(step,300); }
