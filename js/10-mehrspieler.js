@@ -1,0 +1,374 @@
+// ---------- Mehrspieler -----------------------------------------
+// Läuft über die room-Capability der Claude-Plattform: nur "presence" (jeder Spieler hält seinen eigenen Zustand aktuell).
+// Kein Spieler steuert einen anderen – der Host (Ersteller) hält nur die Spiel-Einstellungen und entscheidet Fänger/Ende.
+const MP_COLORS=["#ff8a3d","#4fa8ff","#5ee07a","#ff6fd0","#ffd23f","#a77bff","#ff5050","#3ee0d0"];
+const MP_COLOR_N=["Orange","Blau","Grün","Pink","Gelb","Lila","Rot","Türkis"];
+const MP_MODES={
+  koop:{n:"Koop",ic:"🤝",s:"Zusammen ans Ziel",d:"Gemeinsam durchs Level. Sterne und Checkpoints gelten für alle, wer stirbt, landet beim Mitspieler. Auf Köpfe springen gibt Extra-Höhe.",arena:false,en:1},
+  race:{n:"Wettrennen",ic:"🏁",s:"Wer ist zuerst an der Rakete?",d:"Alle starten gleichzeitig – wer zuerst die Rakete erreicht, gewinnt. Nach dem ersten Ziel bleiben 30 Sekunden.",arena:false,en:1},
+  coins:{n:"Münzjagd",ic:"🪙",s:"Die meisten Münzen in 2 Minuten",d:"2 Minuten in der Arena. Eingesammelte Münzen sind für alle weg und tauchen nach 10 s wieder auf. Wer stirbt, verliert Münzen.",arena:true,en:0,time:120},
+  tag:{n:"Fangen",ic:"🏃",s:"Bloß nicht Fänger sein",d:"Der Fänger leuchtet rot und muss andere berühren. Wer am Ende am kürzesten Fänger war, gewinnt.",arena:true,en:0,time:150}};
+const MP_ARENAS=window.PLUTO_DATA.arenas;
+const MP_CODE_CH="ABCDEFGHJKLMNPQRSTUVWXYZ";
+const MP={api:null,apiState:"idle",apiP:null,room:null,code:"",fallback:false,myPeer:null,host:false,hcfg:null,cfg:null,
+  remotes:new Map(),lastSeq:-1,inGame:false,countT:0,over:false,sendT:0,lobbySendT:0,lastPresJSON:"",ui:null,
+  game:null,spec:null,lastTg:{},tagCd:0,tgN:0,tg:null,cc:[],flash:null,
+  name:"",color:0};
+try{ const s=JSON.parse(localStorage.getItem("pluto_mp_v1")||"{}"); MP.name=(s.n||"").slice(0,14); MP.color=clamp(s.c|0,0,7); }catch(e){}
+function mpSavePrefs(){ try{ localStorage.setItem("pluto_mp_v1",JSON.stringify({n:MP.name,c:MP.color})); }catch(e){} }
+function mpSafeName(s){ return String(s||"").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,"").trim().slice(0,14); }
+function mpMode(){ return MP.cfg?MP.cfg.m:"koop"; }
+function mpLevelSrc(key){ if(key&&key[0]==="A"){ const a=MP_ARENAS.find(a=>a.id===key)||MP_ARENAS[0]; return {src:decodeLevel(a),idx:-1,name:a.n}; }
+  const i=LV_BY_ID[key]; if(i==null) return {src:decodeLevel(LEVELS[0]),idx:0,name:LEVELS[0].n}; return {src:decodeLevel(LEVELS[i]),idx:i,name:LEVELS[i].n}; }
+function mpLevelName(key){ if(!key) return ""; if(key[0]==="A"){ const a=MP_ARENAS.find(a=>a.id===key); return a?"Arena "+a.n:key; } const i=LV_BY_ID[key]; return i==null?key:LEVELS[i].n.replace(/\s+/," "); }
+
+// ---- Verbindung -------------------------------------------------
+function mpApi(){
+  if(MP.apiP) return MP.apiP;
+  MP.apiState="wait"; MP.apiStart=performance.now();
+  MP.apiP=(async()=>{
+    try{ if(!window.claude||typeof window.claude.use!=="function"){ MP.apiState="none"; return null; }
+      const r=await window.claude.use("room"); if(!r){ MP.apiState="none"; return null; }
+      MP.api=r; MP.apiState="ok";
+      r.onPeers(()=>mpLobbyChanged(),e=>{ MP.apiState="none"; mpRenderUI(); });
+      return r;
+    }catch(e){ MP.apiState="none"; return null; }
+    finally{ mpRenderUI(); }
+  })();
+  return MP.apiP;
+}
+function mpOpenGames(){
+  if(!MP.api) return [];
+  const out=[]; for(const p of MP.api.peers()){ const g=p.presence&&p.presence.g; if(!g||p.sameTab||typeof g.c!=="string") continue; if(!/^[A-Z]{4}$/.test(g.c)) continue;
+    out.push({code:g.c,m:MP_MODES[g.m]?g.m:"koop",l:String(g.l||"").slice(0,40),n:mpSafeName(g.n)||"Jemand",k:clamp(g.k|0,1,99),ph:g.ph==="lobby"?"lobby":"play"}); }
+  return out; }
+function mpLobbyChanged(){ if(MP.ui==="menu") mpRenderGames(); if(MP.fallback) mpRoomChanged(); }
+
+// Gruppe = eigener benannter Raum; geht das nicht, läuft das Spiel im gemeinsamen Raum (Feld rm filtert)
+async function mpEnterRoom(code,asHost){
+  const api=await mpApi(); if(!api){ mpRenderUI(); return; }
+  if(MP.room) await mpLeaveRoom(true);
+  MP.code=code; MP.host=!!asHost; MP.lastSeq=-1; MP.remotes.clear(); MP.cfg=null; MP.myPeer=null; MP.lastTg={};
+  MP.hcfg=asHost?{m:"koop",l:"1-1",en:1,seq:0,ph:"lobby",it:null,its:0,tl:null,res:null}:null;
+  let r=null;
+  try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
+  catch(e){ MP.fallback=true; r={presence:p=>api.presence({rm:code,gm:p}),peers:()=>api.peers().filter(p=>p.presence&&p.presence.rm===code).map(p=>({peer:p.peer,sameTab:p.sameTab,isMe:p.isMe,guest:p.guest,presence:p.presence.gm||{}})),
+      onPeers:fn=>api.onPeers(()=>fn()),leave:()=>api.presence({rm:null,gm:null})}; }
+  MP.room=r; MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Verbindung zum Raum verloren"); });
+  mpSendPresence(true); MP.ui="room"; mpRenderUI(); state="mp";
+}
+async function mpLeaveRoom(silent){
+  const r=MP.room; MP.room=null; MP.inGame=false; MP.over=false; MP.remotes.clear(); MP.cfg=null; MP.hcfg=null; MP.host=false; MP.spec=null;
+  if(MP.unsub){ try{MP.unsub();}catch(e){} MP.unsub=null; }
+  if(r){ try{ await r.leave(); }catch(e){} }
+  if(MP.api){ try{ await MP.api.presence({g:null}); }catch(e){} }
+  if(!silent){ mpShowMenu(); }
+}
+function mpParticipants(){ // alle im Raum, ich eingeschlossen
+  const out=[{peer:MP.myPeer||"me",me:true,pres:MP.lastPres||{}}];
+  for(const r of MP.remotes.values()) out.push({peer:r.peer,me:false,pres:r.pres,r});
+  return out; }
+function mpRoomChanged(){
+  if(!MP.room) return;
+  const now=performance.now(), seen=new Set();
+  for(const p of MP.room.peers()){
+    if(p.sameTab){ MP.myPeer=p.peer; continue; }
+    const pr=p.presence||{}; if(pr.v!==1) continue; seen.add(p.peer);
+    let r=MP.remotes.get(p.peer); if(!r){ r={peer:p.peer,buf:[],off:null,lastT:null,pres:{},x:0,y:0,vis:false}; MP.remotes.set(p.peer,r); }
+    if(pr!==r.pres){ r.pres=pr; mpSample(r,pr,now); }
+  }
+  for(const k of [...MP.remotes.keys()]) if(!seen.has(k)) MP.remotes.delete(k);
+  mpElectHost();
+  if(MP.ui==="room") mpRenderRoomDyn();
+}
+function mpElectHost(){
+  let hosts=[...MP.remotes.values()].filter(r=>r.pres.h===1).map(r=>r.peer); if(MP.host&&MP.myPeer) hosts.push(MP.myPeer);
+  hosts.sort(); let hp=hosts[0]||null;
+  if(!hp){ const all=[...MP.remotes.keys()]; if(MP.myPeer) all.push(MP.myPeer); all.sort(); hp=all[0]||null;
+    if(hp&&hp===MP.myPeer&&!MP.host){ MP.host=true; MP.hcfg=Object.assign({m:"koop",l:"1-1",en:1,seq:0,ph:"lobby",it:null,its:0,tl:null,res:null},MP.cfg||{}); mpSendPresence(true); } }
+  if(MP.host&&hp&&hp!==MP.myPeer&&MP.myPeer){ MP.host=false; MP.hcfg=null; } // zwei Hosts: der kleinere bleibt
+  const old=MP.cfg;
+  if(MP.host) MP.cfg=MP.hcfg; else { const r=hp&&MP.remotes.get(hp); if(r&&r.pres.cfg&&typeof r.pres.cfg==="object"&&r.pres.cfg!==MP.rawCfg){ const nc=mpCleanCfg(r.pres.cfg);
+      if(!MP.cfg||mpCfgRank(nc)>=mpCfgRank(MP.cfg)||nc.seq<MP.cfg.seq-1){ MP.rawCfg=r.pres.cfg; MP.cfg=nc; } } }
+  MP.hostPeer=hp;
+  if(MP.cfg&&MP.cfg!==old) mpCfgChanged(old);
+}
+function mpCfgRank(c){ return c.seq*10+({lobby:0,count:1,play:2,end:3}[c.ph]||0)+(c.ph==='lobby'&&c.back?4:0); }
+function mpCleanCfg(c){ return {m:MP_MODES[c.m]?c.m:"koop",l:typeof c.l==="string"?c.l.slice(0,8):"1-1",en:c.en?1:0,seq:c.seq|0,ph:["lobby","count","play","end"].includes(c.ph)?c.ph:"lobby",
+  it:typeof c.it==="string"?c.it:null,its:c.its|0,back:c.back?1:0,tl:typeof c.tl==="number"?c.tl:null,res:Array.isArray(c.res)?c.res.slice(0,12):null}; }
+function mpSample(r,pr,now){
+  r.n=mpSafeName(pr.n)||"Spieler"; r.c=clamp(pr.c|0,0,7);
+  const s=pr.s; if(!Array.isArray(s)||typeof pr.t!=="number"||pr.t===r.lastT) return; r.lastT=pr.t;
+  const off=now-pr.t; r.off=(r.off==null||off<r.off)?off:r.off+(off-r.off)*0.02;
+  r.buf.push({t:pr.t,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0}); if(r.buf.length>40) r.buf.shift();
+  // Münzen anderer Spieler (Münzjagd)
+  if(Array.isArray(pr.cc)&&MP.inGame&&mpMode()==="coins") for(const c of pr.cc){ if(Array.isArray(c)) mpCoinTaken(c[0]|0,c[1]|0,false); }
+}
+function mpRemotePos(r,now){
+  const b=r.buf; if(!b.length) return null; const rt=now-r.off-110;
+  let a=b[0], c=b[b.length-1];
+  if(rt<=a.t) return a; if(rt>=c.t) return c;
+  for(let i=b.length-1;i>0;i--){ if(b[i-1].t<=rt){ a=b[i-1]; c=b[i]; break; } }
+  const k=(rt-a.t)/Math.max(1,c.t-a.t); if(Math.abs(c.x-a.x)>3||Math.abs(c.y-a.y)>3) return k<0.5?a:c;
+  return {x:lerp(a.x,c.x,k),y:lerp(a.y,c.y,k),f:c.f,fl:c.fl,w:lerp(a.w,c.w,k)}; }
+
+// ---- eigene Presence --------------------------------------------
+function mpBuildPresence(){
+  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null};
+  if(MP.inGame&&P&&L){
+    p.st=P.win?"done":"play";
+    const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0?128:0)|(P.ground?256:0);
+    p.s=[Math.round(P.x*100)/100,Math.round(P.y*100)/100,P.face,fl,Math.round(P.walk*100)/100]; p.t=Math.round(performance.now());
+    p.sc=L.coins; p.fin=g&&g.fin!=null?Math.round(g.fin*100)/100:null;
+    if(mpMode()==="koop"){ p.ks=L.stars.reduce((a,s,i)=>a|(s?1<<i:0),0); p.ck=L.check?Math.round(L.check.x*10)/10:null; p.bd=L.bossDead?1:0; }
+    if(mpMode()==="coins") p.cc=MP.cc.slice(-40);
+    if(mpMode()==="tag"){ p.ft=Math.round((g?g.ft:0)*10)/10; p.tg=MP.tg; }
+  }
+  return p; }
+function mpSendPresence(force){
+  if(!MP.room) return; const now=performance.now();
+  if(!force&&now-MP.sendT<(MP.inGame?50:400)) return; MP.sendT=now;
+  const p=mpBuildPresence(); MP.lastPres=p; const j=JSON.stringify(p); if(!force&&j===MP.lastPresJSON) return; MP.lastPresJSON=j;
+  MP.room.presence(p).catch(()=>{});
+  if(MP.host&&MP.api&&now-MP.lobbySendT>1000){ MP.lobbySendT=now; const c=MP.cfg||{}; MP.api.presence({v:1,g:{c:MP.code,m:c.m||"koop",l:mpLevelName(c.l),n:MP.name||"Spieler",k:MP.remotes.size+1,ph:c.ph==="lobby"?"lobby":"play"}}).catch(()=>{}); }
+}
+
+// ---- Host -------------------------------------------------------
+function mpHostSet(patch){ if(!MP.host) return; const old=MP.hcfg; MP.hcfg=Object.assign({},MP.hcfg,patch); MP.cfg=MP.hcfg; mpCfgChanged(old); mpSendPresence(true); if(MP.ui==="room") mpRenderRoomDyn(); }
+function mpHostStart(){ const c=MP.hcfg, mode=MP_MODES[c.m]; let l=c.l;
+  if(mode.arena&&(!l||l[0]!=="A")) l="A1"; if(!mode.arena&&(!l||l[0]==="A")) l="1-1";
+  const ids=mpParticipants().map(p=>p.peer); const it=ids[(Math.random()*ids.length)|0];
+  MP.hostT=0; mpHostSet({l,seq:c.seq+1,ph:"count",back:0,it:c.m==="tag"?it:null,its:0,tl:mode.time||null,res:null,raceEnd:null}); }
+function mpHostTick(dt){
+  const c=MP.hcfg; if(!c||!MP.inGame) return;
+  if(c.ph==="count"){ MP.hostT=(MP.hostT||0)+dt; if(MP.hostT>=3.2){ MP.hostT=0; mpHostSet({ph:"play"}); } return; }
+  if(c.ph!=="play") return;
+  MP.hostT=(MP.hostT||0)+dt;
+  const ps=mpParticipants().filter(p=>p.me||p.pres.st==="play"||p.pres.st==="done");
+  const allDone=ps.length>0&&ps.every(p=>p.me?(P&&P.win):p.pres.st==="done");
+  let tl=c.tl;
+  if(c.m==="race"){ if(c.raceEnd==null&&ps.some(p=>p.me?(P&&P.win):p.pres.st==="done")) { mpHostSet({raceEnd:MP.hostT+30}); return; }
+    if(c.raceEnd!=null) tl=Math.max(0,Math.ceil(c.raceEnd-MP.hostT)); }
+  else if(MP_MODES[c.m].time) tl=Math.max(0,Math.ceil(MP_MODES[c.m].time-MP.hostT));
+  if(tl!==c.tl) mpHostSet({tl});
+  // Fangen: Treffer des aktuellen Fängers übernehmen
+  if(c.m==="tag"){ for(const p of ps){ const tg=p.me?MP.tg:p.pres.tg; if(!Array.isArray(tg)||p.peer!==c.it) continue; const n=tg[1]|0;
+      if(n>(MP.lastTg[p.peer]||0)){ MP.lastTg[p.peer]=n; if(tg[0]!==p.peer&&ps.some(q=>q.peer===tg[0])){ mpHostSet({it:tg[0],its:c.its+1}); break; } } } }
+  const end=(c.m==="koop"&&allDone)||(c.m==="race"&&(allDone||(c.raceEnd!=null&&tl<=0)))||((c.m==="coins"||c.m==="tag")&&tl<=0);
+  if(end) mpHostSet({ph:"end",res:mpResults(ps)});
+}
+function mpResults(ps){
+  const m=MP.hcfg.m; const rows=ps.map(p=>{ const pr=p.me?MP.lastPres:p.pres; return {p:p.peer,n:(pr&&mpSafeName(pr.n))||"Spieler",c:clamp((pr&&pr.c)|0,0,7),
+    fin:pr&&typeof pr.fin==="number"?pr.fin:null,sc:(pr&&pr.sc)|0,ft:pr&&typeof pr.ft==="number"?pr.ft:0,x:pr&&Array.isArray(pr.s)?pr.s[0]:0}; });
+  if(m==="race"||m==="koop") rows.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x);
+  else if(m==="coins") rows.sort((a,b)=>b.sc-a.sc); else rows.sort((a,b)=>a.ft-b.ft);
+  return rows; }
+
+// ---- Spielablauf (alle) ----------------------------------------
+function mpCfgChanged(old){
+  const c=MP.cfg; if(!c) return;
+  if((c.ph==="count"||c.ph==="play")&&c.seq!==MP.lastSeq){ MP.lastSeq=c.seq; mpBeginGame(c, c.ph==="count"); }
+  else if(c.ph==="end"&&MP.inGame&&!MP.over){ MP.over=true; mpShowResults(); }
+  else if(c.ph==="lobby"&&(MP.inGame||MP.ui==="results")){ MP.inGame=false; MP.over=false; MP.ui="room"; state="mp"; mpRenderUI(); }
+  if(c.m==="tag"&&old&&old.it!==c.it&&MP.inGame){ if(c.it===MP.myPeer){ MP.tagCd=2; MP.flash={t:1.6,txt:"Du bist Fänger!"}; } else if(old.it===MP.myPeer){ MP.flash={t:1.2,txt:"Erwischt – du bist frei!"}; } SFX.stomp(); }
+}
+function mpBeginGame(c,count){
+  hideUI(); MP.ui=null; MP.over=false; MP.inGame=true; MP.spec=null; MP.cc=[]; MP.tg=null; MP.tgN=0; MP.tagCd=0; MP.flash=null;
+  const lv=mpLevelSrc(c.l);
+  const opts={mp:true,idx:c.m==="koop"?lv.idx:-1};
+  startLevel(lv.src,opts); banner=0;
+  if(!c.en){ ents=ents.filter(e=>e.k!=="enemy"); L.hasBoss=false; L.boss=null; }
+  MP.game={fin:null,ft:0,spawnIdx:0};
+  if(MP_MODES[c.m].arena) spawnPlayer(mpArenaSpawn()); else { const order=mpOrder(); spawnPlayer({x:L.start.x+order*0.35,y:L.start.y}); }
+  if(c.m==="coins"){ let i=0; for(const e of ents) if(e.k==="coin"){ e.cid=i++; e.gen=0; } }
+  MP.countT=count?3.2:0; state="play"; paused=false;
+  mpSendPresence(true);
+}
+function mpOrder(){ const ids=mpParticipants().map(p=>p.peer).sort(); return Math.max(0,ids.indexOf(MP.myPeer||"me")); }
+function mpArenaSpawn(rnd){ // gut verteilte Standplätze am Boden
+  const n=Math.max(2,mpParticipants().length), k=rnd?((Math.random()*8)|0)%n:mpOrder()%n; const x0=Math.floor(L.W*(k+0.5)/n);
+  for(let d=0;d<L.W;d++) for(const s of [1,-1]){ const x=x0+d*s; if(x<1||x>=L.W-1) continue;
+    for(let y=L.H-2;y>1;y--){ const c=tch(x,y), b=tch(x,y+1); if(c==="."&&tch(x,y-1)==="."&&(SOLID.has(b)||b==="-")){ return {x:x+0.5,y:y+1}; } } }
+  return L.start; }
+function mpCoinTaken(cid,gen,mine){
+  for(const e of ents) if(e.k==="coin"&&e.cid===cid){ if(e.taken||e.gen!==gen) return false; e.taken=true; e.reT=10; if(!mine) sparkle(e.x,e.y,"#ffd45a",4); return true; }
+  return false; }
+function mpUpdateCoin(e){ // Münzjagd: Münzen verschwinden für alle und kommen nach 10 s zurück
+  if(e.taken){ e.reT-=TICK; if(e.reT<=0){ e.taken=false; e.gen++; sparkle(e.x,e.y,"#fff3b0",5); } return; }
+  if(Math.abs(P.x-e.x)<0.65&&Math.abs((P.y-PH/2)-e.y)<0.75&&!P.dead){ if(mpCoinTaken(e.cid,e.gen,true)){ MP.cc.push([e.cid,e.gen-0]); if(MP.cc.length>60) MP.cc.splice(0,MP.cc.length-60); collectCoin(e.x,e.y); } } }
+function mpOnDie(){ if(!MP.inGame) return; if(mpMode()==="coins"&&L.coins>0){ const lose=Math.min(L.coins,Math.max(3,Math.floor(L.coins*0.25))); L.coins-=lose; MP.flash={t:1.3,txt:`−${lose} Münzen`}; } }
+function mpRespawnPoint(){
+  if(!MP.inGame) return null; const m=mpMode();
+  if(m==="coins"||m==="tag") return mpArenaSpawn(true);
+  if(m==="koop"){ const now=performance.now(); let best=null;
+    for(const r of MP.remotes.values()){ const q=mpRemotePos(r,now); if(!q||(q.fl&(2|4))||!(q.fl&256)) continue;
+      if(overlapSolid(q.x,q.y,PW,PH)) continue; if(!best||q.x>best.x) best=q; }
+    if(best) return {x:best.x,y:best.y}; }
+  return null; }
+// pro Simulationsschritt (nach der Spielerbewegung)
+function mpStep(feetBefore){
+  if(!MP.inGame||P.dead||P.win) return; const m=mpMode(), now=performance.now(), c=MP.cfg;
+  if(m==="tag"&&c&&c.ph==="play"){ const me=c.it===MP.myPeer; if(me) MP.game.ft+=TICK; if(MP.tagCd>0) MP.tagCd-=TICK;
+    if(me&&MP.tagCd<=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue;
+      if(Math.abs(q.x-P.x)<PW*0.95&&Math.abs(q.y-P.y)<PH*0.95){ MP.tg=[r.peer,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); break; } } }
+  // auf Köpfe springen (alle Modi außer Fangen)
+  if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH;
+    if(Math.abs(q.x-P.x)<PW*0.9&&feetBefore<=top+0.12&&P.y>=top-0.02){ P.y=top; P.vy=-V_JUMP*(readInput().jumpHeld?1.12:0.8); P.airJumps=1; P.ground=false; P.sqT=0.88; SFX.stomp(); dust(P.x,P.y,5); break; } }
+  // Koop: geteilte Sterne und Checkpoints
+  if(m==="koop") for(const r of MP.remotes.values()){ const pr=r.pres;
+    if(pr.ks) for(let i=0;i<L.starTotal;i++) if((pr.ks>>i)&1&&!L.stars[i]){ L.stars[i]=true; for(const e of ents) if(e.k==="star"&&e.idx===i){ e.gone=true; sparkle(e.x,e.y,"#ff9ee3",14); } }
+    if(pr.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss besiegt!"}; }
+    if(typeof pr.ck==="number"&&(!L.check||pr.ck>L.check.x+0.01)) for(const e of ents) if(e.k==="check"&&Math.abs(e.x-pr.ck)<0.2){ e.on=true; L.check={x:e.x,y:e.y}; } }
+}
+// pro Bild
+function mpTick(dt){
+  if(!MP.room) return;
+  const now=performance.now();
+  for(const r of MP.remotes.values()) r.cur=MP.inGame?mpRemotePos(r,now):null;
+  if(MP.inGame){
+    if(MP.countT>0) MP.countT=Math.max(0,MP.countT-dt);
+    if(MP.flash){ MP.flash.t-=dt; if(MP.flash.t<=0) MP.flash=null; }
+    if(P&&P.win&&MP.game&&MP.game.fin==null) MP.game.fin=levelTime;
+    MP.spec=null; if(P&&P.win&&winT>3.2){ for(const r of MP.remotes.values()){ const q=r.cur; if(q&&!(q.fl&4)){ MP.spec={x:q.x,y:q.y,face:q.f,ground:!!(q.fl&256)}; break; } } }
+  }
+  if(MP.host) mpHostTick(dt);
+  mpSendPresence(false);
+}
+function mpCanStep(){ return !MP.inGame||(MP.countT<=0&&!MP.over&&MP.cfg&&MP.cfg.ph!=="end"); }
+
+// ---- Zeichnen ---------------------------------------------------
+function mpDrawRemotes(ox,oy){
+  if(!MP.inGame) return; const t=performance.now()/1000, c=MP.cfg;
+  for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&4)) continue;
+    const sx=(q.x-ox)*TS, sy=(q.y-oy)*TS; r.vis=sx>-TS&&sx<SW+TS&&sy>-TS*0.2&&sy<SH+TS*1.2; if(!r.vis) continue;
+    const it=c&&c.m==="tag"&&c.it===r.peer;
+    if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.55,0,sx,sy-TS*0.55,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.55,TS*1.05,0,7); cx.fill(); }
+    cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
+    drawAstronaut(sx,sy,{face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
+    cx.restore();
+    if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.55,TS*0.72,0,7); cx.fill(); }
+    mpNameTag(sx,sy-TS*1.42,r.n,MP_COLORS[r.c||0],it?"FÄNGER":null);
+  }
+  if(c&&c.m==="tag"&&c.it===MP.myPeer&&P&&!P.hidden){ const ix=lerp(P.ox,P.x,1), sx=(ix-ox)*TS, sy=(P.y-oy)*TS; cx.strokeStyle=`rgba(255,70,70,${0.6+0.3*Math.sin(t*8)})`; cx.lineWidth=TS*0.07; cx.beginPath(); cx.arc(sx,sy-TS*0.55,TS*0.8,0,7); cx.stroke(); }
+}
+function mpNameTag(x,y,n,col,extra){ cx.save(); cx.font=font(TS*0.3,800); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(n).width+TS*0.36;
+  cx.fillStyle="rgba(10,8,30,.62)"; rr(cx,x-w/2,y-TS*0.2,w,TS*0.4,TS*0.2); cx.fill(); cx.fillStyle=col; cx.beginPath(); cx.arc(x-w/2+TS*0.17,y,TS*0.07,0,7); cx.fill();
+  cx.fillStyle="#fff"; cx.fillText(n,x+TS*0.06,y+TS*0.01);
+  if(extra){ cx.font=font(TS*0.24,900); cx.fillStyle="#ff6060"; cx.fillText(extra,x,y-TS*0.36); } cx.restore(); }
+function mpDrawHUD(){
+  if(!MP.inGame) return; const c=MP.cfg||{}, s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR, now=performance.now();
+  // Randpfeile zu Mitspielern außerhalb des Bildes
+  const ox=cam.x, oy=cam.y;
+  for(const r of MP.remotes.values()){ const q=r.cur; if(!q||r.vis||(q.fl&4)) continue; const sx=(q.x-ox)*TS, sy=(q.y-oy-0.5)*TS;
+    const ax=clamp(sx,s*0.8,SW-s*0.8), ay=clamp(sy,SH*0.2,SH-s*0.8), ang=Math.atan2(sy-ay,sx-ax);
+    cx.save(); cx.translate(ax,ay); cx.rotate(ang); cx.fillStyle=MP_COLORS[r.c||0]; cx.globalAlpha=0.9; cx.beginPath(); cx.moveTo(s*0.42,0); cx.lineTo(-s*0.22,-s*0.28); cx.lineTo(-s*0.22,s*0.28); cx.closePath(); cx.fill(); cx.restore();
+    cx.save(); cx.font=font(s*0.3,800); cx.textAlign="center"; cx.fillStyle="#fff"; cx.fillText(r.n,ax,ay+(ay>SH*0.5?-s*0.55:s*0.62)); cx.restore(); }
+  // Mitte oben: Modus + Zeit/Platz
+  const md=MP_MODES[c.m]||MP_MODES.koop; let info=md.n;
+  if(c.tl!=null) info+=` · ${Math.floor(c.tl/60)}:${String(c.tl%60).padStart(2,"0")}`;
+  if(c.m==="race"){ const ps=mpParticipants(); const my=P.win?MP.game.fin:null; const arr=ps.map(p=>({me:p.me,fin:p.me?my:(typeof p.pres.fin==="number"?p.pres.fin:null),x:p.me?P.x:(p.r&&p.r.cur?p.r.cur.x:0)}));
+    arr.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x); info+=` · Platz ${arr.findIndex(a=>a.me)+1}/${arr.length}`; }
+  if(c.m==="tag"){ const itR=MP.remotes.get(c.it); info+=c.it===MP.myPeer?" · DU bist Fänger!":` · Fänger: ${itR?itR.n:"…"}`; }
+  cx.save(); cx.font=font(s*0.5,900); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(info).width+s; const y=m+s*0.5;
+  cx.fillStyle=c.m==="tag"&&c.it===MP.myPeer?"rgba(140,20,30,.8)":"rgba(10,8,30,.6)"; rr(cx,SW/2-w/2,y-s*0.42,w,s*0.84,s*0.42); cx.fill(); cx.fillStyle="#fff"; cx.fillText(info,SW/2,y); cx.restore();
+  // Rangliste links (Münzen / Fänger-Zeit)
+  if(c.m==="coins"||c.m==="tag"||c.m==="koop"){ const ps=mpParticipants().map(p=>{ const pr=p.me?MP.lastPres||{}:p.pres; return {n:p.me?(MP.name||"Du"):(mpSafeName(pr.n)||"Spieler"),c:p.me?MP.color:clamp(pr.c|0,0,7),me:p.me,
+      v:c.m==="coins"?(p.me?L.coins:(pr.sc|0)):c.m==="tag"?(p.me?MP.game.ft:(pr.ft||0)):(p.me?(P.win?"✓":P.dead?"✗":""):(pr.st==="done"?"✓":(pr.s&&(pr.s[3]&2))?"✗":""))}; });
+    if(c.m==="coins") ps.sort((a,b)=>b.v-a.v); if(c.m==="tag") ps.sort((a,b)=>a.v-b.v);
+    cx.save(); cx.font=font(s*0.36,800); cx.textBaseline="middle"; let yy=m+s*1.75;
+    for(const p of ps.slice(0,8)){ const txt=c.m==="tag"?`${p.v.toFixed(0)} s`:String(p.v); cx.fillStyle="rgba(10,8,30,.5)"; rr(cx,m-s*0.1,yy-s*0.26,s*4.4,s*0.52,s*0.2); cx.fill();
+      cx.fillStyle=MP_COLORS[p.c]; cx.beginPath(); cx.arc(m+s*0.15,yy,s*0.13,0,7); cx.fill(); cx.fillStyle=p.me?"#ffe9a8":"#fff"; cx.textAlign="left"; cx.fillText(p.n,m+s*0.38,yy);
+      cx.textAlign="right"; cx.fillText(txt,m+s*4.15,yy); yy+=s*0.6; } cx.restore(); }
+  // Countdown / Meldungen
+  if(MP.countT>0){ const n=Math.ceil(MP.countT-0.2); dim(0.25); cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.28,900); cx.fillStyle="#fff"; cx.fillText(n>0?String(n):"Los!",SW/2,SH*0.48); cx.restore(); }
+  else if(MP.cfg&&MP.cfg.ph==="count"){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.2,900); cx.fillStyle="#fff"; cx.fillText("Los!",SW/2,SH*0.48); cx.restore(); }
+  if(MP.flash){ cx.save(); cx.globalAlpha=Math.min(1,MP.flash.t*2); cx.textAlign="center"; cx.font=font(SH*0.08,900); cx.fillStyle="#ffd45a"; cx.fillText(MP.flash.txt,SW/2,SH*0.32); cx.restore(); }
+  if(P&&P.win&&!MP.over){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#fff"; cx.fillText(c.m==="race"?`Im Ziel! ${fmtT(MP.game.fin)} – warte auf die anderen…`:"Geschafft! Warte auf die anderen…",SW/2,SH*0.2); cx.restore(); }
+}
+
+// ---- Menüs ------------------------------------------------------
+function mpToast(t){ MP.toast=t; if(MP.ui) mpRenderUI(); }
+function showMP(){ state="mp"; MP.ui="menu"; mpApi(); mpRenderUI(); }
+function mpShowMenu(){ state="mp"; MP.ui="menu"; mpRenderUI(); }
+function mpColorPicker(onPick){ const wrap=el("div",{class:"bar"}); MP_COLORS.forEach((c,i)=>{ const b=el("button",{class:"sq",title:MP_COLOR_N[i],on:{click:()=>{ MP.color=i; mpSavePrefs(); onPick(); }}});
+  b.style.background=c; if(i===MP.color) b.style.outline="3px solid #fff"; wrap.append(b); }); return wrap; }
+function mpRenderUI(){
+  if(MP.ui==="menu") return mpRenderMenu(); if(MP.ui==="room") return mpRenderRoom(); }
+function mpRenderMenu(){
+  const nameIn=el("input",{value:MP.name,maxLength:14,placeholder:"Dein Name",on:{input:()=>{ MP.name=mpSafeName(nameIn.value); mpSavePrefs(); }}});
+  const codeIn=el("input",{maxLength:4,placeholder:"Code, z. B. KMPX",autocapitalize:"characters",on:{input:()=>{ codeIn.value=codeIn.value.toUpperCase().replace(/[^A-Z]/g,""); }}});
+  const st=MP.apiState;
+  const status=st==="ok"?null:el("p",{class:st==="none"?"warnt":"muted",textContent:st==="none"
+    ?"Mehrspieler ist hier nicht verfügbar. Er funktioniert nur, wenn das Spiel in der Claude-App bzw. auf claude.ai geöffnet ist und du angemeldet bist. Mitspieler brauchen ein Claude-Konto und müssen über „Teilen“ zum Spiel eingeladen sein."
+    :(performance.now()-(MP.apiStart||0)>10000?"Die Verbindung dauert ungewöhnlich lange … Mehrspieler klappt nur, wenn Pluto in der Claude-App oder auf claude.ai geöffnet ist und du angemeldet bist.":"Verbinde mit dem Mehrspieler-Server …")});
+  if(st==="wait"&&!MP.waitTimer) MP.waitTimer=setTimeout(()=>{ MP.waitTimer=null; if(MP.ui==="menu"&&MP.apiState==="wait") mpRenderMenu(); },10500);
+  const needName=()=>{ if(!MP.name){ nameIn.focus(); nameIn.style.borderColor="#ff6a3d"; return true; } return false; };
+  const create=el("button",{class:"pri",textContent:"Spiel erstellen",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; let code=""; for(let i=0;i<4;i++) code+=MP_CODE_CH[(Math.random()*MP_CODE_CH.length)|0]; mpEnterRoom(code,true); }}});
+  const join=el("button",{textContent:"Beitreten",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; const c=codeIn.value.toUpperCase(); if(!/^[A-Z]{4}$/.test(c)){ codeIn.focus(); return; } mpEnterRoom(c,false); }}});
+  MP.gamesBox=el("div",{class:"list"});
+  const box=openUI(el("h2",{textContent:"Mehrspieler"}), status,
+    el("div",{class:"mpg"},
+      el("div",{}, el("label",{textContent:"Name"}), nameIn, el("label",{textContent:"Farbe"}), mpColorPicker(()=>mpRenderMenu()), el("div",{class:"bar"}, create)),
+      el("div",{}, el("label",{textContent:"Mit Code beitreten"}), el("div",{class:"bar"}, codeIn, join), el("label",{textContent:"Offene Spiele"}), MP.gamesBox)),
+    el("p",{class:"muted",textContent:"Deine Mitspieler öffnen Pluto auf ihrem eigenen Gerät und treten mit deinem Code bei. Einladen kannst du sie über „Teilen“."}),
+    el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Zurück",on:{click:()=>{ MP.ui=null; hideUI(); toMenu(); }}})));
+  box.classList.add("wide");
+  codeIn.style.width="10em"; codeIn.style.flex="0 0 auto";
+  mpRenderGames();
+}
+function mpRenderGames(){ const box=MP.gamesBox; if(!box||!box.isConnected) return; box.innerHTML="";
+  const gs=mpOpenGames(); if(!gs.length){ box.append(el("p",{class:"muted",textContent:MP.apiState==="ok"?"Gerade keine offenen Spiele.":"–"})); return; }
+  for(const g of gs) box.append(el("div",{class:"row"}, el("div",{class:"meta"}, el("b",{textContent:`${MP_MODES[g.m].ic} ${MP_MODES[g.m].n} · ${g.n}`}), el("span",{textContent:`${g.l} · ${g.k} Spieler · ${g.ph==="lobby"?"wartet":"läuft"} · Code ${g.code}`})),
+    el("div",{class:"acts"}, el("button",{class:"pri",textContent:"Beitreten",on:{click:()=>{ if(!MP.name){ MP.name="Spieler"+((Math.random()*90+10)|0); mpSavePrefs(); } mpEnterRoom(g.code,false); }}})))); }
+function mpLevelOptions(mode){ const out=[]; if(MP_MODES[mode].arena) MP_ARENAS.forEach(a=>out.push([a.id,"Arena: "+a.n]));
+  else LEVELS.forEach(l=>out.push([l.id,l.n.replace(/\s+/," ")])); return out; }
+function mpRenderRoom(){
+  const c=MP.cfg||{m:"koop",l:"1-1",en:1};
+  MP.roomEls={players:el("div",{class:"list"}),info:el("p",{class:"muted"}),modes:el("div",{class:"list"}),hostBox:el("div"),foot:el("div",{class:"bar end sticky"})};
+  MP.roomEls.players.className="chips"; MP.roomEls.modes.className="modes";
+  const box=openUI(el("h2",{},"Raum ",el("span",{textContent:MP.code,style:"letter-spacing:.18em;color:#ffd45a"})),
+    el("div",{class:"mpg"},
+      el("div",{}, el("p",{class:"muted",textContent:`Freunde treten mit dem Code ${MP.code} bei.`}), el("label",{textContent:"Spieler"}), MP.roomEls.players, MP.roomEls.info),
+      el("div",{}, el("label",{textContent:"Spielmodus"}), MP.roomEls.modes, MP.roomEls.hostBox)),
+    MP.roomEls.foot);
+  box.classList.add("wide");
+  mpRenderRoomDyn(true);
+}
+function mpRenderRoomDyn(full){
+  const E=MP.roomEls; if(!E||!E.players.isConnected) return; const c=MP.cfg||{m:"koop",l:"1-1",en:1,ph:"lobby"};
+  E.players.innerHTML="";
+  for(const p of mpParticipants()){ const pr=p.me?{n:MP.name,c:MP.color}:p.pres; const isHost=p.me?MP.host:p.peer===MP.hostPeer;
+    const dot=el("span",{textContent:"●"}); dot.style.color=MP_COLORS[clamp(pr.c|0,0,7)]; dot.style.fontSize="22px";
+    E.players.append(el("span",{class:"chip"},dot," ",(p.me?(MP.name||"Du")+" (du)":(mpSafeName(pr.n)||"Spieler"))+(isHost?" 👑":"")+(!p.me&&pr.st&&pr.st!=="lobby"?" · im Spiel":""))); }
+  // Modi
+  const modeKey=c.m+"|"+MP.host; if(full||E.modeKey!==modeKey){ E.modeKey=modeKey; E.modes.innerHTML="";
+    for(const k in MP_MODES){ const md=MP_MODES[k], on=k===c.m;
+      const row=el("div",{class:"mode"+(on?" on":"")+(MP.host&&!on?" pick":"")}, el("b",{textContent:`${md.ic} ${md.n}`}), md.s);
+      if(MP.host&&!on){ row.addEventListener("click",()=>{ const ar=MP_MODES[k].arena; mpHostSet({m:k,en:MP_MODES[k].en,l:ar?"A1":(c.l&&c.l[0]!=="A"?c.l:"1-1")}); }); }
+      E.modes.append(row); } }
+  // Host-Einstellungen
+  const hk=[MP.host,c.m,c.l,c.en,c.ph].join("|"); if(full||E.hk!==hk){ E.hk=hk; E.hostBox.innerHTML="";
+    const dsc=el("p",{class:"muted",textContent:MP_MODES[c.m].d}); dsc.style.fontSize="13px"; E.hostBox.append(dsc);
+    E.foot.innerHTML=""; E.foot.append(el("button",{class:"ghost",textContent:"Raum verlassen",on:{click:()=>mpLeaveRoom(false)}}));
+    if(MP.host) E.foot.append(el("button",{class:"pri",textContent:"Spiel starten ▶",on:{click:()=>mpHostStart()}}));
+    if(MP.host){ const sel=el("select",{on:{change:()=>mpHostSet({l:sel.value})}});
+      for(const [v,n] of mpLevelOptions(c.m)){ const o=el("option",{value:v,textContent:n}); if(v===c.l) o.selected=true; sel.append(o); }
+      const en=el("input",{type:"checkbox",checked:!!c.en,on:{change:()=>mpHostSet({en:en.checked?1:0})}}); en.style.width="auto";
+      E.hostBox.append(el("label",{textContent:MP_MODES[c.m].arena?"Arena":"Level"}), sel, el("div",{class:"bar"}, en, el("span",{textContent:"Gegner im Level"}))); }
+    else E.hostBox.append(el("p",{class:"muted",textContent:`${mpLevelName(c.l)} · Gegner ${c.en?"an":"aus"}`})); }
+  E.info.textContent=MP.host?(MP.remotes.size?"":"Du bist allein im Raum – warte auf Mitspieler oder starte zum Ausprobieren."):(c.ph==="lobby"?"Warte, bis der Host das Spiel startet …":"Das Spiel läuft – du steigst gleich ein.");
+}
+function mpShowResults(){
+  MP.ui="results"; const c=MP.cfg||{}, rows=c.res||[], m=c.m;
+  const medal=i=>["🥇","🥈","🥉"][i]||`${i+1}.`;
+  const list=el("div",{class:"list"});
+  rows.forEach((r,i)=>{ const dot=el("span",{textContent:"●"}); dot.style.color=MP_COLORS[clamp(r.c|0,0,7)];
+    const val=m==="coins"?`${r.sc|0} Münzen`:m==="tag"?`${(+r.ft||0).toFixed(1)} s Fänger`:(typeof r.fin==="number"?fmtT(r.fin):"nicht im Ziel");
+    list.append(el("div",{class:"row"}, el("b",{},medal(i)," ",dot," ",mpSafeName(r.n)||"Spieler",r.p===MP.myPeer?" (du)":""), el("span",{textContent:val}))); });
+  const title=m==="koop"?"Level geschafft!":rows.length&&rows[0].p===MP.myPeer?"Du hast gewonnen! 🎉":rows.length?`${mpSafeName(rows[0].n)||"Jemand"} gewinnt!`:"Ende";
+  openUI(el("h2",{textContent:title}), el("p",{class:"muted",textContent:`${MP_MODES[m]?MP_MODES[m].n:""} · ${mpLevelName(c.l)}`}), list,
+    el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Raum verlassen",on:{click:()=>mpLeaveRoom(false)}}),
+      MP.host?el("button",{textContent:"Zur Lobby",on:{click:()=>mpHostSet({ph:"lobby",back:1})}}):null,
+      MP.host?el("button",{class:"pri",textContent:"Nochmal",on:{click:()=>mpHostStart()}}):el("span",{class:"muted",textContent:"Der Host entscheidet, wie es weitergeht."})));
+  SFX.win();
+}

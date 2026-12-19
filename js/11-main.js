@@ -1,0 +1,24 @@
+// ---------- Hauptschleife --------------------------------------
+let last=performance.now(), acc=0;
+function frame(now){
+  const rawMs=now-last, dt=Math.min(0.1,rawMs/1000); last=now;
+  if(perfOn){ perf.frames.push(rawMs); if(perf.frames.length>240) perf.frames.shift(); }
+  if(rawMs>25&&state==="play"&&!paused){ DIAG.long++; if(now-DIAG.tAt<rawMs+40) DIAG.longT++; if(now-DIAG.jAt<rawMs+40) DIAG.longJ++; else if(now-DIAG.tAt<rawMs+40) DIAG.longM++; }
+  const portrait=innerHeight>innerWidth; if(portrait&&state==="play"&&!paused){ paused=true; pointers.clear(); updateMoveFromPointers(); }
+  mpTick(dt);
+  if(state==="play"||state==="complete"){
+    if(state==="play"&&(!paused||MP.inGame)&&!portrait&&mpCanStep()){ acc+=dt; while(acc>=TICK){ step(); acc-=TICK; } banner=Math.max(0,banner-dt); }
+    else acc=0;
+    drawWorld(state==="play"&&(!paused||MP.inGame)&&mpCanStep()?acc/TICK:1);
+    if(state==="play"){ drawHUD(); if(paused) drawPause(); }
+    else drawComplete();
+  } else if(state==="editor") drawEditor(dt);
+  else if(state==="map") drawMap(dt);
+  else if(state==="mp"){ ensureBG("krater"); titleT+=dt; drawBG(titleT*0.6); }
+  else if(state==="edlist"){ ensureBG("krater"); titleT+=dt; drawBG(titleT*0.6); }
+  else drawTitle(dt);
+  requestAnimationFrame(frame);
+}
+addEventListener("resize",resize); resize(); requestAnimationFrame(frame);
+// Testhilfe
+window.__pluto={MP,get P(){return P;},get L(){return L;},get state(){return state;},get ED(){return ED;},loadLevel,step,input,keys};
