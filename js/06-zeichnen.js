@@ -242,7 +242,26 @@ function drawEnemy(e,sx,sy){
   }
   g.restore();
 }
+function drawDoor(e,sx,sy,t){
+  const T=TS,g=cx; g.save(); g.translate(sx,sy); const w=T*0.9,h=T*1.6;
+  g.fillStyle="#2a2350"; g.beginPath(); g.moveTo(-w/2,0); g.lineTo(-w/2,-h+w/2); g.arc(0,-h+w/2,w/2,Math.PI,0); g.lineTo(w/2,0); g.closePath(); g.fill();
+  const gr=g.createRadialGradient(0,-h*0.45,0,0,-h*0.45,w*0.6); gr.addColorStop(0,"rgba(190,250,255,.95)"); gr.addColorStop(0.6,"rgba(90,180,255,.6)"); gr.addColorStop(1,"rgba(120,60,255,.25)");
+  g.fillStyle=gr; g.beginPath(); g.ellipse(0,-h*0.45,w*0.36,h*0.4,0,0,7); g.fill();
+  g.strokeStyle="rgba(255,255,255,.7)"; g.lineWidth=T*0.04; for(let i=0;i<3;i++){ const a=t*3+i*2.1; g.beginPath(); g.ellipse(0,-h*0.45,w*0.26*(0.5+0.5*Math.sin(a)),h*0.3,0,0,7); g.stroke(); }
+  g.strokeStyle="#8fe9ff"; g.lineWidth=T*0.06; g.beginPath(); g.moveTo(-w/2,0); g.lineTo(-w/2,-h+w/2); g.arc(0,-h+w/2,w/2,Math.PI,0); g.lineTo(w/2,0); g.stroke();
+  // Pfeil zur Wand: „hier rein“
+  const dir=e.x<L.W/2?-1:1; g.fillStyle="rgba(255,255,255,"+(0.45+0.35*Math.sin(t*5))+")"; g.beginPath(); g.moveTo(dir*w*0.2,-h-T*0.25); g.lineTo(-dir*w*0.05,-h-T*0.4); g.lineTo(-dir*w*0.05,-h-T*0.1); g.fill();
+  g.restore(); }
+function drawCapsule(e,sx,sy){ // Trostziel im Wettrennen, wenn die Rakete voll ist
+  const T=TS,g=cx; g.save(); g.translate(sx,sy);
+  g.fillStyle="#6b7286"; g.fillRect(-T*0.6,-T*0.15,T*1.2,T*0.15);
+  const gr=g.createLinearGradient(-T*0.5,0,T*0.5,0); gr.addColorStop(0,"#d0d7ea"); gr.addColorStop(1,"#8c93a8");
+  g.fillStyle=gr; g.beginPath(); g.ellipse(0,-T*0.65,T*0.5,T*0.55,0,0,7); g.fill(); g.strokeStyle="#3d4356"; g.lineWidth=T*0.05; g.stroke();
+  g.fillStyle="#8fe9ff"; g.beginPath(); g.arc(0,-T*0.72,T*0.2,0,7); g.fill();
+  g.fillStyle="#ffd45a"; g.font=font(T*0.26,900); g.textAlign="center"; g.fillText("Kapsel",0,-T*1.4);
+  g.restore(); }
 function drawRocket(e,sx,sy){
+  if(MP.inGame&&mpRaceFull()) return drawCapsule(e,sx,sy);
   const T=TS,g=cx; g.save(); g.translate(sx,sy);
   const w=T*1.0,h=T*2.6;
   // Flossen
@@ -291,6 +310,7 @@ function drawWorld(alpha){
     else if(e.k==="plat") drawPlatform(sx,sy,e.w,e.type,performance.now()/1000);
     else if(e.k==="check") drawFlag(e,sx,sy,t);
     else if(e.k==="rocket") drawRocket(e,sx,sy);
+    else if(e.k==="door") drawDoor(e,sx,sy,t);
     else if(e.k==="goo"){ const r=TS*0.24; cx.fillStyle="#7dff6a"; cx.beginPath(); cx.ellipse(sx,sy,r*1.1,r*0.9,Math.atan2(e.vy,e.vx),0,7); cx.fill(); cx.fillStyle="#d8ffc8"; cx.beginPath(); cx.arc(sx-r*0.3,sy-r*0.3,r*0.3,0,7); cx.fill(); }
     else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
       cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-w,sy); cx.quadraticCurveTo(sx-e.dir*w*0.2,sy-h*1.3,sx+w,sy); cx.closePath(); cx.fill(); }

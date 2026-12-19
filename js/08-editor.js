@@ -146,6 +146,7 @@ function drawEntIcon(c,sx,sy,t){ // sx,sy = Zellmitte unten (Füße), Pixel im a
     case "i": drawEnemy({type:"icicle",alive:true,t,st:"hang"},sx,sy-TS*0.08); break;
     case "f": cx.fillStyle="#e0442a"; cx.fillRect(sx-TS/2,sy-TS,TS,TS); drawEnemy({type:"fireball",alive:true,t,vy:-1},sx,sy-TS*0.1); break;
     case "u": drawEnemy({type:"drone",alive:true,t,dir:-1},sx,sy-TS*0.15); break;
+    case "T": drawDoor({x:0},sx,sy,t); break;
     case "C": drawFlag({on:false},sx,sy,t); break;
     case "F": drawRocket({fly:0},sx,sy); break;
     case "S": drawAstronaut(sx,sy,{face:1,sqx:1,sqy:1,walk:0,air:false}); break;

@@ -5,9 +5,8 @@ const MP_COLORS=["#ff8a3d","#4fa8ff","#5ee07a","#ff6fd0","#ffd23f","#a77bff","#f
 const MP_COLOR_N=["Orange","Blau","Grün","Pink","Gelb","Lila","Rot","Türkis"];
 const MP_MODES={
   koop:{n:"Koop",ic:"🤝",s:"Zusammen ans Ziel",d:"Gemeinsam durchs Level. Sterne und Checkpoints gelten für alle, wer stirbt, landet beim Mitspieler. Auf Köpfe springen gibt Extra-Höhe.",arena:false,en:1},
-  race:{n:"Wettrennen",ic:"🏁",s:"Wer ist zuerst an der Rakete?",d:"Alle starten gleichzeitig – wer zuerst die Rakete erreicht, gewinnt. Nach dem ersten Ziel bleiben 30 Sekunden.",arena:false,en:1},
-  coins:{n:"Münzjagd",ic:"🪙",s:"Die meisten Münzen in 2 Minuten",d:"2 Minuten in der Arena. Eingesammelte Münzen sind für alle weg und tauchen nach 10 s wieder auf. Wer stirbt, verliert Münzen.",arena:true,en:0,time:120},
-  tag:{n:"Fangen",ic:"🏃",s:"Bloß nicht Fänger sein",d:"Der Fänger leuchtet rot und muss andere berühren. Wer am Ende am kürzesten Fänger war, gewinnt.",arena:true,en:0,time:150}};
+  race:{n:"Wettrennen",ic:"🏁",s:"Die Rakete hat einen Platz zu wenig",d:"Alle starten gleichzeitig. Die Rakete hat einen Platz weniger, als Spieler da sind – wer zu spät kommt, muss in die Rettungskapsel.",arena:false,en:1},
+  tag:{n:"Fangen",ic:"🏃",s:"Bloß nicht Fänger sein",d:"Der Fänger leuchtet rot, ist etwas schneller und muss andere berühren. Türen am Rand bringen dich auf die andere Seite: einfach in die Wand laufen. Wer am kürzesten Fänger war, gewinnt.",arena:true,en:0,time:150}};
 const MP_ARENAS=window.PLUTO_DATA.arenas;
 const MP_CODE_CH="ABCDEFGHJKLMNPQRSTUVWXYZ";
 const MP={api:null,apiState:"idle",apiP:null,room:null,code:"",fallback:false,myPeer:null,host:false,hcfg:null,cfg:null,
@@ -123,7 +122,7 @@ function mpElectHost(){
 }
 function mpCfgRank(c){ return c.seq*10+({lobby:0,count:1,play:2,end:3}[c.ph]||0)+(c.ph==='lobby'&&c.back?4:0); }
 function mpCleanCfg(c){ return {m:MP_MODES[c.m]?c.m:"koop",l:typeof c.l==="string"?c.l.slice(0,8):"1-1",en:c.en?1:0,seq:c.seq|0,ph:["lobby","count","play","end"].includes(c.ph)?c.ph:"lobby",
-  it:typeof c.it==="string"?c.it:null,its:c.its|0,back:c.back?1:0,tl:typeof c.tl==="number"?c.tl:null,res:Array.isArray(c.res)?c.res.slice(0,12):null}; }
+  it:typeof c.it==="string"?c.it:null,its:c.its|0,back:c.back?1:0,seats:clamp(c.seats|0,1,16),tl:typeof c.tl==="number"?c.tl:null,res:Array.isArray(c.res)?c.res.slice(0,12):null}; }
 function mpSample(r,pr,now){
   r.n=mpSafeName(pr.n)||"Spieler"; r.c=clamp(pr.c|0,0,7);
   const s=pr.s; if(!Array.isArray(s)||typeof pr.t!=="number"||pr.t===r.lastT) return; r.lastT=pr.t;
@@ -166,7 +165,7 @@ function mpHostSet(patch){ if(!MP.host) return; const old=MP.hcfg; MP.hcfg=Objec
 function mpHostStart(){ const c=MP.hcfg, mode=MP_MODES[c.m]; let l=c.l;
   if(mode.arena&&(!l||l[0]!=="A")) l="A1"; if(!mode.arena&&(!l||l[0]==="A")) l="1-1";
   const ids=mpParticipants().map(p=>p.peer); const it=ids[(Math.random()*ids.length)|0];
-  MP.hostT=0; mpHostSet({l,seq:c.seq+1,ph:"count",back:0,it:c.m==="tag"?it:null,its:0,tl:mode.time||null,res:null,raceEnd:null}); }
+  MP.hostT=0; mpHostSet({l,seq:c.seq+1,ph:"count",back:0,seats:Math.max(1,ids.length-1),it:c.m==="tag"?it:null,its:0,tl:mode.time||null,res:null,raceEnd:null}); }
 function mpHostTick(dt){
   const c=MP.hcfg; if(!c||!MP.inGame) return;
   if(c.ph==="count"){ MP.hostT=(MP.hostT||0)+dt; if(MP.hostT>=3.2){ MP.hostT=0; mpHostSet({ph:"play"}); } return; }
@@ -175,7 +174,7 @@ function mpHostTick(dt){
   const ps=mpParticipants().filter(p=>p.me||p.pres.st==="play"||p.pres.st==="done");
   const allDone=ps.length>0&&ps.every(p=>p.me?(P&&P.win):p.pres.st==="done");
   let tl=c.tl;
-  if(c.m==="race"){ if(c.raceEnd==null&&ps.some(p=>p.me?(P&&P.win):p.pres.st==="done")) { mpHostSet({raceEnd:MP.hostT+30}); return; }
+  if(c.m==="race"){ const nd=ps.filter(p=>p.me?(P&&P.win):p.pres.st==="done").length; if(c.raceEnd==null&&ps.length>1&&nd>=(c.seats||1)) { mpHostSet({raceEnd:MP.hostT+30}); return; }
     if(c.raceEnd!=null) tl=Math.max(0,Math.ceil(c.raceEnd-MP.hostT)); }
   else if(MP_MODES[c.m].time) tl=Math.max(0,Math.ceil(MP_MODES[c.m].time-MP.hostT));
   if(tl!==c.tl) mpHostSet({tl});
@@ -256,12 +255,16 @@ function mpTick(dt){
   if(MP.inGame){
     if(MP.countT>0) MP.countT=Math.max(0,MP.countT-dt);
     if(MP.flash){ MP.flash.t-=dt; if(MP.flash.t<=0) MP.flash=null; }
-    if(P&&P.win&&MP.game&&MP.game.fin==null) MP.game.fin=levelTime;
+    if(P&&P.win&&MP.game&&MP.game.fin==null){ MP.game.seat=!mpRaceFull(); MP.game.fin=levelTime; }
+    if(MP.game&&!MP.game.fullShown&&!(P&&P.win)&&mpRaceFull()){ MP.game.fullShown=true; MP.flash={t:2.6,txt:"Rakete voll – lauf zur Rettungskapsel!"}; }
     MP.spec=null; if(P&&P.win&&winT>3.2){ for(const r of MP.remotes.values()){ const q=r.cur; if(q&&!(q.fl&4)){ MP.spec={x:q.x,y:q.y,face:q.f,ground:!!(q.fl&256)}; break; } } }
   }
   if(MP.host) mpHostTick(dt);
   mpSendPresence(false);
 }
+function mpRaceDoneCount(){ let n=0; for(const r of MP.remotes.values()) if(typeof r.pres.fin==="number") n++; return n; }
+function mpRaceFull(){ const c=MP.cfg; if(!c||c.m!=="race"||mpParticipants().length<2) return false; const mine=MP.game&&MP.game.fin!=null&&MP.game.seat; return mpRaceDoneCount()+(mine?1:0)>=(c.seats||1); }
+function mpRunK(){ return MP.inGame&&MP.cfg&&MP.cfg.m==="tag"&&MP.cfg.it===MP.myPeer?1.1:1; }
 function mpCanStep(){ return !MP.inGame||(MP.countT<=0&&!MP.over&&MP.cfg&&MP.cfg.ph!=="end"); }
 
 // ---- Zeichnen ---------------------------------------------------
@@ -311,7 +314,7 @@ function mpDrawHUD(){
   if(MP.countT>0){ const n=Math.ceil(MP.countT-0.2); dim(0.25); cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.28,900); cx.fillStyle="#fff"; cx.fillText(n>0?String(n):"Los!",SW/2,SH*0.48); cx.restore(); }
   else if(MP.cfg&&MP.cfg.ph==="count"){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.2,900); cx.fillStyle="#fff"; cx.fillText("Los!",SW/2,SH*0.48); cx.restore(); }
   if(MP.flash){ cx.save(); cx.globalAlpha=Math.min(1,MP.flash.t*2); cx.textAlign="center"; cx.font=font(SH*0.08,900); cx.fillStyle="#ffd45a"; cx.fillText(MP.flash.txt,SW/2,SH*0.32); cx.restore(); }
-  if(P&&P.win&&!MP.over){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#fff"; cx.fillText(c.m==="race"?`Im Ziel! ${fmtT(MP.game.fin)} – warte auf die anderen…`:"Geschafft! Warte auf die anderen…",SW/2,SH*0.2); cx.restore(); }
+  if(P&&P.win&&!MP.over){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#fff"; cx.fillText(c.m==="race"?`${MP.game.seat?"An Bord":"In der Kapsel"}! ${fmtT(MP.game.fin)} – warte auf die anderen…`:"Geschafft! Warte auf die anderen…",SW/2,SH*0.2); cx.restore(); }
 }
 
 // ---- Menüs ------------------------------------------------------
@@ -391,10 +394,10 @@ function mpShowResults(){
   const medal=i=>["🥇","🥈","🥉"][i]||`${i+1}.`;
   const list=el("div",{class:"list"});
   rows.forEach((r,i)=>{ const dot=el("span",{textContent:"●"}); dot.style.color=MP_COLORS[clamp(r.c|0,0,7)];
-    const val=m==="coins"?`${r.sc|0} Münzen`:m==="tag"?`${(+r.ft||0).toFixed(1)} s Fänger`:(typeof r.fin==="number"?fmtT(r.fin):"nicht im Ziel");
+    const val=m==="coins"?`${r.sc|0} Münzen`:m==="tag"?`${(+r.ft||0).toFixed(1)} s Fänger`:(typeof r.fin==="number"?(m==="race"?(i<(c.seats||1)?"🚀 ":"🛟 Kapsel · "):"")+fmtT(r.fin):"nicht im Ziel");
     list.append(el("div",{class:"row"}, el("b",{},medal(i)," ",dot," ",mpSafeName(r.n)||"Spieler",r.p===MP.myPeer?" (du)":""), el("span",{textContent:val}))); });
   const title=m==="koop"?"Level geschafft!":rows.length&&rows[0].p===MP.myPeer?"Du hast gewonnen! 🎉":rows.length?`${mpSafeName(rows[0].n)||"Jemand"} gewinnt!`:"Ende";
-  openUI(el("h2",{textContent:title}), el("p",{class:"muted",textContent:`${MP_MODES[m]?MP_MODES[m].n:""} · ${mpLevelName(c.l)}`}), list,
+  openUI(el("h2",{textContent:title}), el("p",{class:"muted",textContent:`${MP_MODES[m]?MP_MODES[m].n:""} · ${mpLevelName(c.l)}`+(m==="race"&&rows.length>1?` · Raketenplätze: ${c.seats||1}`:"")}), list,
     el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Raum verlassen",on:{click:()=>mpLeaveRoom(false)}}),
       MP.host?el("button",{textContent:"Zur Lobby",on:{click:()=>mpHostSet({ph:"lobby",back:1})}}):null,
       MP.host?el("button",{class:"pri",textContent:"Nochmal",on:{click:()=>mpHostStart()}}):el("span",{class:"muted",textContent:"Der Host entscheidet, wie es weitergeht."})));

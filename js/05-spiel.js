@@ -41,6 +41,7 @@ function startLevel(src,opts={}){
       case "j": ents.push(mkEnemy("hopper",x,y)); break;
       case "C": ents.push({k:"check",x:x+0.5,y:y+1,on:false}); break;
       case "F": ents.push({k:"rocket",x:x+0.5,y:y+1}); break;
+      case "T": ents.push({k:"door",x:x+0.5,y:y+1,hold:0}); break;
       case "S": L.start={x:x+0.5,y:y+1}; break;
     }
     grid[y*W+x]=code(t);
@@ -58,6 +59,11 @@ function startLevel(src,opts={}){
 }
 function tileAt(x,y){ if(x<0||x>=L.W) return 35; if(y<0||y>=L.H) return 46; return L.grid[y*L.W+x]; }
 function tch(x,y){ return String.fromCharCode(tileAt(x,y)); }
+function doorWarp(e){
+  let best=null; for(const o of ents) if(o.k==="door"&&o!==e&&(o.x<L.W/2)!==(e.x<L.W/2)&&(!best||Math.abs(o.y-e.y)<Math.abs(best.y-e.y))) best=o;
+  if(!best) return; const inward=best.x<L.W/2?1:-1; sparkle(P.x,P.y-0.5,"#8fe9ff",14);
+  P.x=P.ox=best.x+inward*0.9; P.y=P.oy=best.y; P.vx=inward*Math.abs(P.vx); P.vy=0; P.face=inward;
+  cam.x=cam.px=clamp(P.x-VIEW_W*0.42,0,Math.max(0,L.W-VIEW_W)); sparkle(P.x,P.y-0.5,"#8fe9ff",14); SFX.coin(); }
 function setTile(x,y,c){ L.grid[y*L.W+x]=c.charCodeAt(0); tcInval(x,y); }
 function solidAt(x,y){ return SOLID.has(tch(x,y)); }
 
@@ -135,7 +141,7 @@ function step(){
   // horizontal
   const dir=(inp.right?1:0)-(inp.left?1:0); const onIce=P.ground&&!P.plat&&tch(Math.floor(P.x),Math.floor(P.y+0.05))==="I";
   const accM=P.ground?(onIce?0.22:1):AIR_MULT, decM=P.ground?(onIce?0.07:1):AIR_MULT;
-  if(dir!==0){ P.face=dir; const turning=Math.sign(P.vx)===-dir&&P.vx!==0; const a=turning?DEC_GROUND*1.4*(onIce?0.18:1)/accM:ACC_GROUND; P.vx+=dir*a*accM*TICK; P.vx=clamp(P.vx,-RUN,RUN); }
+  if(dir!==0){ P.face=dir; const turning=Math.sign(P.vx)===-dir&&P.vx!==0; const a=turning?DEC_GROUND*1.4*(onIce?0.18:1)/accM:ACC_GROUND; P.vx+=dir*a*accM*TICK; const rk=RUN*mpRunK(); P.vx=clamp(P.vx,-rk,rk); }
   else { const d=DEC_GROUND*decM*TICK; P.vx=Math.abs(P.vx)<=d?0:P.vx-Math.sign(P.vx)*d; }
   // Sprung (Coyote + Buffer, feste Höhe)
   if(P.ground&&P.vy>=0) P.lastGround=tick;
@@ -143,7 +149,7 @@ function step(){
     P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); DIAG.jAt=performance.now();
   } else if(P.lastPress===tick && !P.ground && P.airJumps>0 && !(P.vy>0 && landsWithin(P.vy*TICK*BUFFER+0.05))){ // Doppelsprung (Rucksack-Düse)
     P.airJumps--; P.lastPress=-999; P.boost=JET_T; DIAG.jAt=performance.now(); if(P.vy>0) P.vy*=0.25; P.sqT=1.08; SFX.air();
-    if(dir!==0) P.vx=dir*Math.max(Math.abs(P.vx),RUN*0.75);
+    if(dir!==0) P.vx=dir*Math.max(Math.abs(P.vx),RUN*mpRunK()*0.75);
   }
   // Schwerkraft
   if(P.boost>0){ P.boost-=TICK; P.vy=Math.max(-JET_V,P.vy-JET_ACC*TICK); jetPuff(P.x,P.y,2); }
@@ -250,6 +256,10 @@ function updateEnt(e){
   case "coin": if(e.cid!=null&&MP.inGame){ mpUpdateCoin(e); break; } if(Math.abs(P.x-e.x)<0.65&&Math.abs((P.y-PH/2)-e.y)<0.75){ collectCoin(e.x,e.y); e.gone=true; } break;
   case "star": if(Math.abs(P.x-e.x)<0.8&&Math.abs((P.y-PH/2)-e.y)<0.9){ L.stars[e.idx]=true; e.gone=true; SFX.star(); sparkle(e.x,e.y,"#ff9ee3",22); } break;
   case "check": if(!e.on&&Math.abs(P.x-e.x)<0.7&&P.y>e.y-2.5&&P.y<=e.y+0.2){ e.on=true; L.check={x:e.x,y:e.y}; SFX.check(); sparkle(e.x,e.y-2.2,"#7affd4",16);} break;
+  case "door": { // Teleport-Tür: gegen die Wand laufen → bei der Tür auf der anderen Seite herauskommen
+    const toWall=e.x<L.W/2?-1:1, d=readInput(), push=(toWall<0?d.left:d.right);
+    if(!P.dead&&!P.win&&Math.abs(P.x-e.x)<0.8&&Math.abs(P.y-e.y)<0.7&&push){ e.hold+=TICK; if(e.hold>0.18){ e.hold=0; doorWarp(e); } } else e.hold=Math.max(0,e.hold-TICK*2);
+    break; }
   case "rocket": if(Math.abs(P.x-e.x)<1.0&&P.y>e.y-2.6&&P.y<e.y+0.6&&(!L.hasBoss||L.bossDead)){ startWin(e);} break;
   case "item": {
     e.ox=e.x;e.oy=e.y;

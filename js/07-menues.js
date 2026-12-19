@@ -64,8 +64,8 @@ const TOOLS=[
   {c:"K",n:"?-Block (Blaster)"},{c:"N",n:"?-Block (Supernova)"},{c:"U",n:"?-Block (Antigrav-Schuhe)"},
   {c:"s",n:"Stachler (nicht draufspringen!)"},{c:"Z",n:"Boss: Riesen-Glorp (Rakete erst danach)"},
   {c:"I",n:"Eis (rutschig)"},{c:"L",n:"Lava"},{c:"M",n:"Plattform ↔"},{c:"V",n:"Plattform ↕"},{c:"|",n:"Wende-Marker für Plattformen"},
-  {c:"j",n:"Hüpfer"},{c:"i",n:"Eiszapfen (an die Decke)"},{c:"f",n:"Lavaspringer (in Lava)"},{c:"u",n:"Flugdrohne"},{c:"C",n:"Checkpoint"},{c:"F",n:"Rakete (Ziel)"},{c:"S",n:"Start"}];
-const ENT_CH=new Set(["o","*","g","j","C","F","S","M","V","s","Z","i","f","u"]);
+  {c:"j",n:"Hüpfer"},{c:"i",n:"Eiszapfen (an die Decke)"},{c:"f",n:"Lavaspringer (in Lava)"},{c:"u",n:"Flugdrohne"},{c:"T",n:"Teleport-Tür (an den Rand)"},{c:"C",n:"Checkpoint"},{c:"F",n:"Rakete (Ziel)"},{c:"S",n:"Start"}];
+const ENT_CH=new Set(["o","*","g","j","C","F","S","M","V","s","Z","i","f","u","T"]);
 const CUSTOM_KEY="pluto_custom_v1";
 let ED=null;
 
