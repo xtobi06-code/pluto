@@ -261,7 +261,7 @@ function drawCapsule(e,sx,sy){ // Trostziel im Wettrennen, wenn die Rakete voll 
   g.fillStyle="#ffd45a"; g.font=font(T*0.26,900); g.textAlign="center"; g.fillText("Kapsel",0,-T*1.4);
   g.restore(); }
 function drawRocket(e,sx,sy){
-  if(MP.inGame&&mpRaceFull()) return drawCapsule(e,sx,sy);
+  if(MP.inGame&&MP.game&&(MP.game.fin!=null?!MP.game.seat:mpRaceFull())) return drawCapsule(e,sx,sy); // wer einen Platz hat, fliegt mit der Rakete
   const T=TS,g=cx; g.save(); g.translate(sx,sy);
   const w=T*1.0,h=T*2.6;
   // Flossen
