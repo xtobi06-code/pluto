@@ -22,13 +22,41 @@ function mpLevelSrc(key){ if(key&&key[0]==="A"){ const a=MP_ARENAS.find(a=>a.id=
   const i=LV_BY_ID[key]; if(i==null) return {src:decodeLevel(LEVELS[0]),idx:0,name:LEVELS[0].n}; return {src:decodeLevel(LEVELS[i]),idx:i,name:LEVELS[i].n}; }
 function mpLevelName(key){ if(!key) return ""; if(key[0]==="A"){ const a=MP_ARENAS.find(a=>a.id===key); return a?"Arena "+a.n:key; } const i=LV_BY_ID[key]; return i==null?key:LEVELS[i].n.replace(/\s+/," "); }
 
+
+// ---- Verbindung über den eigenen Pluto-Server (GitHub Pages) ------
+// Bietet dieselben Funktionen wie die room-Capability von Claude: presence(), peers(), onPeers(), join(), leave().
+const MP_SERVER=(()=>{ try{ const q=new URLSearchParams(location.search).get("server"); if(q&&/^wss?:\/\/[\w.:-]+$/.test(q)) return q; }catch(e){} return "wss://pluto.xtobi06.workers.dev"; })();
+function mpWsRoom(name){
+  const R={my:{},myPeer:null,others:new Map(),arr:Object.freeze([]),handlers:new Set(),ws:null,open:false,closed:false,raf:0,beat:0,tries:0};
+  const rebuild=()=>{ const a=[]; if(R.myPeer) a.push(Object.freeze({peer:R.myPeer,sameTab:true,isMe:true,guest:false,presence:R.my}));
+    for(const [p,v] of R.others) a.push(Object.freeze({peer:p,sameTab:false,isMe:false,guest:false,presence:v})); R.arr=Object.freeze(a);
+    if(!R.raf) R.raf=requestAnimationFrame(()=>{ R.raf=0; for(const h of R.handlers) try{ h({peers:R.arr}); }catch(e){ console.error(e); } }); };
+  const send=()=>{ if(R.open) try{ R.ws.send(JSON.stringify({t:"p",p:R.my})); }catch(e){} };
+  const connect=()=>new Promise((res,rej)=>{ let ws; try{ ws=new WebSocket(MP_SERVER+"/room/"+name); }catch(e){ rej(e); return; } R.ws=ws; let settled=false;
+    const to=setTimeout(()=>{ if(!settled){ settled=true; try{ws.close();}catch(e){} rej(new Error("timeout")); } },8000);
+    ws.onmessage=ev=>{ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+      if(m.t==="hello"){ R.myPeer=m.peer; R.others=new Map((m.peers||[]).filter(p=>p&&typeof p.peer==="string").map(p=>[p.peer,Object.freeze(p.p||{})])); R.open=true; R.tries=0; send(); rebuild(); if(!settled){ settled=true; clearTimeout(to); res(); } }
+      else if(m.t==="u"&&typeof m.peer==="string"){ R.others.set(m.peer,Object.freeze(m.p||{})); rebuild(); }
+      else if(m.t==="left"){ R.others.delete(m.peer); rebuild(); } };
+    ws.onclose=()=>{ R.open=false; if(!settled){ settled=true; clearTimeout(to); rej(new Error("closed")); return; }
+      if(!R.closed){ R.others.clear(); rebuild(); setTimeout(()=>{ if(!R.closed) connect().catch(()=>{}); },Math.min(8000,800*(++R.tries))); } };
+  });
+  R.beat=setInterval(send,4000); // Lebenszeichen: Server vergisst Zustände, wenn er schläft
+  const api={ presence:async p=>{ const n=Object.assign({},R.my); for(const k in p){ if(p[k]===null) delete n[k]; else n[k]=p[k]; } R.my=Object.freeze(n); send(); rebuild(); },
+    peers:()=>R.arr, onPeers:(fn,onErr)=>{ R.handlers.add(fn); setTimeout(()=>fn({peers:R.arr}),0); return ()=>R.handlers.delete(fn); },
+    connected:()=>R.open, leave:async()=>{ R.closed=true; clearInterval(R.beat); try{ R.ws.close(1000); }catch(e){} },
+    join:async n=>{ if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(n)) throw {code:"invalid_argument"}; const r=mpWsRoom(n); await r.ready; return r.api; } };
+  return {api,ready:connect()};
+}
 // ---- Verbindung -------------------------------------------------
 function mpApi(){
   if(MP.apiP) return MP.apiP;
   MP.apiState="wait"; MP.apiStart=performance.now();
   MP.apiP=(async()=>{
-    try{ if(!window.claude||typeof window.claude.use!=="function"){ MP.apiState="none"; return null; }
-      const r=await window.claude.use("room"); if(!r){ MP.apiState="none"; return null; }
+    try{ let r=null;
+      if(window.claude&&typeof window.claude.use==="function"){ r=await window.claude.use("room"); MP.via="claude"; }
+      else { const w=mpWsRoom("lobby"); await w.ready; r=w.api; MP.via="server"; }
+      if(!r){ MP.apiState="none"; return null; }
       MP.api=r; MP.apiState="ok";
       r.onPeers(()=>mpLobbyChanged(),e=>{ MP.apiState="none"; mpRenderUI(); });
       return r;
@@ -288,7 +316,7 @@ function mpDrawHUD(){
 
 // ---- Menüs ------------------------------------------------------
 function mpToast(t){ MP.toast=t; if(MP.ui) mpRenderUI(); }
-function showMP(){ state="mp"; MP.ui="menu"; mpApi(); mpRenderUI(); }
+function showMP(){ state="mp"; MP.ui="menu"; if(MP.apiState==="none"&&MP.via!=="claude"&&!window.claude){ MP.apiP=null; } mpApi(); mpRenderUI(); }
 function mpShowMenu(){ state="mp"; MP.ui="menu"; mpRenderUI(); }
 function mpColorPicker(onPick){ const wrap=el("div",{class:"bar"}); MP_COLORS.forEach((c,i)=>{ const b=el("button",{class:"sq",title:MP_COLOR_N[i],on:{click:()=>{ MP.color=i; mpSavePrefs(); onPick(); }}});
   b.style.background=c; if(i===MP.color) b.style.outline="3px solid #fff"; wrap.append(b); }); return wrap; }
@@ -299,7 +327,7 @@ function mpRenderMenu(){
   const codeIn=el("input",{maxLength:4,placeholder:"Code, z. B. KMPX",autocapitalize:"characters",on:{input:()=>{ codeIn.value=codeIn.value.toUpperCase().replace(/[^A-Z]/g,""); }}});
   const st=MP.apiState;
   const status=st==="ok"?null:el("p",{class:st==="none"?"warnt":"muted",textContent:st==="none"
-    ?"Mehrspieler ist hier nicht verfügbar. Er funktioniert nur, wenn das Spiel in der Claude-App bzw. auf claude.ai geöffnet ist und du angemeldet bist. Mitspieler brauchen ein Claude-Konto und müssen über „Teilen“ zum Spiel eingeladen sein."
+    ?(window.claude?"Mehrspieler ist hier nicht verfügbar. In der Claude-App klappt er nur angemeldet; Mitspieler müssen über „Teilen“ eingeladen sein. Ohne diese Einschränkung geht es unter xtobi06-code.github.io/pluto.":"Keine Verbindung zum Pluto-Server. Prüfe deine Internetverbindung und versuch es gleich noch einmal.")
     :(performance.now()-(MP.apiStart||0)>10000?"Die Verbindung dauert ungewöhnlich lange … Mehrspieler klappt nur, wenn Pluto in der Claude-App oder auf claude.ai geöffnet ist und du angemeldet bist.":"Verbinde mit dem Mehrspieler-Server …")});
   if(st==="wait"&&!MP.waitTimer) MP.waitTimer=setTimeout(()=>{ MP.waitTimer=null; if(MP.ui==="menu"&&MP.apiState==="wait") mpRenderMenu(); },10500);
   const needName=()=>{ if(!MP.name){ nameIn.focus(); nameIn.style.borderColor="#ff6a3d"; return true; } return false; };
@@ -310,7 +338,7 @@ function mpRenderMenu(){
     el("div",{class:"mpg"},
       el("div",{}, el("label",{textContent:"Name"}), nameIn, el("label",{textContent:"Farbe"}), mpColorPicker(()=>mpRenderMenu()), el("div",{class:"bar"}, create)),
       el("div",{}, el("label",{textContent:"Mit Code beitreten"}), el("div",{class:"bar"}, codeIn, join), el("label",{textContent:"Offene Spiele"}), MP.gamesBox)),
-    el("p",{class:"muted",textContent:"Deine Mitspieler öffnen Pluto auf ihrem eigenen Gerät und treten mit deinem Code bei. Einladen kannst du sie über „Teilen“."}),
+    el("p",{class:"muted",textContent:MP.via==="server"?"Deine Mitspieler öffnen xtobi06-code.github.io/pluto auf ihrem Gerät und treten mit deinem Code bei.":"Deine Mitspieler öffnen Pluto auf ihrem eigenen Gerät und treten mit deinem Code bei. Einladen kannst du sie über „Teilen“."}),
     el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Zurück",on:{click:()=>{ MP.ui=null; hideUI(); toMenu(); }}})));
   box.classList.add("wide");
   codeIn.style.width="10em"; codeIn.style.flex="0 0 auto";
