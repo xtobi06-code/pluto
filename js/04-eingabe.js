@@ -11,7 +11,8 @@ addEventListener("keydown",e=>{ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName
 addEventListener("keyup",e=>{keys[e.code]=false;});
 const pointers=new Map(); // id -> {x,y,role}
 function ctrlGeom(){const r=Math.min(SH*0.088,SW*0.058);const m=r*0.45+(cssSafe()*DPR), mv=r*0.4+(6+SAFE_B*0.5)*DPR;
-  const jx=SW-m-r*1.25, jy=SH-r*1.25-mv, jr=r*1.25; const mr=r*1.2; return {r, mr, lx:m+mr, rx:m+mr*3.75, y:SH-mr-mv, jx, jy, jr, fx:jx-jr*1.85, fy:jy-jr*0.35, fr:r*0.85};}
+  const jx=SW-m-r*1.25, jy=SH-r*1.25-mv, jr=r*1.25; const mr=r*1.2; const ml=(4+SAFE*0.3)*DPR; // Lauftasten ganz an den linken Rand
+  return {r, mr, lx:ml+mr, rx:ml+mr*3.75, y:SH-mr-mv, jx, jy, jr, fx:jx-jr*1.85, fy:jy-jr*0.35, fr:r*0.85};}
 let SAFE=0, SAFE_T=0, SAFE_B=0;
 function cssSafe(){return 8+SAFE;}
 function roleFor(x,y){ if(x<SW*0.42) return "move"; const g=ctrlGeom(); if(P&&P.blaster&&Math.hypot(x-g.fx,y-g.fy)<g.fr*1.25) return "fire"; return "jump"; }
