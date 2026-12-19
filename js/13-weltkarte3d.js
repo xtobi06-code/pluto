@@ -306,16 +306,16 @@ function m3Overlay(){ const S=M3.S, W=WORLDS[MAP.w], t=MAP.t;
   if(!worldOpen(MAP.w)) return; // in gesperrten Welten steht Pluto noch nicht
   // Pluto
   const tr=MAP.travel; let pos;
-  if(tr){ const f=clamp(tr.t,0,1); pos=m3Seg(S.N,tr.seg,f); pos.y+=Math.abs(Math.sin(f*Math.PI*5))*0.55; } else pos=S.N[MAP.cur].clone();
+  if(tr){ const f=clamp(tr.t,0,1); pos=m3Seg(S.N,tr.seg,f); pos.y+=Math.sin(f*Math.PI)*1.4; } else pos=S.N[MAP.cur].clone(); // Jetpack-Flug von Level zu Level
   if(MAP.cur===6&&!tr) pos.add(new THREE.Vector3(0,0,1.2));
   const a=m3Project(pos), u=m3Scale(pos), k=u*1.05/TS, bob=tr?0:Math.sin(t*2)*u*0.03;
-  cx.save(); cx.translate(a.x,a.y-bob); cx.scale(k,k); drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:tr?MAP.walk:0,air:!!tr&&Math.abs(Math.sin(clamp(tr.t,0,1)*Math.PI*5))>0.25,blink:((t*60)|0)%200<6}); cx.restore();
+  cx.save(); cx.translate(a.x,a.y-bob); cx.scale(k,k); drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:0,air:!!tr,boost:tr?0.75+0.25*Math.sin(t*30):0,blink:((t*60)|0)%200<6}); cx.restore();
 }
 // Eingabe: Wischen schaut sich um, Tippen wählt
 function mapDown(x,y,id){ if(!m3Active()){ mapTap(x,y); return; } M3.drag={id,x0:x,f0:M3.camF,moved:false}; }
-function mapMove(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; if(Math.abs(x-d.x0)>10*DPR) d.moved=true; if(!d.moved) return;
-  const per=Math.abs(m3NodeScreen(1).x-m3NodeScreen(0).x)||SW*0.3; M3.camF=clamp(d.f0-(x-d.x0)/per,-0.4,6.6); }
-function mapUp(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; M3.drag=null; if(!d.moved){ mapTap(x,y); return; } M3.follow=false; M3.camTarget=clamp(M3.camF,0,6); }
+function mapMove(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; if(Math.abs(x-d.x0)>10*DPR) d.moved=true; }
+function mapUp(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; M3.drag=null; if(!d.moved){ mapTap(x,y); return; }
+  if(Math.abs(x-d.x0)>SW*0.05){ const base=MAP.travel?MAP.travel.to:MAP.cur, k=base+(x<d.x0?1:-1); if(k>=0&&k<=6&&slotOpen(MAP.w,k)) mapSelect(k); else if(!worldOpen(MAP.w)){ M3.follow=false; M3.camTarget=clamp(M3.camTarget+(x<d.x0?1.5:-1.5),0,6); } } }
 // Welten im Hintergrund vorbereiten (Aufbau + Shader), damit das Betreten nicht hängt
 function m3Prebuild(){ if(M3.pre) return; M3.pre=true;
   const step=()=>{ if(M3.broken||!ensure3D()) return; if(state==="play"||state==="editor"){ setTimeout(step,800); return; }

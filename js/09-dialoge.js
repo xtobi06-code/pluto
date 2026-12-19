@@ -104,7 +104,7 @@ function mapStart(){ if(MAP.travel||MAP.reveal||!slotOpen(MAP.w,MAP.cur)) return
 function updateMap(dt){
   MAP.t+=dt; if(MAP.newWorld>0) MAP.newWorld-=dt;
   if(MAP.reveal){ MAP.reveal.t+=dt*0.9; if(MAP.reveal.t>=1.25){ const nx=MAP.reveal.seg+1; MAP.reveal=null; MAP.sel=nx; MAP.travel={to:nx,seg:MAP.cur,t:0,dir:1}; SFX.check(); } }
-  const tr=MAP.travel; if(tr){ tr.t+=tr.dir*dt*2.2; MAP.walk+=dt*6; MAP.face=tr.dir;
+  const tr=MAP.travel; if(tr){ tr.t+=tr.dir*dt*1.5; MAP.walk+=dt*6; MAP.face=tr.dir;
     if(tr.dir>0&&tr.t>=1){ MAP.cur=tr.seg+1; if(MAP.cur===tr.to) MAP.travel=null; else { tr.seg++; tr.t=0; } }
     else if(tr.dir<0&&tr.t<=0){ MAP.cur=tr.seg; if(MAP.cur===tr.to) MAP.travel=null; else { tr.seg--; tr.t=1; } }
     if(!MAP.travel){ save.map={w:MAP.w,cur:MAP.cur}; persist(); } }
