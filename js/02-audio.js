@@ -2,7 +2,7 @@
 let AC=null, muted=false;
 try{muted=localStorage.getItem("pluto_mute")==="1";}catch(e){}
 let acTry=0;
-function audioInit(){ if(AC){ if(!muted&&AC.state==="suspended"&&performance.now()-acTry>1500){ acTry=performance.now(); AC.resume().catch(()=>{}); } return; } if(muted) return;
+function audioInit(){ if(AC){ if(!muted&&AC.state!=="running"&&performance.now()-acTry>600){ acTry=performance.now(); AC.resume().catch(()=>{}); } return; } if(muted) return;
   try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} }
 function tone(f,d,type="square",f2=null,vol=0.12,delay=0){
   if(!AC||muted) return; const t=AC.currentTime+delay;

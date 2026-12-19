@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="pluto-version" content="7">
+<meta name="pluto-version" content="9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,9 +22,9 @@
   #rot .ph{width:46px;height:78px;border:4px solid #e8e4ff;border-radius:10px;animation:r 1.6s ease-in-out infinite}
   @keyframes r{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
   @media (orientation:portrait){#rot{display:flex}}
-  #ui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,7,28,.72);z-index:4;
+  #ui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(7,7,28,.72);z-index:4;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
     font:16px/1.45 system-ui,-apple-system,sans-serif;color:#eeeaff;touch-action:pan-y;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
-  #ui .box{background:#1b1440;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px 18px;width:min(620px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);-webkit-overflow-scrolling:touch}
+  #ui .box{background:#1b1440;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px 18px;width:min(620px,94vw);max-height:100%;box-sizing:border-box;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);-webkit-overflow-scrolling:touch}
   #ui h2{margin:4px 0 10px;font-size:22px}
   #ui label{display:block;margin:12px 0 4px;font-weight:700;font-size:14px;color:#c9c1ff}
   #ui button{font:700 15px system-ui,sans-serif;color:#fff;background:#4a3bb0;border:0;border-radius:12px;padding:0 14px;min-height:44px;cursor:pointer}

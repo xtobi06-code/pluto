@@ -185,10 +185,11 @@ function step(){
   // Kamera
   updateCam();
 }
+function spawnItem(tx,ty,c){ ents.push({k:"item",type:ITEM_OF[c],x:tx+0.5,y:ty,vx:c==="K"?0:2.2,vy:-4,emerge:0.5,ox:tx+0.5,oy:ty,iid:tx+","+ty}); }
 function bumpBlock(tx,ty){
   const c=tch(tx,ty); SFX.bump(); if(c==="#") return; L.bumps.set(tx+","+ty,1); tcInval(tx,ty,0);
-  if(c==="?"){ setTile(tx,ty,"E"); collectCoin(tx+0.5,ty-0.4,true); }
-  else if(ITEM_OF[c]){ setTile(tx,ty,"E"); ents.push({k:"item",type:ITEM_OF[c],x:tx+0.5,y:ty,vx:c==="K"?0:2.2,vy:-4,emerge:0.5,ox:tx+0.5,oy:ty}); SFX.power(); }
+  if(c==="?"){ setTile(tx,ty,"E"); collectCoin(tx+0.5,ty-0.4,true); if(MP.inGame) mpReportBlock(tx,ty); }
+  else if(ITEM_OF[c]){ setTile(tx,ty,"E"); spawnItem(tx,ty,c); SFX.power(); if(MP.inGame) mpReportBlock(tx,ty); }
   // Gegner oben drauf werden umgestoßen
   for(const e of ents) if(e.k==="enemy"&&e.alive&&e.type!=="boss"&&Math.abs(e.x-(tx+0.5))<0.9&&Math.abs(e.y-ty)<0.15) killEnemy(e,true);
 }
@@ -272,7 +273,7 @@ function updateEnt(e){
     e.vy=Math.min(e.vy+G_RISE*0.6*TICK,12); moveBody(e,0.6,0.6,TICK,false); if(e.hitX) e.vx=-e.hitX*spd; else if(e.vx===0&&spd) e.vx=spd;
     if(e.type==="nova"&&e.ground) e.vy=-10;
     if(e.y>L.H+2) e.gone=true;
-    if(Math.abs(P.x-e.x)<0.75&&Math.abs((P.y-PH/2)-(e.y-0.3))<0.8){ e.gone=true; givePower(e.type); }
+    if(Math.abs(P.x-e.x)<0.75&&Math.abs((P.y-PH/2)-(e.y-0.3))<0.8){ e.gone=true; givePower(e.type); if(MP.inGame&&e.iid) mpReportItem(e.iid); }
     break; }
   case "goo": {
     e.ox=e.x; e.oy=e.y; e.vy+=28*TICK; e.x+=e.vx*TICK; e.y+=e.vy*TICK;

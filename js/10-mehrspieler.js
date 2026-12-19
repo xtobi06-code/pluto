@@ -11,7 +11,7 @@ const MP_ARENAS=window.PLUTO_DATA.arenas;
 const MP_CODE_CH="ABCDEFGHJKLMNPQRSTUVWXYZ";
 const MP={api:null,apiState:"idle",apiP:null,room:null,code:"",fallback:false,myPeer:null,host:false,hcfg:null,cfg:null,
   remotes:new Map(),lastSeq:-1,inGame:false,countT:0,over:false,sendT:0,lobbySendT:0,lastPresJSON:"",ui:null,
-  game:null,spec:null,lastTg:{},tagCd:0,tgN:0,tg:null,cc:[],flash:null,ek:[],bh:[0,0],lastBh:{},itSince:0,
+  game:null,spec:null,lastTg:{},tagCd:0,tgN:0,tg:null,cc:[],flash:null,ek:[],bh:[0,0],lastBh:{},itSince:0,bk:[],ic:[],icSeen:null,
   name:"",color:0};
 try{ const s=JSON.parse(localStorage.getItem("pluto_mp_v1")||"{}"); MP.name=(s.n||"").slice(0,14); MP.color=clamp(s.c|0,0,7); }catch(e){}
 function mpSavePrefs(){ try{ localStorage.setItem("pluto_mp_v1",JSON.stringify({n:MP.name,c:MP.color})); }catch(e){} }
@@ -75,7 +75,7 @@ function mpLobbyChanged(){ if(MP.ui==="menu") mpRenderGames(); if(MP.fallback) m
 async function mpEnterRoom(code,asHost){
   const api=await mpApi(); if(!api){ mpRenderUI(); return; }
   if(MP.room) await mpLeaveRoom(true);
-  MP.code=code; MP.host=!!asHost; MP.lastSeq=-1; MP.remotes.clear(); MP.cfg=null; MP.myPeer=null; MP.lastTg={};
+  MP.code=code; MP.host=!!asHost; MP.he=0; MP.lastHostSeen=performance.now(); MP.lastSeq=-1; MP.remotes.clear(); MP.cfg=null; MP.myPeer=null; MP.lastTg={};
   MP.hcfg=asHost?{m:"koop",l:"1-1",en:1,seq:0,ph:"lobby",it:null,its:0,tl:null,res:null}:null;
   let r=null;
   try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
@@ -109,52 +109,60 @@ function mpRoomChanged(){
   if(MP.ui==="room") mpRenderRoomDyn();
 }
 function mpElectHost(){
-  let hosts=[...MP.remotes.values()].filter(r=>r.pres.h===1).map(r=>r.peer); if(MP.host&&MP.myPeer) hosts.push(MP.myPeer);
-  hosts.sort(); let hp=hosts[0]||null;
-  if(!hp){ const all=[...MP.remotes.keys()]; if(MP.myPeer) all.push(MP.myPeer); all.sort(); hp=all[0]||null;
-    if(hp&&hp===MP.myPeer&&!MP.host){ MP.host=true; MP.hcfg=Object.assign({m:"koop",l:"1-1",en:1,seq:0,ph:"lobby",it:null,its:0,tl:null,res:null},MP.cfg||{}); mpSendPresence(true); } }
-  if(MP.host&&hp&&hp!==MP.myPeer&&MP.myPeer){ MP.host=false; MP.hcfg=null; } // zwei Hosts: der kleinere bleibt
+  // Host = wer h:1 trägt; bei zwei Hosts gewinnt die höhere Host-Epoche (he), dann die kleinere Kennung.
+  const cand=[...MP.remotes.values()].filter(r=>r.pres.h===1).map(r=>({peer:r.peer,he:r.pres.he|0}));
+  if(MP.host&&MP.myPeer) cand.push({peer:MP.myPeer,he:MP.he|0});
+  cand.sort((a,b)=>b.he-a.he||(a.peer<b.peer?-1:a.peer>b.peer?1:0));
+  let hp=cand.length?cand[0].peer:null; const now=performance.now();
+  if(hp){ MP.lastHostSeen=now; }
+  else if(now-(MP.lastHostSeen||0)>4000){ // Host länger als 4 s weg (kurzes App-Wechseln zählt nicht) → der kleinste übernimmt
+    const all=[...MP.remotes.keys()]; if(MP.myPeer) all.push(MP.myPeer); all.sort(); hp=all[0]||null;
+    if(hp&&hp===MP.myPeer&&!MP.host){ MP.host=true; MP.he=((MP.cfg&&MP.cfg.he)|0)+1; MP.hcfg=Object.assign({m:"koop",l:"1-1",en:1,seq:0,ph:"lobby",it:null,its:0,tl:null,res:null},MP.cfg||{},{he:MP.he}); MP.lastHostSeen=now; mpSendPresence(true); mpHostChanged(); } }
+  else hp=MP.hostPeer&&!MP.remotes.has(MP.hostPeer)&&MP.hostPeer!==MP.myPeer?null:MP.hostPeer;
+  if(MP.host&&hp&&hp!==MP.myPeer&&MP.myPeer){ MP.host=false; MP.hcfg=null; mpHostChanged(); }
   const old=MP.cfg;
   if(MP.host) MP.cfg=MP.hcfg; else { const r=hp&&MP.remotes.get(hp); if(r&&r.pres.cfg&&typeof r.pres.cfg==="object"&&r.pres.cfg!==MP.rawCfg){ const nc=mpCleanCfg(r.pres.cfg);
-      if(!MP.cfg||mpCfgRank(nc)>=mpCfgRank(MP.cfg)||nc.seq<MP.cfg.seq-1){ MP.rawCfg=r.pres.cfg; MP.cfg=nc; } } }
+      if(!MP.cfg||mpCfgRank(nc)>=mpCfgRank(MP.cfg)||nc.seq<MP.cfg.seq-1||(nc.he|0)>(MP.cfg.he|0)){ MP.rawCfg=r.pres.cfg; MP.cfg=nc; } } }
   MP.hostPeer=hp;
   if(MP.cfg&&MP.cfg!==old) mpCfgChanged(old);
 }
+function mpHostChanged(){ if(MP.ui==="results") mpShowResults(); else if(MP.ui==="room") mpRenderRoomDyn(true); }
 function mpCfgRank(c){ return c.seq*10+({lobby:0,count:1,play:2,end:3}[c.ph]||0)+(c.ph==='lobby'&&c.back?4:0); }
 function mpCleanCfg(c){ return {m:MP_MODES[c.m]?c.m:"koop",l:typeof c.l==="string"?c.l.slice(0,8):"1-1",en:c.en?1:0,seq:c.seq|0,ph:["lobby","count","play","end"].includes(c.ph)?c.ph:"lobby",
-  it:typeof c.it==="string"?c.it:null,its:c.its|0,back:c.back?1:0,seats:clamp(c.seats|0,1,16),tl:typeof c.tl==="number"?c.tl:null,res:Array.isArray(c.res)?c.res.slice(0,12):null}; }
+  it:typeof c.it==="string"?c.it:null,its:c.its|0,back:c.back?1:0,he:c.he|0,seats:clamp(c.seats|0,1,16),tl:typeof c.tl==="number"?c.tl:null,res:Array.isArray(c.res)?c.res.slice(0,12):null}; }
 function mpSample(r,pr,now){
   r.n=mpSafeName(pr.n)||"Spieler"; r.c=clamp(pr.c|0,0,7);
   const s=pr.s; if(!Array.isArray(s)||typeof pr.t!=="number"||pr.t===r.lastT) return; r.lastT=pr.t;
   const off=now-pr.t; r.off=(r.off==null||off<r.off)?off:r.off+(off-r.off)*0.02;
-  r.buf.push({t:pr.t,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0}); if(r.buf.length>40) r.buf.shift();
+  r.buf.push({t:pr.t,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0,vx:+s[5]||0,vy:+s[6]||0}); if(r.buf.length>40) r.buf.shift();
   // Münzen anderer Spieler (Münzjagd)
-  if(MP.inGame) mpApplyKills(pr.ek);
+  if(MP.inGame){ mpApplyKills(pr.ek); mpApplyBlocks(pr); }
   if(Array.isArray(pr.cc)&&MP.inGame&&mpMode()==="coins") for(const c of pr.cc){ if(Array.isArray(c)) mpCoinTaken(c[0]|0,c[1]|0,false); }
 }
 function mpRemotePos(r,now){
-  const b=r.buf; if(!b.length) return null; const rt=now-r.off-80;
-  let a=b[0], c=b[b.length-1];
-  if(rt<=a.t) return a; if(rt>=c.t) return c;
-  for(let i=b.length-1;i>0;i--){ if(b[i-1].t<=rt){ a=b[i-1]; c=b[i]; break; } }
-  const k=(rt-a.t)/Math.max(1,c.t-a.t); if(Math.abs(c.x-a.x)>3||Math.abs(c.y-a.y)>3) return k<0.5?a:c;
-  return {x:lerp(a.x,c.x,k),y:lerp(a.y,c.y,k),f:c.f,fl:c.fl,w:lerp(a.w,c.w,k)}; }
-
+  // Vorausschätzung: letzte Position + Geschwindigkeit × Alter (max. 0,15 s), weich nachgeführt → Mitspieler erscheinen fast dort, wo sie wirklich sind
+  const b=r.buf; if(!b.length) return null; const c=b[b.length-1];
+  const age=clamp((now-r.off-c.t)/1000+0.04,0,0.15), air=!(c.fl&256);
+  let tx=c.x+c.vx*age, ty=c.y+(air?c.vy*age+0.5*G_RISE*age*age:0);
+  if(Math.abs(c.vx)>0.01&&overlapSolid(tx,c.y-0.05,PW*0.9,PH*0.9)) tx=c.x; if(air&&overlapSolid(c.x,ty,PW*0.9,PH*0.9)) ty=c.y;
+  const d=r.disp; if(!d||Math.abs(d.x-tx)>3||Math.abs(d.y-ty)>3){ r.disp={x:tx,y:ty}; }
+  else { d.x+=(tx-d.x)*0.45; d.y+=(ty-d.y)*0.45; }
+  return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){
-  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,ek:null,bo:null,bp:null,bh:null};
+  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
     const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0?128:0)|(P.ground?256:0);
-    p.s=[Math.round(P.x*100)/100,Math.round(P.y*100)/100,P.face,fl,Math.round(P.walk*100)/100]; p.t=Math.round(performance.now());
+    p.s=[Math.round(P.x*100)/100,Math.round(P.y*100)/100,P.face,fl,Math.round(P.walk*100)/100,Math.round(P.vx*10)/10,Math.round(P.vy*10)/10]; p.t=Math.round(performance.now());
     p.sc=L.coins; p.fin=g&&g.fin!=null?Math.round(g.fin*100)/100:null;
     if(mpMode()==="koop"){ p.ks=L.stars.reduce((a,s,i)=>a|(s?1<<i:0),0); p.ck=L.check?Math.round(L.check.x*10)/10:null; }
-    p.bd=L.bossDead?1:0; if(MP.ek.length) p.ek=MP.ek.slice(-80); if(MP.bh[0]) p.bh=MP.bh.slice();
+    p.bd=L.bossDead?1:0; if(MP.ek.length) p.ek=MP.ek.slice(-80); if(MP.bk&&MP.bk.length) p.bk=MP.bk.slice(); if(MP.ic&&MP.ic.length) p.ic=MP.ic.slice(); if(MP.bh[0]) p.bh=MP.bh.slice();
     if(MP.host&&L.boss&&L.boss.alive){ const b=L.boss, r2=v=>Math.round(v*100)/100;
       p.bo=[r2(b.x),r2(b.y),r2(b.vx||0),r2(b.vy||0),Math.max(0,BOSS_ST.indexOf(b.st)),r2(b.hp),b.dir<0?-1:1,r2(b.squash||0),b.binv>0.2?1:0,b.seen?1:0];
       p.bp=ents.filter(o=>o.k==="goo"||o.k==="wave").slice(0,24).map(o=>o.k==="goo"?[0,r2(o.x),r2(o.y),r2(o.vx),r2(o.vy)]:[1,r2(o.x),r2(o.y),o.dir,r2(o.life),r2(o.delay||0)]); }
     if(mpMode()==="coins") p.cc=MP.cc.slice(-40);
-    if(mpMode()==="tag"){ p.ft=Math.round((g?g.ft:0)*10)/10; p.tg=MP.tg; }
+    if(mpMode()==="tag"){ p.ft=Math.round((g?g.ft:0)*10)/10; p.tg=MP.tg; p.tgc=MP.tgc; }
   }
   return p; }
 function mpSendPresence(force){
@@ -187,7 +195,10 @@ function mpHostTick(dt){
     if((bh[0]|0)>last[0]){ const dmg=Math.max(0,(+bh[1]||0)-last[1]); MP.lastBh[p.peer]=[bh[0]|0,+bh[1]||0]; if(dmg>0) hitBoss(L.boss,dmg>=1?1:dmg,dmg<1); } }
   // Fangen: Meldungen „ich wurde erwischt“ übernehmen
   if(c.m==="tag"){ for(const p of ps){ const tg=p.me?MP.tg:p.pres.tg; if(!Array.isArray(tg)||p.peer===c.it||tg[0]!==c.it) continue; const n=tg[1]|0;
-      if(n>(MP.lastTg[p.peer]||0)){ MP.lastTg[p.peer]=n; mpHostSet({it:p.peer,its:c.its+1}); break; } } }
+      if(n>(MP.lastTg[p.peer]||0)){ MP.lastTg[p.peer]=n; mpHostSet({it:p.peer,its:c.its+1}); return; } }
+    // Fänger meldet einen klaren Treffer
+    const itp=ps.find(p=>p.peer===c.it), tc=itp&&(itp.me?MP.tgc:itp.pres.tgc);
+    if(Array.isArray(tc)&&(tc[1]|0)>(MP.lastTgc||0)){ MP.lastTgc=tc[1]|0; if(tc[0]!==c.it&&ps.some(q=>q.peer===tc[0])) mpHostSet({it:tc[0],its:c.its+1}); } }
   const end=(c.m==="koop"&&allDone)||(c.m==="race"&&(allDone||(c.raceEnd!=null&&tl<=0)))||((c.m==="coins"||c.m==="tag")&&tl<=0);
   if(end) mpHostSet({ph:"end",res:mpResults(ps)});
 }
@@ -213,7 +224,7 @@ function mpBeginGame(c,count){
   const opts={mp:true,idx:c.m==="koop"?lv.idx:-1};
   startLevel(lv.src,opts); banner=0;
   if(!c.en){ ents=ents.filter(e=>e.k!=="enemy"); L.hasBoss=false; L.boss=null; }
-  MP.game={fin:null,ft:0,spawnIdx:0,t0:null,et:0}; MP.ek=[]; MP.bh=[0,0]; MP.lastBh={}; MP.lastBo=null;
+  MP.game={fin:null,ft:0,spawnIdx:0,t0:null,et:0}; MP.ek=[]; MP.bh=[0,0]; MP.lastBh={}; MP.lastBo=null; MP.tgc=null; MP.lastTgc=0; MP.bk=[]; MP.ic=[]; MP.icSeen=new Set();
   MP.enemyById=new Map(); { let i=0; for(const e of ents) if(e.k==="enemy"){ e.eid=i++; MP.enemyById.set(e.eid,e); } }
   if(MP_MODES[c.m].arena) spawnPlayer(mpArenaSpawn()); else { const order=mpOrder(); spawnPlayer({x:L.start.x+order*0.35,y:L.start.y}); }
   if(c.m==="coins"){ let i=0; for(const e of ents) if(e.k==="coin"){ e.cid=i++; e.gen=0; } }
@@ -245,6 +256,8 @@ function mpRespawnPoint(){
 function mpStep(feetBefore){
   if(!MP.inGame||P.dead||P.win) return; const m=mpMode(), now=performance.now(), c=MP.cfg;
   if(m==="tag"&&c&&c.ph==="play"){ const me=c.it===MP.myPeer; if(me) MP.game.ft+=TICK; if(MP.tagCd>0) MP.tagCd-=TICK;
+    if(me&&MP.tagCd<=0&&performance.now()-MP.itSince>2000) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue;
+      if(Math.abs(q.x-P.x)<PW*0.6&&Math.abs(q.y-P.y)<PH*0.6){ MP.tgc=[r.peer,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); break; } }
     // Erwischt wird nur, wer auf dem EIGENEN Bildschirm vom Fänger berührt wird – wer drüberspringt, ist sicher
     const itR=!me&&MP.remotes.get(c.it), q=itR&&itR.cur;
     if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<PW*0.85&&Math.abs(q.y-P.y)<PH*0.85){
@@ -298,7 +311,9 @@ function mpBossFollow(e){
   if(Array.isArray(bo)){
     if(bo!==MP.lastBo){ MP.lastBo=bo; MP.boAge=0;
       const st=BOSS_ST[bo[4]|0]||"walk"; if(st!==e.st){ if(st==="jump") SFX.jump(); if(e.st==="jump"&&st==="land"){ SFX.slam(); trauma=Math.min(1,trauma+0.5); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6); } if(st==="land"&&e.st==="spitWind") SFX.spit(); }
-      e.st=st; e.hp=+bo[5]; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
+      const nhp=+bo[5]; if(nhp<e.hp-0.01&&(e.binv||0)<0.3){ SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",nhp<e.hp-0.5?16:5); if(nhp<e.hp-0.5) trauma=Math.min(1,trauma+0.3); }
+      if(bo[8]) e.binv=Math.max(e.binv||0,0.5);
+      e.st=st; e.hp=nhp; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
       e.tx=+bo[0]; e.ty=+bo[1]; e.tvx=+bo[2]; e.tvy=+bo[3];
       // Geschosse vom Host übernehmen
       if(Array.isArray(r.pres.bp)){ ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave");
@@ -312,6 +327,14 @@ function mpBossFollow(e){
   }
   bossContact(e);
 }
+// ---- gemeinsame ?-Blöcke und Items ----------------------------
+function mpReportBlock(tx,ty){ MP.bk.push([tx,ty]); if(MP.bk.length>60) MP.bk.splice(0,MP.bk.length-60); mpSendPresence(true); }
+function mpReportItem(id){ MP.ic.push(id); if(MP.ic.length>40) MP.ic.splice(0,MP.ic.length-40); mpSendPresence(true); }
+function mpApplyBlocks(pr){
+  if(Array.isArray(pr.bk)) for(const b of pr.bk){ if(!Array.isArray(b)) continue; const tx=b[0]|0, ty=b[1]|0, c=tch(tx,ty);
+    if(c==="?"||ITEM_OF[c]){ setTile(tx,ty,"E"); L.bumps.set(tx+","+ty,1); tcInval(tx,ty,0); if(ITEM_OF[c]&&!(MP.icSeen&&MP.icSeen.has(tx+","+ty))) spawnItem(tx,ty,c); } }
+  if(Array.isArray(pr.ic)) for(const id of pr.ic){ if(typeof id!=="string") continue; (MP.icSeen||(MP.icSeen=new Set())).add(id);
+    for(const e of ents) if(e.k==="item"&&e.iid===id&&!e.gone){ e.gone=true; sparkle(e.x,e.y-0.3,"#fff3b0",8); } } }
 function mpCanStep(){ return !MP.inGame||(MP.countT<=0&&!MP.over&&MP.cfg&&MP.cfg.ph!=="end"); }
 
 // ---- Zeichnen ---------------------------------------------------

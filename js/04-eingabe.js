@@ -52,7 +52,7 @@ function onTouchInner(e){ if(e.type==="touchcancel") DIAG.cancel++; if(e.type===
 ['contextmenu','selectstart'].forEach(t=>cv.addEventListener(t,e=>e.preventDefault())); ['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 if(window.visualViewport){ visualViewport.addEventListener('resize',()=>DIAG.vv++); visualViewport.addEventListener('scroll',()=>DIAG.vv++); } cv.addEventListener("pointercancel",endP);
 addEventListener("blur",()=>{ if(ED){ if(ED.stroke) edStrokeEnd(); ED.touches.clear(); ED.pan=null; ED.mouse=null; } pointers.clear();for(const k in keys)keys[k]=false;updateMoveFromPointers(); if(state==="play")paused=true;});
-document.addEventListener("visibilitychange",()=>{ if(document.hidden&&state==="play") paused=true; });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&state==="play") paused=true; if(!document.hidden) acTry=0; });
 function readInput(){
   const kl=keys.ArrowLeft||keys.KeyA, kr=keys.ArrowRight||keys.KeyD, kj=keys.Space||keys.ArrowUp||keys.KeyW;
   return {left:input.left||kl, right:input.right||kr, jumpHeld:input.touchJump||kj};

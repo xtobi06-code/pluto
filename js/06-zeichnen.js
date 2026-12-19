@@ -177,7 +177,7 @@ function drawEnemy(e,sx,sy){
     g.fillStyle="#fff"; [-1,1].forEach(k=>{g.beginPath();g.arc(k*T*0.13+e.dir*T*0.05,-T*0.35,T*0.09,0,7);g.fill();}); g.fillStyle="#2a0718"; [-1,1].forEach(k=>{g.beginPath();g.arc(k*T*0.13+e.dir*T*0.08,-T*0.34,T*0.045,0,7);g.fill();});
     g.strokeStyle="#2a0718"; g.lineWidth=T*0.04; g.beginPath(); g.moveTo(-T*0.22,-T*0.48); g.lineTo(-T*0.05,-T*0.43); g.moveTo(T*0.22,-T*0.48); g.lineTo(T*0.05,-T*0.43); g.stroke();
   } else if(e.type==="boss"){
-    if(e.binv>0&&e.st==="hurt"&&((tick>>2)&1)) g.globalAlpha=0.45;
+    if(e.binv>0.15&&((tick>>2)&1)) g.globalAlpha=0.45;
     const sq=e.squash||0, wob=Math.sin(t*6)*0.04; g.scale(1+wob+sq*0.22,1-wob-sq*0.28); const W=T*0.95, H=T*1.65, mh=e.maxHp||3, rage=clamp((e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp??mh))*3/mh),0,2), BP=BOSS_PAL[(e.world||(L&&L.world)||1)-1], SC=BP[2];
     const gr=g.createLinearGradient(0,-H,0,0);gr.addColorStop(0,BP[0][rage]);gr.addColorStop(1,BP[1][rage]);
     g.fillStyle=gr;g.beginPath();g.moveTo(-W,0);g.bezierCurveTo(-W*1.1,-H*1.15,W*1.1,-H*1.15,W,0);g.closePath();g.fill(); g.strokeStyle=SC;g.lineWidth=T*0.07;g.stroke();
