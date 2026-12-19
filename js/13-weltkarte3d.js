@@ -3,21 +3,21 @@
 // Die Kamera folgt Pluto, mit Wischen schaut man sich um. Beschriftungen und Pluto selbst zeichnet die 2D-Ebene darüber.
 const M3={scenes:{}, camF:0, drag:null, active:false};
 function m3Rnd(seed){ let s=seed>>>0||1; return ()=>{ s=(s*16807)%2147483647; return s/2147483647; }; }
-function m3Mat(col,o={}){ return new THREE.MeshStandardMaterial(Object.assign({color:col,roughness:0.85,metalness:0,flatShading:!!o.flat},o.m||{})); }
+function m3Mat(col,o={}){ return new THREE.MeshStandardMaterial(Object.assign({color:col,roughness:0.85,metalness:0,flatShading:!!o.facet},o.m||{})); }
 function m3Glow(col,size){ const s=new THREE.Sprite(sol3Glow(col)); s.scale.set(size,size,1); return s; }
 function m3Beam(a,b,r,mat){ const d=new THREE.Vector3().subVectors(b,a), L=d.length(), m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,8,1,true),mat);
   m.position.copy(a).addScaledVector(d,0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return m; }
-function m3Rock(r,rnd,col,detail=1){ const g=new THREE.DodecahedronGeometry(r,detail), p=g.attributes.position;
-  const cache={}; for(let i=0;i<p.count;i++){ const k=p.getX(i).toFixed(3)+","+p.getY(i).toFixed(3)+","+p.getZ(i).toFixed(3); const f=cache[k]??(cache[k]=0.78+rnd()*0.38); p.setXYZ(i,p.getX(i)*f,p.getY(i)*f*0.85,p.getZ(i)*f); }
-  g.computeVertexNormals(); return new THREE.Mesh(g,m3Mat(col,{flat:true})); }
+function m3Rock(r,rnd,col,detail=1){ const g=new THREE.IcosahedronGeometry(r,Math.max(3,detail+2)), p=g.attributes.position, sd=rnd()*100;
+  for(let i=0;i<p.count;i++){ const x=p.getX(i)/r, y=p.getY(i)/r, z=p.getZ(i)/r, f=0.8+m3Noise(x*1.6+sd,z*1.6+y*1.3)*0.35+m3Noise(x*3.5+sd,y*3.5+z)*0.12; p.setXYZ(i,p.getX(i)*f,p.getY(i)*f*0.85,p.getZ(i)*f); }
+  g.computeVertexNormals(); return new THREE.Mesh(g,m3Mat(col)); }
 function m3Stars(sc,n,col){ const g=new THREE.BufferGeometry(), a=new Float32Array(n*3); for(let i=0;i<n;i++){ const u=Math.random()*0.9+0.05, t=Math.random()*Math.PI*2, r=180;
     a[i*3]=Math.cos(t)*Math.sqrt(1-u*u)*r; a[i*3+1]=u*r*0.9; a[i*3+2]=Math.sin(t)*Math.sqrt(1-u*u)*r; } g.setAttribute("position",new THREE.BufferAttribute(a,3));
   const p=new THREE.Points(g,new THREE.PointsMaterial({color:col,size:1.3,sizeAttenuation:false,fog:false})); sc.add(p); return p; }
 function m3Disc(col,size){ const c=mk(256,256),g=c.getContext("2d"),gr=g.createRadialGradient(100,100,10,128,128,128); gr.addColorStop(0,col[0]); gr.addColorStop(0.85,col[1]); gr.addColorStop(1,"rgba(0,0,0,0)");
   g.fillStyle=gr; g.beginPath(); g.arc(128,128,126,0,7); g.fill(); const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false})); s.scale.set(size,size,1); return s; }
-function m3Terrain(w,d,res,hf,colf){ const g=new THREE.PlaneGeometry(w,d,res,Math.round(res*d/w)); g.rotateX(-Math.PI/2); const p=g.attributes.position, col=new Float32Array(p.count*3), c=new THREE.Color();
+function m3Terrain(w,d,res,hf,colf){ res=Math.round(res*1.5); const g=new THREE.PlaneGeometry(w,d,res,Math.round(res*d/w)); g.rotateX(-Math.PI/2); const p=g.attributes.position, col=new Float32Array(p.count*3), c=new THREE.Color();
   for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i), y=hf(x,z); p.setY(i,y); colf(x,z,y,c); col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
-  g.setAttribute("color",new THREE.BufferAttribute(col,3)); g.computeVertexNormals(); return new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,flatShading:true})); }
+  g.setAttribute("color",new THREE.BufferAttribute(col,3)); g.computeVertexNormals(); return new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95})); }
 const m3Noise=(x,z)=>{ const a=Math.floor(x),b=Math.floor(z),fx=x-a,fz=z-b,sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz); const h=(i,j)=>hash(i,j);
   return (h(a,b)*(1-sx)+h(a+1,b)*sx)*(1-sz)+(h(a,b+1)*(1-sx)+h(a+1,b+1)*sx)*sz; };
 const m3Fbm=(x,z)=>m3Noise(x,z)*0.55+m3Noise(x*2.1+7,z*2.1+3)*0.3+m3Noise(x*4.3+1,z*4.3+9)*0.15;
@@ -43,17 +43,17 @@ const M3_WORLD=[
       const hs=new THREE.Shape(), s=4.5; hs.moveTo(0,-s*0.9); hs.bezierCurveTo(-s*1.3,-s*0.1,-s*0.8,s*0.9,0,s*0.35); hs.bezierCurveTo(s*0.8,s*0.9,s*1.3,-s*0.1,0,-s*0.9);
       const heart=new THREE.Mesh(new THREE.ShapeGeometry(hs,24),m3Mat(0xfff4ea,{m:{roughness:0.4,emissive:0x221a20}})); heart.rotation.x=-Math.PI/2; heart.position.set(17,-1.15,-9); sc.add(heart);
       // Stationen: Felsplateaus
-      N.forEach((p,k)=>{ if(k===6) return; const h=p.y+2.6, col=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.6,h,9),m3Mat(0xb08a72,{flat:true})); col.position.set(p.x,p.y-h/2,p.z); sc.add(col);
+      N.forEach((p,k)=>{ if(k===6) return; const h=p.y+2.6, col=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.6,h,28,4),m3Mat(0xb08a72)); col.position.set(p.x,p.y-h/2,p.z); sc.add(col);
         for(let j=0;j<3;j++){ const r=m3Rock(0.35+rnd()*0.3,rnd,0x9c7a66); r.position.set(p.x+(rnd()-0.5)*2.4,p.y-0.3-rnd()*1.2,p.z+(rnd()-0.5)*2.4); sc.add(r); } });
       // Trittsteine
-      for(let i=0;i<6;i++){ const seg=[]; for(let k=1;k<=4;k++){ const q=m3Seg(N,i,k/5), st=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.3,0.28,7),m3Mat(0xc9a48a,{flat:true})); st.position.copy(q); st.position.y-=0.2; sc.add(st); seg.push(st); } o.segs.push(seg); }
+      for(let i=0;i<6;i++){ const seg=[]; for(let k=1;k<=4;k++){ const q=m3Seg(N,i,k/5), st=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.3,0.28,18),m3Mat(0xc9a48a)); st.position.copy(q); st.position.y-=0.2; sc.add(st); seg.push(st); } o.segs.push(seg); }
       // Festung: dunkle Steinburg am Kraterrand mit violetten Fenstern
       const F=N[6], g=new THREE.Group(); g.position.set(F.x+1.2,F.y,F.z-3.2); sc.add(g);
-      const stone=m3Mat(0x3d3650,{flat:true}), dark=m3Mat(0x2a2438,{flat:true}), win=new THREE.MeshBasicMaterial({color:0xc58bff});
-      const rim=new THREE.Mesh(new THREE.CylinderGeometry(6,7.5,F.y+3,12),m3Mat(0x8e6d5c,{flat:true})); rim.position.set(-1.2,-(F.y+3)/2,3.2); g.add(rim);
+      const stone=m3Mat(0x3d3650), dark=m3Mat(0x2a2438), win=new THREE.MeshBasicMaterial({color:0xc58bff});
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(6,7.5,F.y+3,40),m3Mat(0x8e6d5c)); rim.position.set(-1.2,-(F.y+3)/2,3.2); g.add(rim);
       const base=new THREE.Mesh(new THREE.BoxGeometry(5.2,3.2,3.6),stone); base.position.y=1.6; g.add(base);
-      [[-2.6,-1.8],[2.6,-1.8],[-2.6,1.8],[2.6,1.8]].forEach(([x,z],i)=>{ const tw=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.85,5+(i<2?1:0),8),stone); tw.position.set(x,2.5+(i<2?0.5:0),z); g.add(tw);
-        const rf=new THREE.Mesh(new THREE.ConeGeometry(1.05,1.8,8),dark); rf.position.set(x,5.9+(i<2?1:0),z); g.add(rf);
+      [[-2.6,-1.8],[2.6,-1.8],[-2.6,1.8],[2.6,1.8]].forEach(([x,z],i)=>{ const tw=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.85,5+(i<2?1:0),24),stone); tw.position.set(x,2.5+(i<2?0.5:0),z); g.add(tw);
+        const rf=new THREE.Mesh(new THREE.ConeGeometry(1.05,1.8,24),dark); rf.position.set(x,5.9+(i<2?1:0),z); g.add(rf);
         const w=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.5,0.1),win); w.position.set(x,3.6+(i<2?0.5:0),z+0.86); g.add(w); });
       const keep=new THREE.Mesh(new THREE.BoxGeometry(2.4,6.4,2.4),stone); keep.position.set(0,3.2,-0.4); g.add(keep);
       const kr=new THREE.Mesh(new THREE.ConeGeometry(1.9,2.6,4),dark); kr.position.set(0,7.7,-0.4); kr.rotation.y=Math.PI/4; g.add(kr);
@@ -76,18 +76,18 @@ const M3_WORLD=[
       const crackM=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.5});
       for(let i=0;i<40;i++){ let x=rnd()*120-30, z=rnd()*50-40; const pts=[]; for(let k=0;k<5;k++){ pts.push(new THREE.Vector3(x,-0.5,z)); x+=rnd()*4-2; z+=rnd()*4-2; } sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),crackM)); }
       // Stationen: Eisschollen
-      const floeM=m3Mat(0xe6f6ff,{flat:true,m:{roughness:0.5}}), sideM=m3Mat(0x9fd8f5,{flat:true});
-      N.forEach((p,k)=>{ if(k===6) return; const f=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.35,0.9+p.y,7),[sideM,floeM,sideM]); f.position.set(p.x,p.y-(0.9+p.y)/2,p.z); f.rotation.y=rnd()*3; sc.add(f); o.bob.push([f,rnd()*6]); });
+      const floeM=m3Mat(0xe6f6ff,{m:{roughness:0.5}}), sideM=m3Mat(0x9fd8f5);
+      N.forEach((p,k)=>{ if(k===6) return; const f=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.35,0.9+p.y,24),[sideM,floeM,sideM]); f.position.set(p.x,p.y-(0.9+p.y)/2,p.z); f.rotation.y=rnd()*3; sc.add(f); o.bob.push([f,rnd()*6]); });
       // Eisbrücken
       const bM=m3Mat(0xc8f0ff,{m:{roughness:0.25,transparent:true,opacity:0.85,emissive:0x1a4a66}});
       for(let i=0;i<6;i++){ const seg=[]; for(let k=1;k<=6;k++){ const a=m3Seg(N,i,(k-0.5)/7), b=m3Seg(N,i,(k+0.5)/7); a.y-=0.15; b.y-=0.15; const m=m3Beam(a,b,0.22,bM); sc.add(m); seg.push(m); } o.segs.push(seg); }
       // Kristallsäulen
-      const crM=m3Mat(0x9eeaff,{flat:true,m:{roughness:0.2,emissive:0x1c6a8a,transparent:true,opacity:0.9}});
+      const crM=m3Mat(0x9eeaff,{facet:true,m:{roughness:0.2,emissive:0x1c6a8a,transparent:true,opacity:0.9}});
       for(let i=0;i<34;i++){ const h=1+rnd()*4.5, c=new THREE.Mesh(new THREE.ConeGeometry(0.3+rnd()*0.5,h,5),crM); let x=rnd()*100-20, z=-5-rnd()*30; c.position.set(x,-0.6+h/2,z); c.rotation.z=(rnd()-0.5)*0.4; sc.add(c); }
       // Festung: Eispalast aus Kristallen
       const F=N[6], g=new THREE.Group(); g.position.set(F.x+1,F.y,F.z-3.4); sc.add(g);
-      const pal=m3Mat(0xbff3ff,{flat:true,m:{roughness:0.15,emissive:0x2a8fc4,emissiveIntensity:0.6,transparent:true,opacity:0.92}});
-      const plat=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6.2,F.y+1.4,8),floeM); plat.position.set(-1,-(F.y+1.4)/2,3.4); g.add(plat);
+      const pal=m3Mat(0xbff3ff,{facet:true,m:{roughness:0.15,emissive:0x2a8fc4,emissiveIntensity:0.6,transparent:true,opacity:0.92}});
+      const plat=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6.2,F.y+1.4,40),floeM); plat.position.set(-1,-(F.y+1.4)/2,3.4); g.add(plat);
       [[0,0,10,1.6],[-2.4,0.6,6.5,1.1],[2.4,0.6,7,1.1],[-1.2,-1.6,7.5,1],[1.3,-1.5,8.2,1],[-3.6,1.6,4,0.8],[3.6,1.6,4.4,0.8]].forEach(([x,z,h,r])=>{ const c=new THREE.Mesh(new THREE.OctahedronGeometry(1,0),pal); c.scale.set(r,h/2,r); c.position.set(x,h/2,z); g.add(c); });
       const gate=new THREE.Mesh(new THREE.BoxGeometry(1.5,2,0.2),new THREE.MeshBasicMaterial({color:0x2f7fb8})); gate.position.set(0,1,2.4); g.add(gate);
       const glow=m3Glow("rgba(120,220,255,.6)",18); glow.position.set(0,5,0); g.add(glow);
@@ -107,20 +107,20 @@ const M3_WORLD=[
       const lava=new THREE.Mesh(new THREE.PlaneGeometry(200,100),new THREE.MeshBasicMaterial({map:lt})); lava.rotation.x=-Math.PI/2; lava.position.set(18,-1.6,-15); sc.add(lava);
       o.anim.push(t=>{ lt.offset.set(t*0.01,t*0.006); });
       // Vulkan im Hintergrund, der Weg führt an ihm hinauf
-      const vol=m3Terrain(90,70,90,(x,z)=>{ const d=Math.hypot(x,z); return Math.max(-1.6,15-d*0.62+m3Fbm(x*0.2,z*0.2)*1.6-(d<5?(5-d)*2.4:0)); },(x,z,y,cl)=>{ const v=clamp((y+1)/16,0,1); cl.setRGB(0.18+v*0.12,0.1+v*0.05,0.09); });
+      const vol=m3Terrain(90,70,110,(x,z)=>{ const d=Math.hypot(x,z); return Math.max(-1.6,15-d*0.62+m3Noise(x*0.12,z*0.12)*1.2-(d<5?(5-d)*2.4:0)); },(x,z,y,cl)=>{ const v=clamp((y+1)/16,0,1); cl.setRGB(0.18+v*0.12,0.1+v*0.05,0.09); });
       vol.position.set(44,0,-20); sc.add(vol);
       const crater=m3Glow("rgba(255,120,40,.8)",14); crater.position.set(44,15,-20); sc.add(crater);
       // Stationen: Basaltsäulen
-      const bas=m3Mat(0x2b211f,{flat:true}), top=m3Mat(0x4a3a35,{flat:true});
+      const bas=m3Mat(0x2b211f), top=m3Mat(0x4a3a35);
       N.forEach((p,k)=>{ if(k===6) return; const h=p.y+3; [[0,0,1.2],[1.1,0.6,0.6],[-1,0.7,0.55],[0.3,-1.1,0.6]].forEach(([dx,dz,r],j)=>{ const hh=h-(j?0.4+rnd()*0.8:0); const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,hh,6),[bas,top,bas]); m.position.set(p.x+dx,p.y-(h-hh)-hh/2,p.z+dz); sc.add(m); }); });
       for(let i=0;i<6;i++){ const seg=[]; for(let k=1;k<=4;k++){ const q=m3Seg(N,i,k/5), h=q.y+2, m=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,h,6),[bas,top,bas]); m.position.set(q.x,q.y-0.2-h/2,q.z); sc.add(m); seg.push(m); } o.segs.push(seg); }
       // Festung: Dunkler Stachelturm auf dem Gipfel mit Lava-Glühen
       const F=N[6], g=new THREE.Group(); g.position.set(F.x+1,F.y,F.z-3.2); sc.add(g);
-      const obs=m3Mat(0x3a2a2e,{flat:true,m:{roughness:0.45,metalness:0.3,emissive:0x2a0800}}), glowM=new THREE.MeshBasicMaterial({color:0xff6a20});
-      const peak=new THREE.Mesh(new THREE.CylinderGeometry(5,8,F.y+2,9),m3Mat(0x2e1d1a,{flat:true})); peak.position.set(-1,-(F.y+2)/2,3.2); g.add(peak);
-      const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.3,2.4,9,6),obs); tower.position.y=4.5; g.add(tower);
-      const spire=new THREE.Mesh(new THREE.ConeGeometry(1.5,4,6),obs); spire.position.y=11; g.add(spire);
-      for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, sp=new THREE.Mesh(new THREE.ConeGeometry(0.35,2.6,5),obs); sp.position.set(Math.cos(a)*2.4,2.2,Math.sin(a)*2.4); sp.rotation.set(Math.sin(a)*0.7,0,-Math.cos(a)*0.7); g.add(sp); }
+      const obs=m3Mat(0x3a2a2e,{m:{roughness:0.45,metalness:0.3,emissive:0x2a0800}}), glowM=new THREE.MeshBasicMaterial({color:0xff6a20});
+      const peak=new THREE.Mesh(new THREE.CylinderGeometry(5,8,F.y+2,40),m3Mat(0x2e1d1a)); peak.position.set(-1,-(F.y+2)/2,3.2); g.add(peak);
+      const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.3,2.4,9,24),obs); tower.position.y=4.5; g.add(tower);
+      const spire=new THREE.Mesh(new THREE.ConeGeometry(1.5,4,24),obs); spire.position.y=11; g.add(spire);
+      for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, sp=new THREE.Mesh(new THREE.ConeGeometry(0.35,2.6,12),obs); sp.position.set(Math.cos(a)*2.4,2.2,Math.sin(a)*2.4); sp.rotation.set(Math.sin(a)*0.7,0,-Math.cos(a)*0.7); g.add(sp); }
       for(let i=0;i<5;i++){ const r=new THREE.Mesh(new THREE.TorusGeometry(1.5+i*0.18,0.06,6,24),glowM); r.rotation.x=Math.PI/2; r.position.y=1.5+i*1.7; r.scale.setScalar(1-i*0.12); g.add(r); }
       const gate=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.9,0.2),glowM); gate.position.set(0,0.95,2.15); g.add(gate);
       const gl=m3Glow("rgba(255,110,40,.7)",16); gl.position.set(0,5,0); g.add(gl); const pl=new THREE.PointLight(0xff7a30,2.2,22,1.5); pl.position.set(0,6,4); g.add(pl);
@@ -149,10 +149,10 @@ const M3_WORLD=[
       // Festung: Raumstation mit angedocktem Mutterschiff
       const F=N[6], g=new THREE.Group(); g.position.set(F.x+1.5,F.y+2.5,F.z-6); sc.add(g);
       const metal=m3Mat(0xb7b3c9,{m:{roughness:0.35,metalness:0.6}}), darkM=m3Mat(0x3a3550,{m:{roughness:0.4,metalness:0.5}}), lightM=new THREE.MeshBasicMaterial({color:0xff4fd8});
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(5,0.45,10,48),metal); ring.rotation.x=Math.PI/2.4; g.add(ring);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(5,0.45,20,96),metal); ring.rotation.x=Math.PI/2.4; g.add(ring);
       for(let i=0;i<4;i++){ const sp=m3Beam(new THREE.Vector3(0,0,0),new THREE.Vector3(Math.cos(i*Math.PI/2)*5,Math.sin(i*Math.PI/2)*5,0),0.12,darkM); ring.add(sp); }
       const hub=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,5,12),metal); g.add(hub);
-      const ship=new THREE.Mesh(new THREE.SphereGeometry(3.2,32,16),darkM); ship.scale.set(1,0.32,1); ship.position.y=3.6; g.add(ship);
+      const ship=new THREE.Mesh(new THREE.SphereGeometry(3.2,48,24),darkM); ship.scale.set(1,0.32,1); ship.position.y=3.6; g.add(ship);
       const dome=new THREE.Mesh(new THREE.SphereGeometry(1.2,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x9ff0ff,emissive:0x3ab8d8,transparent:true,opacity:0.85})); dome.position.y=4.3; g.add(dome);
       const lights=[]; for(let i=0;i<12;i++){ const a=i/12*Math.PI*2, l=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,6),lightM.clone()); l.position.set(Math.cos(a)*3.05,3.6,Math.sin(a)*3.05); g.add(l); lights.push(l); }
       const dock=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.3,4),darkM); dock.position.set(0,-2.4,3); g.add(dock);
@@ -168,7 +168,7 @@ function m3Build(w){ ensure3D(); const C=M3_WORLD[w], sc=new THREE.Scene(); sc.b
   m3Stars(sc,900,0xe8e4ff);
   const N=m3Nodes(w), o={segs:[],anim:[],bob:[],pads:[]}; C.build(sc,N,o);
   // Level-Felder auf den Stationen
-  N.forEach((p,k)=>{ if(k===6){ o.pads.push(null); return; } const ring=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.09,8,32),new THREE.MeshBasicMaterial({color:C.pad})); ring.rotation.x=Math.PI/2; ring.position.set(p.x,p.y+0.04,p.z);
+  N.forEach((p,k)=>{ if(k===6){ o.pads.push(null); return; } const ring=new THREE.Mesh(new THREE.TorusGeometry(0.95,0.09,12,48),new THREE.MeshBasicMaterial({color:C.pad})); ring.rotation.x=Math.PI/2; ring.position.set(p.x,p.y+0.04,p.z);
     const disc=new THREE.Mesh(new THREE.CircleGeometry(0.88,32),new THREE.MeshBasicMaterial({color:C.pad,transparent:true,opacity:0.35})); disc.rotation.x=-Math.PI/2; disc.position.set(p.x,p.y+0.03,p.z); sc.add(ring,disc); o.pads.push({ring,disc}); });
   const cam=new THREE.PerspectiveCamera(42,1,0.1,400);
   return M3.scenes[w]={sc,N,o,cam,C}; }
@@ -209,6 +209,7 @@ function m3Overlay(){ const S=M3.S, W=WORLDS[MAP.w], t=MAP.t;
     if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=s.x+(q-(nS-1)/2)*fs*0.85, sy=ly+fs*1.15; starPath(cx,sx,sy,fs*0.34,fs*0.15); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.25)"; cx.fill(); } }
     if(!built){ cx.fillStyle="rgba(255,255,255,.6)"; cx.font=font(fs*0.7,700); cx.fillText("bald",s.x,ly+fs*1.15); }
     cx.restore(); });
+  if(!worldOpen(MAP.w)) return; // in gesperrten Welten steht Pluto noch nicht
   // Pluto
   const tr=MAP.travel; let pos;
   if(tr){ const f=clamp(tr.t,0,1); pos=m3Seg(S.N,tr.seg,f); pos.y+=Math.abs(Math.sin(f*Math.PI*5))*0.55; } else pos=S.N[MAP.cur].clone();

@@ -16,7 +16,7 @@ function solGeom(i){ if(S3.ok) return sol3Geom(i); const d=i-SOL.pos, a=Math.abs
   const x=SW*0.5+d*sp, y=SH*0.43+Math.min(a,3)*Math.min(a,3)*SH*0.03, R=Math.min(SH*0.17,SW*0.12)*(1-Math.min(a,1.6)*0.3);
   return {x,y,R,d}; }
 function solSelect(i){ i=clamp(i,0,solCount()-1); if(i!==SOL.target) SFX.check&&SFX.check(); SOL.target=i; }
-function solEnter(i){ if(!solOpen(i)){ SOL.shake=0.4; return; } if(MAP.w!==i){ MAP.w=i; MAP.cur=MAP.sel=0; save.map={w:i,cur:0}; persist(); }
+function solEnter(i){ if(i>=WORLDS.length){ SOL.shake=0.4; return; } // gesperrte Welten darf man ansehen if(MAP.w!==i){ MAP.w=i; MAP.cur=MAP.sel=0; save.map={w:i,cur:0}; persist(); }
   SOL.zoom={i,t:0}; }
 
 function updateSolar(dt){

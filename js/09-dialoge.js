@@ -100,7 +100,7 @@ function mapSelect(k){
   MAP.sel=k; M3.follow=true; if(k===MAP.cur){ MAP.travel=null; return; }
   MAP.travel={to:k,seg:MAP.cur+(k>MAP.cur?0:-1),t:k>MAP.cur?0:1,dir:k>MAP.cur?1:-1};
 }
-function mapStart(){ if(MAP.travel||MAP.reveal) return; const id=WORLDS[MAP.w].ids[MAP.cur]; if(!idBuilt(id)) return; save.map={w:MAP.w,cur:MAP.cur}; persist(); goFull(); loadLevel(LV_BY_ID[id]); }
+function mapStart(){ if(MAP.travel||MAP.reveal||!slotOpen(MAP.w,MAP.cur)) return; const id=WORLDS[MAP.w].ids[MAP.cur]; if(!idBuilt(id)) return; save.map={w:MAP.w,cur:MAP.cur}; persist(); goFull(); loadLevel(LV_BY_ID[id]); }
 function updateMap(dt){
   MAP.t+=dt; if(MAP.newWorld>0) MAP.newWorld-=dt;
   if(MAP.reveal){ MAP.reveal.t+=dt*0.9; if(MAP.reveal.t>=1.25){ const nx=MAP.reveal.seg+1; MAP.reveal=null; MAP.sel=nx; MAP.travel={to:nx,seg:MAP.cur,t:0,dir:1}; SFX.check(); } }
@@ -150,10 +150,12 @@ function drawMap(dt){
   cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText(W.name,SW/2,my+bs/2);
   const tw=cx.measureText(W.name).width/2+bs*0.9;
   const arrow=(d,on)=>{ const b={x:SW/2+d*tw-bs*0.4,y:my+bs*0.1,w:bs*0.8,h:bs*0.8}; if(!on) cx.globalAlpha=0.25; edIconBtn(b,q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); cx.globalAlpha=1; if(on) uiButtons.push({...b,act:()=>mapWorld(d)}); };
-  arrow(-1,MAP.w>0&&worldOpen(MAP.w-1)); arrow(1,MAP.w<3&&worldOpen(MAP.w+1));
+
   const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; starPath(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.03,SH*0.013); cx.fillStyle="#ff8fda"; cx.fill();
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2); cx.restore();
-  if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;
+  if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill();
+    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`🔒 Besiege zuerst die Festung von Welt ${MAP.w}`,SW/2,py+ph/2); cx.restore(); }
+  else if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;
     cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.15)"; cx.lineWidth=1.5*DPR; cx.stroke();
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
     cx.font=font(ph*0.19,600); cx.fillStyle="#c9c1ff"; const nS=lvStarCount(id);
