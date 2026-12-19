@@ -10,7 +10,7 @@ function solOpen(i){ return i<WORLDS.length&&worldOpen(i); }
 function worldStars(w){ let n=0,m=0; WORLDS[w].ids.forEach(id=>{ if(!idBuilt(id)) return; const c=lvStarCount(id); m+=c; n+=idStars(id).slice(0,c).filter(Boolean).length; }); return [n,m]; }
 function worldLevelsDone(w){ return WORLDS[w].ids.filter(id=>idDone(id)).length; }
 
-function goSolar(){ hideUI(); state="solar"; paused=false; SOL.pos=SOL.target=MAP.w; SOL.vel=0; SOL.zoom=null; SOL.enter=0; SOL.drag=null; ensureBG("krater"); }
+function goSolar(){ hideUI(); state="solar"; paused=false; if(typeof m3Prebuild==="function") m3Prebuild(); SOL.pos=SOL.target=MAP.w; SOL.vel=0; SOL.zoom=null; SOL.enter=0; SOL.drag=null; ensureBG("krater"); }
 function solSpacing(){ return Math.min(SW*0.34,SH*0.78); }
 function solGeom(i){ if(S3.ok) return sol3Geom(i); const d=i-SOL.pos, a=Math.abs(d), sp=solSpacing();
   const x=SW*0.5+d*sp, y=SH*0.43+Math.min(a,3)*Math.min(a,3)*SH*0.03, R=Math.min(SH*0.17,SW*0.12)*(1-Math.min(a,1.6)*0.3);
