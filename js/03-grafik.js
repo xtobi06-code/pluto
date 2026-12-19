@@ -111,26 +111,26 @@ function buildBackground(){
   // Sternfelder
   const stars=(n,maxR,seed)=>{const c=mk(w,h),g=c.getContext("2d");
     for(let i=0;i<n;i++){const x=hash(i,seed)*w,y=hash(seed,i*3+1)*h*0.85,r=(0.4+hash(i*7,seed)*maxR)*DPR;
-      g.fillStyle=`rgba(${220+hash(i,2)*35|0},${215+hash(i,5)*40|0},255,${0.35+hash(seed,i)*0.65})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+      g.fillStyle=`rgba(${220+hash(i,2)*35|0},${215+hash(i,5)*40|0},255,${0.35+hash(seed,i)*0.65})`;for(const d of [-w,0,w]){g.beginPath();g.arc(x+d,y,r,0,7);g.fill();}}
     return c;};
   BG.s1=stars(Math.round(w*h/9000),0.9,11); BG.s2=stars(Math.round(w*h/26000),1.6,29);
   // Nebel
   const neb=mk(w,h),ng=neb.getContext("2d");
   [[.2,.25,TH.neb[0]],[.55,.18,TH.neb[1]],[.85,.35,TH.neb[2]]].forEach(([x,y,col],i)=>{
-    const R=h*(0.45+i*0.08);const rg=ng.createRadialGradient(x*w,y*h,0,x*w,y*h,R);rg.addColorStop(0,col);rg.addColorStop(1,"rgba(0,0,0,0)");ng.fillStyle=rg;ng.fillRect(0,0,w,h);});
-  if(TH.aurora){ for(let k=0;k<3;k++){ ng.beginPath(); for(let x=0;x<=w;x+=6){ const y=h*(0.16+k*0.07)+Math.sin(x/w*Math.PI*2*(2+k)+k)*h*0.05; x?ng.lineTo(x,y):ng.moveTo(x,y); }
+    const R=h*(0.45+i*0.08);for(const d of [-w,0,w]){const rg=ng.createRadialGradient(x*w+d,y*h,0,x*w+d,y*h,R);rg.addColorStop(0,col);rg.addColorStop(1,"rgba(0,0,0,0)");ng.fillStyle=rg;ng.fillRect(0,0,w,h);}});
+  if(TH.aurora){ for(let k=0;k<3;k++){ ng.beginPath(); for(let j=0;j<=240;j++){ const x=j/240*w, y=h*(0.16+k*0.07)+Math.sin(x/w*Math.PI*2*(2+k)+k)*h*0.05; j?ng.lineTo(x,y):ng.moveTo(x,y); }
       ng.lineWidth=h*(0.05-k*0.01); ng.strokeStyle=["rgba(90,255,190,.16)","rgba(90,220,255,.13)","rgba(170,120,255,.10)"][k]; ng.stroke(); } }
   BG.neb=neb;
   // Berge (kachelbar über Sinus mit ganzzahligen Perioden)
   const hills=(base,amp,cols,k,seed)=>{const c=mk(w,h),g=c.getContext("2d");g.beginPath();g.moveTo(0,h);
-    if(TH.hills==="blocks"){ let x=0,i=0; while(x<w){ const bw=h*(0.06+hash(i,seed)*0.1), bh=h*amp*(1+hash(seed,i)*3.2); g.lineTo(x,h*base-bh); g.lineTo(x+bw,h*base-bh); x+=bw; i++; } g.lineTo(w,h*base-h*amp); }
-    else if(TH.hills==="cave"&&base<0.7){ g.moveTo(0,0); for(let i=0,x=0;x<=w;i++){ const sw2=h*(0.04+hash(i,seed)*0.07), dep=h*(0.08+hash(seed,i)*0.28); g.lineTo(x,0); g.lineTo(x+sw2/2,dep); g.lineTo(x+sw2,0); x+=sw2; } g.lineTo(w,0); }
-    else if(TH.hills==="peaks"){ const N=k*7; for(let i=0;i<=N;i++){ const x=i/N*w, hh=hash(i%N,seed*13), y=h*base-(i%2? -0.4 : 0.6+hh*1.4)*amp*h; g.lineTo(x,y); } }
-    else for(let x=0;x<=w;x+=4){let y=0;for(let i=1;i<=3;i++){y+=Math.sin(x/w*Math.PI*2*(k*i)+seed*i)/(i*1.3);} g.lineTo(x,h*base-y*amp*h);}
+    if(TH.hills==="blocks"){ const ws=[]; let sum=0; for(let i=0;sum<w;i++){ const bw=h*(0.06+hash(i,seed)*0.1); ws.push(bw); sum+=bw; } const sc=w/sum; let x=0; ws.forEach((bw,i)=>{ const bh=h*amp*(1+hash(seed,i)*3.2); g.lineTo(x,h*base-bh); x+=bw*sc; g.lineTo(i===ws.length-1?w:x,h*base-bh); }); }
+    else if(TH.hills==="cave"&&base<0.7){ g.moveTo(0,0); { const ws=[]; let sum=0; for(let i=0;sum<w;i++){ const sw2=h*(0.04+hash(i,seed)*0.07); ws.push(sw2); sum+=sw2; } const sc=w/sum; let x=0; ws.forEach((sw2,i)=>{ sw2*=sc; const dep=h*(0.08+hash(seed,i)*0.28); g.lineTo(x,0); g.lineTo(x+sw2/2,dep); g.lineTo(x+sw2,0); x+=sw2; }); } g.lineTo(w,0); }
+    else if(TH.hills==="peaks"){ const N=k*8; for(let i=0;i<=N;i++){ const x=i/N*w, hh=hash(i%N,seed*13), y=h*base-(i%2? -0.4 : 0.6+hh*1.4)*amp*h; g.lineTo(x,y); } }
+    else for(let j=0,J=Math.ceil(w/4);j<=J;j++){const x=j/J*w;let y=0;for(let i=1;i<=3;i++){y+=Math.sin(x/w*Math.PI*2*(k*i)+seed*i)/(i*1.3);} g.lineTo(x,h*base-y*amp*h);}
     if(!(TH.hills==="cave"&&base<0.7)) g.lineTo(w,h); g.closePath();const gg=g.createLinearGradient(0,h*(base-amp*1.5),0,h);gg.addColorStop(0,cols[0]);gg.addColorStop(1,cols[1]);g.fillStyle=gg;g.fill();
     // Krater-Lichtkante
     g.save();g.clip();g.globalAlpha=0.25;for(let i=0;i<k*6;i++){const xx=hash(i,seed*9)*w,yy=h*(base+0.05+hash(seed,i)*0.3);
-      g.fillStyle=cols[2];g.beginPath();g.ellipse(xx,yy,h*0.05,h*0.016,0,0,7);g.fill();}g.restore();
+      g.fillStyle=cols[2];for(const d of [-w,0,w]){g.beginPath();g.ellipse(xx+d,yy,h*0.05,h*0.016,0,0,7);g.fill();}}g.restore();
     if(TH.hills==="volcano"){ for(let i=0;i<k;i++){ const vx=(i+0.3+hash(i,seed)*0.4)/k*w, vh=h*amp*(2.2+hash(seed,i)), vb=h*base+amp*h*0.6, tw=h*0.05, bw=h*0.22;
         g.beginPath(); g.moveTo(vx-bw,vb); g.lineTo(vx-tw,vb-vh); g.lineTo(vx+tw,vb-vh); g.lineTo(vx+bw,vb); g.closePath(); const vg=g.createLinearGradient(0,vb-vh,0,vb); vg.addColorStop(0,cols[0]); vg.addColorStop(1,cols[1]); g.fillStyle=vg; g.fill();
         const cg=g.createRadialGradient(vx,vb-vh,0,vx,vb-vh,h*0.12); cg.addColorStop(0,"rgba(255,170,70,.9)"); cg.addColorStop(1,"rgba(255,90,40,0)"); g.fillStyle=cg; g.fillRect(vx-h*0.12,vb-vh-h*0.12,h*0.24,h*0.24);

@@ -22,7 +22,7 @@ function drawTitle(dt){
   const gr=cx.createLinearGradient(0,ty-SH*0.1,0,ty+SH*0.1);gr.addColorStop(0,"#ffffff");gr.addColorStop(1,"#c8b8ff");cx.fillStyle=gr;cx.fillText("PLUTO",tx,ty);
   cx.font=font(SH*0.045,600);cx.fillStyle="rgba(230,225,255,.8)";cx.fillText("Ein Abenteuer am Rand des Sonnensystems",tx,ty+SH*0.15);cx.restore();
   uiButtons=[]; const bw=SH*0.5,bh=SH*0.13;
-  button("Spielen",SW*0.32,SH*0.55,bw*1.1,bh,()=>{audioInit();goMap();},true);
+  button("Spielen",SW*0.32,SH*0.55,bw*1.1,bh,()=>{audioInit();goSolar();},true);
   button("Mehrspieler",SW*0.32-bw*0.33,SH*0.7,bw*0.62,bh*0.9,()=>{audioInit();showMP();});
   button("Editor",SW*0.32+bw*0.33,SH*0.7,bw*0.62,bh*0.9,()=>{audioInit();showEdList();});
   { const [sn,sm]=starsTotal(), done=LEVELS.filter((l,i)=>lvDone(i)).length; if(done){ cx.save();cx.textAlign="center";cx.font=font(SH*0.04,700);cx.fillStyle="#e8e4ff";

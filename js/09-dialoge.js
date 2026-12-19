@@ -142,7 +142,7 @@ function drawMap(dt){
     cx.save(); cx.translate(p.x,p.y-(tr?R*0.35:R*(MAP.cur===6&&!tr?1.15:0.95))-bob); cx.scale(k,k);
     drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:tr?MAP.walk:0,air:false,blink:((t*60)|0)%200<6}); cx.restore(); }
   uiButtons=[]; const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR);
-  uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()});
+  uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>goSolar()});
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
   cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText(W.name,SW/2,my+bs/2);
   const tw=cx.measureText(W.name).width/2+bs*0.9;
@@ -157,6 +157,7 @@ function drawMap(dt){
     cx.fillText(sv&&sv.done?`Geschafft · Bestzeit ${fmtT(sv.bestTime)} · Sterne ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Noch nicht geschafft",px+ph*0.35,py+ph*0.7); cx.restore();
     const bw=ph*1.5, bh=ph*0.62; button("Los!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); }
   else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("Neues Level freigeschaltet!",SW/2,SH*0.9); cx.restore(); }
+  if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#07071c"; cx.fillRect(0,0,SW,SH); cx.restore(); }
   if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("Neue Welt freigeschaltet! ›",SW/2,SH*0.3); cx.restore(); }
 }
 function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ b.act(); return; } }

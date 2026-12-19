@@ -14,11 +14,17 @@ function frame(now){
     else drawComplete();
   } else if(state==="editor") drawEditor(dt);
   else if(state==="map") drawMap(dt);
+  else if(state==="solar") drawSolar(dt);
   else if(state==="mp"){ ensureBG("krater"); titleT+=dt; drawBG(titleT*0.6); }
   else if(state==="edlist"){ ensureBG("krater"); titleT+=dt; drawBG(titleT*0.6); }
   else drawTitle(dt);
   requestAnimationFrame(frame);
 }
 addEventListener("resize",resize); resize(); requestAnimationFrame(frame);
+// iOS meldet Größenänderungen (Drehen, Web-App-Start, Leisten) oft zu früh oder gar nicht – daher zusätzlich beobachten und regelmäßig prüfen
+try{ new ResizeObserver(()=>resize()).observe(cv); }catch(e){}
+addEventListener("orientationchange",()=>{ setTimeout(resize,250); setTimeout(resize,800); });
+if(window.visualViewport) visualViewport.addEventListener("resize",resize);
+setInterval(resize,500);
 // Testhilfe
 window.__pluto={MP,get P(){return P;},get L(){return L;},get state(){return state;},get ED(){return ED;},loadLevel,step,input,keys};
