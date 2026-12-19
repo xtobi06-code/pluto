@@ -91,13 +91,13 @@ function goMap(){
   if(mapPending){ const p=mapPending; mapPending=null; MAP.w=p.w; MAP.cur=MAP.sel=p.k;
     if(p.unlock&&p.k<6&&idBuilt(WORLDS[p.w].ids[p.k+1])) MAP.reveal={seg:p.k,t:0};
     else if(p.unlock&&p.k===6&&p.w<3) MAP.newWorld=1.8; }
-  ensureBG(WORLDS[MAP.w].theme);
+  ensureBG(WORLDS[MAP.w].theme); M3.camF=M3.camTarget=MAP.cur; M3.follow=true; M3.drag=null;
 }
-function mapWorld(d){ const nw=MAP.w+d; if(nw<0||nw>3||!worldOpen(nw)||MAP.reveal) return; MAP.w=nw; MAP.cur=MAP.sel=0; MAP.travel=null; ensureBG(WORLDS[nw].theme); save.map={w:MAP.w,cur:0}; persist(); }
+function mapWorld(d){ const nw=MAP.w+d; if(nw<0||nw>3||!worldOpen(nw)||MAP.reveal) return; MAP.w=nw; MAP.cur=MAP.sel=0; MAP.travel=null; M3.camF=M3.camTarget=0; M3.follow=true; ensureBG(WORLDS[nw].theme); save.map={w:MAP.w,cur:0}; persist(); }
 function mapSelect(k){
   if(k<0||k>6||!slotOpen(MAP.w,k)||MAP.reveal) return;
   if(k===MAP.sel&&!MAP.travel){ mapStart(); return; }
-  MAP.sel=k; if(k===MAP.cur){ MAP.travel=null; return; }
+  MAP.sel=k; M3.follow=true; if(k===MAP.cur){ MAP.travel=null; return; }
   MAP.travel={to:k,seg:MAP.cur+(k>MAP.cur?0:-1),t:k>MAP.cur?0:1,dir:k>MAP.cur?1:-1};
 }
 function mapStart(){ if(MAP.travel||MAP.reveal) return; const id=WORLDS[MAP.w].ids[MAP.cur]; if(!idBuilt(id)) return; save.map={w:MAP.w,cur:MAP.cur}; persist(); goFull(); loadLevel(LV_BY_ID[id]); }
@@ -116,8 +116,10 @@ function drawFortress(x,y,r,open){ const g=cx; g.save(); g.translate(x,y);
   g.fillStyle=open?"#ff5d73":"#6e6a85"; g.beginPath(); g.moveTo(-r*0.05,-r*1.05); g.lineTo(-r*0.05,-r*1.6); g.lineTo(r*0.4,-r*1.45); g.lineTo(-r*0.05,-r*1.3); g.fill();
   g.restore(); }
 function drawMap(dt){
-  updateMap(dt); drawBG(MAP.t*0.25); dim(0.28);
+  updateMap(dt); const D3=m3Render(dt);
   const W=WORLDS[MAP.w], R=mapNodeR(), t=MAP.t;
+  if(D3){ cx.clearRect(0,0,SW,SH); const gr=cx.createLinearGradient(0,0,0,SH*0.2); gr.addColorStop(0,"rgba(7,7,28,.55)"); gr.addColorStop(1,"rgba(7,7,28,0)"); cx.fillStyle=gr; cx.fillRect(0,0,SW,SH*0.2); m3Overlay(); }
+  else { sol3Hide(); drawBG(MAP.t*0.25); dim(0.28);
   for(let i=0;i<6;i++){ const c=segCurve(i), done=idDone(W.ids[i])&&idBuilt(W.ids[i+1]); let upto=done?1:0; if(MAP.reveal&&MAP.reveal.seg===i) upto=Math.min(1,MAP.reveal.t);
     for(let k=1;k<24;k++){ const f=k/24, p=bez(c,f), lit=f<=upto;
       if(lit){ cx.fillStyle="#ffd45a"; starPath(cx,p.x,p.y,R*0.13,R*0.06,4,t*0.5+k); cx.fill(); }
@@ -141,6 +143,7 @@ function drawMap(dt){
     const bob=tr?Math.abs(Math.sin(MAP.walk*1.2))*R*0.12:Math.sin(t*2)*R*0.05; const k=R*1.3/TS;
     cx.save(); cx.translate(p.x,p.y-(tr?R*0.35:R*(MAP.cur===6&&!tr?1.15:0.95))-bob); cx.scale(k,k);
     drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:tr?MAP.walk:0,air:false,blink:((t*60)|0)%200<6}); cx.restore(); }
+  }
   uiButtons=[]; const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR);
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>goSolar()});
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
@@ -161,4 +164,5 @@ function drawMap(dt){
   if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("Neue Welt freigeschaltet! ›",SW/2,SH*0.3); cx.restore(); }
 }
 function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ b.act(); return; } }
+  if(m3Active()&&M3.S){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m3NodeScreen(k), d=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(d<Math.max(s.R*1.6,SH*0.09)&&d<bd){ bd=d; best=k; } } if(best>=0) mapSelect(best); return; }
   const R=mapNodeR(); NODE_POS.forEach((n,k)=>{ const p=mapPt(n); if(Math.hypot(x-p.x,y-p.y)<R*1.5) mapSelect(k); }); }

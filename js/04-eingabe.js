@@ -25,26 +25,27 @@ function updateMoveFromPointers(){
 cv.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch") return; e.preventDefault(); audioInit(); const x=e.clientX*DPR,y=e.clientY*DPR;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   if(state==="editor"){ edMouse(e,"down"); return; }
-  if(state==="map"){ mapTap(x,y); return; }
+  if(state==="map"){ mapDown(x,y,"m"); return; }
   if(state==="solar"){ solDown(x,y,"m"); return; }
   if(state!=="play"||paused){ uiTap(x,y); return; }
   if(hudTap(x,y)) return;
   const role=roleFor(x,y); pointers.set(e.pointerId,{x,y,role}); if(role==="jump") input.jumpEdge=true; if(role==="fire") input.fireEdge=true; updateMoveFromPointers();
 },{passive:false});
-cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;if(state==="editor"){edMouse(e,"move");return;}if(state==="solar"){solMove(e.clientX*DPR,e.clientY*DPR,"m");return;}const p=pointers.get(e.pointerId);if(!p)return;p.x=e.clientX*DPR;p.y=e.clientY*DPR;updateMoveFromPointers();},{passive:true});
-const endP=e=>{if(e.pointerType==="touch")return;if(state==="editor"){edMouse(e,"up");return;}if(state==="solar"){solUp(e.clientX*DPR,e.clientY*DPR,"m");return;}pointers.delete(e.pointerId);updateMoveFromPointers();};
+cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;if(state==="editor"){edMouse(e,"move");return;}if(state==="solar"){solMove(e.clientX*DPR,e.clientY*DPR,"m");return;}if(state==="map"){mapMove(e.clientX*DPR,e.clientY*DPR,"m");return;}const p=pointers.get(e.pointerId);if(!p)return;p.x=e.clientX*DPR;p.y=e.clientY*DPR;updateMoveFromPointers();},{passive:true});
+const endP=e=>{if(e.pointerType==="touch")return;if(state==="editor"){edMouse(e,"up");return;}if(state==="solar"){solUp(e.clientX*DPR,e.clientY*DPR,"m");return;}if(state==="map"){mapUp(e.clientX*DPR,e.clientY*DPR,"m");return;}pointers.delete(e.pointerId);updateMoveFromPointers();};
 cv.addEventListener("pointerup",endP);
 const touchP=new Map();
 function onTouch(e){ const t0=performance.now(); try{ onTouchInner(e); } finally{ const d=performance.now()-t0; if(d>DIAG.tMax) DIAG.tMax=d; } }
 function onTouchInner(e){ if(e.type==="touchcancel") DIAG.cancel++; if(e.type==="touchstart"){ DIAG.touch++; DIAG.tAt=performance.now(); audioInit(); } if(state==="editor"){ edTouch(e); return; }
   for(const t of e.changedTouches){ const x=t.clientX*DPR, y=t.clientY*DPR, id="t"+t.identifier;
     if(e.type==="touchstart"){
-      if(state==="map"){ mapTap(x,y); continue; }
+      if(state==="map"){ mapDown(x,y,id); continue; }
       if(state==="solar"){ solDown(x,y,id); continue; }
       if(state!=="play"||paused){ uiTap(x,y); continue; }
       if(hudTap(x,y)) continue;
       const role=roleFor(x,y); pointers.set(id,{x,y,role}); if(role==="jump") input.jumpEdge=true; if(role==="fire") input.fireEdge=true;
     } else if(state==="solar"){ if(e.type==="touchmove") solMove(x,y,id); else solUp(x,y,id); }
+    else if(state==="map"){ if(e.type==="touchmove") mapMove(x,y,id); else mapUp(x,y,id); }
     else if(e.type==="touchmove"){ const p=pointers.get(id); if(p){p.x=x;p.y=y;} }
     else pointers.delete(id);
   }

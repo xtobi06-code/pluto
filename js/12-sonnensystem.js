@@ -197,7 +197,7 @@ function sol3Camera(){ const f=SOL.pos, q=sol3PlanetPos(f), ox=Math.cos(q.ang), 
 function sol3Render(dt){
   if(!S3.tried) sol3Init(); if(!S3.ok) return false;
   const W=Math.round(SW/DPR), H=Math.round(SH/DPR); if(S3.w!==W||S3.h!==H||S3.dpr!==DPR){ S3.w=W; S3.h=H; S3.dpr=DPR; S3.r.setPixelRatio(DPR); S3.r.setSize(W,H,false); S3.cam.aspect=W/H; S3.cam.updateProjectionMatrix(); }
-  S3.el.style.display="block"; const t=SOL.t;
+  S3.cam.aspect=W/H; S3.cam.updateProjectionMatrix(); S3.el.style.display="block"; const t=SOL.t;
   S3.planets.forEach((p,i)=>{ p.mesh.rotation.y=t*0.25+i; const locked=i<WORLDS.length&&!solOpen(i); p.mesh.material.color.setScalar(locked?0.45:1); });
   S3.sunMat.uniforms.t.value=t; S3.sun.rotation.y=t*0.03;
   sol3Camera(); S3.r.render(S3.sc,S3.cam); return true; }
