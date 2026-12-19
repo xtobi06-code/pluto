@@ -257,10 +257,10 @@ function mpStep(feetBefore){
   if(!MP.inGame||P.dead||P.win) return; const m=mpMode(), now=performance.now(), c=MP.cfg;
   if(m==="tag"&&c&&c.ph==="play"){ const me=c.it===MP.myPeer; if(me) MP.game.ft+=TICK; if(MP.tagCd>0) MP.tagCd-=TICK;
     if(me&&MP.tagCd<=0&&performance.now()-MP.itSince>2000) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue;
-      if(Math.abs(q.x-P.x)<PW*0.6&&Math.abs(q.y-P.y)<PH*0.6){ MP.tgc=[r.peer,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); break; } }
+      if(Math.abs(q.x-P.x)<PW*0.85&&Math.abs(q.y-P.y)<PH*0.85){ MP.tgc=[r.peer,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); break; } }
     // Erwischt wird nur, wer auf dem EIGENEN Bildschirm vom Fänger berührt wird – wer drüberspringt, ist sicher
     const itR=!me&&MP.remotes.get(c.it), q=itR&&itR.cur;
-    if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<PW*0.85&&Math.abs(q.y-P.y)<PH*0.85){
+    if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<PW*0.9&&Math.abs(q.y-P.y)<PH*0.9){
       MP.tg=[c.it,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); } }
   // auf Köpfe springen (alle Modi außer Fangen)
   if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH;
@@ -342,7 +342,7 @@ function mpDrawRemotes(ox,oy){
   if(!MP.inGame) return; const t=performance.now()/1000, c=MP.cfg;
   for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&4)) continue;
     const sx=(q.x-ox)*TS, sy=(q.y-oy)*TS; r.vis=sx>-TS&&sx<SW+TS&&sy>-TS*0.2&&sy<SH+TS*1.2; if(!r.vis) continue;
-    const it=c&&c.m==="tag"&&c.it===r.peer;
+    const it=c&&c.m==="tag"&&c.it===r.peer&&performance.now()-MP.itSince>2000;
     if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.55,0,sx,sy-TS*0.55,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.55,TS*1.05,0,7); cx.fill(); }
     cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
     drawAstronaut(sx,sy,{face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
@@ -369,7 +369,7 @@ function mpDrawHUD(){
   if(c.tl!=null) info+=` · ${Math.floor(c.tl/60)}:${String(c.tl%60).padStart(2,"0")}`;
   if(c.m==="race"){ const ps=mpParticipants(); const my=P.win?MP.game.fin:null; const arr=ps.map(p=>({me:p.me,fin:p.me?my:(typeof p.pres.fin==="number"?p.pres.fin:null),x:p.me?P.x:(p.r&&p.r.cur?p.r.cur.x:0)}));
     arr.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x); info+=` · Platz ${arr.findIndex(a=>a.me)+1}/${arr.length}`; }
-  if(c.m==="tag"){ const itR=MP.remotes.get(c.it); info+=c.it===MP.myPeer?" · DU bist Fänger!":` · Fänger: ${itR?itR.n:"…"}`; }
+  if(c.m==="tag"){ const itR=MP.remotes.get(c.it), lock=Math.ceil((2000-(performance.now()-MP.itSince))/1000); info+=c.it===MP.myPeer?(lock>0?` · Du bist Fänger – in ${lock} s`:" · DU bist Fänger!"):` · Fänger: ${itR?itR.n:"…"}${lock>0?` (startet in ${lock} s)`:""}`; }
   cx.save(); cx.font=font(s*0.5,900); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(info).width+s; const y=my+s*0.5;
   cx.fillStyle=c.m==="tag"&&c.it===MP.myPeer?"rgba(140,20,30,.8)":"rgba(10,8,30,.6)"; rr(cx,SW/2-w/2,y-s*0.42,w,s*0.84,s*0.42); cx.fill(); cx.fillStyle="#fff"; cx.fillText(info,SW/2,y); cx.restore();
   // Rangliste links (Münzen / Fänger-Zeit)
