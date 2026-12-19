@@ -157,10 +157,20 @@ function sol3Init(){ S3.tried=true;
     const sg=new THREE.BufferGeometry(), N=1400, pos=new Float32Array(N*3); for(let i=0;i<N;i++){ const u=Math.random()*2-1,a=Math.random()*Math.PI*2,rr2=150+Math.random()*60; pos[i*3]=Math.sqrt(1-u*u)*Math.cos(a)*rr2; pos[i*3+1]=u*rr2; pos[i*3+2]=Math.sqrt(1-u*u)*Math.sin(a)*rr2; }
     sg.setAttribute("position",new THREE.BufferAttribute(pos,3)); sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xddd8ff,size:1.1,sizeAttenuation:false})));
     // Sonne
-    const st=mk(256,128), sg2=st.getContext("2d"); sg2.fillStyle="#ffb845"; sg2.fillRect(0,0,256,128); for(let i=0;i<900;i++){ sg2.fillStyle=Math.random()<0.5?"rgba(255,240,170,.35)":"rgba(230,120,30,.3)"; sg2.beginPath(); sg2.arc(Math.random()*256,Math.random()*128,1+Math.random()*4,0,7); sg2.fill(); }
-    const sun=new THREE.Mesh(new THREE.SphereGeometry(3.2,48,32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(st)})); sc.add(sun);
-    const halo=new THREE.Sprite(sol3Glow("rgba(255,190,90,.85)")); halo.scale.set(16,16,1); sc.add(halo);
-    const corona=new THREE.Sprite(sol3Glow("rgba(255,240,200,1)")); corona.scale.set(7.2,7.2,1); sc.add(corona);
+    // Sonne: Shader mit Randverdunkelung und wabernder Oberfläche, darum ein weicher Strahlenkranz
+    const sunMat=new THREE.ShaderMaterial({uniforms:{t:{value:0}},
+      vertexShader:"varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP=position; vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
+      fragmentShader:"uniform float t; varying vec3 vN; varying vec3 vV; varying vec3 vP;"+
+        "float h(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }"+
+        "float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }"+
+        "void main(){ float mu=clamp(dot(vN,vV),0.0,1.0); vec3 p=vP*1.6; float g=n3(p+vec3(t*0.25))*0.6+n3(p*2.3-vec3(t*0.4))*0.4;"+
+        "vec3 core=vec3(1.0,0.97,0.82), mid=vec3(1.0,0.78,0.32), edge=vec3(0.98,0.42,0.12);"+
+        "vec3 c=mix(edge,mid,smoothstep(0.0,0.55,mu)); c=mix(c,core,smoothstep(0.55,1.0,mu)*0.85); c*=0.9+0.2*g; gl_FragColor=vec4(c,1.0); }"});
+    const sun=new THREE.Mesh(new THREE.SphereGeometry(3.2,64,48),sunMat); sc.add(sun);
+    const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,uniforms:{},
+      vertexShader:"varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
+      fragmentShader:"varying vec3 vN; varying vec3 vV; void main(){ float r=clamp(-dot(vN,vV),0.0,1.0); float a=pow(r,2.6)*1.3; gl_FragColor=vec4(vec3(1.0,0.72,0.3)*a,a); }"});
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(3.2*1.9,48,32),glowMat); sc.add(glow);
     // Planeten auf ihren Bahnen
     const n=solCount(), planets=[];
     for(let i=0;i<n;i++){ const th=solTheme(i), rad=th==="nebel"?1.15:th==="soon"?0.75:0.9, orb=8+i*3.2, ang=-0.2-i*0.62;
@@ -172,7 +182,7 @@ function sol3Init(){ S3.tried=true;
       if(th==="glut"){ const gl=new THREE.Sprite(sol3Glow("rgba(255,110,40,.45)")); gl.scale.set(rad*3.4,rad*3.4,1); mesh.add(gl); }
       const ob=new THREE.Mesh(new THREE.RingGeometry(orb-0.02,orb+0.02,160),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.13,side:THREE.DoubleSide})); ob.rotation.x=-Math.PI/2; sc.add(ob);
       planets.push({mesh,rad,orb,ang,th}); }
-    Object.assign(S3,{el,r,sc,cam,planets,sun,ok:true,v:new THREE.Vector3(),v2:new THREE.Vector3()});
+    Object.assign(S3,{el,r,sc,cam,planets,sun,sunMat,ok:true,v:new THREE.Vector3(),v2:new THREE.Vector3()});
   }catch(e){ S3.ok=false; }
 }
 function sol3PlanetPos(f){ const P=S3.planets, n=P.length, a=clamp(Math.floor(f),0,n-1), b=clamp(a+1,0,n-1), k=clamp(f-a,0,1);
@@ -189,7 +199,7 @@ function sol3Render(dt){
   const W=Math.round(SW/DPR), H=Math.round(SH/DPR); if(S3.w!==W||S3.h!==H||S3.dpr!==DPR){ S3.w=W; S3.h=H; S3.dpr=DPR; S3.r.setPixelRatio(DPR); S3.r.setSize(W,H,false); S3.cam.aspect=W/H; S3.cam.updateProjectionMatrix(); }
   S3.el.style.display="block"; const t=SOL.t;
   S3.planets.forEach((p,i)=>{ p.mesh.rotation.y=t*0.25+i; const locked=i<WORLDS.length&&!solOpen(i); p.mesh.material.color.setScalar(locked?0.45:1); });
-  S3.sun.rotation.y=t*0.05; S3.sun.scale.setScalar(1+0.015*Math.sin(t*1.3));
+  S3.sunMat.uniforms.t.value=t; S3.sun.rotation.y=t*0.03;
   sol3Camera(); S3.r.render(S3.sc,S3.cam); return true; }
 function sol3Hide(){ if(S3.el) S3.el.style.display="none"; }
 function sol3Geom(i){ const p=S3.planets[i], v=S3.v.copy(p.mesh.position).project(S3.cam), x=(v.x+1)/2*SW, y=(1-v.y)/2*SH;
