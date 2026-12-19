@@ -257,10 +257,10 @@ function mpStep(feetBefore){
   if(!MP.inGame||P.dead||P.win) return; const m=mpMode(), now=performance.now(), c=MP.cfg;
   if(m==="tag"&&c&&c.ph==="play"){ const me=c.it===MP.myPeer; if(me) MP.game.ft+=TICK; if(MP.tagCd>0) MP.tagCd-=TICK;
     if(me&&MP.tagCd<=0&&performance.now()-MP.itSince>2000) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue;
-      if(Math.abs(q.x-P.x)<PW*0.85&&Math.abs(q.y-P.y)<PH*0.85){ MP.tgc=[r.peer,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); break; } }
+      if(Math.abs(q.x-P.x)<TAG_RX&&Math.abs(q.y-P.y)<TAG_RY){ MP.tgc=[r.peer,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); break; } }
     // Erwischt wird nur, wer auf dem EIGENEN Bildschirm vom Fänger berührt wird – wer drüberspringt, ist sicher
     const itR=!me&&MP.remotes.get(c.it), q=itR&&itR.cur;
-    if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<PW*0.9&&Math.abs(q.y-P.y)<PH*0.9){
+    if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<TAG_RX&&Math.abs(q.y-P.y)<TAG_RY){
       MP.tg=[c.it,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); } }
   // auf Köpfe springen (alle Modi außer Fangen)
   if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH;
@@ -289,6 +289,7 @@ function mpTick(dt){
 }
 function mpRaceDoneCount(){ let n=0; for(const r of MP.remotes.values()) if(typeof r.pres.fin==="number") n++; return n; }
 function mpRaceFull(){ const c=MP.cfg; if(!c||c.m!=="race"||mpParticipants().length<2) return false; const mine=MP.game&&MP.game.fin!=null&&MP.game.seat; return mpRaceDoneCount()+(mine?1:0)>=(c.seats||1); }
+const TAG_RX=PW*1.45, TAG_RY=PH*1.15; // Fangreichweite: etwa eine halbe Figur Luft rundherum
 function mpRunK(){ return MP.inGame&&MP.cfg&&MP.cfg.m==="tag"&&MP.cfg.it===MP.myPeer?1.1:1; }
 // ---- gemeinsame Gegner -----------------------------------------
 const MP_DET=new Set(["glorp","hopper","spiky","drone","fireball"]);
