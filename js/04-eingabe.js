@@ -10,7 +10,7 @@ addEventListener("keydown",e=>{ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName
 });
 addEventListener("keyup",e=>{keys[e.code]=false;});
 const pointers=new Map(); // id -> {x,y,role}
-function ctrlGeom(){const r=Math.min(SH*0.115,SW*0.075);const m=r*0.45+(cssSafe()*DPR), mv=r*0.4+(6+SAFE_B*0.5)*DPR;
+function ctrlGeom(){const r=Math.min(SH*0.088,SW*0.058);const m=r*0.45+(cssSafe()*DPR), mv=r*0.4+(6+SAFE_B*0.5)*DPR;
   const jx=SW-m-r*1.25, jy=SH-r*1.25-mv, jr=r*1.25; return {r, lx:m+r, rx:m+r*3.35, y:SH-r-mv, jx, jy, jr, fx:jx-jr*1.85, fy:jy-jr*0.35, fr:r*0.85};}
 let SAFE=0, SAFE_T=0, SAFE_B=0;
 function cssSafe(){return 8+SAFE;}

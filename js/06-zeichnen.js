@@ -321,7 +321,7 @@ function drawWorld(alpha){
 
 // ---------- HUD & Touch-Steuerung -------------------------------
 function font(px,w=800){return `${w} ${Math.round(px)}px system-ui,-apple-system,Segoe UI,sans-serif`;}
-function hudButtons(){ const s=Math.min(SH*0.11,70*DPR), m=s*0.35+SAFE*DPR, my=s*0.3+SAFE_T*DPR, g=s*0.35; const b={pause:{x:SW-m-s,y:my,s}, mute:{x:SW-m-g-s*2,y:my,s}}; if(playOpts.test) b.edit={x:SW-m-g*2-s*3,y:my,s}; return b; }
+function hudButtons(){ const s=Math.min(SH*0.085,54*DPR), m=s*0.35+SAFE*DPR, my=s*0.3+SAFE_T*DPR, g=s*0.35; const b={pause:{x:SW-m-s,y:my,s}, mute:{x:SW-m-g-s*2,y:my,s}}; if(playOpts.test) b.edit={x:SW-m-g*2-s*3,y:my,s}; return b; }
 let perfOn=false; const perf={frames:[],worst:0,steps:0};
 function hudTap(x,y){ const b=hudButtons(); const inB=o=>x>=o.x&&x<=o.x+o.s&&y>=o.y&&y<=o.y+o.s;
   if(x<SH*0.3+SAFE*DPR&&y<SH*0.15){ perfOn=!perfOn; if(perfOn){ perf.frames.length=0; Object.assign(DIAG,{long:0,longT:0,longJ:0,longM:0,touch:0,tMax:0,cancel:0,vv:0,resize:0,rebuild:0}); } return true; }
