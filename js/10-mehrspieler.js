@@ -11,7 +11,7 @@ const MP_ARENAS=window.PLUTO_DATA.arenas;
 const MP_CODE_CH="ABCDEFGHJKLMNPQRSTUVWXYZ";
 const MP={api:null,apiState:"idle",apiP:null,room:null,code:"",fallback:false,myPeer:null,host:false,hcfg:null,cfg:null,
   remotes:new Map(),lastSeq:-1,inGame:false,countT:0,over:false,sendT:0,lobbySendT:0,lastPresJSON:"",ui:null,
-  game:null,spec:null,lastTg:{},tagCd:0,tgN:0,tg:null,cc:[],flash:null,
+  game:null,spec:null,lastTg:{},tagCd:0,tgN:0,tg:null,cc:[],flash:null,ek:[],bh:[0,0],lastBh:{},itSince:0,
   name:"",color:0};
 try{ const s=JSON.parse(localStorage.getItem("pluto_mp_v1")||"{}"); MP.name=(s.n||"").slice(0,14); MP.color=clamp(s.c|0,0,7); }catch(e){}
 function mpSavePrefs(){ try{ localStorage.setItem("pluto_mp_v1",JSON.stringify({n:MP.name,c:MP.color})); }catch(e){} }
@@ -129,10 +129,11 @@ function mpSample(r,pr,now){
   const off=now-pr.t; r.off=(r.off==null||off<r.off)?off:r.off+(off-r.off)*0.02;
   r.buf.push({t:pr.t,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0}); if(r.buf.length>40) r.buf.shift();
   // Münzen anderer Spieler (Münzjagd)
+  if(MP.inGame) mpApplyKills(pr.ek);
   if(Array.isArray(pr.cc)&&MP.inGame&&mpMode()==="coins") for(const c of pr.cc){ if(Array.isArray(c)) mpCoinTaken(c[0]|0,c[1]|0,false); }
 }
 function mpRemotePos(r,now){
-  const b=r.buf; if(!b.length) return null; const rt=now-r.off-110;
+  const b=r.buf; if(!b.length) return null; const rt=now-r.off-80;
   let a=b[0], c=b[b.length-1];
   if(rt<=a.t) return a; if(rt>=c.t) return c;
   for(let i=b.length-1;i>0;i--){ if(b[i-1].t<=rt){ a=b[i-1]; c=b[i]; break; } }
@@ -141,13 +142,17 @@ function mpRemotePos(r,now){
 
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){
-  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null};
+  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,ek:null,bo:null,bp:null,bh:null};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
     const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0?128:0)|(P.ground?256:0);
     p.s=[Math.round(P.x*100)/100,Math.round(P.y*100)/100,P.face,fl,Math.round(P.walk*100)/100]; p.t=Math.round(performance.now());
     p.sc=L.coins; p.fin=g&&g.fin!=null?Math.round(g.fin*100)/100:null;
-    if(mpMode()==="koop"){ p.ks=L.stars.reduce((a,s,i)=>a|(s?1<<i:0),0); p.ck=L.check?Math.round(L.check.x*10)/10:null; p.bd=L.bossDead?1:0; }
+    if(mpMode()==="koop"){ p.ks=L.stars.reduce((a,s,i)=>a|(s?1<<i:0),0); p.ck=L.check?Math.round(L.check.x*10)/10:null; }
+    p.bd=L.bossDead?1:0; if(MP.ek.length) p.ek=MP.ek.slice(-80); if(MP.bh[0]) p.bh=MP.bh.slice();
+    if(MP.host&&L.boss&&L.boss.alive){ const b=L.boss, r2=v=>Math.round(v*100)/100;
+      p.bo=[r2(b.x),r2(b.y),r2(b.vx||0),r2(b.vy||0),Math.max(0,BOSS_ST.indexOf(b.st)),r2(b.hp),b.dir<0?-1:1,r2(b.squash||0),b.binv>0.2?1:0,b.seen?1:0];
+      p.bp=ents.filter(o=>o.k==="goo"||o.k==="wave").slice(0,24).map(o=>o.k==="goo"?[0,r2(o.x),r2(o.y),r2(o.vx),r2(o.vy)]:[1,r2(o.x),r2(o.y),o.dir,r2(o.life),r2(o.delay||0)]); }
     if(mpMode()==="coins") p.cc=MP.cc.slice(-40);
     if(mpMode()==="tag"){ p.ft=Math.round((g?g.ft:0)*10)/10; p.tg=MP.tg; }
   }
@@ -178,14 +183,16 @@ function mpHostTick(dt){
     if(c.raceEnd!=null) tl=Math.max(0,Math.ceil(c.raceEnd-MP.hostT)); }
   else if(MP_MODES[c.m].time) tl=Math.max(0,Math.ceil(MP_MODES[c.m].time-MP.hostT));
   if(tl!==c.tl) mpHostSet({tl});
-  // Fangen: Treffer des aktuellen Fängers übernehmen
-  if(c.m==="tag"){ for(const p of ps){ const tg=p.me?MP.tg:p.pres.tg; if(!Array.isArray(tg)||p.peer!==c.it) continue; const n=tg[1]|0;
-      if(n>(MP.lastTg[p.peer]||0)){ MP.lastTg[p.peer]=n; if(tg[0]!==p.peer&&ps.some(q=>q.peer===tg[0])){ mpHostSet({it:tg[0],its:c.its+1}); break; } } } }
+  if(L.boss&&L.boss.alive) for(const p of ps){ if(p.me) continue; const bh=p.pres.bh; if(!Array.isArray(bh)) continue; const last=MP.lastBh[p.peer]||[0,0];
+    if((bh[0]|0)>last[0]){ const dmg=Math.max(0,(+bh[1]||0)-last[1]); MP.lastBh[p.peer]=[bh[0]|0,+bh[1]||0]; if(dmg>0) hitBoss(L.boss,dmg>=1?1:dmg,dmg<1); } }
+  // Fangen: Meldungen „ich wurde erwischt“ übernehmen
+  if(c.m==="tag"){ for(const p of ps){ const tg=p.me?MP.tg:p.pres.tg; if(!Array.isArray(tg)||p.peer===c.it||tg[0]!==c.it) continue; const n=tg[1]|0;
+      if(n>(MP.lastTg[p.peer]||0)){ MP.lastTg[p.peer]=n; mpHostSet({it:p.peer,its:c.its+1}); break; } } }
   const end=(c.m==="koop"&&allDone)||(c.m==="race"&&(allDone||(c.raceEnd!=null&&tl<=0)))||((c.m==="coins"||c.m==="tag")&&tl<=0);
   if(end) mpHostSet({ph:"end",res:mpResults(ps)});
 }
 function mpResults(ps){
-  const m=MP.hcfg.m; const rows=ps.map(p=>{ const pr=p.me?MP.lastPres:p.pres; return {p:p.peer,n:(pr&&mpSafeName(pr.n))||"Spieler",c:clamp((pr&&pr.c)|0,0,7),
+  const m=MP.hcfg.m, mine=mpBuildPresence(); const rows=ps.map(p=>{ const pr=p.me?mine:p.pres; return {p:p.peer,n:(pr&&mpSafeName(pr.n))||"Spieler",c:clamp((pr&&pr.c)|0,0,7),
     fin:pr&&typeof pr.fin==="number"?pr.fin:null,sc:(pr&&pr.sc)|0,ft:pr&&typeof pr.ft==="number"?pr.ft:0,x:pr&&Array.isArray(pr.s)?pr.s[0]:0}; });
   if(m==="race"||m==="koop") rows.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x);
   else if(m==="coins") rows.sort((a,b)=>b.sc-a.sc); else rows.sort((a,b)=>a.ft-b.ft);
@@ -197,6 +204,7 @@ function mpCfgChanged(old){
   if((c.ph==="count"||c.ph==="play")&&c.seq!==MP.lastSeq){ MP.lastSeq=c.seq; mpBeginGame(c, c.ph==="count"); }
   else if(c.ph==="end"&&MP.inGame&&!MP.over){ MP.over=true; mpShowResults(); }
   else if(c.ph==="lobby"&&(MP.inGame||MP.ui==="results")){ MP.inGame=false; MP.over=false; MP.ui="room"; state="mp"; mpRenderUI(); }
+  if(c.m==="tag"&&(!old||old.it!==c.it)) MP.itSince=performance.now();
   if(c.m==="tag"&&old&&old.it!==c.it&&MP.inGame){ if(c.it===MP.myPeer){ MP.tagCd=2; MP.flash={t:1.6,txt:"Du bist Fänger!"}; } else if(old.it===MP.myPeer){ MP.flash={t:1.2,txt:"Erwischt – du bist frei!"}; } SFX.stomp(); }
 }
 function mpBeginGame(c,count){
@@ -205,10 +213,11 @@ function mpBeginGame(c,count){
   const opts={mp:true,idx:c.m==="koop"?lv.idx:-1};
   startLevel(lv.src,opts); banner=0;
   if(!c.en){ ents=ents.filter(e=>e.k!=="enemy"); L.hasBoss=false; L.boss=null; }
-  MP.game={fin:null,ft:0,spawnIdx:0};
+  MP.game={fin:null,ft:0,spawnIdx:0,t0:null,et:0}; MP.ek=[]; MP.bh=[0,0]; MP.lastBh={}; MP.lastBo=null;
+  MP.enemyById=new Map(); { let i=0; for(const e of ents) if(e.k==="enemy"){ e.eid=i++; MP.enemyById.set(e.eid,e); } }
   if(MP_MODES[c.m].arena) spawnPlayer(mpArenaSpawn()); else { const order=mpOrder(); spawnPlayer({x:L.start.x+order*0.35,y:L.start.y}); }
   if(c.m==="coins"){ let i=0; for(const e of ents) if(e.k==="coin"){ e.cid=i++; e.gen=0; } }
-  MP.countT=count?3.2:0; state="play"; paused=false;
+  MP.countT=count?3.2:0; if(!count) MP.game.t0=performance.now(); state="play"; paused=false;
   mpSendPresence(true);
 }
 function mpOrder(){ const ids=mpParticipants().map(p=>p.peer).sort(); return Math.max(0,ids.indexOf(MP.myPeer||"me")); }
@@ -236,15 +245,17 @@ function mpRespawnPoint(){
 function mpStep(feetBefore){
   if(!MP.inGame||P.dead||P.win) return; const m=mpMode(), now=performance.now(), c=MP.cfg;
   if(m==="tag"&&c&&c.ph==="play"){ const me=c.it===MP.myPeer; if(me) MP.game.ft+=TICK; if(MP.tagCd>0) MP.tagCd-=TICK;
-    if(me&&MP.tagCd<=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue;
-      if(Math.abs(q.x-P.x)<PW*0.95&&Math.abs(q.y-P.y)<PH*0.95){ MP.tg=[r.peer,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); break; } } }
+    // Erwischt wird nur, wer auf dem EIGENEN Bildschirm vom Fänger berührt wird – wer drüberspringt, ist sicher
+    const itR=!me&&MP.remotes.get(c.it), q=itR&&itR.cur;
+    if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<PW*0.85&&Math.abs(q.y-P.y)<PH*0.85){
+      MP.tg=[c.it,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); } }
   // auf Köpfe springen (alle Modi außer Fangen)
   if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH;
     if(Math.abs(q.x-P.x)<PW*0.9&&feetBefore<=top+0.12&&P.y>=top-0.02){ P.y=top; P.vy=-V_JUMP*(readInput().jumpHeld?1.12:0.8); P.airJumps=1; P.ground=false; P.sqT=0.88; SFX.stomp(); dust(P.x,P.y,5); break; } }
+  for(const r of MP.remotes.values()) if(r.pres.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; L.boss.remoteDeath=true; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss besiegt!"}; }
   // Koop: geteilte Sterne und Checkpoints
   if(m==="koop") for(const r of MP.remotes.values()){ const pr=r.pres;
     if(pr.ks) for(let i=0;i<L.starTotal;i++) if((pr.ks>>i)&1&&!L.stars[i]){ L.stars[i]=true; for(const e of ents) if(e.k==="star"&&e.idx===i){ e.gone=true; sparkle(e.x,e.y,"#ff9ee3",14); } }
-    if(pr.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss besiegt!"}; }
     if(typeof pr.ck==="number"&&(!L.check||pr.ck>L.check.x+0.01)) for(const e of ents) if(e.k==="check"&&Math.abs(e.x-pr.ck)<0.2){ e.on=true; L.check={x:e.x,y:e.y}; } }
 }
 // pro Bild
@@ -253,7 +264,8 @@ function mpTick(dt){
   const now=performance.now();
   for(const r of MP.remotes.values()) r.cur=MP.inGame?mpRemotePos(r,now):null;
   if(MP.inGame){
-    if(MP.countT>0) MP.countT=Math.max(0,MP.countT-dt);
+    if(MP.countT>0){ MP.countT=Math.max(0,MP.countT-dt); if(MP.countT<=0&&MP.game) MP.game.t0=now; }
+    if(MP.game&&MP.game.t0!=null&&!MP.over&&state==="play") mpAdvanceEnemies(now);
     if(MP.flash){ MP.flash.t-=dt; if(MP.flash.t<=0) MP.flash=null; }
     if(P&&P.win&&MP.game&&MP.game.fin==null){ MP.game.seat=!mpRaceFull(); MP.game.fin=levelTime; }
     if(MP.game&&!MP.game.fullShown&&!(P&&P.win)&&mpRaceFull()){ MP.game.fullShown=true; MP.flash={t:2.6,txt:"Rakete voll – lauf zur Rettungskapsel!"}; }
@@ -265,6 +277,41 @@ function mpTick(dt){
 function mpRaceDoneCount(){ let n=0; for(const r of MP.remotes.values()) if(typeof r.pres.fin==="number") n++; return n; }
 function mpRaceFull(){ const c=MP.cfg; if(!c||c.m!=="race"||mpParticipants().length<2) return false; const mine=MP.game&&MP.game.fin!=null&&MP.game.seat; return mpRaceDoneCount()+(mine?1:0)>=(c.seats||1); }
 function mpRunK(){ return MP.inGame&&MP.cfg&&MP.cfg.m==="tag"&&MP.cfg.it===MP.myPeer?1.1:1; }
+// ---- gemeinsame Gegner -----------------------------------------
+const MP_DET=new Set(["glorp","hopper","spiky","drone","fireball"]);
+function mpDet(e){ return e.k==="enemy"&&MP_DET.has(e.type); }
+function mpReportKill(e){ MP.ek.push(e.eid); if(MP.ek.length>80) MP.ek.splice(0,MP.ek.length-80); }
+function mpApplyKills(list){ if(!Array.isArray(list)) return; for(const id of list){ const e=MP.enemyById&&MP.enemyById.get(id|0); if(e&&e.alive&&e.type!=="boss"){ e.remoteKill=true; e.alive=false; e.squash=0; e.flip=true; e.vy=-6; sparkle(e.x,e.y-0.3,"#b6ff7a",8); } } }
+function mpAdvanceEnemies(now){ // alle Geräte rechnen dieselben Gegner auf derselben Uhr (Ticks seit Spielstart)
+  const g=MP.game; if(!g||g.t0==null) return; const want=Math.floor((now-g.t0)/(TICK*1000)); let n=0;
+  if(want-g.et>1800) g.et=want-1800; // nach langer Pause nicht ewig nachrechnen
+  while(g.et<want&&n<900){ for(const e of ents) if(mpDet(e)&&!e.gone) updateEnt(e); g.et++; n++; }
+}
+// ---- gemeinsamer Boss: der Host rechnet, alle anderen folgen ------
+const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt"];
+function mpIsBossFollower(){ return MP.inGame&&!MP.host&&!!L&&!!L.boss&&!!MP.hostPeer; }
+function mpBossTarget(e){ let best={x:P.x,y:P.y,d:(P.dead||P.win)?1e9:Math.abs(P.x-e.x)};
+  for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const d=Math.abs(q.x-e.x); if(d<best.d) best={x:q.x,y:q.y,d}; } return best; }
+function mpBossHitReq(e,dmg,shot){ MP.bh[0]++; MP.bh[1]=Math.round((MP.bh[1]+dmg)*100)/100; e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",shot?5:16); if(!shot){ trauma=Math.min(1,trauma+0.35); } mpSendPresence(true); }
+function mpBossFollow(e){
+  const r=MP.remotes.get(MP.hostPeer), bo=r&&r.pres.bo; e.ox=e.x; e.oy=e.y;
+  if(Array.isArray(bo)){
+    if(bo!==MP.lastBo){ MP.lastBo=bo; MP.boAge=0;
+      const st=BOSS_ST[bo[4]|0]||"walk"; if(st!==e.st){ if(st==="jump") SFX.jump(); if(e.st==="jump"&&st==="land"){ SFX.slam(); trauma=Math.min(1,trauma+0.5); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6); } if(st==="land"&&e.st==="spitWind") SFX.spit(); }
+      e.st=st; e.hp=+bo[5]; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
+      e.tx=+bo[0]; e.ty=+bo[1]; e.tvx=+bo[2]; e.tvy=+bo[3];
+      // Geschosse vom Host übernehmen
+      if(Array.isArray(r.pres.bp)){ ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave");
+        for(const q of r.pres.bp.slice(0,24)){ if(!Array.isArray(q)) continue;
+          if(q[0]===0) ents.push({k:"goo",x:+q[1],y:+q[2],vx:+q[3],vy:+q[4],ox:+q[1],oy:+q[2]});
+          else ents.push({k:"wave",x:+q[1],y:+q[2],dir:q[3]<0?-1:1,life:+q[4],delay:+q[5]||0,ox:+q[1],oy:+q[2]}); } } }
+    MP.boAge+=TICK; const age=Math.min(MP.boAge,0.15);
+    const gx=e.tx+e.tvx*age, gy=e.ty+(e.st==="jump"?e.tvy*age:0);
+    const gy2=e.ty+e.tvy*age; e.x+=(gx-e.x)*0.5; e.y+=((e.st==="jump"?gy2:gy)-e.y)*0.5;
+    if(e.bflash>0) e.bflash-=TICK; e.binv=Math.max(0,(e.binv||0)-TICK);
+  }
+  bossContact(e);
+}
 function mpCanStep(){ return !MP.inGame||(MP.countT<=0&&!MP.over&&MP.cfg&&MP.cfg.ph!=="end"); }
 
 // ---- Zeichnen ---------------------------------------------------
