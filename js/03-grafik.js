@@ -140,13 +140,13 @@ function buildBackground(){
   BG.h2=hills(0.80,0.06,TH.h2,3,4.1);
 }
 let bgT=0;
-function drawPlanet(x,y,R){ // Pluto mit Herz (Tombaugh Regio)
+function drawPlanet(x,y,R,noShade){ // Pluto mit Herz (Tombaugh Regio)
   const g=cx;g.save();const gr=g.createRadialGradient(x-R*.35,y-R*.35,R*.1,x,y,R);gr.addColorStop(0,"#f3d9c1");gr.addColorStop(1,"#a5715c");
   g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill();g.clip();
   g.fillStyle="rgba(255,248,240,.85)";g.beginPath();const hx=x+R*.15,hy=y+R*.15,s=R*.42;
   g.moveTo(hx,hy+s*.9);g.bezierCurveTo(hx-s*1.3,hy+s*.1,hx-s*.8,hy-s*.9,hx,hy-s*.35);g.bezierCurveTo(hx+s*.8,hy-s*.9,hx+s*1.3,hy+s*.1,hx,hy+s*.9);g.fill();
   g.fillStyle="rgba(90,50,40,.25)";[[-.5,-.2,.18],[-.2,-.55,.1],[.55,-.3,.08]].forEach(([a,b,r])=>{g.beginPath();g.arc(x+a*R,y+b*R,r*R,0,7);g.fill();});
-  const sh=g.createRadialGradient(x+R*.6,y+R*.6,R*.2,x+R*.3,y+R*.3,R*1.4);sh.addColorStop(0,"rgba(10,5,30,.55)");sh.addColorStop(.6,"rgba(10,5,30,0)");g.fillStyle=sh;g.fillRect(x-R,y-R,2*R,2*R);
+  if(!noShade){const sh=g.createRadialGradient(x+R*.6,y+R*.6,R*.2,x+R*.3,y+R*.3,R*1.4);sh.addColorStop(0,"rgba(10,5,30,.55)");sh.addColorStop(.6,"rgba(10,5,30,0)");g.fillStyle=sh;g.fillRect(x-R,y-R,2*R,2*R);}
   g.restore();
 }
 function drawBG(camX){
