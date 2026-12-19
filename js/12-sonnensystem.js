@@ -150,7 +150,7 @@ function sol3Init(){ S3.tried=true;
   try{ if(typeof THREE==="undefined") return;
     const el=document.createElement("canvas"); el.id="c3"; el.style.cssText="position:fixed;inset:0;width:100%;height:100%;display:none;pointer-events:none";
     cv.parentNode.insertBefore(el,cv); cv.style.background="transparent";
-    const r=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:false}); r.setClearColor(0x07071c);
+    const r=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:false,powerPreference:'high-performance'}); r.setClearColor(0x07071c); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
     const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,0.1,400);
     sc.add(new THREE.AmbientLight(0x9a8fd0,0.5)); const sunL=new THREE.PointLight(0xfff0d0,2.3,0,0); sc.add(sunL); const fill=new THREE.DirectionalLight(0xb8c4ff,0.35); cam.add(fill); fill.position.set(0,0,1); sc.add(cam);
     // Sterne
