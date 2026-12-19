@@ -392,11 +392,11 @@ function drawHUD(){
     cx.fillStyle="rgba(0,0,0,.6)"; cx.fillRect(m,my+s*1.3+SH*0.13,SH*0.95,SH*0.13); cx.fillStyle="#ffd48a";
     cx.fillText(`Frames >25 ms: ${DIAG.long} · nach Sprung ${DIAG.longJ} · nach Tipp ohne Sprung ${DIAG.longM}`,m+SH*0.015,my+s*1.3+SH*0.142);
     cx.fillText(`Touch ${DIAG.touch} · Touch-Code max ${DIAG.tMax.toFixed(1)} ms · Resize ${DIAG.rebuild}`,m+SH*0.015,my+s*1.3+SH*0.195); cx.restore(); }
-  if(toast&&toast.end>performance.now()){ toast.t=(toast.end-performance.now())/1000; const a=Math.min(1,toast.t*2,(2.6-toast.t)*5), [nm,hint]=POWER_INFO[toast.type]; cx.save(); cx.globalAlpha=clamp(a,0,1);
-    cx.font=font(SH*0.06,900); const w=Math.max(cx.measureText(nm).width,(cx.font=font(SH*0.038,700),cx.measureText(hint).width))+SH*0.32, h=SH*0.16, x=SW/2-w/2, y=SH*0.17;
+  if(toast&&toast.end>performance.now()){ toast.t=(toast.end-performance.now())/1000; const a=Math.min(1,toast.t*2,(2.6-toast.t)*5), [nm]=POWER_INFO[toast.type]; cx.save(); cx.globalAlpha=clamp(a,0,1);
+    cx.font=font(SH*0.06,900); const w=cx.measureText(nm).width+SH*0.32, h=SH*0.13, x=SW/2-w/2, y=SH*0.17;
     cx.fillStyle="rgba(12,9,34,.88)"; rr(cx,x,y,w,h,h*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.2)"; cx.lineWidth=1.5*DPR; cx.stroke();
     cx.save(); cx.translate(x+h*0.55,y+h/2); cx.scale(SH*0.1/TS*1.6,SH*0.1/TS*1.6); drawItem(toast.type,0,0,performance.now()/1000); cx.restore();
-    cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(SH*0.06,900); cx.fillText(nm,x+h*1.05,y+h*0.36); cx.fillStyle="#c9c1ff"; cx.font=font(SH*0.038,700); cx.fillText(hint,x+h*1.05,y+h*0.72); cx.restore(); }
+    cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(SH*0.06,900); cx.fillText(nm,x+h*1.05,y+h*0.52); cx.restore(); }
   // Boss-Lebensbalken
   { const B=L.boss; if(B&&B.alive&&B.seen){ const bw=SW*0.36, bh=SH*0.03, bx=SW/2-bw/2, by=SH*0.15; cx.save(); cx.textAlign="center"; cx.font=font(SH*0.042,900); cx.fillStyle="#fff"; cx.fillText(["RIESEN-GLORP","FROST-GLORP","MAGMA-GLORP","NEBEL-GLORP"][(L.world||1)-1],SW/2,by-SH*0.01);
       cx.fillStyle="rgba(0,0,0,.5)"; rr(cx,bx,by+SH*0.01,bw,bh,bh/2); cx.fill(); const f=clamp(B.hp/(B.maxHp||3),0,1); const gr=cx.createLinearGradient(bx,0,bx+bw,0); gr.addColorStop(0,"#7dff6a"); gr.addColorStop(1,"#ffd45a");

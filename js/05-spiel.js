@@ -197,7 +197,7 @@ function collectCoin(x,y,fromBlock){
   L.coins++; SFX.coin(); sparkle(x,y,"#ffd45a",6);
   if(fromBlock) pops.push({x,y,vy:-9,t:0});
 }
-const POWER_INFO={shield:["Schutzschild","schützt vor einem Treffer"],blaster:["Blaster","Schuss-Button rechts"],nova:["Supernova","9 Sekunden unverwundbar"],shoes:["Antigrav-Schuhe","15 Sekunden höher springen"]};
+const POWER_INFO={shield:["Schutzschild"],blaster:["Blaster"],nova:["Supernova"],shoes:["Antigrav-Schuhe"]};
 let toast=null;
 function givePower(t){ SFX.power(); P.sqT=0.88; toast={type:t,end:performance.now()+2600};
   if(t==="shield"){ P.shield=true; sparkle(P.x,P.y-0.5,"#8fe9ff",18); }
