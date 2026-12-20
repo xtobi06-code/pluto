@@ -1,6 +1,6 @@
 // Pluto-Raumserver: ein Durable Object pro Raum ("lobby" oder "pluto-abcd").
 // Jeder Spieler schickt seinen eigenen Zustand ("Presence"), der Server verteilt ihn an alle anderen im Raum.
-// Nichts wird dauerhaft gespeichert.
+// Räume speichern nichts dauerhaft. Spielerkonten (PlutoAccount) speichern Passwort-Hash und Spielstand.
 
 const ALLOWED_ORIGINS = [/^https:\/\/xtobi06-code\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const MAX_PEERS = 16, MAX_MSG = 6000;
@@ -8,6 +8,7 @@ const MAX_PEERS = 16, MAX_MSG = 6000;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith("/acc/")) return accountRoute(req, env, url);
     const m = url.pathname.match(/^\/room\/([a-z0-9][a-z0-9_.-]{0,47})$/);
     if (!m) return new Response("Pluto-Server läuft", { headers: { "content-type": "text/plain; charset=utf-8" } });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket erwartet", { status: 426 });
@@ -55,4 +56,64 @@ export class PlutoRoom {
   }
   webSocketClose(ws, code) { this.leave(ws); try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch {} }
   webSocketError(ws) { this.leave(ws); }
+}
+
+// ---------- Spielerkonten ----------
+const USER_RE = /^[a-zA-Z0-9_-]{3,20}$/, MAX_SAVE = 200000, PBKDF2_ITER = 100000;
+function cors(req) { const o = req.headers.get("Origin") || ""; return ALLOWED_ORIGINS.some(r => r.test(o)) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type", "Vary": "Origin" } : null; }
+function json(obj, status, h) { return new Response(JSON.stringify(obj), { status: status || 200, headers: { "content-type": "application/json", ...(h || {}) } }); }
+async function accountRoute(req, env, url) {
+  const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  if (req.method !== "POST") return json({ err: "method" }, 405, h);
+  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout"].includes(op)) return json({ err: "unknown" }, 404, h);
+  let body; try { const t = await req.text(); if (t.length > MAX_SAVE + 2000) return json({ err: "too_big" }, 413, h); body = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
+  const user = String(body.user || ""); if (!USER_RE.test(user)) return json({ err: "bad_user" }, 400, h);
+  const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + user.toLowerCase()));
+  const r = await stub.fetch("https://acc/" + op, { method: "POST", body: JSON.stringify({ ...body, user }) });
+  return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } });
+}
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+async function pbkdf2(pass, saltHex) { const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const salt = new Uint8Array(saltHex.match(/../g).map(x => parseInt(x, 16)));
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITER }, key, 256)); }
+async function sha(s) { return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); }
+function same(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+// Bestes aus beiden Spielständen: geschafft, Sterne einzeln, kürzeste Bestzeit. Karte/Skin vom neueren Gerät.
+function mergeSave(a, b) { a = a && typeof a === "object" ? a : { levels: {} }; b = b && typeof b === "object" ? b : { levels: {} };
+  const out = { ...a, ...b, levels: {} }; const la = a.levels || {}, lb = b.levels || {};
+  for (const id of new Set([...Object.keys(la), ...Object.keys(lb)])) { if (!/^[\w-]{1,24}$/.test(id)) continue; const x = la[id] || {}, y = lb[id] || {};
+    const st = []; for (let i = 0; i < 3; i++) st.push(!!((x.stars || [])[i] || (y.stars || [])[i]));
+    const bt = [x.bestTime, y.bestTime].filter(v => typeof v === "number" && v > 0);
+    out.levels[id] = { ...x, ...y, done: !!(x.done || y.done), stars: st }; if (bt.length) out.levels[id].bestTime = Math.min(...bt); else delete out.levels[id].bestTime; }
+  return out; }
+export class PlutoAccount {
+  constructor(state) { this.state = state; }
+  async fetch(req) {
+    const op = new URL(req.url).pathname.slice(1), b = await req.json(), st = this.state.storage;
+    const acc = await st.get("acc");
+    if (op === "register") {
+      if (acc) return json({ err: "taken" }, 409);
+      const pass = String(b.pass || ""); if (pass.length < 6 || pass.length > 100) return json({ err: "bad_pass" }, 400);
+      const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      const save = mergeSave({ levels: {} }, b.save);
+      const tok = hex(crypto.getRandomValues(new Uint8Array(24)));
+      await st.put("acc", { name: b.user, salt, hash: await pbkdf2(pass, salt), created: Date.now(), tokens: [await sha(tok)], fails: 0, lockUntil: 0 });
+      await st.put("save", save);
+      return json({ ok: true, user: b.user, token: tok, save });
+    }
+    if (!acc) return json({ err: "no_user" }, 404);
+    if (op === "login") {
+      if (acc.lockUntil > Date.now()) return json({ err: "locked" }, 429);
+      const ok = same(await pbkdf2(String(b.pass || ""), acc.salt), acc.hash);
+      if (!ok) { acc.fails = (acc.fails || 0) + 1; if (acc.fails >= 8) { acc.lockUntil = Date.now() + 15 * 60000; acc.fails = 0; } await st.put("acc", acc); return json({ err: "wrong_pass" }, 401); }
+      const tok = hex(crypto.getRandomValues(new Uint8Array(24))); acc.fails = 0; acc.tokens = [await sha(tok), ...(acc.tokens || [])].slice(0, 12); await st.put("acc", acc);
+      const save = mergeSave(await st.get("save"), b.save); await st.put("save", save);
+      return json({ ok: true, user: acc.name, token: tok, save });
+    }
+    const th = await sha(String(b.token || "")); if (!(acc.tokens || []).some(t => same(t, th))) return json({ err: "bad_token" }, 401);
+    if (op === "logout") { acc.tokens = acc.tokens.filter(t => !same(t, th)); await st.put("acc", acc); return json({ ok: true }); }
+    if (op === "sync") { const save = mergeSave(await st.get("save"), b.save); await st.put("save", save); return json({ ok: true, user: acc.name, save }); }
+    return json({ err: "unknown" }, 404);
+  }
 }
