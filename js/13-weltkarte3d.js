@@ -315,7 +315,7 @@ function m3Overlay(){ const S=M3.S, W=WORLDS[MAP.w], t=MAP.t;
 function mapDown(x,y,id){ if(!m3Active()&&!m2Active()){ mapTap(x,y); return; } M3.drag={id,x0:x,f0:M3.camF,moved:false}; }
 function mapMove(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; if(Math.abs(x-d.x0)>10*DPR) d.moved=true; }
 function mapUp(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; M3.drag=null; if(!d.moved){ mapTap(x,y); return; }
-  if(Math.abs(x-d.x0)>SW*0.05){ const base=MAP.travel?MAP.travel.to:MAP.cur, k=base+(x<d.x0?1:-1); if(k>=0&&k<=6&&slotOpen(MAP.w,k)&&M3.follow) mapSelect(k); else { // gesperrt: dann nur die Kamera weiterschwenken, um sich umzusehen
+  if(Math.abs(x-d.x0)>SW*0.05){ if(MAP.travel) return; /* während des Flugs kein Wischen – nichts stapelt sich */ const base=MAP.cur, k=base+(x<d.x0?1:-1); if(k>=0&&k<=6&&slotOpen(MAP.w,k)&&M3.follow) mapSelect(k); else { // gesperrt: dann nur die Kamera weiterschwenken, um sich umzusehen
     if(M3.follow) M3.camTarget=M3.camF; M3.follow=false; M3.camTarget=clamp(M3.camTarget+(x<d.x0?1.6:-1.6),0,6); if(Math.abs(M3.camTarget-MAP.cur)<0.9) M3.follow=true; } } }
 // Welten im Hintergrund vorbereiten (Aufbau + Shader), damit das Betreten nicht hängt
 function m3Prebuild(){ if(M3.pre) return; M3.pre=true;

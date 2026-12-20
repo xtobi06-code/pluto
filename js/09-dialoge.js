@@ -97,7 +97,10 @@ function mapWorld(d){ const nw=MAP.w+d; if(nw<0||nw>3||!worldOpen(nw)||MAP.revea
 function mapSelect(k){
   if(k<0||k>6||!slotOpen(MAP.w,k)||MAP.reveal) return;
   if(k===MAP.sel&&!MAP.travel){ mapStart(); return; }
-  MAP.sel=k; M3.follow=true; if(k===MAP.cur){ MAP.travel=null; return; }
+  MAP.sel=k; M3.follow=true; const tr=MAP.travel;
+  if(tr){ // schon unterwegs: sanft umlenken statt neu zu starten
+    const pos=tr.seg+tr.t; if(Math.abs(k-pos)<1e-3) return; tr.to=k; tr.dir=k>pos?1:-1; return; }
+  if(k===MAP.cur) return;
   MAP.travel={to:k,seg:MAP.cur+(k>MAP.cur?0:-1),t:k>MAP.cur?0:1,dir:k>MAP.cur?1:-1};
 }
 function mapStart(){ if(MAP.travel||MAP.reveal||!slotOpen(MAP.w,MAP.cur)) return; const id=WORLDS[MAP.w].ids[MAP.cur]; if(!idBuilt(id)) return; save.map={w:MAP.w,cur:MAP.cur}; persist(); goFull(); loadLevel(LV_BY_ID[id]); }
@@ -105,8 +108,8 @@ function updateMap(dt){
   MAP.t+=dt; if(MAP.newWorld>0) MAP.newWorld-=dt;
   if(MAP.reveal){ MAP.reveal.t+=dt*0.9; if(MAP.reveal.t>=1.25){ const nx=MAP.reveal.seg+1; MAP.reveal=null; MAP.sel=nx; MAP.travel={to:nx,seg:MAP.cur,t:0,dir:1}; SFX.check(); } }
   const tr=MAP.travel; if(tr){ tr.t+=tr.dir*dt*1.5; MAP.walk+=dt*6; MAP.face=tr.dir;
-    if(tr.dir>0&&tr.t>=1){ MAP.cur=tr.seg+1; if(MAP.cur===tr.to) MAP.travel=null; else { tr.seg++; tr.t=0; } }
-    else if(tr.dir<0&&tr.t<=0){ MAP.cur=tr.seg; if(MAP.cur===tr.to) MAP.travel=null; else { tr.seg--; tr.t=1; } }
+    if(tr.dir>0&&tr.t>=1){ MAP.cur=tr.seg+1; if(MAP.cur>=tr.to||tr.seg+1>5){ MAP.cur=Math.min(MAP.cur,6); MAP.travel=null; } else { tr.seg++; tr.t=0; } }
+    else if(tr.dir<0&&tr.t<=0){ MAP.cur=tr.seg; if(MAP.cur<=tr.to||tr.seg<=0){ MAP.travel=null; } else { tr.seg--; tr.t=1; } }
     if(!MAP.travel){ save.map={w:MAP.w,cur:MAP.cur}; persist(); } }
 }
 function drawFortress(x,y,r,open){ const g=cx; g.save(); g.translate(x,y);
