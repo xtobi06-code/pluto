@@ -14,7 +14,3 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: server
-      - name: Konto Tobi einmalig löschen
-        run: |
-          sleep 20
-          curl -s -X POST -H "Origin: https://xtobi06-code.github.io" -H "content-type: application/json" -d '{"user":"Tobi"}' https://pluto.xtobi06.workers.dev/acc/purge1; echo
