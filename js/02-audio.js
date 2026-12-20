@@ -67,11 +67,11 @@ const SFX={
 };
 // ---- Audio robuster machen (iPhone: Stummschalter, unterbrochener AudioContext) ----
 let SILENT_EL=null;
-function audioUnlock(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){}
-  if(!SILENT_EL){ try{ const sr=8000,n=4000,b=new Uint8Array(44+n*2), v=new DataView(b.buffer), w=(o,s)=>{ for(let i=0;i<s.length;i++) b[o+i]=s.charCodeAt(i); };
+function audioUnlock(){ let hasSession=false; try{ if(navigator.audioSession){ hasSession=true; if(navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; } }catch(e){}
+  if(!hasSession&&!SILENT_EL){ try{ const sr=8000,n=4000,b=new Uint8Array(44+n*2), v=new DataView(b.buffer), w=(o,s)=>{ for(let i=0;i<s.length;i++) b[o+i]=s.charCodeAt(i); };
       w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVEfmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
-      let s=""; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); SILENT_EL=document.createElement("audio"); SILENT_EL.src="data:audio/wav;base64,"+btoa(s); SILENT_EL.loop=true; SILENT_EL.setAttribute("playsinline",""); SILENT_EL.preload="auto"; }catch(e){ SILENT_EL={play(){return Promise.resolve();},paused:false}; } }
-  if(!muted&&SILENT_EL.paused){ const p=SILENT_EL.play(); if(p&&p.catch) p.catch(()=>{}); }
+      let s=""; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); SILENT_EL=document.createElement("audio"); SILENT_EL.src="data:audio/wav;base64,"+btoa(s); SILENT_EL.loop=false; SILENT_EL.setAttribute("playsinline",""); SILENT_EL.preload="auto"; }catch(e){ SILENT_EL={play(){return Promise.resolve();},paused:false}; } }
+  if(!hasSession&&!muted&&SILENT_EL&&!SILENT_EL.done){ SILENT_EL.done=true; const p=SILENT_EL.play(); if(p&&p.catch) p.catch(()=>{}); /* nur einmal kurz, damit keine Mediensteuerung erscheint */ }
   if(AC&&(AC.state==="closed")) AC=null;
   if(AC&&AC.state!=="running"){ AC.resume().catch(()=>{}); if(AC.state==="interrupted"&&performance.now()-acTry>3000){ try{ AC.close(); }catch(e){} AC=null; MUS.nodes=null; } }
   audioInit(); }

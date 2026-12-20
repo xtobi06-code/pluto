@@ -161,7 +161,8 @@ function mpBuildPresence(){
     p.sc=L.coins; p.fin=g&&g.fin!=null?Math.round(g.fin*100)/100:null;
     if(mpMode()==="koop"){ p.ks=L.stars.reduce((a,s,i)=>a|(s?1<<i:0),0); p.ck=L.check?Math.round(L.check.x*10)/10:null; }
     p.bd=L.bossDead?1:0; if(MP.ek.length) p.ek=MP.ek.slice(-80); if(MP.bk&&MP.bk.length) p.bk=MP.bk.slice(); if(MP.ic&&MP.ic.length) p.ic=MP.ic.slice(); if(MP.bh[0]) p.bh=MP.bh.slice(); if(MP.gh[0]) p.gh=MP.gh.slice();
-    if(MP.host&&L.boss&&L.boss.alive){ const b=L.boss, r2=v=>Math.round(v*100)/100;
+    if(MP.host){ const r2=v=>Math.round(v*100)/100, pl=ents.filter(o=>o.k==="plat").slice(0,40); if(pl.length) p.pl=pl.map(o=>[r2(o.x),r2(o.y),o.dir<0?-1:1]); }
+    if(MP.host&&mpSharedBoss()&&L.boss&&L.boss.alive){ const b=L.boss, r2=v=>Math.round(v*100)/100;
       p.bo=[r2(b.x),r2(b.y),r2(b.vx||0),r2(b.vy||0),Math.max(0,BOSS_ST.indexOf(b.st)),r2(b.hp),b.dir<0?-1:1,r2(b.squash||0),b.binv>0.2?1:0,b.seen?1:0,r2(bossExtra(b))];
       const IC=["shake","fall","broken"];
       p.bp=ents.filter(o=>o.k==="goo"||o.k==="wave"||o.k==="laser"||o.k==="boulder"||(o.temp&&o.alive&&IC.includes(o.st))||(o.boss&&o.alive&&o.eid!=null)).slice(0,32).map(o=>o.k==="goo"?[0,r2(o.x),r2(o.y),r2(o.vx),r2(o.vy)]
@@ -200,7 +201,7 @@ function mpHostTick(dt){
     if(c.raceEnd!=null) tl=Math.max(0,Math.ceil(c.raceEnd-MP.hostT)); }
   else if(MP_MODES[c.m].time) tl=Math.max(0,Math.ceil(MP_MODES[c.m].time-MP.hostT));
   if(tl!==c.tl) mpHostSet({tl});
-  if(L.boss&&L.boss.alive) for(const p of ps){ if(p.me) continue; const bh=p.pres.bh; if(!Array.isArray(bh)) continue; const last=MP.lastBh[p.peer]||[0,0];
+  if(L.boss&&L.boss.alive&&mpSharedBoss()) for(const p of ps){ if(p.me) continue; const bh=p.pres.bh; if(!Array.isArray(bh)) continue; const last=MP.lastBh[p.peer]||[0,0];
     if((bh[0]|0)>last[0]){ const dmg=Math.max(0,(+bh[1]||0)-last[1]); MP.lastBh[p.peer]=[bh[0]|0,+bh[1]||0]; if(dmg>0) hitBoss(L.boss,dmg>=1?1:dmg,dmg<1); } }
   if(L.boss&&L.boss.alive) for(const p of ps){ if(p.me) continue; const gh=p.pres.gh; if(!Array.isArray(gh)) continue; const last=MP.lastGh[p.peer]||0;
     if((gh[0]|0)>last){ MP.lastGh[p.peer]=gh[0]|0; const g=ents.find(o=>o.k==="gen"&&o.idx===(gh[1]|0)); if(g&&g.alive) genBoom(g); } }
@@ -232,7 +233,7 @@ function mpCfgChanged(old){
 function mpBeginGame(c,count){
   hideUI(); MP.ui=null; MP.over=false; MP.inGame=true; MP.spec=null; MP.cc=[]; MP.tg=null; MP.tgN=0; MP.tagCd=0; MP.flash=null;
   const lv=mpLevelSrc(c.l);
-  const opts={mp:true,idx:c.m==="koop"?lv.idx:-1};
+  const opts={mp:true,idx:c.m==="koop"?lv.idx:-1,lvIdx:lv.idx};
   startLevel(lv.src,opts); banner=0;
   if(!c.en){ ents=ents.filter(e=>e.k!=="enemy"); L.hasBoss=false; L.boss=null; }
   MP.game={fin:null,ft:0,spawnIdx:0,t0:null,et:0}; MP.ek=[]; MP.bh=[0,0]; MP.lastBh={}; MP.gh=[0,0]; MP.lastGh={}; MP.lastBo=null; MP.tgc=null; MP.lastTgc=0; MP.bk=[]; MP.ic=[]; MP.icSeen=new Set();
@@ -276,7 +277,7 @@ function mpStep(feetBefore){
   // auf Köpfe springen (alle Modi außer Fangen)
   if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH*1.15; // Figuren werden 15 % größer gezeichnet: auf dem Helm landen, nicht darin
     if(Math.abs(q.x-P.x)<PW*0.9&&feetBefore<=top+0.12&&P.y>=top-0.02){ P.y=top; P.vy=-V_JUMP*(readInput().jumpHeld?1.12:0.8); P.airJumps=1; P.ground=false; P.sqT=0.88; SFX.stomp(); dust(P.x,P.y,5); break; } }
-  for(const r of MP.remotes.values()) if(r.pres.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; L.boss.remoteDeath=true; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss defeated!"}; }
+  if(mpSharedBoss()) for(const r of MP.remotes.values()) if(r.pres.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; L.boss.remoteDeath=true; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss defeated!"}; }
   // Koop: geteilte Sterne und Checkpoints
   if(m==="koop") for(const r of MP.remotes.values()){ const pr=r.pres;
     if(pr.ks) for(let i=0;i<L.starTotal;i++) if((pr.ks>>i)&1&&!L.stars[i]){ L.stars[i]=true; for(const e of ents) if(e.k==="star"&&e.idx===i){ e.gone=true; sparkle(e.x,e.y,"#ff9ee3",14); } }
@@ -314,7 +315,8 @@ function mpAdvanceEnemies(now){ // alle Geräte rechnen dieselben Gegner auf der
 }
 // ---- gemeinsamer Boss: der Host rechnet, alle anderen folgen ------
 const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun","throwWind","hidden","warn","rise","spit","rest","dive","hover","beam","laser","drop","down","up","beam2","orbit","gust","bolts","dazed","sub","tent","head","slam","reel","burn","swoop","snuff","zap","spray","howl","lift","crash","wreck"];
-function mpIsBossFollower(){ return MP.inGame&&!MP.host&&!!L&&!!L.boss&&!!MP.hostPeer; }
+function mpSharedBoss(){ return mpMode()!=="race"; }
+function mpIsBossFollower(){ return MP.inGame&&!MP.host&&mpSharedBoss()&&!!L&&!!L.boss&&!!MP.hostPeer; }
 function mpBossTarget(e){ let best={x:P.x,y:P.y,d:(P.dead||P.win)?1e9:Math.abs(P.x-e.x)};
   for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const d=Math.abs(q.x-e.x); if(d<best.d) best={x:q.x,y:q.y,d}; } return best; }
 function mpBossHitReq(e,dmg,shot){ MP.bh[0]++; MP.bh[1]=Math.round((MP.bh[1]+dmg)*100)/100; e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,BOSS_SPK[(bossW(e)||1)-1],shot?5:16); if(!shot){ trauma=Math.min(1,trauma+0.35); } mpSendPresence(true); }
@@ -489,3 +491,11 @@ function mpShowResults(){
       MP.host?el("button",{class:"pri",textContent:"Again",on:{click:()=>mpHostStart()}}):el("span",{class:"muted",textContent:"The host decides what happens next."})));
   SFX.win();
 }
+// ---- Bewegliche Plattformen: Mitspieler übernehmen die Positionen des Hosts (weich nachgeführt) ----
+{ const prevPre=mechPre; mechPre=function(){ prevPre(); if(!MP.inGame||MP.host||!L) return; const r=MP.remotes.get(MP.hostPeer), pl=r&&r.pres&&r.pres.pl;
+    const plats=ents.filter(o=>o.k==="plat"); if(Array.isArray(pl)&&pl!==MP.lastPl){ MP.lastPl=pl;
+      for(let i=0;i<Math.min(pl.length,plats.length);i++){ const q=pl[i], o=plats[i]; if(!Array.isArray(q)) continue; const hx=+q[0], hy=+q[1]; if(!isFinite(hx)||!isFinite(hy)) continue;
+        if(o.type==="s") continue; if(o.type==="o"){ const ha=Math.atan2(hy-o.cy,hx+o.w/2-o.cx), la=o.a0+levelTime*o.spd; let d=((ha-la)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI; o.a0+=d*0.5; continue; }
+        const ex=hx-o.x, ey=hy-o.y; if(Math.abs(ex)>3||Math.abs(ey)>3){ o.x+=ex; o.y+=ey; o.mcx=0; o.mcy=0; } else { o.mcx=ex; o.mcy=ey; } o.dir=q[2]<0?-1:1; } }
+    for(const o of plats){ if(!o.mcx&&!o.mcy) continue; const dx=(o.mcx||0)*0.2, dy=(o.mcy||0)*0.2; o.x+=dx; o.y+=dy; o.mcx-=dx; o.mcy-=dy;
+      if(P.plat===o){ P.x+=dx; } if(Math.abs(o.mcx)<0.01) o.mcx=0; if(Math.abs(o.mcy)<0.01) o.mcy=0; } }; }
