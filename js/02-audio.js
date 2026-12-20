@@ -65,3 +65,37 @@ const SFX={
   bossHurt:()=>{ tone(220,0.18,"square",110,0.07); tone(160,0.22,"triangle",80,0.1,0.05); },
   bossRoar:()=>{ tone(70,0.6,"sawtooth",55,0.06); tone(110,0.5,"square",70,0.03,0.05); },
 };
+// ---- Audio robuster machen (iPhone: Stummschalter, unterbrochener AudioContext) ----
+let SILENT_EL=null;
+function audioUnlock(){ try{ if(navigator.audioSession&&navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){}
+  if(!SILENT_EL){ try{ const sr=8000,n=4000,b=new Uint8Array(44+n*2), v=new DataView(b.buffer), w=(o,s)=>{ for(let i=0;i<s.length;i++) b[o+i]=s.charCodeAt(i); };
+      w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVEfmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+      let s=""; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); SILENT_EL=document.createElement("audio"); SILENT_EL.src="data:audio/wav;base64,"+btoa(s); SILENT_EL.loop=true; SILENT_EL.setAttribute("playsinline",""); SILENT_EL.preload="auto"; }catch(e){ SILENT_EL={play(){return Promise.resolve();},paused:false}; } }
+  if(!muted&&SILENT_EL.paused){ const p=SILENT_EL.play(); if(p&&p.catch) p.catch(()=>{}); }
+  if(AC&&(AC.state==="closed")) AC=null;
+  if(AC&&AC.state!=="running"){ AC.resume().catch(()=>{}); if(AC.state==="interrupted"&&performance.now()-acTry>3000){ try{ AC.close(); }catch(e){} AC=null; MUS.nodes=null; } }
+  audioInit(); }
+for(const ev of ["touchend","pointerup","click","keydown"]) addEventListener(ev,()=>audioUnlock(),{passive:true,capture:true});
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ if(AC&&AC.state==="running") AC.suspend().catch(()=>{}); } });
+
+// ---- Hintergrundmusik in den Menüs (ruhig, synthetisch, abschaltbar) ----
+let musicOn=true; try{ musicOn=localStorage.getItem("pluto_music")!=="0"; }catch(e){}
+function setMusic(v){ musicOn=!!v; try{ localStorage.setItem("pluto_music",musicOn?"1":"0"); }catch(e){} }
+function setSound(v){ muted=!v; try{ localStorage.setItem("pluto_mute",muted?"1":"0"); }catch(e){} if(!muted) audioUnlock(); }
+const MUS={ nodes:null, next:0, step:0, playing:false };
+const MUS_CH=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,59]]; /* Cmaj7, Am7, Fmaj7, G */
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function musNodes(){ if(MUS.nodes||!AC) return MUS.nodes; const out=AC.createGain(); out.gain.value=0.0001; const lp=AC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400;
+  const dl=AC.createDelay(1.0); dl.delayTime.value=0.43; const fb=AC.createGain(); fb.gain.value=0.38; const wet=AC.createGain(); wet.gain.value=0.35;
+  lp.connect(out); lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(out); out.connect(AC.destination); MUS.nodes={out,lp}; return MUS.nodes; }
+function musNote(f,t,d,type,vol,att=0.02){ const n=MUS.nodes; const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+att); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g).connect(n.lp); o.start(t); o.stop(t+d+0.05); }
+function musSchedule(){ const beat=60/76/2; while(MUS.next<AC.currentTime+0.6){ const t=MUS.next, s=MUS.step, bar=Math.floor(s/16)%4, ch=MUS_CH[bar], i=s%16;
+    if(i===0){ for(const n of ch){ musNote(mf(n),t,beat*16+0.3,"sine",0.045,0.9); musNote(mf(n)*1.003,t,beat*16+0.3,"triangle",0.02,1.2); } musNote(mf(ch[0]-12),t,beat*15,"sine",0.06,0.3); }
+    const pat=[0,2,1,3,2,1,3,2]; if(i%2===0){ const n=ch[pat[(i/2)%8]]+12+(i===14&&bar===3?2:0); musNote(mf(n),t,beat*2.2,"sine",i%4===0?0.05:0.032,0.01); }
+    if(i===8&&Math.floor(s/64)%2===1) musNote(mf(ch[3]+24),t,beat*4,"triangle",0.018,0.02);
+    MUS.next+=beat; MUS.step++; } }
+const MUS_STATES=new Set(["title","solar","map","wardrobe","mp","edlist"]);
+setInterval(()=>{ if(!AC||AC.state!=="running") return; const want=musicOn&&!muted&&MUS_STATES.has(typeof state!=="undefined"?state:"")&&!(typeof MP!=="undefined"&&MP.inGame);
+  if(want&&!MUS.playing){ const n=musNodes(); if(!n) return; MUS.playing=true; MUS.next=Math.max(MUS.next,AC.currentTime+0.05); n.out.gain.cancelScheduledValues(AC.currentTime); n.out.gain.setValueAtTime(Math.max(0.0001,n.out.gain.value),AC.currentTime); n.out.gain.exponentialRampToValueAtTime(0.9,AC.currentTime+1.5); }
+  if(!want&&MUS.playing){ MUS.playing=false; const n=MUS.nodes; n.out.gain.cancelScheduledValues(AC.currentTime); n.out.gain.setValueAtTime(Math.max(0.0001,n.out.gain.value),AC.currentTime); n.out.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.8); }
+  if(MUS.playing) musSchedule(); },150);

@@ -80,7 +80,9 @@ function setDev(v){ DEV=!!v; try{ localStorage.setItem("pluto_dev",DEV?"1":"0");
 function mpUnlocked(){ return DEV||idDone("4-F"); }
 function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"}));
   const tog=el("button",{class:DEV?"pri":"",textContent:"Developer mode: "+(DEV?"ON":"OFF"),on:{click:()=>{ setDev(!DEV); showSettings(); }}});
-  box.append(el("p",{textContent:"Developer mode unlocks every world, level, skin and multiplayer without changing your saved progress."}), el("div",{class:"bar"},tog),
+  const snd=el("button",{class:muted?"":"pri",textContent:"Sound: "+(muted?"OFF":"ON"),on:{click:()=>{ setSound(muted); showSettings(); }}});
+  const mus=el("button",{class:musicOn?"pri":"",textContent:"Menu music: "+(musicOn?"ON":"OFF"),on:{click:()=>{ setMusic(!musicOn); audioUnlock(); showSettings(); }}});
+  box.append(el("div",{class:"bar"},snd,mus), el("p",{textContent:"Developer mode unlocks every world, level, skin and multiplayer without changing your saved progress."}), el("div",{class:"bar"},tog),
     el("div",{class:"bar"}, el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
 function showMPLocked(){ openUI(el("h2",{textContent:"Multiplayer locked"}), el("p",{textContent:"Beat the fortress of World 4 to unlock multiplayer."}), el("div",{class:"bar"}, el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); }
 function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
