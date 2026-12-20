@@ -3,7 +3,7 @@ function edBlank(w=120,h=15){
   const g=new Array(w*h).fill(".");
   for(let y=h-3;y<h;y++) for(let x=0;x<w;x++) g[y*w+x]="#";
   g[(h-4)*w+6]="S"; g[(h-4)*w+(w-6)]="F";
-  return {n:"Mein Level",t:"krater",w,h,d:rleEnc(g.join(""))};
+  return {n:"My level",t:"krater",w,h,d:rleEnc(g.join(""))};
 }
 function edOpen(lv,id){
   const dec=decodeLevel(lv), W=dec.rows[0].length, H=dec.rows.length;
@@ -17,13 +17,13 @@ function edResume(){ if(!ED){ toMenu(); return; } hideUI(); paused=false; pointe
   L=ED.L; ensureBG(ED.theme); state="editor"; playOpts={}; }
 function edEncode(){ const L2=ED.L; let s=""; for(let i=0;i<L2.grid.length;i++) s+=String.fromCharCode(L2.grid[i]); return {n:ED.name,t:ED.theme,w:L2.W,h:L2.H,d:rleEnc(s)}; }
 function edSave(){ const list=loadCustom(); const o=Object.assign(edEncode(),{id:ED.id,u:Date.now()}); const i=list.findIndex(l=>l.id===ED.id);
-  if(i>=0) list[i]=o; else list.unshift(o); if(!saveCustom(list)) edMsg("Speichern nicht möglich (Browser-Speicher voll/gesperrt)"); }
+  if(i>=0) list[i]=o; else list.unshift(o); if(!saveCustom(list)) edMsg("Can’t save (browser storage full or blocked)"); }
 function edMsg(t){ ED.msg=t; ED.msgT=2.4; }
 function edGet(x,y){ const L2=ED.L; if(x<0||y<0||x>=L2.W||y>=L2.H) return null; return String.fromCharCode(L2.grid[y*L2.W+x]); }
 function edCount(c){ let n=0; const cc=c.charCodeAt(0); for(const v of ED.L.grid) if(v===cc) n++; return n; }
 function edSet(x,y,c){ // ändert eine Zelle und merkt es sich im aktuellen Strich
   const L2=ED.L; if(x<0||y<0||x>=L2.W||y>=L2.H) return; const i=y*L2.W+x, from=String.fromCharCode(L2.grid[i]); if(from===c) return;
-  if(c==="*"&&edCount("*")>=3){ edMsg("Maximal 3 Sterne pro Level"); return; }
+  if(c==="*"&&edCount("*")>=3){ edMsg("Max. 3 stars per level"); return; }
   if(c==="S"||c==="F"){ const cc=c.charCodeAt(0); for(let j=0;j<L2.grid.length;j++) if(L2.grid[j]===cc&&j!==i){ edRec(j,c,"."); L2.grid[j]=46; } }
   edRec(i,from,c); L2.grid[i]=c.charCodeAt(0);
 }
@@ -45,7 +45,7 @@ function edStrokeStart(px,py){ const [x,y]=edTileAt(px,py); const cur=edGet(x,y)
 function edStrokeMove(px,py){ if(!ED.stroke) return; const [x,y]=edTileAt(px,py); if(ED.stroke.last&&ED.stroke.last[0]===x&&ED.stroke.last[1]===y) return; edPaintCell(x,y); }
 function edStrokeEnd(){ const s=ED.stroke; ED.stroke=null; if(s&&s.ch.length){ ED.undo.push(s.ch); if(ED.undo.length>200) ED.undo.shift(); ED.redo=[]; edSave(); } }
 function edStrokeCancel(){ const s=ED.stroke; ED.stroke=null; if(!s) return; for(let k=s.ch.length-1;k>=0;k--){ const [i,from]=s.ch[k]; ED.L.grid[i]=from.charCodeAt(0); } }
-function edUndo(){ const ch=ED.undo.pop(); if(!ch){ edMsg("Nichts rückgängig zu machen"); return; } for(let k=ch.length-1;k>=0;k--) ED.L.grid[ch[k][0]]=ch[k][1].charCodeAt(0); ED.redo.push(ch); edSave(); }
+function edUndo(){ const ch=ED.undo.pop(); if(!ch){ edMsg("Nothing to undo"); return; } for(let k=ch.length-1;k>=0;k--) ED.L.grid[ch[k][0]]=ch[k][1].charCodeAt(0); ED.redo.push(ch); edSave(); }
 function edRedo(){ const ch=ED.redo.pop(); if(!ch) return; for(const [i,,to] of ch) ED.L.grid[i]=to.charCodeAt(0); ED.undo.push(ch); edSave(); }
 function edResize(nw,nh){ // Höhe wächst/schrumpft oben, damit der Boden unten bleibt
   const o=ED.L, dy=nh-o.H, g=new Uint8Array(nw*nh).fill(46);
@@ -55,14 +55,14 @@ function edResize(nw,nh){ // Höhe wächst/schrumpft oben, damit der Boden unten
 function edClampView(){ const ts=TS*ED.z, vw=SW/ts, vh=SH/ts, L2=ED.L;
   ED.x=clamp(ED.x,-vw*0.5,Math.max(-vw*0.5,L2.W-vw*0.5)); ED.y=clamp(ED.y,-vh*0.5,Math.max(-vh*0.5,L2.H-vh*0.5)); }
 function edZoomAt(px,py,nz){ nz=clamp(nz,0.3,1.6); const ts=TS*ED.z, wx=ED.x+px/ts, wy=ED.y+py/ts; ED.z=nz; const ts2=TS*nz; ED.x=wx-px/ts2; ED.y=wy-py/ts2; edClampView(); }
-function edValidate(){ const w=[]; if(!edCount("S")) w.push("Kein Start"); if(!edCount("F")) w.push("Keine Rakete (Ziel)"); return w; }
+function edValidate(){ const w=[]; if(!edCount("S")) w.push("No start"); if(!edCount("F")) w.push("No rocket (goal)"); return w; }
 function edTest(here){
   let spawn=null;
   if(here){ const ts=TS*ED.z, mid=Math.floor(ED.x+SW/ts/2);
     outer: for(let d=0;d<12;d++) for(const col of [mid+d,mid-d]){ for(let y=0;y<ED.L.H-1;y++){ const c=edGet(col,y), b=edGet(col,y+1);
       if(c!==null&&!SOLID.has(c)&&c!=="^"&&b!==null&&(SOLID.has(b)||b==="-")){ spawn={x:col+0.5,y:y+1}; break outer; } } } }
-  else if(!edCount("S")){ edMsg("Setze zuerst einen Start (Astronaut) – oder teste mit ▶ hier"); return; }
-  if(here&&!spawn){ edMsg("Hier gibt es keinen Boden zum Starten"); return; }
+  else if(!edCount("S")){ edMsg("Place a start (astronaut) first – or test with ▶ here"); return; }
+  if(here&&!spawn){ edMsg("There’s no ground to start on here"); return; }
   edSave(); startLevel(decodeLevel(edEncode()),{test:true,spawn});
 }
 
@@ -89,10 +89,10 @@ function edAction(id){
   switch(id){
     case "back": edSave(); ED=null; showEdList(); break;
     case "undo": edUndo(); break; case "redo": edRedo(); break;
-    case "frame": if(ED.view){ ED.view=null; edMsg("Sichtfeld aus"); }
-      else { const ts=TS*ED.z; ED.view=edDrop(ED.x+SW/ts/2, ED.y+SH/ts/2)||{x:ED.x+SW/ts/2,y:ED.y+SH/ts/2}; ED.view.face=1; edMsg("Tippe oder ziehe, um Pluto hinzustellen"); } break;
+    case "frame": if(ED.view){ ED.view=null; edMsg("View frame off"); }
+      else { const ts=TS*ED.z; ED.view=edDrop(ED.x+SW/ts/2, ED.y+SH/ts/2)||{x:ED.x+SW/ts/2,y:ED.y+SH/ts/2}; ED.view.face=1; edMsg("Tap or drag to place Pluto"); } break;
     case "settings": showEdSettings(); break; case "export": showEdExport(); break;
-    case "test": { const w=edValidate(); if(w.length&&edCount("S")) edMsg("Hinweis: "+w.join(", ")); edTest(false); break; }
+    case "test": { const w=edValidate(); if(w.length&&edCount("S")) edMsg("Note: "+w.join(", ")); edTest(false); break; }
     case "here": edTest(true); break;
   }
 }
@@ -200,7 +200,7 @@ function drawEditor(dt){
     cx.fillStyle="rgba(5,4,20,.62)"; cx.beginPath(); cx.rect(-TS,-TS,SW/z+2*TS,SH/z+2*TS); cx.rect(fx,fy,fw,fh); cx.fill("evenodd");
     cx.strokeStyle="rgba(143,233,255,.95)"; cx.lineWidth=3/z; cx.strokeRect(fx,fy,fw,fh);
     cx.save(); cx.globalAlpha=0.95; drawAstronaut((ED.view.x-ox)*TS,(ED.view.y-oy)*TS,{face:ED.view.face,sqx:1,sqy:1,walk:0,air:false}); cx.restore();
-    cx.fillStyle="rgba(143,233,255,.95)"; cx.font=font(TS*0.45,800); cx.textAlign="left"; cx.textBaseline="bottom"; cx.fillText("Sichtfeld im Spiel",fx+TS*0.3,fy-TS*0.1); }
+    cx.fillStyle="rgba(143,233,255,.95)"; cx.font=font(TS*0.45,800); cx.textAlign="left"; cx.textBaseline="bottom"; cx.fillText("In-game view",fx+TS*0.3,fy-TS*0.1); }
   cx.restore();
   // Leisten
   const Lo=edLayout();

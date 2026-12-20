@@ -88,25 +88,25 @@ function buildObjects(){
 
 // ---------- Hintergrund (Parallax) ------------------------------
 const THEMES={
-  krater:{name:"Krater",sky:["#07071c","#1b1145","#3a1f62"],h1:["#4b2f7a","#2a1a4e","#7b5bb0"],h2:["#3a2560","#1c1238","#6a4c98"],neb:["rgba(255,90,200,.10)","rgba(90,140,255,.12)","rgba(160,90,255,.10)"],
-    hills:"round",back:"ringed",gBody:["#a3836f","#86665a"],gCrust:["#f2d6a8","#c99a6a"],gEdge:"rgba(255,226,170,.9)"},
-  eis:{name:"Eis",sky:["#01060f","#0a2140","#2a6a8f"],h1:["#3b7cab","#173a5a","#bfe8ff"],h2:["#27597f","#0c2238","#8cc6e8"],neb:["rgba(80,255,200,.13)","rgba(120,160,255,.12)","rgba(90,220,255,.10)"],
-    hills:"peaks",back:"neptune",gBody:["#7d9fc0","#5f80a3"],gCrust:["#ffffff","#a9dcff"],gEdge:"rgba(220,245,255,.95)",aurora:true,snow:true},
-  nebel:{name:"Nebel",sky:["#0a0418","#2a0f3d","#62215f"],h1:["#3a1f55","#1a0d2c","#c07ad8"],h2:["#2a1440","#12081e","#9a58c0"],neb:["rgba(255,80,200,.17)","rgba(120,90,255,.15)","rgba(255,150,120,.11)"],
+  krater:{name:"Crater",sky:["#07071c","#1b1145","#3a1f62"],h1:["#4b2f7a","#2a1a4e","#7b5bb0"],h2:["#3a2560","#1c1238","#6a4c98"],neb:["rgba(255,90,200,.10)","rgba(90,140,255,.12)","rgba(160,90,255,.10)"],
+    hills:"round",back:"earth",gBody:["#a3836f","#86665a"],gCrust:["#f2d6a8","#c99a6a"],gEdge:"rgba(255,226,170,.9)"},
+  eis:{name:"Ice",sky:["#01060f","#0a2140","#2a6a8f"],h1:["#3b7cab","#173a5a","#bfe8ff"],h2:["#27597f","#0c2238","#8cc6e8"],neb:["rgba(80,255,200,.13)","rgba(120,160,255,.12)","rgba(90,220,255,.10)"],
+    hills:"peaks",back:"comet",gBody:["#7d9fc0","#5f80a3"],gCrust:["#ffffff","#a9dcff"],gEdge:"rgba(220,245,255,.95)",aurora:true,snow:true},
+  nebel:{name:"Nebula",sky:["#0a0418","#2a0f3d","#62215f"],h1:["#3a1f55","#1a0d2c","#c07ad8"],h2:["#2a1440","#12081e","#9a58c0"],neb:["rgba(255,80,200,.17)","rgba(120,90,255,.15)","rgba(255,150,120,.11)"],
     hills:"round",back:"asteroids",gBody:["#706583","#544a69"],gCrust:["#f8dcff","#c995e6"],gEdge:"rgba(255,235,255,.95)"},
-  hoehle:{name:"Höhle",sky:["#030204","#110b12","#21161e"],h1:["#2a1f24","#120c10","#5a4048"],h2:["#3a2a2a","#160f10","#8a6a5a"],neb:["rgba(120,220,255,.06)","rgba(255,160,90,.05)","rgba(160,120,255,.05)"],
+  hoehle:{name:"Cave",sky:["#030204","#110b12","#21161e"],h1:["#2a1f24","#120c10","#5a4048"],h2:["#3a2a2a","#160f10","#8a6a5a"],neb:["rgba(120,220,255,.06)","rgba(255,160,90,.05)","rgba(160,120,255,.05)"],
     hills:"cave",back:"none",gBody:["#8a6e60","#6a5248"],gCrust:["#c8b6a6","#9a8274"],gEdge:"rgba(230,215,200,.9)"},
-  festung:{name:"Festung",sky:["#04050a","#11141f","#232838"],h1:["#2a2f40","#141722","#5a6380"],h2:["#1d2130","#0b0d14","#3d4560"],neb:["rgba(255,60,80,.07)","rgba(90,120,255,.06)","rgba(255,200,80,.04)"],
+  festung:{name:"Fortress",sky:["#04050a","#11141f","#232838"],h1:["#2a2f40","#141722","#5a6380"],h2:["#1d2130","#0b0d14","#3d4560"],neb:["rgba(255,60,80,.07)","rgba(90,120,255,.06)","rgba(255,200,80,.04)"],
     hills:"blocks",back:"none",gBody:["#6b7286","#4d5366"],gCrust:["#d0d7ea","#8d97b3"],gEdge:"rgba(255,206,84,.95)"},
-  glut:{name:"Glut",sky:["#0c0204","#3d0c12","#8a2a1a"],h1:["#5e1f1c","#2a0a0a","#ff7a3d"],h2:["#3e1412","#1a0606","#c2412d"],neb:["rgba(255,140,60,.14)","rgba(255,70,90,.10)","rgba(255,200,90,.08)"],
-    hills:"volcano",back:"sun",gBody:["#5a3a36","#43292a"],gCrust:["#ffb15c","#d9452b"],gEdge:"rgba(255,225,150,.95)",embers:true},
+  glut:{name:"Ember",sky:["#0c0204","#3d0c12","#8a2a1a"],h1:["#5e1f1c","#2a0a0a","#ff7a3d"],h2:["#3e1412","#1a0606","#c2412d"],neb:["rgba(255,140,60,.14)","rgba(255,70,90,.10)","rgba(255,200,90,.08)"],
+    hills:"volcano",back:"magma",gBody:["#5a3a36","#43292a"],gCrust:["#ffb15c","#d9452b"],gEdge:"rgba(255,225,150,.95)",embers:true},
   /* eigene Festungs-Optik je Welt */
   sonnenburg:{name:"Sun Castle",fort:true,sky:["#140804","#4a1c0c","#b0522a"],h1:["#6a3a22","#3a1c10","#e0a060"],h2:["#4a2818","#24100a","#c07840"],neb:["rgba(255,180,80,.14)","rgba(255,120,60,.10)","rgba(255,220,120,.08)"],
     hills:"blocks",back:"sun",gBody:["#c8925a","#9a6a3a"],gCrust:["#f4d49a","#d8a868"],gEdge:"rgba(255,230,170,.95)",blk:["#f0c88a","#b8844a","#6a3e1a"]},
   eispalast:{name:"Ice Palace",fort:true,sky:["#020812","#0c2848","#3a7aa8"],h1:["#3a6a98","#183858","#cfeeff"],h2:["#2a5078","#0c2034","#9ad0f0"],neb:["rgba(120,255,230,.12)","rgba(140,180,255,.12)","rgba(200,240,255,.08)"],
-    hills:"blocks",back:"neptune",gBody:["#8aaed0","#6a8eb0"],gCrust:["#ffffff","#bfe8ff"],gEdge:"rgba(230,248,255,.95)",aurora:true,snow:true,blk:["#e4f6ff","#8cc4ea","#3a6e9a"]},
+    hills:"blocks",back:"comet",gBody:["#8aaed0","#6a8eb0"],gCrust:["#ffffff","#bfe8ff"],gEdge:"rgba(230,248,255,.95)",aurora:true,snow:true,blk:["#e4f6ff","#8cc4ea","#3a6e9a"]},
   vulkanfeste:{name:"Lava Fortress",fort:true,sky:["#0a0204","#2a0808","#6a1a10"],h1:["#3a1612","#1a0606","#c84a2a"],h2:["#2a0e0c","#120404","#8a2a1a"],neb:["rgba(255,120,50,.16)","rgba(255,60,60,.10)","rgba(255,180,80,.08)"],
-    hills:"volcano",back:"none",gBody:["#4a2e2a","#341e1c"],gCrust:["#ff9a4a","#c8381e"],gEdge:"rgba(255,200,120,.95)",embers:true,blk:["#5a3e38","#2e1a18","#ff6a2a"]},
+    hills:"volcano",back:"magma",gBody:["#4a2e2a","#341e1c"],gCrust:["#ff9a4a","#c8381e"],gEdge:"rgba(255,200,120,.95)",embers:true,blk:["#5a3e38","#2e1a18","#ff6a2a"]},
   sternenstation:{name:"Star Station",fort:true,sky:["#04030c","#140c2a","#2c1a50"],h1:["#2a2048","#120c24","#8a6ad8"],h2:["#1e1638","#0a0618","#5a46a0"],neb:["rgba(255,90,220,.12)","rgba(90,200,255,.12)","rgba(160,120,255,.10)"],
     hills:"blocks",back:"asteroids",gBody:["#5a5478","#3e3a58"],gCrust:["#d8d0ff","#9a8ad8"],gEdge:"rgba(150,230,255,.95)",blk:["#b8b0e0","#6a60a0","#2a2050"]},
 };
@@ -169,6 +169,11 @@ function drawBG(camX){
   else if(TH.back==="sun") drawSun(bx, SH*0.34, SH*0.24);
   else if(TH.back==="asteroids") drawAsteroids(camX,tt);
   else if(TH.back==="pluto") drawPlutoHome(bx, SH*0.24, SH*0.11);
+  else if(TH.back==="earth") drawEarth(bx, SH*0.22, SH*0.075);
+  else if(TH.back==="comet") drawComet(bx, SH*0.2, SH*0.035);
+  else if(TH.back==="magma") drawMagmaPlanet(bx, SH*0.26, SH*0.12);
+  else if(TH.back==="moons") drawJoviMoons(bx, SH*0.24, SH*0.05);
+  else if(TH.back==="saturn") drawSaturnClose(bx, SH*0.3, SH*0.2);
   if(TH.embers||TH.snow){ cx.save(); for(let i=0;i<40;i++){ const sp=0.03+hash(i,3)*0.05, ph=hash(i,7);
       let x=((hash(i,1)*SW*1.3 - camX*TS*(0.1+sp) + Math.sin(tt*0.7+i)*SH*0.03)%(SW*1.3)+SW*1.3)%(SW*1.3)-SW*0.15;
       let fy=((ph+tt*sp*(TH.embers?-1.2:0.8))%1+1)%1, y=fy*SH, r=(1+hash(i,9)*2.2)*DPR;
@@ -204,3 +209,36 @@ function drawRinged(x,y,R){const g=cx;g.save();
   const gr=g.createRadialGradient(x-R*.4,y-R*.4,R*.1,x,y,R);gr.addColorStop(0,"#ffd9a0");gr.addColorStop(1,"#c0603e");g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill();
   g.fillStyle="rgba(120,40,30,.25)";g.fillRect(x-R,y-R*.25,R*2,R*.18);g.fillRect(x-R,y+R*.15,R*2,R*.12);
   g.beginPath();g.ellipse(x,y,R*1.9,R*0.45,-0.3,0,Math.PI);g.stroke();g.restore();}
+// ---- weitere Hintergrund-Himmelskörper (je Welt eigener) ----
+function bgShade(g,x,y,R){ const sh=g.createRadialGradient(x+R*.7,y+R*.6,R*.2,x+R*.4,y+R*.3,R*1.4); sh.addColorStop(0,"rgba(0,3,15,.65)"); sh.addColorStop(.6,"rgba(0,3,15,0)"); g.fillStyle=sh; g.fillRect(x-R,y-R,2*R,2*R); }
+function drawEarth(x,y,R){ const g=cx; g.save();
+  const gl=g.createRadialGradient(x,y,R*0.9,x,y,R*1.45); gl.addColorStop(0,"rgba(120,190,255,.35)"); gl.addColorStop(1,"rgba(120,190,255,0)"); g.fillStyle=gl; g.fillRect(x-R*2,y-R*2,R*4,R*4);
+  const gr=g.createRadialGradient(x-R*.4,y-R*.4,R*.1,x,y,R); gr.addColorStop(0,"#8fd0ff"); gr.addColorStop(1,"#1f5fb8"); g.fillStyle=gr; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); g.clip();
+  g.fillStyle="#4fae5a"; for(const [dx,dy,rx,ry,a] of [[-.35,-.2,.38,.28,.4],[.3,.25,.3,.42,-.3],[.45,-.45,.2,.14,0]]){ g.beginPath(); g.ellipse(x+dx*R,y+dy*R,rx*R,ry*R,a,0,7); g.fill(); }
+  g.fillStyle="rgba(255,255,255,.75)"; for(const [dx,dy,rx] of [[-.1,-.55,.45],[.2,.05,.35],[-.45,.45,.3]]){ g.beginPath(); g.ellipse(x+dx*R,y+dy*R,rx*R,R*.07,-.2,0,7); g.fill(); }
+  bgShade(g,x,y,R); g.restore(); }
+function drawComet(x,y,R){ const g=cx; g.save(); const t=performance.now()/1000;
+  g.translate(x,y); g.rotate(0.45);
+  for(const [w,c] of [[1,"rgba(170,230,255,.22)"],[0.55,"rgba(220,245,255,.35)"]]){ const gr=g.createLinearGradient(0,0,R*9,0); gr.addColorStop(0,c); gr.addColorStop(1,"rgba(170,230,255,0)");
+    g.fillStyle=gr; g.beginPath(); g.moveTo(0,-R*0.5*w); g.quadraticCurveTo(R*4,-R*1.3*w,R*9,-R*1.6*w+Math.sin(t*0.6)*R*0.2); g.lineTo(R*9,R*1.0*w); g.quadraticCurveTo(R*4,R*0.9*w,0,R*0.5*w); g.closePath(); g.fill(); }
+  const gl=g.createRadialGradient(0,0,0,0,0,R*1.6); gl.addColorStop(0,"rgba(255,255,255,.95)"); gl.addColorStop(0.35,"rgba(190,240,255,.6)"); gl.addColorStop(1,"rgba(150,220,255,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,0,R*1.6,0,7); g.fill();
+  g.restore(); }
+function drawMagmaPlanet(x,y,R){ const g=cx; g.save(); const t=performance.now()/1000;
+  const gl=g.createRadialGradient(x,y,R*0.85,x,y,R*1.6); gl.addColorStop(0,`rgba(255,90,30,${0.3+0.06*Math.sin(t*1.5)})`); gl.addColorStop(1,"rgba(255,60,20,0)"); g.fillStyle=gl; g.fillRect(x-R*2,y-R*2,R*4,R*4);
+  const gr=g.createRadialGradient(x-R*.4,y-R*.4,R*.1,x,y,R); gr.addColorStop(0,"#6a3a30"); gr.addColorStop(1,"#1e0c0c"); g.fillStyle=gr; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); g.clip();
+  g.strokeStyle=`rgba(255,${140+Math.round(40*Math.sin(t*2))},50,.9)`; g.lineWidth=R*0.05; g.lineCap="round";
+  for(let i=0;i<6;i++){ let px=x+(hash(i,1)-.5)*R*1.4, py=y+(hash(i,2)-.5)*R*1.4; g.beginPath(); g.moveTo(px,py); for(let k=0;k<4;k++){ px+=(hash(i,k+3)-.5)*R*0.7; py+=(hash(i,k+9)-.5)*R*0.7; g.lineTo(px,py); } g.stroke(); }
+  bgShade(g,x,y,R); g.restore(); }
+function drawJoviMoons(x,y,R){ const g=cx; g.save();
+  const moon=(mx,my,r,c1,c2,spots)=>{ const gr=g.createRadialGradient(mx-r*.4,my-r*.4,r*.1,mx,my,r); gr.addColorStop(0,c1); gr.addColorStop(1,c2); g.fillStyle=gr; g.beginPath(); g.arc(mx,my,r,0,7); g.fill();
+    g.save(); g.clip(); g.fillStyle=spots; for(let i=0;i<5;i++){ g.beginPath(); g.arc(mx+(hash(i,r|0)-.5)*r*1.4,my+(hash(i,7)-.5)*r*1.4,r*(0.1+hash(i,3)*0.12),0,7); g.fill(); } bgShade(g,mx,my,r); g.restore(); };
+  moon(x,y,R,"#fff2a0","#c89a30","rgba(200,90,30,.5)");              // Io
+  moon(x-R*3.2,y+R*1.4,R*0.75,"#f4f0e8","#a89a88","rgba(150,100,70,.35)"); // Europa
+  moon(x+R*2.6,y-R*0.9,R*0.55,"#d8d0c8","#6a625a","rgba(60,50,45,.4)");   // Ganymed
+  g.restore(); }
+function drawSaturnClose(x,y,R){ const g=cx; g.save();
+  const gr=g.createRadialGradient(x-R*.3,y-R*.4,R*.1,x,y,R); gr.addColorStop(0,"#ffe6b8"); gr.addColorStop(1,"#b07a48"); g.fillStyle=gr;
+  g.beginPath(); g.arc(x,y,R,Math.PI*1.05,Math.PI*2.25); g.lineTo(x,y); g.closePath(); g.beginPath(); g.arc(x,y,R,0,7); g.fill();
+  g.save(); g.beginPath(); g.arc(x,y,R,0,7); g.clip(); g.fillStyle="rgba(140,80,40,.22)"; for(let i=-3;i<=3;i++) g.fillRect(x-R,y+i*R*0.24,R*2,R*0.08); bgShade(g,x,y,R); g.restore();
+  for(const [k,w,c] of [[1.45,0.16,"rgba(240,215,170,.55)"],[1.75,0.1,"rgba(220,190,150,.45)"],[2.05,0.06,"rgba(200,170,140,.35)"]]){ g.strokeStyle=c; g.lineWidth=R*w; g.beginPath(); g.ellipse(x,y,R*k,R*k*0.22,-0.18,0,7); g.stroke(); }
+  g.fillStyle="rgba(0,0,0,0)"; g.restore(); }

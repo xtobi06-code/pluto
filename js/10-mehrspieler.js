@@ -2,11 +2,11 @@
 // Läuft über die room-Capability der Claude-Plattform: nur "presence" (jeder Spieler hält seinen eigenen Zustand aktuell).
 // Kein Spieler steuert einen anderen – der Host (Ersteller) hält nur die Spiel-Einstellungen und entscheidet Fänger/Ende.
 const MP_COLORS=["#ff8a3d","#4fa8ff","#5ee07a","#ff6fd0","#ffd23f","#a77bff","#ff5050","#3ee0d0"];
-const MP_COLOR_N=["Orange","Blau","Grün","Pink","Gelb","Lila","Rot","Türkis"];
+const MP_COLOR_N=["Orange","Blue","Green","Pink","Yellow","Purple","Red","Teal"];
 const MP_MODES={
-  koop:{n:"Koop",ic:"🤝",s:"Zusammen ans Ziel",d:"Gemeinsam durchs Level. Sterne und Checkpoints gelten für alle, wer stirbt, landet beim Mitspieler. Auf Köpfe springen gibt Extra-Höhe.",arena:false,en:1},
-  race:{n:"Wettrennen",ic:"🏁",s:"Die Rakete hat einen Platz zu wenig",d:"Alle starten gleichzeitig. Die Rakete hat einen Platz weniger, als Spieler da sind – wer zu spät kommt, muss in die Rettungskapsel.",arena:false,en:1},
-  tag:{n:"Fangen",ic:"🏃",s:"Bloß nicht Fänger sein",d:"Der Fänger leuchtet rot, ist etwas schneller und muss andere berühren. Türen am Rand bringen dich auf die andere Seite: einfach in die Wand laufen. Wer am kürzesten Fänger war, gewinnt.",arena:true,en:0,time:150}};
+  koop:{n:"Co-op",ic:"🤝",s:"Reach the goal together",d:"Play through the level together. Stars and checkpoints count for everyone; whoever dies respawns at a teammate. Jumping on heads gives extra height.",arena:false,en:1},
+  race:{n:"Race",ic:"🏁",s:"The rocket is one seat short",d:"Everyone starts at once. The rocket has one seat fewer than there are players – whoever is too late has to take the escape pod.",arena:false,en:1},
+  tag:{n:"Tag",ic:"🏃",s:"Don’t be “it”",d:"Whoever is “it” glows red, is a bit faster and has to touch the others. Doors at the edges take you to the other side: just run into the wall. Whoever was “it” the shortest wins.",arena:true,en:0,time:150}};
 const MP_ARENAS=window.PLUTO_DATA.arenas;
 const MP_CODE_CH="ABCDEFGHJKLMNPQRSTUVWXYZ";
 const MP={api:null,apiState:"idle",apiP:null,room:null,code:"",fallback:false,myPeer:null,host:false,hcfg:null,cfg:null,
@@ -14,6 +14,9 @@ const MP={api:null,apiState:"idle",apiP:null,room:null,code:"",fallback:false,my
   game:null,spec:null,lastTg:{},tagCd:0,tgN:0,tg:null,cc:[],flash:null,ek:[],bh:[0,0],lastBh:{},gh:[0,0],lastGh:{},itSince:0,bk:[],ic:[],icSeen:null,
   name:"",color:0};
 try{ const s=JSON.parse(localStorage.getItem("pluto_mp_v1")||"{}"); MP.name=(s.n||"").slice(0,14); MP.color=clamp(s.c|0,0,7); }catch(e){}
+function mpSkinCol(id){ const i=SKINS.findIndex(s=>s.id===id); return i<0?0:i%8; }
+function skinIconEl(id,px=30){ const c=document.createElement("canvas"), d=window.devicePixelRatio||1; c.width=c.height=Math.round(px*d); c.style.width=c.style.height=px+"px"; c.style.verticalAlign="middle"; c.style.position="static"; c.style.display="inline-block"; c.style.width=c.style.height=px+"px";
+  const prev=cx; try{ cx=c.getContext("2d"); const k=c.height*0.92/(1.3*TS); cx.translate(c.width/2,c.height*0.98); cx.scale(k,k); drawAstronaut(0,0,{skin:id||"pluto",face:1,sqx:1,sqy:1,walk:0,air:false}); }catch(e){} cx=prev; return c; }
 function mpSavePrefs(){ try{ localStorage.setItem("pluto_mp_v1",JSON.stringify({n:MP.name,c:MP.color})); }catch(e){} }
 function mpSafeName(s){ return String(s||"").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,"").trim().slice(0,14); }
 function mpMode(){ return MP.cfg?MP.cfg.m:"koop"; }
@@ -67,7 +70,7 @@ function mpApi(){
 function mpOpenGames(){
   if(!MP.api) return [];
   const out=[]; for(const p of MP.api.peers()){ const g=p.presence&&p.presence.g; if(!g||p.sameTab||typeof g.c!=="string") continue; if(!/^[A-Z]{4}$/.test(g.c)) continue;
-    out.push({code:g.c,m:MP_MODES[g.m]?g.m:"koop",l:String(g.l||"").slice(0,40),n:mpSafeName(g.n)||"Jemand",k:clamp(g.k|0,1,99),ph:g.ph==="lobby"?"lobby":"play"}); }
+    out.push({code:g.c,m:MP_MODES[g.m]?g.m:"koop",l:String(g.l||"").slice(0,40),n:mpSafeName(g.n)||"Someone",k:clamp(g.k|0,1,99),ph:g.ph==="lobby"?"lobby":"play"}); }
   return out; }
 function mpLobbyChanged(){ if(MP.ui==="menu") mpRenderGames(); if(MP.fallback) mpRoomChanged(); }
 
@@ -81,7 +84,7 @@ async function mpEnterRoom(code,asHost){
   try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
   catch(e){ MP.fallback=true; r={presence:p=>api.presence({rm:code,gm:p}),peers:()=>api.peers().filter(p=>p.presence&&p.presence.rm===code).map(p=>({peer:p.peer,sameTab:p.sameTab,isMe:p.isMe,guest:p.guest,presence:p.presence.gm||{}})),
       onPeers:fn=>api.onPeers(()=>fn()),leave:()=>api.presence({rm:null,gm:null})}; }
-  MP.room=r; MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Verbindung zum Raum verloren"); });
+  MP.room=r; MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
   mpSendPresence(true); MP.ui="room"; mpRenderUI(); state="mp";
 }
 async function mpLeaveRoom(silent){
@@ -131,7 +134,7 @@ function mpCfgRank(c){ return c.seq*10+({lobby:0,count:1,play:2,end:3}[c.ph]||0)
 function mpCleanCfg(c){ return {m:MP_MODES[c.m]?c.m:"koop",l:typeof c.l==="string"?c.l.slice(0,8):"1-1",en:c.en?1:0,seq:c.seq|0,ph:["lobby","count","play","end"].includes(c.ph)?c.ph:"lobby",
   it:typeof c.it==="string"?c.it:null,its:c.its|0,back:c.back?1:0,he:c.he|0,seats:clamp(c.seats|0,1,16),tl:typeof c.tl==="number"?c.tl:null,res:Array.isArray(c.res)?c.res.slice(0,12):null}; }
 function mpSample(r,pr,now){
-  r.n=mpSafeName(pr.n)||"Spieler"; r.c=clamp(pr.c|0,0,7);
+  r.n=mpSafeName(pr.n)||"Player"; r.c=clamp(pr.c|0,0,7);
   const s=pr.s; if(!Array.isArray(s)||typeof pr.t!=="number"||pr.t===r.lastT) return; r.lastT=pr.t;
   const off=now-pr.t; r.off=(r.off==null||off<r.off)?off:r.off+(off-r.off)*0.02;
   r.buf.push({t:pr.t,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0,vx:+s[5]||0,vy:+s[6]||0}); if(r.buf.length>40) r.buf.shift();
@@ -150,7 +153,7 @@ function mpRemotePos(r,now){
   return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){
-  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null,sk:curSkin()};
+  const g=MP.game, p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null,sk:curSkin()};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
     const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0?128:0)|(P.ground?256:0);
@@ -176,7 +179,7 @@ function mpSendPresence(force){
   if(!force&&now-MP.sendT<(MP.inGame?50:400)) return; MP.sendT=now;
   const p=mpBuildPresence(); MP.lastPres=p; const j=JSON.stringify(p); if(!force&&j===MP.lastPresJSON) return; MP.lastPresJSON=j;
   MP.room.presence(p).catch(()=>{});
-  if(MP.host&&MP.api&&now-MP.lobbySendT>1000){ MP.lobbySendT=now; const c=MP.cfg||{}; MP.api.presence({v:1,g:{c:MP.code,m:c.m||"koop",l:mpLevelName(c.l),n:MP.name||"Spieler",k:MP.remotes.size+1,ph:c.ph==="lobby"?"lobby":"play"}}).catch(()=>{}); }
+  if(MP.host&&MP.api&&now-MP.lobbySendT>1000){ MP.lobbySendT=now; const c=MP.cfg||{}; MP.api.presence({v:1,g:{c:MP.code,m:c.m||"koop",l:mpLevelName(c.l),n:MP.name||"Player",k:MP.remotes.size+1,ph:c.ph==="lobby"?"lobby":"play"}}).catch(()=>{}); }
 }
 
 // ---- Host -------------------------------------------------------
@@ -211,7 +214,7 @@ function mpHostTick(dt){
   if(end) mpHostSet({ph:"end",res:mpResults(ps)});
 }
 function mpResults(ps){
-  const m=MP.hcfg.m, mine=mpBuildPresence(); const rows=ps.map(p=>{ const pr=p.me?mine:p.pres; return {p:p.peer,n:(pr&&mpSafeName(pr.n))||"Spieler",c:clamp((pr&&pr.c)|0,0,7),
+  const m=MP.hcfg.m, mine=mpBuildPresence(); const rows=ps.map(p=>{ const pr=p.me?mine:p.pres; return {p:p.peer,n:(pr&&mpSafeName(pr.n))||"Player",c:clamp((pr&&pr.c)|0,0,7),sk:pr&&typeof pr.sk==="string"?pr.sk:"pluto",
     fin:pr&&typeof pr.fin==="number"?pr.fin:null,sc:(pr&&pr.sc)|0,ft:pr&&typeof pr.ft==="number"?pr.ft:0,x:pr&&Array.isArray(pr.s)?pr.s[0]:0}; });
   if(m==="race"||m==="koop") rows.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x);
   else if(m==="coins") rows.sort((a,b)=>b.sc-a.sc); else rows.sort((a,b)=>a.ft-b.ft);
@@ -224,7 +227,7 @@ function mpCfgChanged(old){
   else if(c.ph==="end"&&MP.inGame&&!MP.over){ MP.over=true; mpShowResults(); }
   else if(c.ph==="lobby"&&(MP.inGame||MP.ui==="results")){ MP.inGame=false; MP.over=false; MP.ui="room"; state="mp"; mpRenderUI(); }
   if(c.m==="tag"&&(!old||old.it!==c.it)) MP.itSince=performance.now();
-  if(c.m==="tag"&&old&&old.it!==c.it&&MP.inGame){ if(c.it===MP.myPeer){ MP.tagCd=2; MP.flash={t:1.6,txt:"Du bist Fänger!"}; } else if(old.it===MP.myPeer){ MP.flash={t:1.2,txt:"Erwischt – du bist frei!"}; } SFX.stomp(); }
+  if(c.m==="tag"&&old&&old.it!==c.it&&MP.inGame){ if(c.it===MP.myPeer){ MP.tagCd=2; MP.flash={t:1.6,txt:"You’re it!"}; } else if(old.it===MP.myPeer){ MP.flash={t:1.2,txt:"Tagged someone – you’re free!"}; } SFX.stomp(); }
 }
 function mpBeginGame(c,count){
   hideUI(); MP.ui=null; MP.over=false; MP.inGame=true; MP.spec=null; MP.cc=[]; MP.tg=null; MP.tgN=0; MP.tagCd=0; MP.flash=null;
@@ -251,7 +254,7 @@ function mpCoinTaken(cid,gen,mine){
 function mpUpdateCoin(e){ // Münzjagd: Münzen verschwinden für alle und kommen nach 10 s zurück
   if(e.taken){ e.reT-=TICK; if(e.reT<=0){ e.taken=false; e.gen++; sparkle(e.x,e.y,"#fff3b0",5); } return; }
   if(Math.abs(P.x-e.x)<0.65&&Math.abs((P.y-PH/2)-e.y)<0.75&&!P.dead){ if(mpCoinTaken(e.cid,e.gen,true)){ MP.cc.push([e.cid,e.gen-0]); if(MP.cc.length>60) MP.cc.splice(0,MP.cc.length-60); collectCoin(e.x,e.y); } } }
-function mpOnDie(){ if(!MP.inGame) return; if(mpMode()==="coins"&&L.coins>0){ const lose=Math.min(L.coins,Math.max(3,Math.floor(L.coins*0.25))); L.coins-=lose; MP.flash={t:1.3,txt:`−${lose} Münzen`}; } }
+function mpOnDie(){ if(!MP.inGame) return; if(mpMode()==="coins"&&L.coins>0){ const lose=Math.min(L.coins,Math.max(3,Math.floor(L.coins*0.25))); L.coins-=lose; MP.flash={t:1.3,txt:`−${lose} coins`}; } }
 function mpRespawnPoint(){
   if(!MP.inGame) return null; const m=mpMode();
   if(m==="coins"||m==="tag") return mpArenaSpawn(true);
@@ -273,7 +276,7 @@ function mpStep(feetBefore){
   // auf Köpfe springen (alle Modi außer Fangen)
   if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH*1.15; // Figuren werden 15 % größer gezeichnet: auf dem Helm landen, nicht darin
     if(Math.abs(q.x-P.x)<PW*0.9&&feetBefore<=top+0.12&&P.y>=top-0.02){ P.y=top; P.vy=-V_JUMP*(readInput().jumpHeld?1.12:0.8); P.airJumps=1; P.ground=false; P.sqT=0.88; SFX.stomp(); dust(P.x,P.y,5); break; } }
-  for(const r of MP.remotes.values()) if(r.pres.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; L.boss.remoteDeath=true; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss besiegt!"}; }
+  for(const r of MP.remotes.values()) if(r.pres.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; L.boss.remoteDeath=true; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss defeated!"}; }
   // Koop: geteilte Sterne und Checkpoints
   if(m==="koop") for(const r of MP.remotes.values()){ const pr=r.pres;
     if(pr.ks) for(let i=0;i<L.starTotal;i++) if((pr.ks>>i)&1&&!L.stars[i]){ L.stars[i]=true; for(const e of ents) if(e.k==="star"&&e.idx===i){ e.gone=true; sparkle(e.x,e.y,"#ff9ee3",14); } }
@@ -289,7 +292,7 @@ function mpTick(dt){
     if(MP.game&&MP.game.t0!=null&&!MP.over&&state==="play") mpAdvanceEnemies(now);
     if(MP.flash){ MP.flash.t-=dt; if(MP.flash.t<=0) MP.flash=null; }
     if(P&&P.win&&MP.game&&MP.game.fin==null){ MP.game.seat=!mpRaceFull(); MP.game.fin=levelTime; }
-    if(MP.game&&!MP.game.fullShown&&!(P&&P.win)&&mpRaceFull()){ MP.game.fullShown=true; MP.flash={t:2.6,txt:"Rakete voll – lauf zur Rettungskapsel!"}; }
+    if(MP.game&&!MP.game.fullShown&&!(P&&P.win)&&mpRaceFull()){ MP.game.fullShown=true; MP.flash={t:2.6,txt:"Rocket full – run to the escape pod!"}; }
     MP.spec=null; if(P&&P.win&&winT>3.2){ for(const r of MP.remotes.values()){ const q=r.cur; if(q&&!(q.fl&4)){ MP.spec={x:q.x,y:q.y,face:q.f,ground:!!(q.fl&256)}; break; } } }
   }
   if(MP.host) mpHostTick(dt);
@@ -361,7 +364,7 @@ function mpDrawRemotes(ox,oy){
     drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
     cx.restore();
     if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
-    mpNameTag(sx,sy-TS*1.42,r.n,MP_COLORS[r.c||0],it?"FÄNGER":null);
+    mpNameTag(sx,sy-TS*1.42,r.n,MP_COLORS[r.c||0],it?"IT":null);
   }
   if(c&&c.m==="tag"&&c.it===MP.myPeer&&P&&!P.hidden){ const ix=lerp(P.ox,P.x,1), sx=(ix-ox)*TS, sy=(P.y-oy)*TS; cx.strokeStyle=`rgba(255,70,70,${0.6+0.3*Math.sin(t*8)})`; cx.lineWidth=TS*0.07; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.92,0,7); cx.stroke(); }
 }
@@ -381,23 +384,23 @@ function mpDrawHUD(){
   const md=MP_MODES[c.m]||MP_MODES.koop; let info=md.n;
   if(c.tl!=null) info+=` · ${Math.floor(c.tl/60)}:${String(c.tl%60).padStart(2,"0")}`;
   if(c.m==="race"){ const ps=mpParticipants(); const my=P.win?MP.game.fin:null; const arr=ps.map(p=>({me:p.me,fin:p.me?my:(typeof p.pres.fin==="number"?p.pres.fin:null),x:p.me?P.x:(p.r&&p.r.cur?p.r.cur.x:0)}));
-    arr.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x); info+=` · Platz ${arr.findIndex(a=>a.me)+1}/${arr.length}`; }
-  if(c.m==="tag"){ const itR=MP.remotes.get(c.it), lock=Math.ceil((2000-(performance.now()-MP.itSince))/1000); info+=c.it===MP.myPeer?(lock>0?` · Du bist Fänger – in ${lock} s`:" · DU bist Fänger!"):` · Fänger: ${itR?itR.n:"…"}${lock>0?` (startet in ${lock} s)`:""}`; }
+    arr.sort((a,b)=>(a.fin==null)-(b.fin==null)||(a.fin??0)-(b.fin??0)||b.x-a.x); info+=` · Place ${arr.findIndex(a=>a.me)+1}/${arr.length}`; }
+  if(c.m==="tag"){ const itR=MP.remotes.get(c.it), lock=Math.ceil((2000-(performance.now()-MP.itSince))/1000); info+=c.it===MP.myPeer?(lock>0?` · You’re it – in ${lock} s`:" · YOU are it!"):` · It: ${itR?itR.n:"…"}${lock>0?` (startet in ${lock} s)`:""}`; }
   cx.save(); cx.font=font(s*0.5,900); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(info).width+s; const y=my+s*0.5;
   cx.fillStyle=c.m==="tag"&&c.it===MP.myPeer?"rgba(140,20,30,.8)":"rgba(10,8,30,.6)"; rr(cx,SW/2-w/2,y-s*0.42,w,s*0.84,s*0.42); cx.fill(); cx.fillStyle="#fff"; cx.fillText(info,SW/2,y); cx.restore();
   // Rangliste links (Münzen / Fänger-Zeit)
-  if(c.m==="coins"||c.m==="tag"||c.m==="koop"){ const ps=mpParticipants().map(p=>{ const pr=p.me?MP.lastPres||{}:p.pres; return {n:p.me?(MP.name||"Du"):(mpSafeName(pr.n)||"Spieler"),c:p.me?MP.color:clamp(pr.c|0,0,7),me:p.me,
+  if(c.m==="coins"||c.m==="tag"||c.m==="koop"){ const ps=mpParticipants().map(p=>{ const pr=p.me?MP.lastPres||{}:p.pres; return {n:p.me?(MP.name||"You"):(mpSafeName(pr.n)||"Player"),c:p.me?MP.color:clamp(pr.c|0,0,7),sk:p.me?curSkin():pr.sk,me:p.me,
       v:c.m==="coins"?(p.me?L.coins:(pr.sc|0)):c.m==="tag"?(p.me?MP.game.ft:(pr.ft||0)):(p.me?(P.win?"✓":P.dead?"✗":""):(pr.st==="done"?"✓":(pr.s&&(pr.s[3]&2))?"✗":""))}; });
     if(c.m==="coins") ps.sort((a,b)=>b.v-a.v); if(c.m==="tag") ps.sort((a,b)=>a.v-b.v);
     cx.save(); cx.font=font(s*0.36,800); cx.textBaseline="middle"; let yy=my+s*1.75;
     for(const p of ps.slice(0,8)){ const txt=c.m==="tag"?`${p.v.toFixed(0)} s`:String(p.v); cx.fillStyle="rgba(10,8,30,.5)"; rr(cx,m-s*0.1,yy-s*0.26,s*4.4,s*0.52,s*0.2); cx.fill();
-      cx.fillStyle=MP_COLORS[p.c]; cx.beginPath(); cx.arc(m+s*0.15,yy,s*0.13,0,7); cx.fill(); cx.fillStyle=p.me?"#ffe9a8":"#fff"; cx.textAlign="left"; cx.fillText(p.n,m+s*0.38,yy);
+      { const k=s*0.5/(1.3*TS); cx.save(); cx.translate(m+s*0.15,yy+s*0.24); cx.scale(k,k); drawAstronaut(0,0,{skin:p.sk||"pluto",face:1,sqx:1,sqy:1,walk:0,air:false}); cx.restore(); } cx.fillStyle=p.me?"#ffe9a8":"#fff"; cx.textAlign="left"; cx.fillText(p.n,m+s*0.38,yy);
       cx.textAlign="right"; cx.fillText(txt,m+s*4.15,yy); yy+=s*0.6; } cx.restore(); }
   // Countdown / Meldungen
-  if(MP.countT>0){ const n=Math.ceil(MP.countT-0.2); dim(0.25); cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.28,900); cx.fillStyle="#fff"; cx.fillText(n>0?String(n):"Los!",SW/2,SH*0.48); cx.restore(); }
-  else if(MP.cfg&&MP.cfg.ph==="count"){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.2,900); cx.fillStyle="#fff"; cx.fillText("Los!",SW/2,SH*0.48); cx.restore(); }
+  if(MP.countT>0){ const n=Math.ceil(MP.countT-0.2); dim(0.25); cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.28,900); cx.fillStyle="#fff"; cx.fillText(n>0?String(n):"Go!",SW/2,SH*0.48); cx.restore(); }
+  else if(MP.cfg&&MP.cfg.ph==="count"){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.2,900); cx.fillStyle="#fff"; cx.fillText("Go!",SW/2,SH*0.48); cx.restore(); }
   if(MP.flash){ cx.save(); cx.globalAlpha=Math.min(1,MP.flash.t*2); cx.textAlign="center"; cx.font=font(SH*0.08,900); cx.fillStyle="#ffd45a"; cx.fillText(MP.flash.txt,SW/2,SH*0.32); cx.restore(); }
-  if(P&&P.win&&!MP.over){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#fff"; cx.fillText(c.m==="race"?`${MP.game.seat?"An Bord":"In der Kapsel"}! ${fmtT(MP.game.fin)} – warte auf die anderen…`:"Geschafft! Warte auf die anderen…",SW/2,SH*0.2); cx.restore(); }
+  if(P&&P.win&&!MP.over){ cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#fff"; cx.fillText(c.m==="race"?`${MP.game.seat?"On board":"In the pod"}! ${fmtT(MP.game.fin)} – waiting for the others…`:"Done! Waiting for the others…",SW/2,SH*0.2); cx.restore(); }
 }
 
 // ---- Menüs ------------------------------------------------------
@@ -409,41 +412,41 @@ function mpColorPicker(onPick){ const wrap=el("div",{class:"bar"}); MP_COLORS.fo
 function mpRenderUI(){
   if(MP.ui==="menu") return mpRenderMenu(); if(MP.ui==="room") return mpRenderRoom(); }
 function mpRenderMenu(){
-  const nameIn=el("input",{value:MP.name,maxLength:14,placeholder:"Dein Name",on:{input:()=>{ MP.name=mpSafeName(nameIn.value); mpSavePrefs(); }}});
-  const codeIn=el("input",{maxLength:4,placeholder:"Code, z. B. KMPX",autocapitalize:"characters",on:{input:()=>{ codeIn.value=codeIn.value.toUpperCase().replace(/[^A-Z]/g,""); }}});
+  const nameIn=el("input",{value:MP.name,maxLength:14,placeholder:"Your name",on:{input:()=>{ MP.name=mpSafeName(nameIn.value); mpSavePrefs(); }}});
+  const codeIn=el("input",{maxLength:4,placeholder:"Code, e.g. KMPX",autocapitalize:"characters",on:{input:()=>{ codeIn.value=codeIn.value.toUpperCase().replace(/[^A-Z]/g,""); }}});
   const st=MP.apiState;
   const status=st==="ok"?null:el("p",{class:st==="none"?"warnt":"muted",textContent:st==="none"
-    ?(window.claude?"Mehrspieler ist hier nicht verfügbar. In der Claude-App klappt er nur angemeldet; Mitspieler müssen über „Teilen“ eingeladen sein. Ohne diese Einschränkung geht es unter xtobi06-code.github.io/pluto.":"Keine Verbindung zum Pluto-Server. Prüfe deine Internetverbindung und versuch es gleich noch einmal.")
-    :(performance.now()-(MP.apiStart||0)>10000?"Die Verbindung dauert ungewöhnlich lange … Mehrspieler klappt nur, wenn Pluto in der Claude-App oder auf claude.ai geöffnet ist und du angemeldet bist.":"Verbinde mit dem Mehrspieler-Server …")});
+    ?(window.claude?"Multiplayer isn’t available here. In the Claude app it only works when signed in, and other players must be invited via “Share”. Without this restriction it works at xtobi06-code.github.io/pluto.":"No connection to the Pluto server. Check your internet connection and try again in a moment.")
+    :(performance.now()-(MP.apiStart||0)>10000?"Connecting is taking unusually long … Multiplayer only works when Pluto is open in the Claude app or on claude.ai and you’re signed in.":"Connecting to the multiplayer server …")});
   if(st==="wait"&&!MP.waitTimer) MP.waitTimer=setTimeout(()=>{ MP.waitTimer=null; if(MP.ui==="menu"&&MP.apiState==="wait") mpRenderMenu(); },10500);
   const needName=()=>{ if(!MP.name){ nameIn.focus(); nameIn.style.borderColor="#ff6a3d"; return true; } return false; };
-  const create=el("button",{class:"pri",textContent:"Spiel erstellen",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; let code=""; for(let i=0;i<4;i++) code+=MP_CODE_CH[(Math.random()*MP_CODE_CH.length)|0]; mpEnterRoom(code,true); }}});
-  const join=el("button",{textContent:"Beitreten",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; const c=codeIn.value.toUpperCase(); if(!/^[A-Z]{4}$/.test(c)){ codeIn.focus(); return; } mpEnterRoom(c,false); }}});
+  const create=el("button",{class:"pri",textContent:"Create game",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; let code=""; for(let i=0;i<4;i++) code+=MP_CODE_CH[(Math.random()*MP_CODE_CH.length)|0]; mpEnterRoom(code,true); }}});
+  const join=el("button",{textContent:"Join",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; const c=codeIn.value.toUpperCase(); if(!/^[A-Z]{4}$/.test(c)){ codeIn.focus(); return; } mpEnterRoom(c,false); }}});
   MP.gamesBox=el("div",{class:"list"});
-  const box=openUI(el("h2",{textContent:"Mehrspieler"}), status,
+  const box=openUI(el("h2",{textContent:"Multiplayer"}), status,
     el("div",{class:"mpg"},
-      el("div",{}, el("label",{textContent:"Name"}), nameIn, el("label",{textContent:"Farbe"}), mpColorPicker(()=>mpRenderMenu()), el("div",{class:"bar"}, create)),
-      el("div",{}, el("label",{textContent:"Mit Code beitreten"}), el("div",{class:"bar"}, codeIn, join), el("label",{textContent:"Offene Spiele"}), MP.gamesBox)),
-    el("p",{class:"muted",textContent:MP.via==="server"?"Deine Mitspieler öffnen xtobi06-code.github.io/pluto auf ihrem Gerät und treten mit deinem Code bei.":"Deine Mitspieler öffnen Pluto auf ihrem eigenen Gerät und treten mit deinem Code bei. Einladen kannst du sie über „Teilen“."}),
-    el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Zurück",on:{click:()=>{ MP.ui=null; hideUI(); toMenu(); }}})));
+      el("div",{}, el("label",{textContent:"Name"}), nameIn, el("label",{textContent:"Skin"}), el("div",{class:"bar"}, skinIconEl(curSkin(),40), el("span",{textContent:" "+((SKINS.find(s=>s.id===curSkin())||{}).name||"Pluto")}), el("button",{class:"ghost",textContent:"Change",on:{click:()=>{ MP.ui=null; hideUI(); MP.wardBack=true; showWardrobe(); }}})), el("div",{class:"bar"}, create)),
+      el("div",{}, el("label",{textContent:"Join with code"}), el("div",{class:"bar"}, codeIn, join), el("label",{textContent:"Open games"}), MP.gamesBox)),
+    el("p",{class:"muted",textContent:MP.via==="server"?"Your friends open xtobi06-code.github.io/pluto on their device and join with your code.":"Your friends open Pluto on their own device and join with your code. You can invite them via “Share”."}),
+    el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Back",on:{click:()=>{ MP.ui=null; hideUI(); toMenu(); }}})));
   box.classList.add("wide");
   codeIn.style.width="10em"; codeIn.style.flex="0 0 auto";
   mpRenderGames();
 }
 function mpRenderGames(){ const box=MP.gamesBox; if(!box||!box.isConnected) return; box.innerHTML="";
-  const gs=mpOpenGames(); if(!gs.length){ box.append(el("p",{class:"muted",textContent:MP.apiState==="ok"?"Gerade keine offenen Spiele.":"–"})); return; }
-  for(const g of gs) box.append(el("div",{class:"row"}, el("div",{class:"meta"}, el("b",{textContent:`${MP_MODES[g.m].ic} ${MP_MODES[g.m].n} · ${g.n}`}), el("span",{textContent:`${g.l} · ${g.k} Spieler · ${g.ph==="lobby"?"wartet":"läuft"} · Code ${g.code}`})),
-    el("div",{class:"acts"}, el("button",{class:"pri",textContent:"Beitreten",on:{click:()=>{ if(!MP.name){ MP.name="Spieler"+((Math.random()*90+10)|0); mpSavePrefs(); } mpEnterRoom(g.code,false); }}})))); }
+  const gs=mpOpenGames(); if(!gs.length){ box.append(el("p",{class:"muted",textContent:MP.apiState==="ok"?"No open games right now.":"–"})); return; }
+  for(const g of gs) box.append(el("div",{class:"row"}, el("div",{class:"meta"}, el("b",{textContent:`${MP_MODES[g.m].ic} ${MP_MODES[g.m].n} · ${g.n}`}), el("span",{textContent:`${g.l} · ${g.k} players · ${g.ph==="lobby"?"waiting":"running"} · Code ${g.code}`})),
+    el("div",{class:"acts"}, el("button",{class:"pri",textContent:"Join",on:{click:()=>{ if(!MP.name){ MP.name="Player"+((Math.random()*90+10)|0); mpSavePrefs(); } mpEnterRoom(g.code,false); }}})))); }
 function mpLevelOptions(mode){ const out=[]; if(MP_MODES[mode].arena) MP_ARENAS.forEach(a=>out.push([a.id,"Arena: "+a.n]));
   else LEVELS.forEach(l=>out.push([l.id,l.n.replace(/\s+/," ")])); return out; }
 function mpRenderRoom(){
   const c=MP.cfg||{m:"koop",l:"1-1",en:1};
   MP.roomEls={players:el("div",{class:"list"}),info:el("p",{class:"muted"}),modes:el("div",{class:"list"}),hostBox:el("div"),foot:el("div",{class:"bar end sticky"})};
   MP.roomEls.players.className="chips"; MP.roomEls.modes.className="modes";
-  const box=openUI(el("h2",{},"Raum ",el("span",{textContent:MP.code,style:"letter-spacing:.18em;color:#ffd45a"})),
+  const box=openUI(el("h2",{},"Room ",el("span",{textContent:MP.code,style:"letter-spacing:.18em;color:#ffd45a"})),
     el("div",{class:"mpg"},
-      el("div",{}, el("p",{class:"muted",textContent:`Freunde treten mit dem Code ${MP.code} bei.`}), el("label",{textContent:"Spieler"}), MP.roomEls.players, MP.roomEls.info),
-      el("div",{}, el("label",{textContent:"Spielmodus"}), MP.roomEls.modes, MP.roomEls.hostBox)),
+      el("div",{}, el("p",{class:"muted",textContent:`Friends join with the code ${MP.code}.`}), el("label",{textContent:"Players"}), MP.roomEls.players, MP.roomEls.info),
+      el("div",{}, el("label",{textContent:"Game mode"}), MP.roomEls.modes, MP.roomEls.hostBox)),
     MP.roomEls.foot);
   box.classList.add("wide");
   mpRenderRoomDyn(true);
@@ -451,9 +454,9 @@ function mpRenderRoom(){
 function mpRenderRoomDyn(full){
   const E=MP.roomEls; if(!E||!E.players.isConnected) return; const c=MP.cfg||{m:"koop",l:"1-1",en:1,ph:"lobby"};
   E.players.innerHTML="";
-  for(const p of mpParticipants()){ const pr=p.me?{n:MP.name,c:MP.color}:p.pres; const isHost=p.me?MP.host:p.peer===MP.hostPeer;
-    const dot=el("span",{textContent:"●"}); dot.style.color=MP_COLORS[clamp(pr.c|0,0,7)]; dot.style.fontSize="22px";
-    E.players.append(el("span",{class:"chip"},dot," ",(p.me?(MP.name||"Du")+" (du)":(mpSafeName(pr.n)||"Spieler"))+(isHost?" 👑":"")+(!p.me&&pr.st&&pr.st!=="lobby"?" · im Spiel":""))); }
+  for(const p of mpParticipants()){ const pr=p.me?{n:MP.name,c:MP.color,sk:curSkin()}:p.pres; const isHost=p.me?MP.host:p.peer===MP.hostPeer;
+    const dot=skinIconEl(pr&&pr.sk,28);
+    E.players.append(el("span",{class:"chip"},dot," ",(p.me?(MP.name||"You")+" (you)":(mpSafeName(pr.n)||"Player"))+(isHost?" 👑":"")+(!p.me&&pr.st&&pr.st!=="lobby"?" · in game":""))); }
   // Modi
   const modeKey=c.m+"|"+MP.host; if(full||E.modeKey!==modeKey){ E.modeKey=modeKey; E.modes.innerHTML="";
     for(const k in MP_MODES){ const md=MP_MODES[k], on=k===c.m;
@@ -463,26 +466,26 @@ function mpRenderRoomDyn(full){
   // Host-Einstellungen
   const hk=[MP.host,c.m,c.l,c.en,c.ph].join("|"); if(full||E.hk!==hk){ E.hk=hk; E.hostBox.innerHTML="";
     const dsc=el("p",{class:"muted",textContent:MP_MODES[c.m].d}); dsc.style.fontSize="13px"; E.hostBox.append(dsc);
-    E.foot.innerHTML=""; E.foot.append(el("button",{class:"ghost",textContent:"Raum verlassen",on:{click:()=>mpLeaveRoom(false)}}));
-    if(MP.host) E.foot.append(el("button",{class:"pri",textContent:"Spiel starten ▶",on:{click:()=>mpHostStart()}}));
+    E.foot.innerHTML=""; E.foot.append(el("button",{class:"ghost",textContent:"Leave room",on:{click:()=>mpLeaveRoom(false)}}));
+    if(MP.host) E.foot.append(el("button",{class:"pri",textContent:"Start game ▶",on:{click:()=>mpHostStart()}}));
     if(MP.host){ const sel=el("select",{on:{change:()=>mpHostSet({l:sel.value})}});
       for(const [v,n] of mpLevelOptions(c.m)){ const o=el("option",{value:v,textContent:n}); if(v===c.l) o.selected=true; sel.append(o); }
       const en=el("input",{type:"checkbox",checked:!!c.en,on:{change:()=>mpHostSet({en:en.checked?1:0})}}); en.style.width="auto";
-      E.hostBox.append(el("label",{textContent:MP_MODES[c.m].arena?"Arena":"Level"}), sel, el("div",{class:"bar"}, en, el("span",{textContent:"Gegner im Level"}))); }
-    else E.hostBox.append(el("p",{class:"muted",textContent:`${mpLevelName(c.l)} · Gegner ${c.en?"an":"aus"}`})); }
-  E.info.textContent=MP.host?(MP.remotes.size?"":"Du bist allein im Raum – warte auf Mitspieler oder starte zum Ausprobieren."):(c.ph==="lobby"?"Warte, bis der Host das Spiel startet …":"Das Spiel läuft – du steigst gleich ein.");
+      E.hostBox.append(el("label",{textContent:MP_MODES[c.m].arena?"Arena":"Level"}), sel, el("div",{class:"bar"}, en, el("span",{textContent:"Enemies in level"}))); }
+    else E.hostBox.append(el("p",{class:"muted",textContent:`${mpLevelName(c.l)} · Enemies ${c.en?"on":"off"}`})); }
+  E.info.textContent=MP.host?(MP.remotes.size?"":"You’re alone in the room – wait for others or start to try it out."):(c.ph==="lobby"?"Waiting for the host to start the game …":"The game is running – you’ll join in a moment.");
 }
 function mpShowResults(){
   MP.ui="results"; const c=MP.cfg||{}, rows=c.res||[], m=c.m;
   const medal=i=>["🥇","🥈","🥉"][i]||`${i+1}.`;
   const list=el("div",{class:"list"});
-  rows.forEach((r,i)=>{ const dot=el("span",{textContent:"●"}); dot.style.color=MP_COLORS[clamp(r.c|0,0,7)];
-    const val=m==="coins"?`${r.sc|0} Münzen`:m==="tag"?`${(+r.ft||0).toFixed(1)} s Fänger`:(typeof r.fin==="number"?(m==="race"?(i<(c.seats||1)?"🚀 ":"🛟 Kapsel · "):"")+fmtT(r.fin):"nicht im Ziel");
-    list.append(el("div",{class:"row"}, el("b",{},medal(i)," ",dot," ",mpSafeName(r.n)||"Spieler",r.p===MP.myPeer?" (du)":""), el("span",{textContent:val}))); });
-  const title=m==="koop"?"Level geschafft!":rows.length&&rows[0].p===MP.myPeer?"Du hast gewonnen! 🎉":rows.length?`${mpSafeName(rows[0].n)||"Jemand"} gewinnt!`:"Ende";
-  openUI(el("h2",{textContent:title}), el("p",{class:"muted",textContent:`${MP_MODES[m]?MP_MODES[m].n:""} · ${mpLevelName(c.l)}`+(m==="race"&&rows.length>1?` · Raketenplätze: ${c.seats||1}`:"")}), list,
-    el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Raum verlassen",on:{click:()=>mpLeaveRoom(false)}}),
-      MP.host?el("button",{textContent:"Zur Lobby",on:{click:()=>mpHostSet({ph:"lobby",back:1})}}):null,
-      MP.host?el("button",{class:"pri",textContent:"Nochmal",on:{click:()=>mpHostStart()}}):el("span",{class:"muted",textContent:"Der Host entscheidet, wie es weitergeht."})));
+  rows.forEach((r,i)=>{ const dot=skinIconEl(r.sk,26);
+    const val=m==="coins"?`${r.sc|0} coins`:m==="tag"?`${(+r.ft||0).toFixed(1)} s as it`:(typeof r.fin==="number"?(m==="race"?(i<(c.seats||1)?"🚀 ":"🛟 Pod · "):"")+fmtT(r.fin):"didn’t finish");
+    list.append(el("div",{class:"row"}, el("b",{},medal(i)," ",dot," ",mpSafeName(r.n)||"Player",r.p===MP.myPeer?" (you)":""), el("span",{textContent:val}))); });
+  const title=m==="koop"?"Level complete!":rows.length&&rows[0].p===MP.myPeer?"You won! 🎉":rows.length?`${mpSafeName(rows[0].n)||"Someone"} wins!`:"The end";
+  openUI(el("h2",{textContent:title}), el("p",{class:"muted",textContent:`${MP_MODES[m]?MP_MODES[m].n:""} · ${mpLevelName(c.l)}`+(m==="race"&&rows.length>1?` · Rocket seats: ${c.seats||1}`:"")}), list,
+    el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Leave room",on:{click:()=>mpLeaveRoom(false)}}),
+      MP.host?el("button",{textContent:"To lobby",on:{click:()=>mpHostSet({ph:"lobby",back:1})}}):null,
+      MP.host?el("button",{class:"pri",textContent:"Again",on:{click:()=>mpHostStart()}}):el("span",{class:"muted",textContent:"The host decides what happens next."})));
   SFX.win();
 }

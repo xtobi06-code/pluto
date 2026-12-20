@@ -2,7 +2,7 @@
 // Mechaniken: t Methansee (schwimmen: Sprung jederzeit, langsames Sinken) · w Drehwind (wechselt alle 4 s die Richtung)
 //             d Diamantregen (fallende Diamanten treffen, liegen dann kurz als Plattform)
 // Boss: Diamond Kraken – Tentakel schlagen aus dem See, danach legt er den Kopf ans Ufer.
-WORLDS.push({name:"Welt 7 · Ice Giant", theme:"eisriese", ids:["7-1","7-2","7-3","7-4","7-5","7-6","7-F"]});
+WORLDS.push({name:"World 7 · Ice Giant", theme:"eisriese", ids:["7-1","7-2","7-3","7-4","7-5","7-6","7-F"]});
 SOL_SOON.length=0; SOL_SOON.push({name:"Kuiper Belt",theme:"soon"});
 THEMES.eisriese={name:"Ice Giant",sky:["#010410","#0a1a40","#1a5a8a"],h1:["#2a5a8a","#0e2a4a","#8ae0ff"],h2:["#1a4a70","#08182c","#5ac0e8"],neb:["rgba(80,220,255,.14)","rgba(120,140,255,.12)","rgba(160,255,240,.08)"],
   hills:"peaks",back:"neptune",gBody:["#5a7aa8","#3e5a88"],gCrust:["#dff8ff","#8ad8f8"],gEdge:"rgba(200,250,255,.95)",snow:true,blk:["#c8f0ff","#6ab0e0","#1a4a7a"]};

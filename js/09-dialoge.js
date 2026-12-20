@@ -6,18 +6,18 @@ function el(tag,props={},...kids){ const e=document.createElement(tag); for(cons
 function openUI(...kids){ UI.innerHTML=""; const box=el("div",{class:"box"},...kids); UI.append(box); UI.style.display="flex"; return box; }
 function showEdList(){
   state="edlist"; ED=null; const list=loadCustom();
-  const items=list.length?list.map(lv=>{ let armed=false; const del=el("button",{textContent:"Löschen",class:"ghost",on:{click:()=>{ if(!armed){armed=true;del.textContent="Wirklich?";del.classList.add("warn");return;}
+  const items=list.length?list.map(lv=>{ let armed=false; const del=el("button",{textContent:"Delete",class:"ghost",on:{click:()=>{ if(!armed){armed=true;del.textContent="Sure?";del.classList.add("warn");return;}
       saveCustom(loadCustom().filter(l=>l.id!==lv.id)); showEdList(); }}});
     return el("div",{class:"row"}, el("div",{class:"meta"}, el("b",{textContent:lv.n||"Level"}), el("span",{textContent:`${lv.w}×${lv.h} · ${THEMES[lv.t]?THEMES[lv.t].name:"Krater"}`})),
-      el("div",{class:"acts"}, el("button",{textContent:"Bearbeiten",class:"pri",on:{click:()=>edOpen(lv,lv.id)}}),
-        el("button",{textContent:"Spielen",on:{click:()=>{hideUI();startLevel(decodeLevel(lv),{custom:true});}}}), del)); })
-    : [el("p",{class:"muted",textContent:"Noch keine eigenen Level."})];
-  openUI(el("h2",{textContent:"Level-Editor"}),
-    el("div",{class:"bar"}, el("button",{textContent:"+ Neues Level",class:"pri",on:{click:()=>edOpen(edBlank())}}),
-      el("button",{textContent:"1-1 als Vorlage",on:{click:()=>{const o=Object.assign({},LEVELS[0],{n:"Kopie von 1-1"}); edOpen(o);}}}),
-      el("button",{textContent:"Code importieren",on:{click:()=>showImport()}})),
+      el("div",{class:"acts"}, el("button",{textContent:"Edit",class:"pri",on:{click:()=>edOpen(lv,lv.id)}}),
+        el("button",{textContent:"Play",on:{click:()=>{hideUI();startLevel(decodeLevel(lv),{custom:true});}}}), del)); })
+    : [el("p",{class:"muted",textContent:"No custom levels yet."})];
+  openUI(el("h2",{textContent:"Level editor"}),
+    el("div",{class:"bar"}, el("button",{textContent:"+ New level",class:"pri",on:{click:()=>edOpen(edBlank())}}),
+      el("button",{textContent:"1-1 as template",on:{click:()=>{const o=Object.assign({},LEVELS[0],{n:"Copy of 1-1"}); edOpen(o);}}}),
+      el("button",{textContent:"Import code",on:{click:()=>showImport()}})),
     el("div",{class:"list"},...items),
-    el("div",{class:"bar end"}, el("button",{textContent:"Zurück",class:"ghost",on:{click:()=>toMenu()}})));
+    el("div",{class:"bar end"}, el("button",{textContent:"Back",class:"ghost",on:{click:()=>toMenu()}})));
 }
 function showEdSettings(){
   const L2=ED.L; let w=L2.W, h=L2.H, theme=ED.theme;
@@ -25,14 +25,14 @@ function showEdSettings(){
   const wv=el("b",{textContent:w}), hv=el("b",{textContent:h});
   const step=(o,d,min,max,vEl)=>el("button",{textContent:d>0?"+":"−",class:"sq",on:{click:()=>{ if(o==="w") w=clamp(w+d,30,400); else h=clamp(h+d,12,40); vEl.textContent=o==="w"?w:h; }}});
   const tBtns=Object.keys(THEMES).map(k=>el("button",{textContent:THEMES[k].name,class:k===theme?"pri":"",on:{click:e=>{theme=k; tBtns.forEach(b=>b.className=""); e.target.className="pri";}}}));
-  openUI(el("h2",{textContent:"Level-Einstellungen"}),
+  openUI(el("h2",{textContent:"Level settings"}),
     el("label",{textContent:"Name"}), name,
-    el("label",{textContent:"Hintergrund"}), el("div",{class:"bar"},...tBtns),
-    el("label",{textContent:"Größe (Breite × Höhe in Kacheln)"}),
-    el("div",{class:"bar"}, el("span",{textContent:"Breite"}), step("w",-10,0,0,wv), wv, step("w",10,0,0,wv), el("span",{textContent:"  Höhe"}), step("h",-1,0,0,hv), hv, step("h",1,0,0,hv)),
-    el("p",{class:"muted",textContent:"Höhe ändert sich oben, der Boden bleibt unten. Verkleinern schneidet Inhalt ab."}),
-    el("div",{class:"bar end"}, el("button",{textContent:"Abbrechen",class:"ghost",on:{click:()=>hideUI()}}),
-      el("button",{textContent:"Übernehmen",class:"pri",on:{click:()=>{ ED.name=name.value.trim()||"Mein Level"; if(theme!==ED.theme){ED.theme=theme;ED.L.theme=theme;ensureBG(theme);}
+    el("label",{textContent:"Background"}), el("div",{class:"bar"},...tBtns),
+    el("label",{textContent:"Size (width × height in tiles)"}),
+    el("div",{class:"bar"}, el("span",{textContent:"Width"}), step("w",-10,0,0,wv), wv, step("w",10,0,0,wv), el("span",{textContent:"  Height"}), step("h",-1,0,0,hv), hv, step("h",1,0,0,hv)),
+    el("p",{class:"muted",textContent:"Height changes at the top, the ground stays at the bottom. Shrinking cuts off content."}),
+    el("div",{class:"bar end"}, el("button",{textContent:"Cancel",class:"ghost",on:{click:()=>hideUI()}}),
+      el("button",{textContent:"Apply",class:"pri",on:{click:()=>{ ED.name=name.value.trim()||"My level"; if(theme!==ED.theme){ED.theme=theme;ED.L.theme=theme;ensureBG(theme);}
         if(w!==L2.W||h!==L2.H) edResize(w,h); edSave(); hideUI(); }}})));
 }
 function levelCode(o){ const j=JSON.stringify({n:o.n,t:o.t,w:o.w,h:o.h,d:o.d}); return "PLUTO1:"+btoa(unescape(encodeURIComponent(j))); }
@@ -41,27 +41,27 @@ function parseCode(code){ try{ code=code.trim(); if(!code.startsWith("PLUTO1:"))
 function showEdExport(){
   const w=edValidate(); const code=levelCode(edEncode());
   const ta=el("textarea",{value:code,readOnly:true,rows:4}); const st=el("span",{class:"muted"});
-  openUI(el("h2",{textContent:"Level exportieren"}),
-    el("p",{class:"muted",textContent:"Diesen Code kopieren, um das Level zu sichern oder mir zu schicken."}),
-    w.length?el("p",{class:"warnt",textContent:"Achtung: "+w.join(", ")}):null, ta,
-    el("div",{class:"bar end"}, st, el("button",{textContent:"Schließen",class:"ghost",on:{click:()=>hideUI()}}),
-      el("button",{textContent:"Kopieren",class:"pri",on:{click:()=>{ navigator.clipboard.writeText(code).then(()=>st.textContent="Kopiert ✓",()=>{ta.select();st.textContent="Bitte manuell kopieren";}); }}})));
+  openUI(el("h2",{textContent:"Export level"}),
+    el("p",{class:"muted",textContent:"Copy this code to back up the level or send it to someone."}),
+    w.length?el("p",{class:"warnt",textContent:"Note: "+w.join(", ")}):null, ta,
+    el("div",{class:"bar end"}, st, el("button",{textContent:"Close",class:"ghost",on:{click:()=>hideUI()}}),
+      el("button",{textContent:"Copy",class:"pri",on:{click:()=>{ navigator.clipboard.writeText(code).then(()=>st.textContent="Copied ✓",()=>{ta.select();st.textContent="Please copy manually";}); }}})));
 }
 function showImport(){
   const ta=el("textarea",{rows:4,placeholder:"PLUTO1:…"}); const st=el("p",{class:"warnt"});
-  openUI(el("h2",{textContent:"Code importieren"}), ta, st,
-    el("div",{class:"bar end"}, el("button",{textContent:"Zurück",class:"ghost",on:{click:()=>showEdList()}}),
-      el("button",{textContent:"Importieren",class:"pri",on:{click:()=>{ const o=parseCode(ta.value); if(!o){ st.textContent="Ungültiger Code."; return; } edOpen(o); }}})));
+  openUI(el("h2",{textContent:"Import code"}), ta, st,
+    el("div",{class:"bar end"}, el("button",{textContent:"Back",class:"ghost",on:{click:()=>showEdList()}}),
+      el("button",{textContent:"Import",class:"pri",on:{click:()=>{ const o=parseCode(ta.value); if(!o){ st.textContent="Invalid code."; return; } edOpen(o); }}})));
 }
 
 // ================================================================
 //  WELTKARTE  (4 Welten × 6 Level + Festung)
 // ================================================================
 const WORLDS=[
-  {name:"Welt 1 · Solar Canyon", theme:"krater", ids:["1-1","1-2","1-3","1-4","1-5","1-6","1-F"]},
-  {name:"Welt 2 · Frost Peaks",    theme:"eis",    ids:["2-1","2-2","2-3","2-4","2-5","2-6","2-F"]},
-  {name:"Welt 3 · Magma Core",      theme:"glut",   ids:["3-1","3-2","3-3","3-4","3-5","3-6","3-F"]},
-  {name:"Welt 4 · Star Debris", theme:"nebel", ids:["4-1","4-2","4-3","4-4","4-5","4-6","4-F"]}];
+  {name:"World 1 · Solar Canyon", theme:"krater", ids:["1-1","1-2","1-3","1-4","1-5","1-6","1-F"]},
+  {name:"World 2 · Frost Peaks",    theme:"eis",    ids:["2-1","2-2","2-3","2-4","2-5","2-6","2-F"]},
+  {name:"World 3 · Magma Core",      theme:"glut",   ids:["3-1","3-2","3-3","3-4","3-5","3-6","3-F"]},
+  {name:"World 4 · Star Debris", theme:"nebel", ids:["4-1","4-2","4-3","4-4","4-5","4-6","4-F"]}];
 const LV_BY_ID={}; LEVELS.forEach((l,i)=>LV_BY_ID[l.id]=i);
 const NODE_POS=[{x:0.05,y:0.62},{x:0.2,y:0.42},{x:0.35,y:0.64},{x:0.5,y:0.43},{x:0.65,y:0.65},{x:0.8,y:0.44},{x:0.95,y:0.6}];
 const THEME_COL={krater:["#f3d9c1","#a5715c"],eis:["#d9f4ff","#3f86c4"],glut:["#ffd08a","#c2412d"],nebel:["#f1c9ff","#7a3fa8"],hoehle:["#d8c2b0","#5a4636"],festung:["#d6dbe8","#4d5366"]};
@@ -75,8 +75,16 @@ function idDone(id){ const s=save.levels[id]; return !!(s&&s.done); }
 function idStars(id){ const s=save.levels[id]; return s?s.stars:[false,false,false]; }
 function idBuilt(id){ return LV_BY_ID[id]!==undefined; }
 function worldDone(w){ return idDone(WORLDS[w].ids[6]); }
-function worldOpen(w){ return w===0||worldDone(w-1); }
-function slotOpen(w,k){ const id=WORLDS[w].ids[k]; if(!idBuilt(id)||!worldOpen(w)) return false; return k===0||idDone(WORLDS[w].ids[k-1]); }
+let DEV=false; try{ DEV=localStorage.getItem("pluto_dev")==="1"; }catch(e){}
+function setDev(v){ DEV=!!v; try{ localStorage.setItem("pluto_dev",DEV?"1":"0"); }catch(e){} }
+function mpUnlocked(){ return DEV||idDone("4-F"); }
+function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"}));
+  const tog=el("button",{class:DEV?"pri":"",textContent:"Developer mode: "+(DEV?"ON":"OFF"),on:{click:()=>{ setDev(!DEV); showSettings(); }}});
+  box.append(el("p",{textContent:"Developer mode unlocks every world, level, skin and multiplayer without changing your saved progress."}), el("div",{class:"bar"},tog),
+    el("div",{class:"bar"}, el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
+function showMPLocked(){ openUI(el("h2",{textContent:"Multiplayer locked"}), el("p",{textContent:"Beat the fortress of World 4 to unlock multiplayer."}), el("div",{class:"bar"}, el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); }
+function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
+function slotOpen(w,k){ const id=WORLDS[w].ids[k]; if(!idBuilt(id)||!worldOpen(w)) return false; return DEV||k===0||idDone(WORLDS[w].ids[k-1]); }
 function lvStarCount(id){ const i=LV_BY_ID[id]; return i===undefined?0:(rleDec(LEVELS[i].d).match(/\*/g)||[]).length; }
 function starsTotal(){ let n=0,m=0; LEVELS.forEach(l=>{ const c=lvStarCount(l.id); m+=c; n+=idStars(l.id).slice(0,c).filter(Boolean).length; }); return [n,m]; }
 function lvDone(i){ return idDone(LEVELS[i].id); }
@@ -94,7 +102,7 @@ function goMap(){
     else if(p.unlock&&p.k===6&&p.w<3) MAP.newWorld=1.8; }
   ensureBG(WORLDS[MAP.w].theme); M3.camF=M3.camTarget=MAP.cur; M3.follow=true; M3.drag=null;
 }
-function mapWorld(d){ const nw=MAP.w+d; if(nw<0||nw>3||!worldOpen(nw)||MAP.reveal) return; MAP.w=nw; MAP.cur=MAP.sel=0; MAP.travel=null; M3.camF=M3.camTarget=0; M3.follow=true; ensureBG(WORLDS[nw].theme); save.map={w:MAP.w,cur:0}; persist(); }
+function mapWorld(d){ const nw=MAP.w+d; if(nw<0||nw>=WORLDS.length||!worldOpen(nw)||MAP.reveal) return; MAP.w=nw; MAP.cur=MAP.sel=0; MAP.travel=null; M3.camF=M3.camTarget=0; M3.follow=true; ensureBG(WORLDS[nw].theme); save.map={w:MAP.w,cur:0}; persist(); }
 function mapSelect(k){
   if(k<0||k>6||!slotOpen(MAP.w,k)||MAP.reveal) return;
   if(k===MAP.sel&&!MAP.travel){ mapStart(); return; }
@@ -141,7 +149,7 @@ function drawMap(dt){
     const ly=fort?p.y+r*1.3:p.y+r*0.04;
     cx.fillStyle="rgba(0,0,0,.45)"; cx.fillText(built?id:"…",p.x+1.5*DPR,ly+1.5*DPR); cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(built?id:"…",p.x,ly);
     if(!un&&built&&!fort){ cx.fillStyle="rgba(255,255,255,.75)"; rr(cx,p.x-r*0.2,p.y-r*1.45,r*0.4,r*0.3,r*0.05); cx.fill(); cx.strokeStyle="rgba(255,255,255,.75)"; cx.lineWidth=r*0.07; cx.beginPath(); cx.arc(p.x,p.y-r*1.47,r*0.13,Math.PI,0); cx.stroke(); }
-    if(!built){ cx.fillStyle="rgba(255,255,255,.5)"; cx.font=font(r*0.3,700); cx.fillText("bald",p.x,p.y+r*1.35); }
+    if(!built){ cx.fillStyle="rgba(255,255,255,.5)"; cx.font=font(r*0.3,700); cx.fillText("soon",p.x,p.y+r*1.35); }
     if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=p.x+(q-(nS-1)/2)*r*0.55, sy=p.y+r*(fort?1.85:1.38); starPath(cx,sx,sy,r*0.22,r*0.1); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.18)"; cx.fill(); } }
   });
   { let p; const tr=MAP.travel; if(tr) p=bez(segCurve(tr.seg),clamp(tr.t,0,1)); else p=mapPt(NODE_POS[MAP.cur]);
@@ -159,16 +167,16 @@ function drawMap(dt){
   const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; starPath(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.03,SH*0.013); cx.fillStyle="#ff8fda"; cx.fill();
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2); cx.restore();
   if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill();
-    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`🔒 Besiege zuerst die Festung von Welt ${MAP.w}`,SW/2,py+ph/2); cx.restore(); }
+    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`🔒 Beat the fortress of World ${MAP.w} first`,SW/2,py+ph/2); cx.restore(); }
   else if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;
     cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.15)"; cx.lineWidth=1.5*DPR; cx.stroke();
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
     cx.font=font(ph*0.19,600); cx.fillStyle="#c9c1ff"; const nS=lvStarCount(id);
-    cx.fillText(sv&&sv.done?`Geschafft · Bestzeit ${fmtT(sv.bestTime)} · Sterne ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Noch nicht geschafft",px+ph*0.35,py+ph*0.7); cx.restore();
-    const bw=ph*1.5, bh=ph*0.62; button("Los!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); }
-  else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("Neues Level freigeschaltet!",SW/2,SH*0.9); cx.restore(); }
+    cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();
+    const bw=ph*1.5, bh=ph*0.62; button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); }
+  else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("New level unlocked!",SW/2,SH*0.9); cx.restore(); }
   if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#07071c"; cx.fillRect(0,0,SW,SH); cx.restore(); }
-  if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("Neue Welt freigeschaltet! ›",SW/2,SH*0.3); cx.restore(); }
+  if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("New world unlocked! ›",SW/2,SH*0.3); cx.restore(); }
 }
 function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ b.act(); return; } }
   if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; }

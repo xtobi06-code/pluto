@@ -296,12 +296,12 @@ function m3Overlay(){ const S=M3.S, W=WORLDS[MAP.w], t=MAP.t;
   W.ids.forEach((id,k)=>{ const s=m3NodeScreen(k), built=idBuilt(id), un=slotOpen(MAP.w,k)&&!(MAP.reveal&&MAP.reveal.seg===k-1), fort=k===6;
     if(s.x<-SW*0.2||s.x>SW*1.2) return; const fs=clamp(s.u*0.42,SH*0.03,SH*0.06), ly=s.y+s.u*(fort?0.75:1.05);
     cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(fs,900);
-    const label=fort?"Festung":(built?id:"…"); const tw=cx.measureText(label).width+fs*0.9;
+    const label=fort?"Fortress":(built?id:"…"); const tw=cx.measureText(label).width+fs*0.9;
     cx.fillStyle="rgba(12,9,34,.72)"; rr(cx,s.x-tw/2,ly-fs*0.68,tw,fs*1.36,fs*0.5); cx.fill();
     cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(label,s.x,ly+fs*0.04);
     if(!un&&built){ const q=fs*0.55, lx=s.x-tw/2-q*1.1; cx.fillStyle="rgba(255,255,255,.85)"; rr(cx,lx-q*0.5,ly-q*0.2,q,q*0.8,q*0.15); cx.fill(); cx.strokeStyle="rgba(255,255,255,.85)"; cx.lineWidth=q*0.16; cx.beginPath(); cx.arc(lx,ly-q*0.22,q*0.32,Math.PI,0); cx.stroke(); }
     if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=s.x+(q-(nS-1)/2)*fs*0.85, sy=ly+fs*1.15; starPath(cx,sx,sy,fs*0.34,fs*0.15); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.25)"; cx.fill(); } }
-    if(!built){ cx.fillStyle="rgba(255,255,255,.6)"; cx.font=font(fs*0.7,700); cx.fillText("bald",s.x,ly+fs*1.15); }
+    if(!built){ cx.fillStyle="rgba(255,255,255,.6)"; cx.font=font(fs*0.7,700); cx.fillText("soon",s.x,ly+fs*1.15); }
     cx.restore(); });
   if(!worldOpen(MAP.w)) return; // in gesperrten Welten steht Pluto noch nicht
   // Pluto

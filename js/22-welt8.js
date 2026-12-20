@@ -2,7 +2,7 @@
 // Mechaniken: Dunkelheit (nur Plutos Licht und Lichtkristalle leuchten) · c Lichtkristall (berühren = entzünden)
 //             y Schattenplattform (nur fest, solange Licht auf sie fällt)
 // Boss: Void Shepherd – schwebt, wirft Leere-Kugeln; ein entzündeter Kristall blendet ihn, er stürzt ab und ist verwundbar.
-WORLDS.push({name:"Welt 8 · Kuiper Belt", theme:"kuiper", ids:["8-1","8-2","8-3","8-4","8-5","8-6","8-F"]});
+WORLDS.push({name:"World 8 · Kuiper Belt", theme:"kuiper", ids:["8-1","8-2","8-3","8-4","8-5","8-6","8-F"]});
 SOL_SOON.length=0;
 THEMES.kuiper={name:"Kuiper Belt",dark:0.8,sky:["#03040e","#0c1436","#24306a"],h1:["#1a2040","#080a18","#6a7ab8"],h2:["#12182e","#05060e","#4a5a90"],neb:["rgba(120,140,255,.08)","rgba(180,120,255,.07)","rgba(120,255,240,.05)"],
   hills:"peaks",back:"pluto",gBody:["#3a3e58","#262a40"],gCrust:["#c8d0f0","#8a94c8"],gEdge:"rgba(200,210,255,.8)",snow:true,blk:["#a8b0d8","#5a6290","#1a1e3a"]};
@@ -75,7 +75,7 @@ function shepherdLantern(lt){ if(mpIsBossFollower()) return; const b=L.boss; if(
 function updateShepherd(e,tg,face){ const ph2=ph2Of(e), ph3=e.hp<=1.01, at=levelTime;
   switch(e.st){
     case "hover": { e.ph+=TICK*(ph3?0.9:ph2?0.75:0.55); const nx=e.mid+Math.sin(e.ph)*e.half, ny=e.hy+Math.sin(at*2.2)*0.35; e.vx=(nx-e.x)/TICK; e.x=nx; e.y=ny; e.dir=face;
-      if(e.t>(ph3?0.9:ph2?1.2:1.6)&&e.seen){ e.t=0; e.volleys++; SFX.spit(); const n=ph3?3:ph2?2:1;
+      if(e.t>(ph3?0.8:ph2?1.1:1.4)&&e.seen){ e.t=0; e.volleys++; SFX.spit(); const n=ph3?3:2;
         for(let i=0;i<n;i++){ const T2=0.95+i*0.2, hx=e.x, hy=e.y-1.2, ax=tg.x+(i-(n-1)/2)*1.6; ents.push({k:"goo",x:hx,y:hy,vx:(ax-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
       if(L.lanterns&&L.lanterns.length&&L.lanterns.every(l=>l.on)){ for(const l of L.lanterns) l.on=false; SFX.bossRoar(); trauma=Math.min(1,trauma+0.3); }
       break; }

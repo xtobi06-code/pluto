@@ -1,6 +1,6 @@
 // ---------- Sonnensystem: Weltauswahl ----------------------------
 // Jede Welt ist ein Planet auf einer Umlaufbahn. Wischen oder Tippen wählt, Tippen auf den gewählten Planeten fliegt hinein.
-const SOL_SOON=[{name:"Welt 5",theme:"soon"}];               // angekündigte Welten (noch nicht spielbar)
+const SOL_SOON=[{name:"World 5",theme:"soon"}];               // angekündigte Welten (noch nicht spielbar)
 const SOL={pos:0,vel:0,target:0,drag:null,zoom:null,t:0,enter:0};
 function solCount(){ return WORLDS.length+SOL_SOON.length; }
 function solWorld(i){ return i<WORLDS.length?WORLDS[i]:null; }
@@ -87,11 +87,11 @@ function drawSolar(dt){
     const ty=p.y+p.R*1.25+SH*0.025;
     cx.font=font(SH*0.032,800); cx.fillStyle="#c9c1ff"; cx.fillText(`WELT ${i+1}`,p.x,ty);
     cx.font=font(SH*0.055,900); cx.fillStyle="#fff"; cx.fillText(solName(i),p.x,ty+SH*0.055);
-    if(W&&solOpen(i)){ const [a,b]=worldStars(i), dn=worldLevelsDone(i); cx.font=font(SH*0.036,800); const txt=`${a}/${b}   ·   ${dn}/7 Level`, tw=cx.measureText(txt).width;
+    if(W&&solOpen(i)){ const [a,b]=worldStars(i), dn=worldLevelsDone(i); cx.font=font(SH*0.036,800); const txt=`${a}/${b}   ·   ${dn}/7 levels`, tw=cx.measureText(txt).width;
       starPath(cx,p.x-tw/2-SH*0.005,ty+SH*0.112,SH*0.02,SH*0.009); cx.fillStyle="#ff8fda"; cx.fill(); cx.fillStyle="rgba(255,255,255,.8)"; cx.fillText(txt,p.x+SH*0.015,ty+SH*0.112);
-      if(worldDone(i)){ cx.fillStyle="#8fffc4"; cx.font=font(SH*0.03,800); cx.fillText("✓ Festung besiegt",p.x,ty+SH*0.158); } }
-    else if(W){ cx.font=font(SH*0.034,700); cx.fillStyle="rgba(255,255,255,.6)"; cx.fillText(`Besiege die Festung von Welt ${i}`,p.x,ty+SH*0.112); }
-    else { cx.font=font(SH*0.034,700); cx.fillStyle="rgba(255,255,255,.6)"; cx.fillText("Bald verfügbar",p.x,ty+SH*0.112); }
+      if(worldDone(i)){ cx.fillStyle="#8fffc4"; cx.font=font(SH*0.03,800); cx.fillText("✓ Fortress beaten",p.x,ty+SH*0.158); } }
+    else if(W){ cx.font=font(SH*0.034,700); cx.fillStyle="rgba(255,255,255,.6)"; cx.fillText(`Beat the fortress of World ${i}`,p.x,ty+SH*0.112); }
+    else { cx.font=font(SH*0.034,700); cx.fillStyle="rgba(255,255,255,.6)"; cx.fillText("Coming soon",p.x,ty+SH*0.112); }
     cx.restore(); }
   // Pluto schwebt neben dem gewählten Planeten
   if(!SOL.zoom){ const p=solGeom(clamp(Math.round(SOL.pos),0,n-1)), k=p.R*0.55/TS, a=t*0.9;
@@ -101,7 +101,7 @@ function drawSolar(dt){
   uiButtons=[]; const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR);
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()});
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
-  cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText("Sonnensystem",SW/2,my+bs/2);
+  cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText("Solar system",SW/2,my+bs/2);
   const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; starPath(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.03,SH*0.013); cx.fillStyle="#ff8fda"; cx.fill();
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2);
   // Punkte für die Anzahl der Welten

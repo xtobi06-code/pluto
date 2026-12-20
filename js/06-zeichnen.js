@@ -319,7 +319,7 @@ function drawCapsule(e,sx,sy){ // Trostziel im Wettrennen, wenn die Rakete voll 
   const gr=g.createLinearGradient(-T*0.5,0,T*0.5,0); gr.addColorStop(0,"#d0d7ea"); gr.addColorStop(1,"#8c93a8");
   g.fillStyle=gr; g.beginPath(); g.ellipse(0,-T*0.65,T*0.5,T*0.55,0,0,7); g.fill(); g.strokeStyle="#3d4356"; g.lineWidth=T*0.05; g.stroke();
   g.fillStyle="#8fe9ff"; g.beginPath(); g.arc(0,-T*0.72,T*0.2,0,7); g.fill();
-  g.fillStyle="#ffd45a"; g.font=font(T*0.26,900); g.textAlign="center"; g.fillText("Kapsel",0,-T*1.4);
+  g.fillStyle="#ffd45a"; g.font=font(T*0.26,900); g.textAlign="center"; g.fillText("Pod",0,-T*1.4);
   g.restore(); }
 function drawRocket(e,sx,sy){
   if(MP.inGame&&MP.game&&(MP.game.fin!=null?!MP.game.seat:mpRaceFull())) return drawCapsule(e,sx,sy); // wer einen Platz hat, fliegt mit der Rakete
@@ -456,9 +456,9 @@ function drawHUD(){
   if(perfOn){ const f=perf.frames, n=f.length, avg=n?f.reduce((a,b)=>a+b,0)/n:0, worst=n?Math.max(...f):0, over=f.filter(v=>v>avg*1.8).length;
     cx.save(); cx.font=font(SH*0.035,700); cx.textAlign="left"; cx.textBaseline="top"; cx.fillStyle="rgba(0,0,0,.6)"; cx.fillRect(m,my+s*1.3,SH*0.62,SH*0.13);
     cx.fillStyle="#8fffc4"; cx.fillText(`${avg?Math.round(1000/avg):0} fps · max ${worst.toFixed(1)} ms`,m+SH*0.015,my+s*1.3+SH*0.012);
-    cx.fillText(`Hänger (2 s): ${over} · Partikel ${parts.length}`,m+SH*0.015,my+s*1.3+SH*0.065);
+    cx.fillText(`Hitches (2 s): ${over} · Particles ${parts.length}`,m+SH*0.015,my+s*1.3+SH*0.065);
     cx.fillStyle="rgba(0,0,0,.6)"; cx.fillRect(m,my+s*1.3+SH*0.13,SH*0.95,SH*0.13); cx.fillStyle="#ffd48a";
-    cx.fillText(`Frames >25 ms: ${DIAG.long} · nach Sprung ${DIAG.longJ} · nach Tipp ohne Sprung ${DIAG.longM}`,m+SH*0.015,my+s*1.3+SH*0.142);
+    cx.fillText(`Frames >25 ms: ${DIAG.long} · after jump ${DIAG.longJ} · after tap w/o jump ${DIAG.longM}`,m+SH*0.015,my+s*1.3+SH*0.142);
     cx.fillText(`Touch ${DIAG.touch} · Touch-Code max ${DIAG.tMax.toFixed(1)} ms · Resize ${DIAG.rebuild}`,m+SH*0.015,my+s*1.3+SH*0.195); cx.restore(); }
   if(toast&&toast.end>performance.now()){ toast.t=(toast.end-performance.now())/1000; const a=Math.min(1,toast.t*2,(2.6-toast.t)*5), [nm]=POWER_INFO[toast.type]; cx.save(); cx.globalAlpha=clamp(a,0,1);
     cx.font=font(SH*0.06,900); const w=cx.measureText(nm).width+SH*0.32, h=SH*0.13, x=SW/2-w/2, y=SH*0.17;
