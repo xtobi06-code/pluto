@@ -63,45 +63,7 @@ function m3aStation(sc,w,p,groundY,k,rnd){ const h=p.y-groundY, s=1.25;
 // Weg aus schwebenden Geländeplatten
 function m3aPath(sc,w,N,o,n=4){ for(let i=0;i<6;i++){ const seg=[]; for(let k=1;k<=n;k++){ const q=m3Seg(N,i,k/(n+1)), m=m3aGet("terrain_low",w); m.position.set(q.x,q.y-0.12,q.z); m.scale.set(0.38,0.22,0.38); m.rotation.y=k*0.7+i; m.userData.s=[0.38,0.22,0.38]; sc.add(m); seg.push(m); } o.segs.push(seg); } }
 
-const M3A_BUILD=[
-  // Welt 1 · Plutos Krater: Felsplateaus mit Frostkappen, Pluto-Station am Start, Kraterburg als Festung
-  (sc,N,o,w,rnd)=>{ const G=-1.6, P=M3A_PAL[w];
-    { const gr=m3aGround(w,520,360,G,0.9,3); gr.position.x=20; gr.position.z=-60; sc.add(gr); }
-    const H=(n,x,z,sx,sy,ry=0,y=G)=>m3aPlace(sc,n+"_Color1",w,x,y,z,[sx,sy,sx],ry);
-    // Bergkette ringsum (große Plateaus, im Nebel)
-    for(let i=0;i<14;i++){ const x=-30+i*11+rnd()*6, z=-38-rnd()*22, s=1.4+rnd()*1.4; H(rnd()<0.5?"Hill_12x12x8":"Hill_8x8x8",x,z,s,s*(0.7+rnd()*0.9),rnd()*6,G-1); }
-    for(let i=0;i<5;i++) H("Hill_8x8x4",-34-rnd()*8,-12+i*9,1.6,1+rnd(),rnd()*6,G-1);
-    // kleine Hügel und Felsen in der Ebene (nicht auf dem Weg)
-    const free=(x,z)=>!(z>-5&&z<5&&x>-6&&x<44);
-    for(let i=0;i<14;i++){ let x=rnd()*100-20, z=rnd()*36-30; if(!free(x,z)) z-=10; H(rnd()<0.5?"Hill_4x4x4":"Hill_2x2x4",x,z,0.7+rnd()*0.6,0.25+rnd()*0.35,rnd()*6); }
-    for(let i=0;i<40;i++){ let x=rnd()*110-25, z=rnd()*40-32; if(!free(x,z)) z-=9; const nm=["Rock_1_A","Rock_1_C","Rock_1_F","Rock_2_B","Rock_2_C","Rock_3_E"][i%6]; m3aPlace(sc,nm+"_Color1",w,x,G,z,1+rnd()*1.8,rnd()*6); }
-    for(let i=0;i<5;i++) m3aPlace(sc,"Rock_1_J_Color1",w,-15+i*13+rnd()*5,G,-16-rnd()*8,1.2+rnd()*0.8,rnd()*6);
-    // Herz-Eisebene
-    const hs=new THREE.Shape(), s=5; hs.moveTo(0,-s*0.9); hs.bezierCurveTo(-s*1.3,-s*0.1,-s*0.8,s*0.9,0,s*0.35); hs.bezierCurveTo(s*0.8,s*0.9,s*1.3,-s*0.1,0,-s*0.9);
-    const heart=new THREE.Mesh(new THREE.ShapeGeometry(hs,48),new THREE.MeshStandardMaterial({color:lin("#fff7f2"),roughness:0.35,envMapIntensity:0.8})); heart.rotation.x=-Math.PI/2; heart.position.set(17,G+0.5,-12); heart.receiveShadow=true; sc.add(heart);
-    // Stationen: Felsplateaus, oben bündig auf Levelhöhe
-    N.forEach((p,k)=>{ if(k===6){ o.pads.push(null); return; } const h=p.y-G+0.02, tall=h>3.4, sx=0.58; H(tall?"Hill_4x4x8":"Hill_4x4x4",p.x,p.z,sx,h/(tall?8:4),k*1.3);
-      if(k%2===0) H("Hill_2x2x4",p.x+(k%4?1.5:-1.6),p.z+1.1,0.55,(h*0.55)/4,k);
-      o.pads.push(m3aMarker(sc,w,p)); });
-    // Weg: schwebende runde Plattformen
-    for(let i=0;i<6;i++){ const seg=[]; for(let k=1;k<=3;k++){ const q=m3Seg(N,i,k/4), m=m3aGet("Hill_Top_E_Cap_Color1",w); m.position.set(q.x,q.y-0.05,q.z); m.userData.s=[0.42,0.5,0.42]; m.scale.set(...m.userData.s); m.rotation.y=k+i; sc.add(m); seg.push(m); } o.segs.push(seg); }
-    // Plutos Station am Start
-    m3aPlace(sc,"GeodesicDome",w,-7.5,G,-5.5,0.42,0.6); m3aPlace(sc,"solarpanel",w,-4.4,G,-7,1.3,0.4); m3aPlace(sc,"solarpanel",w,-5.6,G,-7.6,1.3,0.4); m3aPlace(sc,"windturbine_tall",w,-10,G,-7.5,1.4,0.2); m3aPlace(sc,"landingpad_large",w,-3.2,G,-3.4,1,0.3); m3aPlace(sc,"Spaceship_RaeTheRedPanda",w,-3.2,G+0.5,-3.4,0.14,2.4,{cast:true});
-    // Festung: Kraterburg aus dem Castle Kit auf einem großen Plateau
-    const F=N[6], fx=F.x+2.8, fz=F.z-5.6, top=F.y+0.4;
-    H("Hill_12x12x8",fx,fz,0.78,(top-G)/8,0.3);
-    H("Hill_4x4x4",F.x,F.z+0.2,0.62,(F.y-G+0.02)/4,0.8); H("Hill_2x2x4",F.x+1.6,F.z-1.4,0.7,(F.y-G)/4,0.2);
-    const S=1.55, C=(n,x,z,ry=0,y=0)=>m3aPlace(sc,n,w,fx+x*S,top+y*S,fz+z*S,S,ry);
-    for(let i=-1;i<=1;i++){ C("wall",i,2,0); C("wall",i,-2,0); C("wall",2,i,Math.PI/2); C("wall",-2,i,Math.PI/2); }
-    C("gate",0,2.02,Math.PI/2);
-    for(const [x,z] of [[-2,-2],[2,-2],[-2,2],[2,2]]){ C("tower-square-base",x,z); C("tower-square-mid-windows",x,z,0,1); C("tower-square-top-roof-high",x,z,0,2); }
-    C("tower-hexagon-base",0,-0.3); C("tower-hexagon-mid",0,-0.3,0,1.3); C("tower-hexagon-mid",0,-0.3,0,1.8); C("tower-hexagon-mid",0,-0.3,0,2.3); C("tower-hexagon-roof",0,-0.3,0,2.8);
-    C("flag",0,-0.3,0,3.55); C("flag-banner-long",-0.55,2.55,Math.PI/2,0.1); C("flag-banner-long",0.55,2.55,Math.PI/2,0.1);
-    const glow=m3Glow("rgba(180,120,255,.25)",20); glow.position.set(fx,top+4,fz); sc.add(glow);
-    // Himmel
-    const rp=m3aPlace(sc,"Planet_9",w,-60,46,-190,7,0.2); rp.traverse(n=>{ if(n.isMesh){ n.castShadow=false; n.material=n.material.clone(); n.material.fog=false; } });
-    o.anim.push(t=>{ rp.rotation.y=t*0.03; });
-  } ];
+const M3A_BUILD=[]; // Welt 1 ist jetzt eine 2D-Karte (js/15-weltkarte2d.js)
 
 function m3aBuild(w){ const P=M3A_PAL[w], sc=new THREE.Scene(), rnd=m3Rnd(17+w*13);
   sc.background=lin(P.sky); sc.fog=new THREE.Fog(lin(P.fog),34,120); sc.environment=m3aEnv();

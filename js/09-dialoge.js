@@ -116,9 +116,10 @@ function drawFortress(x,y,r,open){ const g=cx; g.save(); g.translate(x,y);
   g.fillStyle=open?"#ff5d73":"#6e6a85"; g.beginPath(); g.moveTo(-r*0.05,-r*1.05); g.lineTo(-r*0.05,-r*1.6); g.lineTo(r*0.4,-r*1.45); g.lineTo(-r*0.05,-r*1.3); g.fill();
   g.restore(); }
 function drawMap(dt){
-  updateMap(dt); const D3=m3Render(dt);
+  updateMap(dt); const D2=m2Has(MAP.w), D3=!D2&&m3Render(dt);
   const W=WORLDS[MAP.w], R=mapNodeR(), t=MAP.t;
-  if(D3){ cx.clearRect(0,0,SW,SH); const gr=cx.createLinearGradient(0,0,0,SH*0.2); gr.addColorStop(0,"rgba(7,7,28,.55)"); gr.addColorStop(1,"rgba(7,7,28,0)"); cx.fillStyle=gr; cx.fillRect(0,0,SW,SH*0.2); m3Overlay(); }
+  if(D2){ sol3Hide(); m2Draw(dt); }
+  else if(D3){ cx.clearRect(0,0,SW,SH); const gr=cx.createLinearGradient(0,0,0,SH*0.2); gr.addColorStop(0,"rgba(7,7,28,.55)"); gr.addColorStop(1,"rgba(7,7,28,0)"); cx.fillStyle=gr; cx.fillRect(0,0,SW,SH*0.2); m3Overlay(); }
   else { sol3Hide(); drawBG(MAP.t*0.25); dim(0.28);
   for(let i=0;i<6;i++){ const c=segCurve(i), done=idDone(W.ids[i])&&idBuilt(W.ids[i+1]); let upto=done?1:0; if(MAP.reveal&&MAP.reveal.seg===i) upto=Math.min(1,MAP.reveal.t);
     for(let k=1;k<24;k++){ const f=k/24, p=bez(c,f), lit=f<=upto;
@@ -166,5 +167,6 @@ function drawMap(dt){
   if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("Neue Welt freigeschaltet! ›",SW/2,SH*0.3); cx.restore(); }
 }
 function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ b.act(); return; } }
+  if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; }
   if(m3Active()&&M3.S){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m3NodeScreen(k), d=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(d<Math.max(s.R*1.6,SH*0.09)&&d<bd){ bd=d; best=k; } } if(best>=0) mapSelect(best); return; }
   const R=mapNodeR(); NODE_POS.forEach((n,k)=>{ const p=mapPt(n); if(Math.hypot(x-p.x,y-p.y)<R*1.5) mapSelect(k); }); }

@@ -312,7 +312,7 @@ function m3Overlay(){ const S=M3.S, W=WORLDS[MAP.w], t=MAP.t;
   cx.save(); cx.translate(a.x,a.y-bob); cx.scale(k,k); drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:0,air:!!tr,boost:tr?0.75+0.25*Math.sin(t*30):0,blink:((t*60)|0)%200<6}); cx.restore();
 }
 // Eingabe: Wischen schaut sich um, Tippen wählt
-function mapDown(x,y,id){ if(!m3Active()){ mapTap(x,y); return; } M3.drag={id,x0:x,f0:M3.camF,moved:false}; }
+function mapDown(x,y,id){ if(!m3Active()&&!m2Active()){ mapTap(x,y); return; } M3.drag={id,x0:x,f0:M3.camF,moved:false}; }
 function mapMove(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; if(Math.abs(x-d.x0)>10*DPR) d.moved=true; }
 function mapUp(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; M3.drag=null; if(!d.moved){ mapTap(x,y); return; }
   if(Math.abs(x-d.x0)>SW*0.05){ const base=MAP.travel?MAP.travel.to:MAP.cur, k=base+(x<d.x0?1:-1); if(k>=0&&k<=6&&slotOpen(MAP.w,k)&&M3.follow) mapSelect(k); else { // gesperrt: dann nur die Kamera weiterschwenken, um sich umzusehen
@@ -320,7 +320,7 @@ function mapUp(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; M3.drag=null;
 // Welten im Hintergrund vorbereiten (Aufbau + Shader), damit das Betreten nicht hängt
 function m3Prebuild(){ if(M3.pre) return; M3.pre=true;
   const step=()=>{ if(M3.broken||!ensure3D()) return; if(state==="play"||state==="editor"){ setTimeout(step,800); return; }
-    const want=state==="solar"?clamp(Math.round(SOL.target),0,3):MAP.w, order=[want,0,1,2,3].filter(w=>w>=0&&w<4&&!M3.scenes[w]);
+    const want=state==="solar"?clamp(Math.round(SOL.target),0,3):MAP.w, order=[want,0,1,2,3].filter(w=>w>=0&&w<4&&!M3.scenes[w]&&!m2Has(w));
     if(!order.length) return; try{ const S=m3Build(order[0]); if(!S){ setTimeout(step,300); return; } S.cam.aspect=SW/SH; S.cam.position.set(0,5,14); S.cam.lookAt(0,0,0); S3.r.compile(S.sc,S.cam); }catch(e){ M3.broken=true; return; }
     setTimeout(step,180); };
   setTimeout(step,300); }
