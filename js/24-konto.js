@@ -17,10 +17,18 @@ function accSection(){ const wrap=el("div",{});
   if(!accAvailable()){ wrap.append(el("p",{class:"muted",textContent:"Accounts work at xtobi06-code.github.io/pluto."})); return wrap; }
   if(ACC){ const st=el("p",{textContent:"Logged in as "+ACC.user}); wrap.append(st, el("div",{class:"bar"},
       el("button",{textContent:"Sync now",on:{click:async()=>{ st.textContent="Syncing …"; const r=await accSync(); st.textContent=r&&r.ok?"Logged in as "+ACC.user+" · synced ✓":(ACC_ERR[r&&r.err]||"Sync failed"); }}}),
-      el("button",{class:"ghost",textContent:"Log out",on:{click:async()=>{ const a=ACC; ACC=null; accStore(); accReq("logout",{user:a.user,token:a.token}); showSettings(); }}}))); }
+      el("button",{class:"ghost",textContent:"Log out",on:{click:async()=>{ const a=ACC; ACC=null; accStore(); accReq("logout",{user:a.user,token:a.token}); showSettings(); }}}),
+      el("button",{class:"ghost warn",textContent:"Delete account",on:{click:()=>showAccDelete()}}))); }
   else wrap.append(el("p",{textContent:"Log in to keep your progress safe and play on several devices."}), el("div",{class:"bar"},
       el("button",{class:"pri",textContent:"Log in",on:{click:()=>showAccForm("login")}}), el("button",{textContent:"Create account",on:{click:()=>showAccForm("register")}})));
   return wrap; }
+function showAccDelete(){ const box=openUI(el("h2",{textContent:"Delete account"}));
+  const p=el("input",{type:"password",maxLength:100,placeholder:"Password",autocomplete:"current-password"});
+  const msg=el("p",{class:"muted",textContent:"The account \u201c"+ACC.user+"\u201d and its cloud save are deleted for good. Your progress on this device stays."});
+  const go=async()=>{ if(!ACC) return; msg.textContent="…"; const r=await accReq("delete",{user:ACC.user,token:ACC.token,pass:p.value});
+    if(!r.ok){ msg.textContent=ACC_ERR[r.err]||"Something went wrong."; return; } ACC=null; accStore(); showSettings(); };
+  p.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+  box.append(msg,p,el("div",{class:"bar"},el("button",{class:"warn",textContent:"Delete for good",on:{click:go}}),el("button",{textContent:"Back",on:{click:()=>showSettings()}}))); setTimeout(()=>p.focus(),50); }
 function showAccForm(mode){ const reg=mode==="register"; const box=openUI(el("h2",{textContent:reg?"Create account":"Log in"}));
   const u=el("input",{maxLength:20,placeholder:"Username",autocomplete:"username",autocapitalize:"off",spellcheck:false}), p=el("input",{type:"password",maxLength:100,placeholder:"Password",autocomplete:reg?"new-password":"current-password"});
   const msg=el("p",{class:"muted",textContent:reg?"Your current progress is taken over into the account.":"Your progress on this device is merged with the account."});

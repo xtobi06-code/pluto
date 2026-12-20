@@ -66,7 +66,7 @@ async function accountRoute(req, env, url) {
   const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return json({ err: "method" }, 405, h);
-  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout"].includes(op)) return json({ err: "unknown" }, 404, h);
+  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout", "delete"].includes(op)) return json({ err: "unknown" }, 404, h);
   let body; try { const t = await req.text(); if (t.length > MAX_SAVE + 2000) return json({ err: "too_big" }, 413, h); body = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
   const user = String(body.user || ""); if (!USER_RE.test(user)) return json({ err: "bad_user" }, 400, h);
   const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + user.toLowerCase()));
@@ -113,6 +113,11 @@ export class PlutoAccount {
     }
     const th = await sha(String(b.token || "")); if (!(acc.tokens || []).some(t => same(t, th))) return json({ err: "bad_token" }, 401);
     if (op === "logout") { acc.tokens = acc.tokens.filter(t => !same(t, th)); await st.put("acc", acc); return json({ ok: true }); }
+    if (op === "delete") {
+      if (acc.lockUntil > Date.now()) return json({ err: "locked" }, 429);
+      if (!same(await pbkdf2(String(b.pass || ""), acc.salt), acc.hash)) { acc.fails = (acc.fails || 0) + 1; if (acc.fails >= 8) { acc.lockUntil = Date.now() + 15 * 60000; acc.fails = 0; } await st.put("acc", acc); return json({ err: "wrong_pass" }, 401); }
+      await st.deleteAll(); return json({ ok: true });
+    }
     if (op === "sync") { const save = mergeSave(await st.get("save"), b.save); await st.put("save", save); return json({ ok: true, user: acc.name, save }); }
     return json({ err: "unknown" }, 404);
   }

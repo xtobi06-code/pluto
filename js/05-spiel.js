@@ -135,7 +135,7 @@ function landsWithin(d){ const x0=Math.floor(P.x-PW/2+1e-4), x1=Math.floor(P.x+P
 function step(){
   tick++;
   if(freeze>0){ freeze--; P.ox=P.x; P.oy=P.y; cam.px=cam.x; cam.py=cam.y; for(const e of ents){ if(e.ox!==undefined){ e.ox=e.x; e.oy=e.y; } } return; }
-  levelTime+=TICK;
+  levelTime+=TICK; if(typeof MP!=="undefined"&&MP.inGame&&MP.game&&MP.game.t0!=null){ const tg=(performance.now()-MP.game.t0)/1000, d=tg-levelTime; levelTime=Math.abs(d)>0.25?tg:levelTime+d*0.1; }
   const inp=readInput();
   if(input.jumpEdge){ P.lastPress=tick; input.jumpEdge=false; }
   if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(deadT>1.4){ respawn(); } updateParts(); return; }

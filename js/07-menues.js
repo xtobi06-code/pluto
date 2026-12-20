@@ -5,7 +5,7 @@ function button(label,x,y,w,h,act,primary){ uiButtons.push({x:x-w/2,y:y-h/2,w,h,
   if(primary){gr.addColorStop(0,"#ffb35c");gr.addColorStop(1,"#ff6a3d");} else {gr.addColorStop(0,"rgba(120,110,230,.9)");gr.addColorStop(1,"rgba(70,55,170,.9)");}
   cx.fillStyle="rgba(0,0,0,.35)";rr(cx,x-w/2,y-h/2+h*0.08,w,h,h*0.45);cx.fill();
   cx.fillStyle=gr;rr(cx,x-w/2,y-h/2,w,h,h*0.45);cx.fill();cx.fillStyle="rgba(255,255,255,.25)";rr(cx,x-w/2+h*0.2,y-h/2+h*0.08,w-h*0.4,h*0.25,h*0.12);cx.fill();
-  cx.fillStyle="#fff";cx.font=font(h*0.44,900);cx.textAlign="center";cx.textBaseline="middle";cx.fillText(label,x,y+h*0.03);cx.restore(); }
+  cx.fillStyle="#fff";cx.font=font(h*0.44,900); { const tw=cx.measureText(label).width, mx=w-h*0.7; if(tw>mx) cx.font=font(h*0.44*mx/tw,900); } cx.textAlign="center";cx.textBaseline="middle";cx.fillText(label,x,y+h*0.03);cx.restore(); }
 function uiTap(x,y){ for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ b.act(); return; } } }
 function goFull(){ const d=document.documentElement; try{ if(!document.fullscreenElement&&d.requestFullscreen) d.requestFullscreen({navigationUI:"hide"}).catch(()=>{}); }catch(e){} }
 

@@ -338,8 +338,8 @@ function arenaCrumbleFind(b){ if(!L.lock||bossW(b)===3) return []; const gy=Math
   const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.crumble||!L.crumble.length) return; const b=L.boss; if(!b||!b.alive||L.bossDead||!(L.lock&&L.lock.on||MP.inGame)) return;
     const lim=[0,1.6,1.25,0.95][bossPhase(b)]||1.2;
     for(const r of L.crumble){ r.t+=0;
-      if(r.st==="solid"){ const on=P.ground&&!P.dead&&Math.abs(P.y-r.y)<0.05&&P.x>r.x0-0.3&&P.x<r.x1+1.3; r.t=on?r.t+TICK:Math.max(0,r.t-TICK*0.5); if(r.t>lim){ r.st="shake"; r.t=0; SFX.crack(); } }
+      if(r.st==="solid"){ const onq=q=>q.ground&&Math.abs(q.y-r.y)<0.12&&q.x>r.x0-0.3&&q.x<r.x1+1.3, on=(P.ground&&!P.dead&&Math.abs(P.y-r.y)<0.05&&P.x>r.x0-0.3&&P.x<r.x1+1.3)||(MP.inGame&&mpSharedBoss()&&mpRemoteFeet().some(onq)); r.t=on?r.t+TICK:Math.max(0,r.t-TICK*0.5); if(r.t>lim){ r.st="shake"; r.t=0; SFX.crack(); } }
       else if(r.st==="shake"){ r.t+=TICK; if(tick%3===0) parts.push({x:r.x0+Math.random()*(r.x1-r.x0+1),y:r.y+0.9,vx:(Math.random()-.5)*2,vy:1,t:0,life:0.5,c:"#cfc8e8",r:0.07,g:12});
         if(r.t>0.45){ r.st="gone"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,"."); for(let i=0;i<3;i++) parts.push({x:x+Math.random(),y:r.y+Math.random(),vx:(Math.random()-.5)*3,vy:-1-Math.random()*2,t:0,life:0.7,c:"#a8a0c8",r:0.09,g:18}); } SFX.shatter(); } }
-      else if(r.st==="gone"){ r.t+=TICK; const inside=P.x+PW/2>r.x0&&P.x-PW/2<r.x1+1&&P.y>r.y&&P.y-PH<r.y+1; if(r.t>4&&!inside){ r.st="solid"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,r.ch); sparkle(x+0.5,r.y+0.5,"#ffffff",3); } } } } };
+      else if(r.st==="gone"){ r.t+=TICK; const ins=q=>q.x+PW/2>r.x0&&q.x-PW/2<r.x1+1&&q.y>r.y&&q.y-PH<r.y+1, inside=ins(P)||(MP.inGame&&mpRemoteFeet().some(ins)); if(r.t>4&&!inside){ r.st="solid"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,r.ch); sparkle(x+0.5,r.y+0.5,"#ffffff",3); } } } } };
   const prevUnlock=arenaUnlock; arenaUnlock=function(){ prevUnlock(); if(L&&L.crumble) for(const r of L.crumble){ if(r.st==="gone") for(let x=r.x0;x<=r.x1;x++) setTile(x,r.y,r.ch); r.st="solid"; r.t=0; } }; }

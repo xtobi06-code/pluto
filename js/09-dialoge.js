@@ -3,7 +3,7 @@ const UI=document.getElementById("ui");
 function hideUI(){ UI.style.display="none"; UI.innerHTML=""; }
 function el(tag,props={},...kids){ const e=document.createElement(tag); for(const k in props){ if(k==="on") for(const ev in props.on) e.addEventListener(ev,props.on[ev]); else if(k==="class") e.className=props[k]; else e[k]=props[k]; }
   for(const c of kids) if(c!=null) e.append(c); return e; }
-function openUI(...kids){ UI.innerHTML=""; const box=el("div",{class:"box"},...kids); UI.append(box); UI.style.display="flex"; return box; }
+function openUI(...kids){ UI.innerHTML=""; UI.dataset.dismiss=""; const box=el("div",{class:"box"},...kids); UI.append(box); UI.style.display="flex"; return box; }
 function showEdList(){
   state="edlist"; ED=null; const list=loadCustom();
   const items=list.length?list.map(lv=>{ let armed=false; const del=el("button",{textContent:"Delete",class:"ghost",on:{click:()=>{ if(!armed){armed=true;del.textContent="Sure?";del.classList.add("warn");return;}
@@ -78,7 +78,7 @@ function worldDone(w){ return idDone(WORLDS[w].ids[6]); }
 let DEV=false; try{ DEV=localStorage.getItem("pluto_dev")==="1"; }catch(e){}
 function setDev(v){ DEV=!!v; try{ localStorage.setItem("pluto_dev",DEV?"1":"0"); }catch(e){} }
 function mpUnlocked(){ return DEV||idDone("4-F"); }
-function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"}));
+function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"})); UI.dataset.dismiss="1"; if(!UI.dataset.dl){ UI.dataset.dl="1"; UI.addEventListener("pointerdown",ev=>{ if(ev.target===UI&&UI.dataset.dismiss==="1") hideUI(); }); }
   const tog=el("button",{class:DEV?"pri":"",textContent:"Developer mode: "+(DEV?"ON":"OFF"),on:{click:()=>{ setDev(!DEV); showSettings(); }}});
   const snd=el("button",{class:muted?"":"pri",textContent:"Sound: "+(muted?"OFF":"ON"),on:{click:()=>{ setSound(muted); showSettings(); }}});
   const mus=el("button",{class:musicOn?"pri":"",textContent:"Menu music: "+(musicOn?"ON":"OFF"),on:{click:()=>{ setMusic(!musicOn); audioUnlock(); showSettings(); }}});
