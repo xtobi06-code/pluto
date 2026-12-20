@@ -10,6 +10,11 @@ function drawTile(c,x,y,sx,sy,t){
   else if(c==="-") cx.drawImage(SPR.plat,sx,sy+Math.round(Math.sin(t*2+x*0.5)*TS*0.03));
   else if(c==="^") cx.drawImage(SPR.spike,sx,sy);
   else if(c==="I") cx.drawImage(SPR.I,sx,sy);
+  else if(c==="X"){ const top=tch(x,y-1)!=="X", bot=tch(x,y+1)!=="X"; const gr=cx.createLinearGradient(sx,0,sx+TS,0); gr.addColorStop(0,"#f4fdff"); gr.addColorStop(0.5,"#a8dcff"); gr.addColorStop(1,"#5fa8e0");
+    cx.fillStyle=gr; cx.fillRect(sx+TS*0.1,sy,TS*0.8,TS); cx.strokeStyle="#2d6f9c"; cx.lineWidth=TS*0.05; cx.strokeRect(sx+TS*0.1,sy,TS*0.8,TS);
+    cx.fillStyle="rgba(255,255,255,.7)"; cx.fillRect(sx+TS*0.2,sy+TS*0.08,TS*0.12,TS*0.84);
+    cx.strokeStyle="rgba(45,111,156,.5)"; cx.lineWidth=TS*0.035; cx.beginPath(); cx.moveTo(sx+TS*0.5,sy+TS*0.2); cx.lineTo(sx+TS*0.65,sy+TS*0.45); cx.lineTo(sx+TS*0.45,sy+TS*0.7); cx.stroke();
+    if(top){ cx.fillStyle="#dff6ff"; cx.beginPath(); cx.moveTo(sx+TS*0.1,sy); cx.lineTo(sx+TS*0.3,sy-TS*0.35); cx.lineTo(sx+TS*0.5,sy-TS*0.05); cx.lineTo(sx+TS*0.7,sy-TS*0.45); cx.lineTo(sx+TS*0.9,sy); cx.closePath(); cx.fill(); cx.strokeStyle="#2d6f9c"; cx.lineWidth=TS*0.04; cx.stroke(); } }
   else if(c==="v") cx.drawImage(SPR.spikeDown,sx,sy);
   else if(c==="L") drawLava(x,y,sx,sy,t);
   else if(c==="|"&&state==="editor"){ cx.strokeStyle="rgba(255,120,140,.9)"; cx.lineWidth=TS*0.08; cx.setLineDash([TS*0.15,TS*0.12]); cx.beginPath(); cx.moveTo(sx+TS/2,sy+TS*0.05); cx.lineTo(sx+TS/2,sy+TS*0.95); cx.stroke(); cx.setLineDash([]);
@@ -55,6 +60,10 @@ function drawTiles(ox,oy,vw=VIEW_W,vh=VIEW_H){
     for(const kx of [kx1+1,kx0-1]) if(kx>=0&&kx<Math.ceil(L.W/CH)) for(let ky=ky0;ky<=ky1;ky++) if(!TC.map.has(tcKey(kx,ky))){ tcBuild(kx,ky); return; } }
 }
 function drawPlatform(sx,sy,w,type,t){ // sx,sy = linke obere Ecke
+  if(type==="s"){ const T=TS, gr=cx.createLinearGradient(0,sy,0,sy+T*0.6); gr.addColorStop(0,"#5a3a30"); gr.addColorStop(1,"#22100c");
+    cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx,sy+T*0.05); cx.lineTo(sx+w*T,sy+T*0.05); cx.lineTo(sx+w*T-T*0.25,sy+T*0.6); cx.lineTo(sx+T*0.25,sy+T*0.6); cx.closePath(); cx.fill();
+    cx.fillStyle="#7a5244"; cx.fillRect(sx,sy,w*T,T*0.12);
+    cx.strokeStyle=`rgba(255,150,50,${0.5+0.3*Math.sin(t*4+sx*0.01)})`; cx.lineWidth=T*0.05; cx.beginPath(); cx.moveTo(sx+T*0.4,sy+T*0.2); cx.lineTo(sx+T*1.1,sy+T*0.4); cx.lineTo(sx+T*1.6,sy+T*0.25); cx.lineTo(sx+T*2.4,sy+T*0.45); cx.stroke(); return; }
   for(let i=0;i<w;i++) cx.drawImage(SPR.plat,Math.round(sx+i*TS),Math.round(sy));
   const f=0.6+0.4*Math.sin(t*12); cx.fillStyle=`rgba(255,${type==="h"?190:150},90,${0.55*f})`;
   for(const k of [0.5,w-0.5]){ cx.beginPath(); cx.ellipse(sx+k*TS,sy+TS*0.42,TS*0.1,TS*(0.12+0.06*f),0,0,7); cx.fill(); }
@@ -222,7 +231,7 @@ function drawEnemy(e,sx,sy){
     g.strokeStyle="#2a0718"; g.lineWidth=T*0.04; g.beginPath(); g.moveTo(-T*0.22,-T*0.48); g.lineTo(-T*0.05,-T*0.43); g.moveTo(T*0.22,-T*0.48); g.lineTo(T*0.05,-T*0.43); g.stroke();
   } else if(e.type==="boss"){
     if(e.binv>0.15&&((tick>>2)&1)) g.globalAlpha=0.45;
-    if(((e.world||(L&&L.world)||1))===2){ drawGolem(g,e,T); } else {
+    const BW=(e.world||(L&&L.world)||1); if(BW===2){ drawGolem(g,e,T); } else if(BW===3){ drawWorm(g,e,T); } else if(BW===4){ drawShip(g,e,T); } else {
     const sq=e.squash||0, wob=Math.sin(t*6)*0.04; g.scale(1+wob+sq*0.22,1-wob-sq*0.28); const W=T*0.95, H=T*1.65, mh=e.maxHp||3, rage=clamp((e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp??mh))*3/mh),0,2), BP=BOSS_PAL[(e.world||(L&&L.world)||1)-1], SC=BP[2];
     if((e.world||(L&&L.world)||1)===1){ const pul=0.5+0.5*Math.sin(t*4), au=g.createRadialGradient(0,-H*0.5,W*0.3,0,-H*0.5,W*2.1); au.addColorStop(0,`rgba(255,200,80,${0.35+0.15*pul})`); au.addColorStop(1,"rgba(255,120,30,0)"); g.fillStyle=au; g.beginPath(); g.arc(0,-H*0.5,W*2.1,0,7); g.fill();
       g.save(); g.globalAlpha=0.5; g.strokeStyle="#ffe08a"; g.lineWidth=T*0.05; for(let k=0;k<8;k++){ const a=k/8*Math.PI*2+t*0.6, r1=W*1.25, r2=W*(1.45+0.12*Math.sin(t*5+k)); g.beginPath(); g.moveTo(Math.cos(a)*r1,-H*0.5+Math.sin(a)*r1*0.85); g.lineTo(Math.cos(a)*r2,-H*0.5+Math.sin(a)*r2*0.85); g.stroke(); } g.restore(); }
@@ -348,6 +357,7 @@ function drawWorld(alpha){
   const ox=Math.round((lerp(cxp,cam.x,alpha)+shx)*TS)/TS, oy=Math.round((lerp(cyp,cam.y,alpha)+shy)*TS)/TS;
   drawBG(ox);
   drawTiles(ox,oy);
+  CAMY=oy; drawArenaUnder(ox,oy);
   const t=performance.now()/1000;
   for(const e of ents){
     const ix=e.ox!==undefined?lerp(e.ox,e.x,alpha):e.x, iy=e.oy!==undefined?lerp(e.oy,e.y,alpha):e.y;
@@ -359,7 +369,9 @@ function drawWorld(alpha){
     else if(e.k==="check") drawFlag(e,sx,sy,t);
     else if(e.k==="rocket") drawRocket(e,sx,sy);
     else if(e.k==="door") drawDoor(e,sx,sy,t);
-    else if(e.k==="goo"){ const r=TS*0.24, sun=L&&L.world===1; if(sun){ const gl=cx.createRadialGradient(sx,sy,0,sx,sy,r*2.4); gl.addColorStop(0,"rgba(255,190,70,.55)"); gl.addColorStop(1,"rgba(255,110,30,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy,r*2.4,0,7); cx.fill(); } cx.fillStyle=sun?"#ff9a2a":"#7dff6a"; cx.beginPath(); cx.ellipse(sx,sy,r*1.1,r*0.9,Math.atan2(e.vy,e.vx),0,7); cx.fill(); cx.fillStyle=sun?"#fff1a8":"#d8ffc8"; cx.beginPath(); cx.arc(sx-r*0.3,sy-r*0.3,r*0.3,0,7); cx.fill(); }
+    else if(e.k==="goo"){ const r=TS*(L&&L.world===3?0.3:0.24), sun=L&&(L.world===1||L.world===3); if(sun){ const gl=cx.createRadialGradient(sx,sy,0,sx,sy,r*2.4); gl.addColorStop(0,"rgba(255,190,70,.55)"); gl.addColorStop(1,"rgba(255,110,30,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy,r*2.4,0,7); cx.fill(); } cx.fillStyle=sun?"#ff9a2a":"#7dff6a"; cx.beginPath(); cx.ellipse(sx,sy,r*1.1,r*0.9,Math.atan2(e.vy,e.vx),0,7); cx.fill(); cx.fillStyle=sun?"#fff1a8":"#d8ffc8"; cx.beginPath(); cx.arc(sx-r*0.3,sy-r*0.3,r*0.3,0,7); cx.fill(); }
+    else if(e.k==="laser") drawLaser(e,sx,t);
+    else if(e.k==="gen") drawGen(e,sx,sy,t);
     else if(e.k==="boulder"){ drawIceBoulder(cx,sx,sy-e.r*TS,e.r*TS,e.rot||0); }
     else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
       cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-w,sy); cx.quadraticCurveTo(sx-e.dir*w*0.2,sy-h*1.3,sx+w,sy); cx.closePath(); cx.fill(); }
