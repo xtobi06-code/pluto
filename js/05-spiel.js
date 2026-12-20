@@ -51,7 +51,7 @@ function startLevel(src,opts={}){
   }
   { const lv=opts.idx!=null&&opts.idx>=0?LEVELS[opts.idx]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,8):1; }
   mechInit(); arenaSetup();
-  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,5,4,4,6,5,6][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
+  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,6,5,4,6,6,5,6][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
   if(opts.spawn) L.start=opts.spawn;
   else if(!src.rows.some(r=>r.includes("S"))){ // kein Start gesetzt -> erste Standfläche von links
@@ -246,7 +246,7 @@ function golemRegrow(){ for(const [x,y] of L.pillars||[]){ if(Math.abs(P.x-(x+0.
 function golemCrash(e,tg,bounce){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6; golemBreakPillar(e); trauma=Math.min(1,trauma+0.75); freeze=6; SFX.slam(); SFX.shatter(); dust(e.x+e.dir*0.9,e.y,10);
   for(let i=0;i<14;i++) parts.push({x:e.x+e.dir*1.0,y:e.y-0.4-Math.random()*1.6,vx:-e.dir*(1+Math.random()*5),vy:-2-Math.random()*5,t:0,life:0.7,c:i%3?"#e8fbff":"#8fd8ff",r:0.08,g:20});
   golemIcicles(e,tg.x,bounce?2:ph2?3:1); }
-function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph2=e.hp<=mh/2+1e-6; if(ph2&&!e.regrown){ e.regrown=true; golemRegrow(); }
+function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2; bossPhaseCheck(e); if(ph2&&!e.regrown){ e.regrown=true; golemRegrow(); }
   golemArena(e);
   switch(e.st){
     case "walk": { let room=0; { const gy=Math.floor(e.y-0.5); let c=Math.floor(e.x); while(room<30&&!SOLID.has(tch(c+face*(room+1),gy))) room++; room+=face>0?(c+1-e.x):(e.x-c); } // zu nah an der Wand: erst Abstand holen, sonst werfen/stampfen
@@ -259,9 +259,9 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph2=e.hp<=mh/2+1e-6; if(ph
       if(e.t>(ph2?0.55:0.85)){ e.st="charge"; e.t=0; SFX.jump(); } break;
     case "charge": e.vx=e.dir*(ph2?12.5:11); if(tick%2===0) parts.push({x:e.x-e.dir*0.8,y:e.y-0.1-Math.random()*0.3,vx:-e.dir*3,vy:-Math.random()*2,t:0,life:0.35,c:"#cfefff",r:0.07});
       if(e.hitX&&e.t<0.25){ e.st="land"; e.t=0.2; e.bounced=false; trauma=Math.min(1,trauma+0.2); SFX.slam(); break; } // zu kurzer Anlauf: nur abprallen
-      if(e.hitX||e.t>6){ if(e.hitX&&ph2&&!e.bounced&&Math.random()<0.4){ e.bounced=true; golemCrash(e,tg,true); e.vx=-e.dir*2; e.vy=-3; e.dir=-e.dir; e.st="chargeWind"; e.t=0.3; }
+      if(e.hitX||e.t>6){ if(e.hitX&&ph2&&!e.bounced&&(ph>=3||Math.random()<0.4)){ e.bounced=true; golemCrash(e,tg,true); e.vx=-e.dir*2; e.vy=-3; e.dir=-e.dir; e.st="chargeWind"; e.t=0.3; }
         else if(e.hitX){ e.bounced=false; e.st="stun"; e.t=0; e.vx=-e.dir*2.5; e.vy=-4; e.stunDmg=0; golemCrash(e,tg); } else { e.bounced=false; e.st="land"; e.t=0; } } break;
-    case "stun": e.vx*=0.9; if(e.t>(ph2?1.9:2.5)){ e.st="land"; e.t=0.3; } break;
+    case "stun": e.vx*=0.9; if(e.t>[0,2.8,2.4,2.0][ph]){ e.st="land"; e.t=0.3; } break;
     case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-9; e.vx=0; SFX.jump(); } break;
     case "jump": if(e.ground&&e.t>0.15){ e.st="land"; e.t=0; e.vx=0; trauma=Math.min(1,trauma+0.6); SFX.slam(); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6);
         for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.1,y:e.y,dir:d,life:2.2,ox:e.x+d*1.1,oy:e.y}); golemIcicles(e,tg.x,ph2?3:2); } break;
@@ -355,7 +355,7 @@ function updateEnt(e){
     if(solidAt(Math.floor(e.x),Math.floor(e.y))||e.y>L.H+1){ e.gone=true; sparkle(e.x,e.y-0.1,"#9dff6a",8); break; }
     if(Math.hypot(P.x-e.x,(P.y-PH/2)-e.y)<0.6) hurt(); break; }
   case "hot": updateHot(e); break;
-  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": case "diarain": case "dia": case "lantern": case "disc": updateMech(e); break;
+  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": case "diarain": case "dia": case "lantern": case "disc": case "rod": case "gice": updateMech(e); break;
   case "gen": updateGen(e); break;
   case "laser": updateLaser(e); break;
   case "boulder": { e.ox=e.x; e.oy=e.y; e.life-=TICK; e.vy=Math.min(e.vy+30*TICK,20); e.x+=e.vx*TICK; e.y+=e.vy*TICK; e.rot+=e.vx*TICK/e.r;

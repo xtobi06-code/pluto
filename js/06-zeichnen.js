@@ -377,7 +377,7 @@ function drawWorld(alpha){
     else if(e.k==="goo"&&L&&L.world===6){ cx.save(); cx.translate(sx,sy); cx.rotate(t*12); cx.strokeStyle="#f0d890"; cx.lineWidth=TS*0.1; cx.beginPath(); cx.ellipse(0,0,TS*0.32,TS*0.12,0,0,7); cx.stroke(); cx.strokeStyle="rgba(255,255,255,.7)"; cx.lineWidth=TS*0.03; cx.stroke(); cx.restore(); }
     else if(e.k==="goo"){ const r=TS*(L&&L.world===3?0.3:0.24), sun=L&&(L.world===1||L.world===3); if(sun){ const gl=cx.createRadialGradient(sx,sy,0,sx,sy,r*2.4); gl.addColorStop(0,"rgba(255,190,70,.55)"); gl.addColorStop(1,"rgba(255,110,30,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy,r*2.4,0,7); cx.fill(); } cx.fillStyle=sun?"#ff9a2a":"#7dff6a"; cx.beginPath(); cx.ellipse(sx,sy,r*1.1,r*0.9,Math.atan2(e.vy,e.vx),0,7); cx.fill(); cx.fillStyle=sun?"#fff1a8":"#d8ffc8"; cx.beginPath(); cx.arc(sx-r*0.3,sy-r*0.3,r*0.3,0,7); cx.fill(); }
     else if(e.k==="laser") drawLaser(e,sx,t);
-    else if(e.k==="sbeam"||e.k==="geyser"||e.k==="firebar"||e.k==="gate"||e.k==="tele"||e.k==="bolt"||e.k==="diarain"||e.k==="dia"||e.k==="lantern"||e.k==="disc") drawMechEnt(e,sx,sy,t,ox,oy);
+    else if(e.k==="sbeam"||e.k==="geyser"||e.k==="firebar"||e.k==="gate"||e.k==="tele"||e.k==="bolt"||e.k==="diarain"||e.k==="dia"||e.k==="lantern"||e.k==="disc"||e.k==="rod"||e.k==="gice") drawMechEnt(e,sx,sy,t,ox,oy);
     else if(e.k==="gen") drawGen(e,sx,sy,t);
     else if(e.k==="boulder"){ drawIceBoulder(cx,sx,sy-e.r*TS,e.r*TS,e.rot||0); }
     else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");

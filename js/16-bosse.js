@@ -205,7 +205,37 @@ function drawShip(g,e,T){ const at=tick/60, ph2=ph2Of(e), gens=ents.some(o=>o.k=
 // ---- Phasen & Hinweise für alle Bosse ----
 function bossPhaseHp(e){ return e.phaseHp||[(e.maxHp||3)/2]; }
 function bossPhase(e){ let p=1; for(const h of bossPhaseHp(e)) if(e.hp<=h+1e-6) p++; return p; }
-function bossHint(e,txt,dur=4){ e.hint=txt; e.hintT=dur; }
+function bossHint(e,txt,dur=4){ /* Hinweistexte bewusst aus */ }
 function bossPhaseCheck(e,hints){ const p=bossPhase(e); if(e.seen&&!e.hintStart&&hints&&hints[0]){ e.hintStart=true; bossHint(e,hints[0],5); }
   if(e.phaseN==null) e.phaseN=p; if(p!==e.phaseN){ e.phaseN=p; trauma=Math.min(1,trauma+0.5); SFX.bossRoar(); if(hints&&hints[p-1]) bossHint(e,hints[p-1],4.5); e.phaseFlash=1; return true; }
   if(e.hintT>0) e.hintT-=TICK; if(e.phaseFlash>0) e.phaseFlash-=TICK*1.5; return false; }
+// ---- Frost Golem: nur herabstürzende Eiszapfen verletzen ihn ----
+// Phase 1: Golem gegen Wand/Säule krachen lassen, dann den Eiszapfen darüber abschießen.
+// Phase 2: Benommen hält er die ersten Momente die Arme über den Kopf. Phase 3: doppelter Ansturm, Zapfen wachsen langsamer nach.
+{ const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==2) return; b.phaseHp=[4,2]; b.phaseN=null; golemArena(b);
+    if(typeof ents==="undefined") return; ents=ents.filter(o=>o.k!=="gice"); const gY=b.sy??b.y, xs=[b.ax0+1.6,b.ax1-1.6];
+    const px=[...new Set((L.pillars||[]).map(p=>p[0]))]; for(const x of px) xs.push(x+0.5-1.3,x+0.5+1.3);
+    for(const x of xs) ents.push({k:"gice",x,y:gY-4.3,sy:gY-4.3,st:"hang",t:0,boss:b}); };
+  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===2?!!e.iceHit:prevVul(e); }; }
+function updateGice(c){ const e=c.boss; c.t+=TICK; c.ox=c.x; c.oy=c.y; if(!e||!e.alive){ c.gone=true; return; } const ph=bossPhase(e);
+  switch(c.st){
+    case "hang": for(const s of ents) if(s.k==="shot"&&!s.gone&&Math.abs(s.x-c.x)<0.5&&s.y>c.y-0.15&&s.y<c.y+1.2){ s.gone=true; c.st="shake"; c.t=0; SFX.crack(); } break;
+    case "shake": if(c.t>0.3){ c.st="fall"; c.t=0; c.vy=0; } break;
+    case "fall": { c.vy=Math.min((c.vy||0)+40*TICK,24); c.y+=c.vy*TICK; const tip=c.y+1.0;
+      if(Math.abs(e.x-c.x)<e.w/2+0.15&&tip>e.y-e.h&&c.y<e.y){ const guard=ph>=2&&e.st==="stun"&&e.t<0.8;
+        c.st="broken"; c.t=0; SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:c.x+(Math.random()-.5),y:tip,vx:(Math.random()-.5)*7,vy:-2-Math.random()*4,t:0,life:0.6,c:"#dff6ff",r:0.09,g:20});
+        if(guard){ sparkle(c.x,tip,"#ffffff",8); break; } if(!mpIsBossFollower()){ e.iceHit=true; e.binv=0; hitBoss(e,1); e.iceHit=false; } break; }
+      if(!P.dead&&Math.abs(P.x-c.x)<0.55&&tip>P.y-PH&&c.y<P.y&&!(P.nova>0)){ hurt(); }
+      if(SOLID.has(tch(Math.floor(c.x),Math.floor(tip)))||c.y>L.H){ c.st="broken"; c.t=0; SFX.shatter(); for(let i=0;i<8;i++) parts.push({x:c.x+(Math.random()-.5),y:tip-0.2,vx:(Math.random()-.5)*6,vy:-2-Math.random()*3,t:0,life:0.5,c:"#bfeaff",r:0.08,g:20}); } break; }
+    case "broken": if(c.t>[0,4,5,7][ph]){ c.st="grow"; c.t=0; c.y=c.sy; } break;
+    case "grow": c.y=c.sy; if(c.t>1){ c.st="hang"; c.t=0; } break;
+  } }
+function drawGice(c,sx,sy,t){ const T=TS, ay=(c.sy-(L?0:0)); const k=c.st==="grow"?Math.min(1,c.t):c.st==="broken"?0:1;
+  /* Eiskristall-Anker */ const by=sy-(c.y-c.sy)*T; cx.fillStyle="rgba(200,240,255,.85)"; cx.beginPath(); cx.moveTo(sx-T*0.5,by); cx.lineTo(sx-T*0.25,by-T*0.35); cx.lineTo(sx,by-T*0.15); cx.lineTo(sx+T*0.28,by-T*0.4); cx.lineTo(sx+T*0.5,by); cx.closePath(); cx.fill();
+  if(k<=0) return; const sh=c.st==="shake"?Math.sin(c.t*80)*T*0.06:0; cx.save(); cx.translate(sx+sh,sy); const gr=cx.createLinearGradient(0,0,0,T*1.1*k); gr.addColorStop(0,"#ffffff"); gr.addColorStop(1,"#7fd0ff"); cx.fillStyle=gr;
+  cx.beginPath(); cx.moveTo(-T*0.3*k,0); cx.lineTo(T*0.3*k,0); cx.lineTo(0,T*1.1*k); cx.closePath(); cx.fill(); cx.strokeStyle="rgba(60,120,180,.7)"; cx.lineWidth=T*0.04; cx.stroke();
+  cx.fillStyle="rgba(255,255,255,.8)"; cx.fillRect(-T*0.12*k,T*0.08,T*0.06,T*0.5*k); cx.restore(); }
+{ const prevUpd=updateMech; updateMech=function(e){ if(e.k==="gice") return updateGice(e); return prevUpd(e); };
+  const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="gice") return drawGice(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
+{ const prevDG=drawGolem; drawGolem=function(g,e,T){ prevDG(g,e,T); if(bossPhase(e)>=2&&e.st==="stun"&&e.t<0.8){ const a=1-e.t/0.8; g.save(); g.globalAlpha=0.5+0.5*a; g.fillStyle="#dff6ff"; g.strokeStyle="#5ab0e8"; g.lineWidth=T*0.05;
+    g.beginPath(); g.ellipse(0,-T*2.45,T*1.0,T*0.22,0,0,7); g.fill(); g.stroke(); g.restore(); } }; }
