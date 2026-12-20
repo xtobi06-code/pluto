@@ -263,7 +263,7 @@ function mpStep(feetBefore){
     if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<TAG_RX&&Math.abs(q.y-P.y)<TAG_RY){
       MP.tg=[c.it,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); } }
   // auf Köpfe springen (alle Modi außer Fangen)
-  if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH;
+  if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH*1.15; // Figuren werden 15 % größer gezeichnet: auf dem Helm landen, nicht darin
     if(Math.abs(q.x-P.x)<PW*0.9&&feetBefore<=top+0.12&&P.y>=top-0.02){ P.y=top; P.vy=-V_JUMP*(readInput().jumpHeld?1.12:0.8); P.airJumps=1; P.ground=false; P.sqT=0.88; SFX.stomp(); dust(P.x,P.y,5); break; } }
   for(const r of MP.remotes.values()) if(r.pres.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; L.boss.remoteDeath=true; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss besiegt!"}; }
   // Koop: geteilte Sterne und Checkpoints
@@ -289,7 +289,7 @@ function mpTick(dt){
 }
 function mpRaceDoneCount(){ let n=0; for(const r of MP.remotes.values()) if(typeof r.pres.fin==="number") n++; return n; }
 function mpRaceFull(){ const c=MP.cfg; if(!c||c.m!=="race"||mpParticipants().length<2) return false; const mine=MP.game&&MP.game.fin!=null&&MP.game.seat; return mpRaceDoneCount()+(mine?1:0)>=(c.seats||1); }
-const TAG_RX=PW*1.45, TAG_RY=PH*1.15; // Fangreichweite: etwa eine halbe Figur Luft rundherum
+const TAG_RX=PW*1.6, TAG_RY=PH*1.3; // Fangreichweite: etwa eine halbe Figur Luft rundherum
 function mpRunK(){ return MP.inGame&&MP.cfg&&MP.cfg.m==="tag"&&MP.cfg.it===MP.myPeer?1.1:1; }
 // ---- gemeinsame Gegner -----------------------------------------
 const MP_DET=new Set(["glorp","hopper","spiky","drone","fireball"]);
@@ -344,14 +344,14 @@ function mpDrawRemotes(ox,oy){
   for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&4)) continue;
     const sx=(q.x-ox)*TS, sy=(q.y-oy)*TS; r.vis=sx>-TS&&sx<SW+TS&&sy>-TS*0.2&&sy<SH+TS*1.2; if(!r.vis) continue;
     const it=c&&c.m==="tag"&&c.it===r.peer&&performance.now()-MP.itSince>2000;
-    if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.55,0,sx,sy-TS*0.55,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.55,TS*1.05,0,7); cx.fill(); }
+    if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.66,0,sx,sy-TS*0.66,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*1.05,0,7); cx.fill(); }
     cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
     drawAstronaut(sx,sy,{big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
     cx.restore();
-    if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.55,TS*0.72,0,7); cx.fill(); }
+    if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
     mpNameTag(sx,sy-TS*1.42,r.n,MP_COLORS[r.c||0],it?"FÄNGER":null);
   }
-  if(c&&c.m==="tag"&&c.it===MP.myPeer&&P&&!P.hidden){ const ix=lerp(P.ox,P.x,1), sx=(ix-ox)*TS, sy=(P.y-oy)*TS; cx.strokeStyle=`rgba(255,70,70,${0.6+0.3*Math.sin(t*8)})`; cx.lineWidth=TS*0.07; cx.beginPath(); cx.arc(sx,sy-TS*0.55,TS*0.8,0,7); cx.stroke(); }
+  if(c&&c.m==="tag"&&c.it===MP.myPeer&&P&&!P.hidden){ const ix=lerp(P.ox,P.x,1), sx=(ix-ox)*TS, sy=(P.y-oy)*TS; cx.strokeStyle=`rgba(255,70,70,${0.6+0.3*Math.sin(t*8)})`; cx.lineWidth=TS*0.07; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.92,0,7); cx.stroke(); }
 }
 function mpNameTag(x,y,n,col,extra){ cx.save(); cx.font=font(TS*0.3,800); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(n).width+TS*0.36;
   cx.fillStyle="rgba(10,8,30,.62)"; rr(cx,x-w/2,y-TS*0.2,w,TS*0.4,TS*0.2); cx.fill(); cx.fillStyle=col; cx.beginPath(); cx.arc(x-w/2+TS*0.17,y,TS*0.07,0,7); cx.fill();

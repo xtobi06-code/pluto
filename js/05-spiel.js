@@ -235,12 +235,11 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph2=e.hp<=mh/2+1e-6;
       if(tg.y<e.y-2.6&&e.t>1.2){ e.st="jumpWind"; e.t=0; break; }
       if(e.t>(ph2?0.5:0.75)){ e.atk=((e.atk|0)+1)%3; e.t=0; e.dir=face; if(e.atk===2&&tg.d>3){ e.st="throwWind"; } else { e.st="chargeWind"; SFX.bossRoar(); } } break;
     case "throwWind": e.vx=0; e.dir=face; if(e.t>(ph2?0.55:0.75)){ golemThrow(e); if(ph2&&!e.thrown2){ e.thrown2=true; e.t=0.25; } else { e.thrown2=false; e.st="land"; e.t=0.15; } } break;
-    case "chargeWind": e.vx=e.t>0.3&&e.bounced&&e.t<0.45?e.vx:0; e.dir=e.t<0.25?face:e.dir; e.squash=Math.min(0.7,e.t*1.4); if(tick%3===0) parts.push({x:e.x-e.dir*0.9,y:e.y-0.05,vx:-e.dir*(2+Math.random()*3),vy:-1-Math.random()*2,t:0,life:0.4,c:"#e8fbff",r:0.08,g:10});
+    case "chargeWind": e.vx=0; e.dir=e.t<0.25?face:e.dir; e.squash=Math.min(0.7,e.t*1.4); if(tick%3===0) parts.push({x:e.x-e.dir*0.9,y:e.y-0.05,vx:-e.dir*(2+Math.random()*3),vy:-1-Math.random()*2,t:0,life:0.4,c:"#e8fbff",r:0.08,g:10});
       if(e.t>(ph2?0.55:0.85)){ e.st="charge"; e.t=0; SFX.jump(); } break;
     case "charge": e.vx=e.dir*(ph2?12.5:11); if(tick%2===0) parts.push({x:e.x-e.dir*0.8,y:e.y-0.1-Math.random()*0.3,vx:-e.dir*3,vy:-Math.random()*2,t:0,life:0.35,c:"#cfefff",r:0.07});
       if(e.hitX&&e.t<0.45){ e.st="land"; e.t=0.2; e.bounced=false; trauma=Math.min(1,trauma+0.2); SFX.slam(); break; } // zu kurzer Anlauf: nur abprallen
-      if(e.hitX||e.t>6){ if(e.hitX&&ph2&&!e.bounced){ e.bounced=true; golemCrash(e,tg,true); e.vx=-e.dir*2; e.vy=-3; e.dir=-e.dir; e.st="chargeWind"; e.t=0.3; }
-        else if(e.hitX){ e.bounced=false; e.st="stun"; e.t=0; e.vx=-e.dir*2.5; e.vy=-4; e.stunDmg=0; golemCrash(e,tg); } else { e.bounced=false; e.st="land"; e.t=0; } } break;
+      if(e.hitX||e.t>6){ if(e.hitX){ e.bounced=false; e.st="stun"; e.t=0; e.vx=-e.dir*2.5; e.vy=-4; e.stunDmg=0; golemCrash(e,tg); } else { e.bounced=false; e.st="land"; e.t=0; } } break;
     case "stun": e.vx*=0.9; if(e.t>(ph2?1.9:2.5)){ e.st="land"; e.t=0.3; } break;
     case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-9; e.vx=0; SFX.jump(); } break;
     case "jump": if(e.ground&&e.t>0.15){ e.st="land"; e.t=0; e.vx=0; trauma=Math.min(1,trauma+0.6); SFX.slam(); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6);
@@ -316,7 +315,7 @@ function updateEnt(e){
     e.vy=Math.min(e.vy+G_RISE*0.6*TICK,12); moveBody(e,0.6,0.6,TICK,false); if(e.hitX) e.vx=-e.hitX*spd; else if(e.vx===0&&spd) e.vx=spd;
     if(e.type==="nova"&&e.ground) e.vy=-10;
     if(e.y>L.H+2) e.gone=true;
-    if(Math.abs(P.x-e.x)<0.75&&Math.abs((P.y-PH/2)-(e.y-0.3))<0.8){ e.gone=true; givePower(e.type); if(MP.inGame&&e.iid) mpReportItem(e.iid); }
+    if(Math.abs(P.x-e.x)<0.9&&Math.abs((P.y-PH/2)-(e.y-0.4))<0.95){ e.gone=true; givePower(e.type); if(MP.inGame&&e.iid) mpReportItem(e.iid); }
     break; }
   case "goo": {
     e.ox=e.x; e.oy=e.y; e.vy+=28*TICK; e.x+=e.vx*TICK; e.y+=e.vy*TICK;

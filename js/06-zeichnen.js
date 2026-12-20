@@ -132,7 +132,7 @@ function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
   leg(T*0.1, air? 0.35: sw, "#eef1fb");
   // Arm
   const still=air?0:Math.max(0,1-Math.abs(sw)/0.3); // im Stand: Arm seitlich am Körper statt vor dem Bauch
-  g.save();g.translate(T*(0.02+0.1*still),-T*0.58);g.rotate(air?-2.3:(-sw*0.9-0.32*still));g.fillStyle="#eef1fb";rr(g,-T*0.07,0,T*0.14,T*0.28,T*0.07);g.fill();
+  g.save();g.translate(T*(0.02-0.03*still),-T*0.6);g.rotate(air?-2.3:(-sw*0.9+0.5*still)); // im Stand hängt die Hand seitlich an der Hüfte, nicht vorng.fillStyle="#eef1fb";rr(g,-T*0.07,0,T*0.14,T*0.28,T*0.07);g.fill();
   g.fillStyle=ACC;g.beginPath();g.arc(0,T*0.28,T*0.075,0,7);g.fill();
   if(o.blaster){ g.fillStyle=ACC; rr(g,-T*0.09,T*0.2,T*0.18,T*0.2,T*0.06); g.fill(); g.fillStyle="#fff3c0"; g.beginPath(); g.arc(0,T*0.4,T*0.05,0,7); g.fill(); }
   g.restore();
@@ -171,7 +171,7 @@ function drawGolem(g,e,T){ const at=tick/60, st=e.st, dir=e.dir<0?-1:1, mh=e.max
   const armSw=st==="charge"?-0.9:st==="chargeWind"?0.5:st==="stun"?0.5+Math.sin(at*3)*0.2:-ph*0.45;
   const arm=(x,y,a,c,c2)=>{ g.save(); g.translate(x,y); g.rotate(a); g.fillStyle=c; g.beginPath(); g.moveTo(-T*0.2,-T*0.05); g.lineTo(T*0.2,-T*0.05); g.lineTo(T*0.24,T*0.75); g.lineTo(-T*0.24,T*0.75); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.05; g.stroke();
     g.fillStyle=c2; g.beginPath(); g.moveTo(-T*0.32,T*0.7); g.lineTo(T*0.32,T*0.7); g.lineTo(T*0.27,T*1.08); g.lineTo(-T*0.27,T*1.08); g.closePath(); g.fill(); g.stroke(); g.restore(); };
-  const thr=st==="throwWind", tk=thr?Math.min(1,(e.t||0)/0.35):0; arm(-T*0.8,-T*1.62+by,thr?2.7*tk:-armSw*0.8,"#5f9fd8","#7fb8e8");
+  const thr=st==="throwWind", tk=thr?Math.min(1,(e.t||0)/0.35):0; arm(-T*0.8,-T*1.62+by,thr?lerp(-armSw*0.8,Math.PI+0.36,tk):-armSw*0.8,"#5f9fd8","#7fb8e8");
   // Rumpf (Facetten)
   const y0=-T*0.5+by, y1=-T*1.85+by, gr=g.createLinearGradient(-T,y1,T*0.6,y0); gr.addColorStop(0,"#f2fdff"); gr.addColorStop(0.45,"#a8dcff"); gr.addColorStop(1,"#4f8fc8");
   g.fillStyle=gr; g.beginPath(); g.moveTo(-T*0.72,y0); g.lineTo(T*0.72,y0); g.lineTo(T*0.98,y1+T*0.35); g.lineTo(T*0.62,y1); g.lineTo(-T*0.62,y1); g.lineTo(-T*0.98,y1+T*0.35); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.06; g.stroke();
@@ -191,8 +191,9 @@ function drawGolem(g,e,T){ const at=tick/60, st=e.st, dir=e.dir<0?-1:1, mh=e.max
     for(let i=0;i<3;i++){ const a=at*4+i*2.1, sx=hx+Math.cos(a)*T*0.55, sy=hy-T*0.7+Math.sin(a)*T*0.15; g.fillStyle="#ffe36a"; g.beginPath(); for(let k=0;k<10;k++){ const r=k%2?T*0.05:T*0.12, b=k*Math.PI/5-Math.PI/2; g.lineTo(sx+Math.cos(b)*r,sy+Math.sin(b)*r); } g.closePath(); g.fill(); } }
   else { g.save(); g.shadowColor=ec; g.shadowBlur=T*(0.35+0.15*Math.sin(at*6)); g.fillStyle=ec; rr(g,ex-T*0.24,ey-T*0.05,T*0.16,T*0.1,T*0.03); g.fill(); rr(g,ex,ey-T*0.05,T*0.16,T*0.1,T*0.03); g.fill(); g.restore();
     g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.06; g.beginPath(); g.moveTo(ex-T*0.27,ey-T*0.16); g.lineTo(ex-T*0.04,ey-T*0.08); g.moveTo(ex+T*0.2,ey-T*0.16); g.lineTo(ex-0.0,ey-T*0.08); g.stroke(); }
+  if(thr&&tk>0.55) drawIceBoulder(g,0,-T*2.92+by,T*0.6*Math.min(1,(tk-0.55)/0.3+0.4),0.4);
   // vorderer Arm, vorderes Bein
-  arm(T*0.78,-T*1.6+by,thr?2.7*tk:armSw,"#7fb8e8","#a8dcff"); if(thr) drawIceBoulder(g,0,-T*2.75+by,T*0.62*tk,at*2);
+  arm(T*0.78,-T*1.6+by,thr?lerp(armSw,Math.PI-0.36,tk):armSw,"#7fb8e8","#a8dcff"); 
   g.rotate(-lean); leg(T*0.45,Math.max(0,-ph)*T*0.22,"#6aa8dc");
   g.restore(); }
 function drawIceBoulder(g,x,y,r,rot){ if(r<=1) return; g.save(); g.translate(x,y); g.rotate(rot);
@@ -362,7 +363,7 @@ function drawWorld(alpha){
     else if(e.k==="boulder"){ drawIceBoulder(cx,sx,sy-e.r*TS,e.r*TS,e.rot||0); }
     else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
       cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-w,sy); cx.quadraticCurveTo(sx-e.dir*w*0.2,sy-h*1.3,sx+w,sy); cx.closePath(); cx.fill(); }
-    else if(e.k==="item"){ const sc=e.emerge>0?0.45+0.55*(1-e.emerge/0.5):1; cx.save(); cx.translate(sx,sy-TS*0.3); cx.scale(sc,sc); drawItem(e.type,0,0,t); cx.restore(); }
+    else if(e.k==="item"){ const sc=1.3*(e.emerge>0?0.45+0.55*(1-e.emerge/0.5):1); cx.save(); cx.translate(sx,sy-TS*0.4); cx.scale(sc,sc); drawItem(e.type,0,0,t); cx.restore(); }
     else if(e.k==="shot"){ const r=TS*0.17; const gl=cx.createRadialGradient(sx,sy-r,0,sx,sy-r,r*2.2); gl.addColorStop(0,"#fff6c0"); gl.addColorStop(0.4,"rgba(255,150,60,.9)"); gl.addColorStop(1,"rgba(255,90,40,0)");
       cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-r,r*2.2,0,7); cx.fill(); }
   }
@@ -376,9 +377,9 @@ function drawWorld(alpha){
       drawAstronaut(sx,sy,{big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
       if(P.dead) cx.restore();
     }
-    if(P.shield){ const r=TS*0.72; const gl=cx.createRadialGradient(sx,sy-TS*0.55,r*0.6,sx,sy-TS*0.55,r);
+    if(P.shield){ const r=TS*0.86; const gl=cx.createRadialGradient(sx,sy-TS*0.66,r*0.6,sx,sy-TS*0.66,r);
       gl.addColorStop(0,"rgba(143,233,255,0)");gl.addColorStop(0.85,"rgba(143,233,255,.35)");gl.addColorStop(1,"rgba(200,250,255,.7)");
-      cx.fillStyle=gl;cx.beginPath();cx.arc(sx,sy-TS*0.55,r,0,7);cx.fill(); }
+      cx.fillStyle=gl;cx.beginPath();cx.arc(sx,sy-TS*0.66,r,0,7);cx.fill(); }
   }
   mpDrawRemotes(ox,oy);
   // Partikel
