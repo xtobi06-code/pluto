@@ -109,7 +109,7 @@ function drawLava(x,y,sx,sy,t){
 function W2S(x,y,ox,oy){return [(x-ox)*TS,(y-oy)*TS];}
 
 function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
-  const T=TS, g=cx, ACC=o.acc||"#ff8a3d"; g.save(); g.translate(x,y); g.scale(o.face*o.sqx,o.sqy);
+  const T=TS, g=cx, ACC=o.acc||"#ff8a3d", S=o.big?1.15:1; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
   const walk=o.walk, air=o.air, sw=air?0.5:Math.sin(walk*Math.PI)*0.55;
   const legY=-T*0.28;
   // Beine
@@ -171,7 +171,7 @@ function drawGolem(g,e,T){ const at=tick/60, st=e.st, dir=e.dir<0?-1:1, mh=e.max
   const armSw=st==="charge"?-0.9:st==="chargeWind"?0.5:st==="stun"?0.5+Math.sin(at*3)*0.2:-ph*0.45;
   const arm=(x,y,a,c,c2)=>{ g.save(); g.translate(x,y); g.rotate(a); g.fillStyle=c; g.beginPath(); g.moveTo(-T*0.2,-T*0.05); g.lineTo(T*0.2,-T*0.05); g.lineTo(T*0.24,T*0.75); g.lineTo(-T*0.24,T*0.75); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.05; g.stroke();
     g.fillStyle=c2; g.beginPath(); g.moveTo(-T*0.32,T*0.7); g.lineTo(T*0.32,T*0.7); g.lineTo(T*0.27,T*1.08); g.lineTo(-T*0.27,T*1.08); g.closePath(); g.fill(); g.stroke(); g.restore(); };
-  arm(-T*0.8,-T*1.62+by,-armSw*0.8,"#5f9fd8","#7fb8e8");
+  const thr=st==="throwWind", tk=thr?Math.min(1,(e.t||0)/0.35):0; arm(-T*0.8,-T*1.62+by,thr?2.7*tk:-armSw*0.8,"#5f9fd8","#7fb8e8");
   // Rumpf (Facetten)
   const y0=-T*0.5+by, y1=-T*1.85+by, gr=g.createLinearGradient(-T,y1,T*0.6,y0); gr.addColorStop(0,"#f2fdff"); gr.addColorStop(0.45,"#a8dcff"); gr.addColorStop(1,"#4f8fc8");
   g.fillStyle=gr; g.beginPath(); g.moveTo(-T*0.72,y0); g.lineTo(T*0.72,y0); g.lineTo(T*0.98,y1+T*0.35); g.lineTo(T*0.62,y1); g.lineTo(-T*0.62,y1); g.lineTo(-T*0.98,y1+T*0.35); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.06; g.stroke();
@@ -192,9 +192,13 @@ function drawGolem(g,e,T){ const at=tick/60, st=e.st, dir=e.dir<0?-1:1, mh=e.max
   else { g.save(); g.shadowColor=ec; g.shadowBlur=T*(0.35+0.15*Math.sin(at*6)); g.fillStyle=ec; rr(g,ex-T*0.24,ey-T*0.05,T*0.16,T*0.1,T*0.03); g.fill(); rr(g,ex,ey-T*0.05,T*0.16,T*0.1,T*0.03); g.fill(); g.restore();
     g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.06; g.beginPath(); g.moveTo(ex-T*0.27,ey-T*0.16); g.lineTo(ex-T*0.04,ey-T*0.08); g.moveTo(ex+T*0.2,ey-T*0.16); g.lineTo(ex-0.0,ey-T*0.08); g.stroke(); }
   // vorderer Arm, vorderes Bein
-  arm(T*0.78,-T*1.6+by,armSw,"#7fb8e8","#a8dcff");
+  arm(T*0.78,-T*1.6+by,thr?2.7*tk:armSw,"#7fb8e8","#a8dcff"); if(thr) drawIceBoulder(g,0,-T*2.75+by,T*0.62*tk,at*2);
   g.rotate(-lean); leg(T*0.45,Math.max(0,-ph)*T*0.22,"#6aa8dc");
   g.restore(); }
+function drawIceBoulder(g,x,y,r,rot){ if(r<=1) return; g.save(); g.translate(x,y); g.rotate(rot);
+  const gr=g.createRadialGradient(-r*0.35,-r*0.35,r*0.1,0,0,r); gr.addColorStop(0,"#ffffff"); gr.addColorStop(0.5,"#bfe8ff"); gr.addColorStop(1,"#4f8fc8");
+  g.fillStyle=gr; g.beginPath(); for(let i=0;i<9;i++){ const a=i/9*Math.PI*2, rr2=r*(0.88+0.12*((i*7)%3)/2); g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2); } g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=Math.max(1.5,r*0.09); g.stroke();
+  g.strokeStyle="rgba(29,79,122,.45)"; g.lineWidth=Math.max(1,r*0.06); g.beginPath(); g.moveTo(-r*0.5,-r*0.1); g.lineTo(0,r*0.2); g.lineTo(r*0.45,-r*0.25); g.moveTo(0,r*0.2); g.lineTo(r*0.1,r*0.75); g.stroke(); g.restore(); }
 const ENEMY_PAL={
   krater: {glorp:["#ffcf8a","#c0703a","#7a3f1c","#fff2a8"], hopper:["#e4e8f2","#8a93ad","#4d5366","#ff8a3d"], spiky:["#ff9a6a","#b2452a","#6e2410","#ffe0c8"]},
   hoehle: {glorp:["#d8b48a","#7a5236","#43291a","#9ff0ff"], hopper:["#c9b8aa","#6a5a4e","#3a2e26","#9ff0ff"], spiky:["#c08a6a","#6a3a2a","#3a1a10","#9ff0ff"]},
@@ -355,6 +359,7 @@ function drawWorld(alpha){
     else if(e.k==="rocket") drawRocket(e,sx,sy);
     else if(e.k==="door") drawDoor(e,sx,sy,t);
     else if(e.k==="goo"){ const r=TS*0.24, sun=L&&L.world===1; if(sun){ const gl=cx.createRadialGradient(sx,sy,0,sx,sy,r*2.4); gl.addColorStop(0,"rgba(255,190,70,.55)"); gl.addColorStop(1,"rgba(255,110,30,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy,r*2.4,0,7); cx.fill(); } cx.fillStyle=sun?"#ff9a2a":"#7dff6a"; cx.beginPath(); cx.ellipse(sx,sy,r*1.1,r*0.9,Math.atan2(e.vy,e.vx),0,7); cx.fill(); cx.fillStyle=sun?"#fff1a8":"#d8ffc8"; cx.beginPath(); cx.arc(sx-r*0.3,sy-r*0.3,r*0.3,0,7); cx.fill(); }
+    else if(e.k==="boulder"){ drawIceBoulder(cx,sx,sy-e.r*TS,e.r*TS,e.rot||0); }
     else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
       cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-w,sy); cx.quadraticCurveTo(sx-e.dir*w*0.2,sy-h*1.3,sx+w,sy); cx.closePath(); cx.fill(); }
     else if(e.k==="item"){ const sc=e.emerge>0?0.45+0.55*(1-e.emerge/0.5):1; cx.save(); cx.translate(sx,sy-TS*0.3); cx.scale(sc,sc); drawItem(e.type,0,0,t); cx.restore(); }
@@ -368,7 +373,7 @@ function drawWorld(alpha){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
     if(!(P.inv>0&&((tick>>2)&1))){
       if(P.dead){ cx.save();cx.translate(sx,sy-TS*0.5);cx.rotate(deadT*6);cx.translate(-sx,-(sy-TS*0.5)); }
-      drawAstronaut(sx,sy,{face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
+      drawAstronaut(sx,sy,{big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
       if(P.dead) cx.restore();
     }
     if(P.shield){ const r=TS*0.72; const gl=cx.createRadialGradient(sx,sy-TS*0.55,r*0.6,sx,sy-TS*0.55,r);
