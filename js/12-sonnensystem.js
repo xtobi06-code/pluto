@@ -131,11 +131,11 @@ function solKey(code){ if(code==="ArrowRight"||code==="KeyD") solSelect(SOL.targ
 const S3={ok:false,tried:false};
 function sol3Tex(theme){ const W=512,H=256,c=mk(W,H),g=c.getContext("2d"), R=(a,b)=>a+Math.random()*(b-a);
   let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-  const base={krater:["#e9cfb6","#b98a70"],eis:["#d9f2ff","#6fb3e3"],glut:["#3b1210","#1d0807"],nebel:["#b77ae0","#5a2a8a"],soon:["#4a4762","#2a283c"]}[theme];
+  const base={krater:["#dcc9b1","#9c8670"],eis:["#d9f2ff","#6fb3e3"],glut:["#3b1210","#1d0807"],nebel:["#b77ae0","#5a2a8a"],soon:["#4a4762","#2a283c"]}[theme];
   const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,base[0]); gr.addColorStop(0.5,base[1]); gr.addColorStop(1,base[0]); g.fillStyle=gr; g.fillRect(0,0,W,H);
   const wrap=(fn)=>{ for(const d of [-W,0,W]) fn(d); };
   if(theme==="krater"||theme==="soon"){ for(let i=0;i<70;i++){ const x=rnd()*W,y=H*0.1+rnd()*H*0.8,r=2+rnd()*rnd()*22; wrap(d=>{ g.fillStyle="rgba(70,40,30,.22)"; g.beginPath(); g.ellipse(x+d,y,r*1.2,r,0,0,7); g.fill(); g.fillStyle="rgba(255,245,235,.18)"; g.beginPath(); g.ellipse(x+d-r*0.25,y-r*0.25,r*0.8,r*0.6,0,0,7); g.fill(); }); }
-    if(theme==="krater"){ const hx=W*0.62,hy=H*0.55,s2=H*0.22; g.fillStyle="rgba(255,250,244,.92)"; g.beginPath(); g.moveTo(hx,hy+s2*.9); g.bezierCurveTo(hx-s2*1.3,hy+s2*.1,hx-s2*.8,hy-s2*.9,hx,hy-s2*.35); g.bezierCurveTo(hx+s2*.8,hy-s2*.9,hx+s2*1.3,hy+s2*.1,hx,hy+s2*.9); g.fill(); } }
+    if(theme==="krater"){ for(let i=0;i<14;i++){ const x=rnd()*W,y=H*0.15+rnd()*H*0.7,r=6+rnd()*rnd()*28; for(const d of [-W,0,W]){ g.strokeStyle="rgba(255,245,230,.25)"; g.lineWidth=r*0.2; g.beginPath(); g.ellipse(x+d,y,r*1.2,r,0,Math.PI*0.6,Math.PI*1.6); g.stroke(); } } } }
   if(theme==="eis"){ g.strokeStyle="rgba(255,255,255,.75)"; for(let i=0;i<60;i++){ let x=rnd()*W,y=rnd()*H; g.lineWidth=0.6+rnd()*1.8; g.beginPath(); g.moveTo(x,y); for(let k=0;k<4;k++){ x+=R(-30,30); y+=R(-14,14); g.lineTo(x,y); } g.stroke(); }
     g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(0,0,W,H*0.12); g.fillRect(0,H*0.9,W,H*0.1); }
   if(theme==="nebel"){ for(let y=0;y<H;y+=2){ const v=Math.sin(y*0.09)+0.5*Math.sin(y*0.23+1)+0.3*Math.sin(y*0.5); g.fillStyle=v>0?`rgba(255,215,255,${v*0.12})`:`rgba(40,10,80,${-v*0.2})`; g.fillRect(0,y,W,2); }

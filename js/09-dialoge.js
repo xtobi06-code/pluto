@@ -58,10 +58,10 @@ function showImport(){
 //  WELTKARTE  (4 Welten × 6 Level + Festung)
 // ================================================================
 const WORLDS=[
-  {name:"Welt 1 · Plutos Krater", theme:"krater", ids:["1-1","1-2","1-3","1-4","1-5","1-6","1-F"]},
-  {name:"Welt 2 · Frostmonde",    theme:"eis",    ids:["2-1","2-2","2-3","2-4","2-5","2-6","2-F"]},
-  {name:"Welt 3 · Glutzone",      theme:"glut",   ids:["3-1","3-2","3-3","3-4","3-5","3-6","3-F"]},
-  {name:"Welt 4 · Asteroidengürtel", theme:"nebel", ids:["4-1","4-2","4-3","4-4","4-5","4-6","4-F"]}];
+  {name:"Welt 1 · Sonnenkrater", theme:"krater", ids:["1-1","1-2","1-3","1-4","1-5","1-6","1-F"]},
+  {name:"Welt 2 · Kristallgletscher",    theme:"eis",    ids:["2-1","2-2","2-3","2-4","2-5","2-6","2-F"]},
+  {name:"Welt 3 · Feuerschlund",      theme:"glut",   ids:["3-1","3-2","3-3","3-4","3-5","3-6","3-F"]},
+  {name:"Welt 4 · Sternentrümmer", theme:"nebel", ids:["4-1","4-2","4-3","4-4","4-5","4-6","4-F"]}];
 const LV_BY_ID={}; LEVELS.forEach((l,i)=>LV_BY_ID[l.id]=i);
 const NODE_POS=[{x:0.05,y:0.62},{x:0.2,y:0.42},{x:0.35,y:0.64},{x:0.5,y:0.43},{x:0.65,y:0.65},{x:0.8,y:0.44},{x:0.95,y:0.6}];
 const THEME_COL={krater:["#f3d9c1","#a5715c"],eis:["#d9f4ff","#3f86c4"],glut:["#ffd08a","#c2412d"],nebel:["#f1c9ff","#7a3fa8"],hoehle:["#d8c2b0","#5a4636"],festung:["#d6dbe8","#4d5366"]};
