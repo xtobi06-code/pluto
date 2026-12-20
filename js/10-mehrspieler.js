@@ -150,7 +150,7 @@ function mpRemotePos(r,now){
   return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){
-  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null};
+  const g=MP.game, p={v:1,n:MP.name||"Spieler",c:MP.color,h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null,sk:curSkin()};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
     const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0?128:0)|(P.ground?256:0);
@@ -358,7 +358,7 @@ function mpDrawRemotes(ox,oy){
     const it=c&&c.m==="tag"&&c.it===r.peer&&performance.now()-MP.itSince>2000;
     if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.66,0,sx,sy-TS*0.66,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*1.05,0,7); cx.fill(); }
     cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
-    drawAstronaut(sx,sy,{big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
+    drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
     cx.restore();
     if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
     mpNameTag(sx,sy-TS*1.42,r.n,MP_COLORS[r.c||0],it?"FÄNGER":null);

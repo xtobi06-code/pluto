@@ -59,7 +59,7 @@ function startLevel(src,opts={}){
   // nicht in festem Boden starten
   for(let i=0;i<H&&overlapSolid(L.start.x,L.start.y,PW,PH);i++) L.start={x:L.start.x,y:Math.floor(L.start.y)-1};
   ents.forEach(e=>{ if(e.k==="enemy"){e.sx=e.x;e.sy=e.y;} });
-  spawnPlayer(L.start); levelTime=0; banner=opts.test?0:2.6; state="play"; paused=false; winT=0; acc=0;
+  spawnPlayer(L.start); levelTime=0; SKIN_NEW=[]; banner=opts.test?0:2.6; state="play"; paused=false; winT=0; acc=0;
 }
 function tileAt(x,y){ if(x<0||x>=L.W) return 35; if(y<0||y>=L.H) return 46; return L.grid[y*L.W+x]; }
 function tch(x,y){ return String.fromCharCode(tileAt(x,y)); }
@@ -427,6 +427,7 @@ function updateSpecial(e){
 }
 function startWin(r){ P.win=true; winT=0; P.vx=0; P.rocket=r; r.fly=0; SFX.win();
   if(playOpts.idx==null||playOpts.idx<0) return;
+  const skinsBefore=unlockedSkinIds(); setTimeout(()=>skinCheckNew(skinsBefore),0);
   const k=LEVELS[lvlIdx].id, prev=save.levels[k]||{stars:[false,false,false],done:false,bestTime:null,bestCoins:0};
   const wi=WORLDS.findIndex(w=>w.ids.includes(k)), ki=wi>=0?WORLDS[wi].ids.indexOf(k):0;
   mapPending={w:Math.max(0,wi),k:ki,unlock:!prev.done}; save.map={w:Math.max(0,wi),cur:ki};

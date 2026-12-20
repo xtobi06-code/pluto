@@ -15,7 +15,7 @@ function drawTitle(dt){
   const R=SH*0.2; drawPlanet(SW*0.73,SH*0.42,R);
   // schwebender Pluto
   const ax=SW*0.73-R*0.15, ay=SH*0.42-R*1.05+Math.sin(titleT*1.5)*SH*0.02;
-  cx.save();cx.translate(ax,ay);cx.rotate(Math.sin(titleT*0.8)*0.12);drawAstronaut(0,0,{face:1,sqx:1.5,sqy:1.5,walk:0,air:true,blink:((titleT*60)|0)%200<6});cx.restore();
+  cx.save();cx.translate(ax,ay);cx.rotate(Math.sin(titleT*0.8)*0.12);drawAstronaut(0,0,{skin:curSkin(),face:1,sqx:1.5,sqy:1.5,walk:0,air:true,blink:((titleT*60)|0)%200<6});cx.restore();
   // Titel
   cx.save();cx.textAlign="center";cx.textBaseline="middle";const tx=SW*0.32, ty=SH*0.3; cx.font=font(SH*0.22,900);
   cx.fillStyle="rgba(0,0,0,.35)";cx.fillText("PLUTO",tx+5*DPR,ty+6*DPR);
@@ -23,8 +23,9 @@ function drawTitle(dt){
   cx.font=font(SH*0.045,600);cx.fillStyle="rgba(230,225,255,.8)";cx.fillText("Ein Abenteuer am Rand des Sonnensystems",tx,ty+SH*0.15);cx.restore();
   uiButtons=[]; const bw=SH*0.5,bh=SH*0.13;
   button("Spielen",SW*0.32,SH*0.55,bw*1.1,bh,()=>{audioInit();goSolar();},true);
-  button("Mehrspieler",SW*0.32-bw*0.33,SH*0.7,bw*0.62,bh*0.9,()=>{audioInit();showMP();});
-  button("Editor",SW*0.32+bw*0.33,SH*0.7,bw*0.62,bh*0.9,()=>{audioInit();showEdList();});
+  button("Mehrspieler",SW*0.32-bw*0.42,SH*0.7,bw*0.64,bh*0.9,()=>{audioInit();showMP();});
+  button("Skins",SW*0.32+bw*0.17,SH*0.7,bw*0.42,bh*0.9,()=>{audioInit();showWardrobe();});
+  button("Editor",SW*0.32+bw*0.64,SH*0.7,bw*0.42,bh*0.9,()=>{audioInit();showEdList();});
   { const [sn,sm]=starsTotal(), done=LEVELS.filter((l,i)=>lvDone(i)).length; if(done){ cx.save();cx.textAlign="center";cx.font=font(SH*0.04,700);cx.fillStyle="#e8e4ff";
     cx.fillText(`${done}/${LEVELS.length} Level geschafft · ${sn}/${sm} Sterne`,SW*0.32,SH*0.82);cx.restore(); } }
   cx.save();cx.textAlign="center";cx.font=font(SH*0.032,600);cx.fillStyle="rgba(230,225,255,.55)";
@@ -48,7 +49,11 @@ function drawComplete(){
     starPath(cx,x,y,r,r*0.45);cx.fillStyle=on?"#ff8fda":"rgba(255,255,255,.12)";cx.fill();cx.lineWidth=3*DPR;cx.strokeStyle=on?"#fff":"rgba(255,255,255,.3)";cx.stroke(); }
   cx.font=font(SH*0.05,700);cx.fillStyle="#e8e4ff";
   cx.fillText(`Münzen ${L.coins}/${L.coinsTotal}   ·   Zeit ${fmtT(levelTime)}`,SW/2,SH*0.52);
-  cx.restore(); const bw=SH*0.5,bh=SH*0.12;
+  cx.restore();
+  if(SKIN_NEW.length){ const s=SKINS.find(k=>k.id===SKIN_NEW[0]), w=SH*0.62, h=SH*0.13, x=SW/2-w/2, y=SH*0.565; cx.save(); cx.fillStyle="rgba(255,170,80,.22)"; rr(cx,x,y,w,h,h*0.3); cx.fill(); cx.strokeStyle="#ffb35c"; cx.lineWidth=2*DPR; cx.stroke();
+    const k=h*0.8/(1.2*TS); cx.save(); cx.translate(x+h*0.55,y+h*0.92); cx.scale(k,k); drawAstronaut(0,0,{skin:s.id,face:1,sqx:1,sqy:1,walk:titleT*2,air:false}); cx.restore(); titleT+=1/60;
+    cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(h*0.28,900); cx.fillText(`Neuer Skin: ${s.name}!`,x+h*1.1,y+h*0.38); cx.font=font(h*0.2,600); cx.fillStyle="#ffe0c0"; cx.fillText("Im Titelmenü unter „Skins“ anziehen",x+h*1.1,y+h*0.7); cx.restore(); }
+  const bw=SH*0.5,bh=SH*0.12;
   button("Nochmal",SW/2-bw*0.55,SH*0.72,bw,bh,()=>restartLevel());
   if(playOpts.test) button("Editor",SW/2+bw*0.55,SH*0.72,bw,bh,()=>edResume(),true);
   else if(playOpts.idx>=0) button("Weiter",SW/2+bw*0.55,SH*0.72,bw,bh,()=>goMap(),true);

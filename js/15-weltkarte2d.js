@@ -366,7 +366,7 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
   // Pluto
   if(worldOpen(MAP.w)){ const tr=MAP.travel; let px,py; let hs=-1; if(tr){ [px,py,hs]=m2HopPt(Wd,tr.seg,clamp(tr.t,0,1)); } else [px,py]=Wd.nodes[MAP.cur];
     if(!tr&&MAP.cur===6) py+=0.05; const k=u*1.35/(1.17*TS), bob=tr?0:Math.sin(t*2)*u*0.03, air=hs>0.08&&hs<0.92, land=hs>=0&&!air, sqy=land?0.86:1, up=tr&&((hs<0.5)===(tr.dir>0));
-    cx.save(); cx.translate(px*u-cam,py*u-bob); cx.scale(k,k); drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:2-sqy,sqy,walk:0,air,boost:air&&up?0.55+0.25*Math.sin(t*30):0,blink:((t*60)|0)%200<6}); cx.restore(); }
+    cx.save(); cx.translate(px*u-cam,py*u-bob); cx.scale(k,k); drawAstronaut(0,0,{skin:curSkin(),face:tr?MAP.face:1,sqx:2-sqy,sqy,walk:0,air,boost:air&&up?0.55+0.25*Math.sin(t*30):0,blink:((t*60)|0)%200<6}); cx.restore(); }
   if(Wd.live) Wd.live(t,u,cam);
   // Vordergrund
   { const [c,f]=C.L.fore; cx.drawImage(c,-Math.round(cam*f),0); }

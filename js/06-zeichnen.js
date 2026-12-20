@@ -118,6 +118,7 @@ function drawLava(x,y,sx,sy,t){
 function W2S(x,y,ox,oy){return [(x-ox)*TS,(y-oy)*TS];}
 
 function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
+  if(o.skin&&o.skin!=="pluto"&&SKIN_DRAW[o.skin]) return drawSkin(x,y,o);
   const T=TS, g=cx, ACC=o.acc||"#ff8a3d", S=o.big?1.15:1; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
   const walk=o.walk, air=o.air, sw=air?0.5:Math.sin(walk*Math.PI)*0.55;
   const legY=-T*0.28;
@@ -141,7 +142,7 @@ function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
   leg(T*0.1, air? 0.35: sw, "#eef1fb");
   // Arm
   const still=air?0:Math.max(0,1-Math.abs(sw)/0.3); // im Stand: Arm seitlich am Körper statt vor dem Bauch
-  g.save();g.translate(T*(0.02-0.03*still),-T*0.6);g.rotate(air?-2.3:(-sw*0.9+0.5*still)); // im Stand hängt die Hand seitlich an der Hüfte, nicht vorng.fillStyle="#eef1fb";rr(g,-T*0.07,0,T*0.14,T*0.28,T*0.07);g.fill();
+  g.save();g.translate(T*(0.02-0.03*still),-T*0.6);g.rotate(air?-2.3:(-sw*0.9+0.5*still)); /* im Stand hängt die Hand seitlich an der Hüfte */ g.fillStyle="#eef1fb";rr(g,-T*0.07,0,T*0.14,T*0.28,T*0.07);g.fill();
   g.fillStyle=ACC;g.beginPath();g.arc(0,T*0.28,T*0.075,0,7);g.fill();
   if(o.blaster){ g.fillStyle=ACC; rr(g,-T*0.09,T*0.2,T*0.18,T*0.2,T*0.06); g.fill(); g.fillStyle="#fff3c0"; g.beginPath(); g.arc(0,T*0.4,T*0.05,0,7); g.fill(); }
   g.restore();
@@ -386,7 +387,7 @@ function drawWorld(alpha){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
     if(!(P.inv>0&&((tick>>2)&1))){
       if(P.dead){ cx.save();cx.translate(sx,sy-TS*0.5);cx.rotate(deadT*6);cx.translate(-sx,-(sy-TS*0.5)); }
-      drawAstronaut(sx,sy,{big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
+      drawAstronaut(sx,sy,{skin:curSkin(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
       if(P.dead) cx.restore();
     }
     if(P.shield){ const r=TS*0.86; const gl=cx.createRadialGradient(sx,sy-TS*0.66,r*0.6,sx,sy-TS*0.66,r);
