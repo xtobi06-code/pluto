@@ -324,6 +324,10 @@ function m2NodeX(Wd,F){ F=clamp(F,0,6); const i=Math.min(5,Math.floor(F)), f=F-i
 function m2Cam(C){ const view=SW/C.u, x=m2NodeX(C.Wd,M3.camF)-view*0.42; return clamp(x,0,Math.max(0,C.Wd.worldW-view)); }
 function m2NodeScreen(k){ const C=M2.cache; if(!C) return {x:-1e9,y:-1e9,R:0,u:0}; const cam=m2Cam(C), [x,y]=C.Wd.nodes[k]; return {x:(x-cam)*C.u,y:y*C.u,R:C.u*1.2,u:C.u}; }
 function m2Active(){ return state==="map"&&m2Has(MAP.w); }
+// Hüpfen über die Trittsteine: Station → 3 Steine → Station, je ein kurzer Sprung
+function m2HopPt(Wd,i,f){ const P=k=>{ if(k<=0) return Wd.nodes[i]; if(k>=4) return Wd.nodes[i+1]; const p=m2SegPt(Wd,i,k/4); return [p[0],p[1]+0.55]; };
+  const q=clamp(f,0,1)*4, h=Math.min(3,Math.floor(q)), s=q-h, a=P(h), b=P(h+1), e=s*s*(3-2*s)*0.35+s*0.65;
+  return [a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*s-Math.sin(s*Math.PI)*0.85, s]; }
 function m2SegPt(Wd,i,f){ const a=Wd.nodes[i], b=Wd.nodes[i+1]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f-Math.sin(f*Math.PI)*1.6]; }
 function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.w], t=MAP.t;
   if(!M3.drag){ if(MAP.travel||M3.follow) M3.camF+=(m3PlutoF()-M3.camF)*Math.min(1,dt*3.5); else M3.camF+=(M3.camTarget-M3.camF)*Math.min(1,dt*5); }
@@ -360,9 +364,9 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
     if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const qx=sx+(q-(nS-1)/2)*fs*0.9, qy=ly+fs*1.2; starPath(cx,qx,qy,fs*0.36,fs*0.16); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.3)"; cx.fill(); } }
     cx.restore(); });
   // Pluto
-  if(worldOpen(MAP.w)){ const tr=MAP.travel; let px,py; if(tr){ [px,py]=m2SegPt(Wd,tr.seg,clamp(tr.t,0,1)); } else [px,py]=Wd.nodes[MAP.cur];
-    if(!tr&&MAP.cur===6) py+=0.05; const k=u*1.05/(1.17*TS), bob=tr?0:Math.sin(t*2)*u*0.03;
-    cx.save(); cx.translate(px*u-cam,py*u-bob); cx.scale(k,k); drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:0,air:!!tr,boost:tr?0.75+0.25*Math.sin(t*30):0,blink:((t*60)|0)%200<6}); cx.restore(); }
+  if(worldOpen(MAP.w)){ const tr=MAP.travel; let px,py; let hs=-1; if(tr){ [px,py,hs]=m2HopPt(Wd,tr.seg,clamp(tr.t,0,1)); } else [px,py]=Wd.nodes[MAP.cur];
+    if(!tr&&MAP.cur===6) py+=0.05; const k=u*1.05/(1.17*TS), bob=tr?0:Math.sin(t*2)*u*0.03, air=hs>0.08&&hs<0.92, land=hs>=0&&!air, sqy=land?0.86:1, up=tr&&((hs<0.5)===(tr.dir>0));
+    cx.save(); cx.translate(px*u-cam,py*u-bob); cx.scale(k,k); drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:2-sqy,sqy,walk:0,air,boost:air&&up?0.55+0.25*Math.sin(t*30):0,blink:((t*60)|0)%200<6}); cx.restore(); }
   if(Wd.live) Wd.live(t,u,cam);
   // Vordergrund
   { const [c,f]=C.L.fore; cx.drawImage(c,-Math.round(cam*f),0); }

@@ -157,6 +157,44 @@ const BOSS_PAL=[ // [oben je Wut], [unten je Wut], Kontur
   [["#eafcff","#c4eeff","#ffd6f2"],["#3f8fcf","#4f6fcf","#8a4fb8"],"#1d4f7a"],
   [["#ffd27a","#ffab5a","#ff7a4a"],["#a8341a","#8a1c10","#5a0c08"],"#4a1408"],
   [["#f3cfff","#dcaaff","#ffa8e6"],["#6a3fc0","#5a2a9a","#8a2a7a"],"#2c1d5a"]];
+// Frost Golem: kantiger Eisriese mit Kristallschultern, leuchtenden Augen; lehnt sich beim Ansturm vor, taumelt benommen
+function drawGolem(g,e,T){ const at=tick/60, st=e.st, dir=e.dir<0?-1:1, mh=e.maxHp||4, ph2=(e.hp??mh)<=mh/2+1e-6, sq=e.squash||0;
+  const walk=st==="walk"||st==="charge", sp=st==="charge"?14:5, ph=walk?Math.sin(at*sp):0;
+  g.save(); g.scale(dir*(1+sq*0.12),1-sq*0.16);
+  const lean=st==="charge"?0.22:st==="chargeWind"?-0.12:st==="stun"?-0.18+Math.sin(at*3)*0.05:st==="hurt"?-0.25:0;
+  // Beine
+  const leg=(x,lift,c)=>{ g.fillStyle=c; g.beginPath(); g.moveTo(x-T*0.27,-T*0.62); g.lineTo(x+T*0.27,-T*0.62); g.lineTo(x+T*0.32,-lift); g.lineTo(x-T*0.32,-lift); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.05; g.stroke(); };
+  leg(-T*0.45,Math.max(0,ph)*T*0.22,"#4f8fc8"); 
+  g.rotate(lean);
+  const by=st==="stun"?T*0.05:Math.abs(ph)*T*0.05;
+  // hinterer Arm
+  const armSw=st==="charge"?-0.9:st==="chargeWind"?0.5:st==="stun"?0.5+Math.sin(at*3)*0.2:-ph*0.45;
+  const arm=(x,y,a,c,c2)=>{ g.save(); g.translate(x,y); g.rotate(a); g.fillStyle=c; g.beginPath(); g.moveTo(-T*0.2,-T*0.05); g.lineTo(T*0.2,-T*0.05); g.lineTo(T*0.24,T*0.75); g.lineTo(-T*0.24,T*0.75); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.05; g.stroke();
+    g.fillStyle=c2; g.beginPath(); g.moveTo(-T*0.32,T*0.7); g.lineTo(T*0.32,T*0.7); g.lineTo(T*0.27,T*1.08); g.lineTo(-T*0.27,T*1.08); g.closePath(); g.fill(); g.stroke(); g.restore(); };
+  arm(-T*0.8,-T*1.62+by,-armSw*0.8,"#5f9fd8","#7fb8e8");
+  // Rumpf (Facetten)
+  const y0=-T*0.5+by, y1=-T*1.85+by, gr=g.createLinearGradient(-T,y1,T*0.6,y0); gr.addColorStop(0,"#f2fdff"); gr.addColorStop(0.45,"#a8dcff"); gr.addColorStop(1,"#4f8fc8");
+  g.fillStyle=gr; g.beginPath(); g.moveTo(-T*0.72,y0); g.lineTo(T*0.72,y0); g.lineTo(T*0.98,y1+T*0.35); g.lineTo(T*0.62,y1); g.lineTo(-T*0.62,y1); g.lineTo(-T*0.98,y1+T*0.35); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.06; g.stroke();
+  g.fillStyle="rgba(255,255,255,.55)"; g.beginPath(); g.moveTo(-T*0.55,y1+T*0.12); g.lineTo(-T*0.1,y1+T*0.12); g.lineTo(-T*0.35,y1+T*0.7); g.lineTo(-T*0.78,y1+T*0.42); g.closePath(); g.fill();
+  g.fillStyle="rgba(29,79,122,.25)"; g.beginPath(); g.moveTo(T*0.15,y0); g.lineTo(T*0.72,y0); g.lineTo(T*0.9,y1+T*0.5); g.lineTo(T*0.35,y1+T*0.85); g.closePath(); g.fill();
+  // Risse (mehr in Phase 2)
+  g.strokeStyle=ph2?"rgba(120,230,255,.95)":"rgba(29,79,122,.55)"; g.lineWidth=T*(ph2?0.045:0.035); g.beginPath(); g.moveTo(-T*0.2,y0); g.lineTo(-T*0.05,y0-T*0.35); g.lineTo(-T*0.25,y0-T*0.6); g.moveTo(T*0.4,y1+T*0.4); g.lineTo(T*0.2,y1+T*0.65);
+  if(ph2){ g.moveTo(T*0.55,y0); g.lineTo(T*0.35,y0-T*0.45); g.lineTo(T*0.5,y0-T*0.75); g.moveTo(-T*0.6,y1+T*0.5); g.lineTo(-T*0.35,y1+T*0.75); } g.stroke();
+  // Kristallschultern
+  const crys=(x,y,s,a)=>{ g.save(); g.translate(x,y); g.rotate(a); [[-0.18,0.55,-0.25],[0,0.8,0],[0.2,0.5,0.3]].forEach(([dx,h,r])=>{ g.save(); g.rotate(r); const cg=g.createLinearGradient(-T*0.1*s,0,T*0.1*s,0); cg.addColorStop(0,"#ffffff"); cg.addColorStop(1,"#7fd8ff"); g.fillStyle=cg; g.beginPath(); g.moveTo(dx*T*s-T*0.1*s,0); g.lineTo(dx*T*s,-h*T*s); g.lineTo(dx*T*s+T*0.1*s,0); g.closePath(); g.fill(); g.strokeStyle="#3a8fc8"; g.lineWidth=T*0.03; g.stroke(); g.restore(); }); g.restore(); };
+  crys(-T*0.75,y1+T*0.25,1,-0.35); crys(T*0.72,y1+T*0.25,0.9,0.35);
+  // Kopf
+  const hx=T*0.12+(st==="charge"?T*0.12:0), hy=y1+T*0.05+(st==="charge"?T*0.12:0);
+  g.fillStyle="#cdeeff"; g.beginPath(); g.moveTo(hx-T*0.36,hy); g.lineTo(hx+T*0.36,hy); g.lineTo(hx+T*0.3,hy-T*0.48); g.lineTo(hx-T*0.3,hy-T*0.48); g.closePath(); g.fill(); g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.05; g.stroke();
+  const ec=ph2?"#ff7ae0":"#7ff3ff", ex=hx+T*0.12, ey=hy-T*0.26;
+  if(st==="stun"){ g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.05; [ex-T*0.17,ex+T*0.06].forEach(x=>{ g.beginPath(); for(let i=0;i<14;i++){ const a=i*0.75+at*6, r=T*0.012*i*0.6; g.lineTo(x+Math.cos(a)*r,ey+Math.sin(a)*r); } g.stroke(); });
+    for(let i=0;i<3;i++){ const a=at*4+i*2.1, sx=hx+Math.cos(a)*T*0.55, sy=hy-T*0.7+Math.sin(a)*T*0.15; g.fillStyle="#ffe36a"; g.beginPath(); for(let k=0;k<10;k++){ const r=k%2?T*0.05:T*0.12, b=k*Math.PI/5-Math.PI/2; g.lineTo(sx+Math.cos(b)*r,sy+Math.sin(b)*r); } g.closePath(); g.fill(); } }
+  else { g.save(); g.shadowColor=ec; g.shadowBlur=T*(0.35+0.15*Math.sin(at*6)); g.fillStyle=ec; rr(g,ex-T*0.24,ey-T*0.05,T*0.16,T*0.1,T*0.03); g.fill(); rr(g,ex,ey-T*0.05,T*0.16,T*0.1,T*0.03); g.fill(); g.restore();
+    g.strokeStyle="#1d4f7a"; g.lineWidth=T*0.06; g.beginPath(); g.moveTo(ex-T*0.27,ey-T*0.16); g.lineTo(ex-T*0.04,ey-T*0.08); g.moveTo(ex+T*0.2,ey-T*0.16); g.lineTo(ex-0.0,ey-T*0.08); g.stroke(); }
+  // vorderer Arm, vorderes Bein
+  arm(T*0.78,-T*1.6+by,armSw,"#7fb8e8","#a8dcff");
+  g.rotate(-lean); leg(T*0.45,Math.max(0,-ph)*T*0.22,"#6aa8dc");
+  g.restore(); }
 const ENEMY_PAL={
   krater: {glorp:["#ffcf8a","#c0703a","#7a3f1c","#fff2a8"], hopper:["#e4e8f2","#8a93ad","#4d5366","#ff8a3d"], spiky:["#ff9a6a","#b2452a","#6e2410","#ffe0c8"]},
   hoehle: {glorp:["#d8b48a","#7a5236","#43291a","#9ff0ff"], hopper:["#c9b8aa","#6a5a4e","#3a2e26","#9ff0ff"], spiky:["#c08a6a","#6a3a2a","#3a1a10","#9ff0ff"]},
@@ -179,6 +217,7 @@ function drawEnemy(e,sx,sy){
     g.strokeStyle="#2a0718"; g.lineWidth=T*0.04; g.beginPath(); g.moveTo(-T*0.22,-T*0.48); g.lineTo(-T*0.05,-T*0.43); g.moveTo(T*0.22,-T*0.48); g.lineTo(T*0.05,-T*0.43); g.stroke();
   } else if(e.type==="boss"){
     if(e.binv>0.15&&((tick>>2)&1)) g.globalAlpha=0.45;
+    if(((e.world||(L&&L.world)||1))===2){ drawGolem(g,e,T); } else {
     const sq=e.squash||0, wob=Math.sin(t*6)*0.04; g.scale(1+wob+sq*0.22,1-wob-sq*0.28); const W=T*0.95, H=T*1.65, mh=e.maxHp||3, rage=clamp((e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp??mh))*3/mh),0,2), BP=BOSS_PAL[(e.world||(L&&L.world)||1)-1], SC=BP[2];
     if((e.world||(L&&L.world)||1)===1){ const pul=0.5+0.5*Math.sin(t*4), au=g.createRadialGradient(0,-H*0.5,W*0.3,0,-H*0.5,W*2.1); au.addColorStop(0,`rgba(255,200,80,${0.35+0.15*pul})`); au.addColorStop(1,"rgba(255,120,30,0)"); g.fillStyle=au; g.beginPath(); g.arc(0,-H*0.5,W*2.1,0,7); g.fill();
       g.save(); g.globalAlpha=0.5; g.strokeStyle="#ffe08a"; g.lineWidth=T*0.05; for(let k=0;k<8;k++){ const a=k/8*Math.PI*2+t*0.6, r1=W*1.25, r2=W*(1.45+0.12*Math.sin(t*5+k)); g.beginPath(); g.moveTo(Math.cos(a)*r1,-H*0.5+Math.sin(a)*r1*0.85); g.lineTo(Math.cos(a)*r2,-H*0.5+Math.sin(a)*r2*0.85); g.stroke(); } g.restore(); }
@@ -187,9 +226,10 @@ function drawEnemy(e,sx,sy){
     g.fillStyle="#ffd45a"; g.beginPath(); g.moveTo(-W*0.45,-H*0.83); g.lineTo(-W*0.5,-H*1.08); g.lineTo(-W*0.22,-H*0.95); g.lineTo(0,-H*1.15); g.lineTo(W*0.22,-H*0.95); g.lineTo(W*0.5,-H*1.08); g.lineTo(W*0.45,-H*0.83); g.closePath(); g.fill();
     g.fillStyle="#fff"; g.beginPath(); g.arc(e.dir*T*0.15,-H*0.55,T*0.3,0,7); g.fill(); g.fillStyle="#1c1240"; g.beginPath(); g.arc(e.dir*T*0.27,-H*0.53,T*0.14,0,7); g.fill();
     g.strokeStyle=SC; g.lineWidth=T*0.08; g.beginPath(); g.moveTo(e.dir*T*-0.2,-H*0.78); g.lineTo(e.dir*T*0.45,-H*0.68); g.stroke();
-    g.fillStyle=SC; rr(g,-T*0.4,-H*0.25,T*0.8,T*0.12,T*0.05); g.fill();
+    g.fillStyle=SC; rr(g,-T*0.4,-H*0.25,T*0.8,T*0.12,T*0.05); g.fill(); }
     
   } else if(e.type==="icicle"){
+    if(e.temp&&e.gy&&(e.st==="shake"||e.st==="fall")){ const d=(e.gy-e.y)*T, k=clamp(1-(e.gy-e.y)/9,0.25,1); g.fillStyle=`rgba(20,40,90,${0.22+0.3*k})`; g.beginPath(); g.ellipse(0,d,T*0.42*k+T*0.12,T*0.1,0,0,7); g.fill(); }
     const k=e.st==="grow"?Math.min(1,e.t/0.8):1, h=T*0.88*k, w=T*0.24*(0.6+0.4*k);
     const gr=g.createLinearGradient(-w,0,w,0); gr.addColorStop(0,"#bfeaff"); gr.addColorStop(0.45,"#f4fdff"); gr.addColorStop(1,"#5cb4e4");
     g.fillStyle=gr; g.beginPath(); g.moveTo(-w,-T*0.88); g.lineTo(w,-T*0.88); g.lineTo(T*0.03,-T*0.88+h); g.closePath(); g.fill();

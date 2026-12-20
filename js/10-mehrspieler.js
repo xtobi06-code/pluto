@@ -302,7 +302,7 @@ function mpAdvanceEnemies(now){ // alle Geräte rechnen dieselben Gegner auf der
   while(g.et<want&&n<900){ for(const e of ents) if(mpDet(e)&&!e.gone) updateEnt(e); g.et++; n++; }
 }
 // ---- gemeinsamer Boss: der Host rechnet, alle anderen folgen ------
-const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt"];
+const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun"];
 function mpIsBossFollower(){ return MP.inGame&&!MP.host&&!!L&&!!L.boss&&!!MP.hostPeer; }
 function mpBossTarget(e){ let best={x:P.x,y:P.y,d:(P.dead||P.win)?1e9:Math.abs(P.x-e.x)};
   for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const d=Math.abs(q.x-e.x); if(d<best.d) best={x:q.x,y:q.y,d}; } return best; }
@@ -311,7 +311,7 @@ function mpBossFollow(e){
   const r=MP.remotes.get(MP.hostPeer), bo=r&&r.pres.bo; e.ox=e.x; e.oy=e.y;
   if(Array.isArray(bo)){
     if(bo!==MP.lastBo){ MP.lastBo=bo; MP.boAge=0;
-      const st=BOSS_ST[bo[4]|0]||"walk"; if(st!==e.st){ if(st==="jump") SFX.jump(); if(e.st==="jump"&&st==="land"){ SFX.slam(); trauma=Math.min(1,trauma+0.5); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6); } if(st==="land"&&e.st==="spitWind") SFX.spit(); }
+      const st=BOSS_ST[bo[4]|0]||"walk"; if(st!==e.st){ if(st==="jump") SFX.jump(); if(e.st==="jump"&&st==="land"){ SFX.slam(); trauma=Math.min(1,trauma+0.5); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6); } if(st==="land"&&e.st==="spitWind") SFX.spit(); if(st==="chargeWind") SFX.bossRoar(); if(st==="stun"&&e.st==="charge") golemCrash(e,{x:P.x,y:P.y}); if(e.st==="jump"&&st==="land"&&bossW(e)===2) golemIcicles(e,P.x,2); }
       const nhp=+bo[5]; if(nhp<e.hp-0.01) bossSplit(e,e.hp,nhp); if(nhp<e.hp-0.01&&(e.binv||0)<0.3){ SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",nhp<e.hp-0.5?16:5); if(nhp<e.hp-0.5) trauma=Math.min(1,trauma+0.3); }
       if(bo[8]) e.binv=Math.max(e.binv||0,0.5);
       e.st=st; e.hp=nhp; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossRoar(); trauma=0.4; }

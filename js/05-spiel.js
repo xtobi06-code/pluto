@@ -47,7 +47,7 @@ function startLevel(src,opts={}){
     grid[y*W+x]=code(t);
   }
   { const lv=opts.idx!=null&&opts.idx>=0?LEVELS[opts.idx]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,4):1; }
-  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,4,5][w-1]; L.boss.rageBase=w>=3?1:0; L.boss.spdK=1+(w-1)*0.12; }
+  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,4,5][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } L.boss.spdK=1+(w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
   if(opts.spawn) L.start=opts.spawn;
   else if(!src.rows.some(r=>r.includes("S"))){ // kein Start gesetzt -> erste Standfläche von links
@@ -206,19 +206,51 @@ function givePower(t){ SFX.power(); P.sqT=0.88; toast={type:t,end:performance.no
   else if(t==="shoes"){ P.shoes=15; sparkle(P.x,P.y-0.5,"#9fd0ff",18); } }
 function fire(){ if(!P.blaster||P.dead||P.win||P.fireCd>0) return; if(ents.filter(e=>e.k==="shot").length>=2) return;
   P.fireCd=0.2; ents.push({k:"shot",x:P.x+P.face*0.45,y:P.y-0.32,vx:P.face*14+P.vx*0.3,vy:0,life:0.85,ox:P.x+P.face*0.45,oy:P.y-0.32}); SFX.shot(); }
-function hitBoss(e,dmg,shot){ if(e.binv>0) return; if(mpIsBossFollower()&&!e.remoteDeath){ mpBossHitReq(e,dmg,shot); return; } const hp0=e.hp; e.hp=Math.max(0,e.hp-dmg); bossSplit(e,hp0,e.hp); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",shot?5:16);
-  if(!shot){ trauma=Math.min(1,trauma+0.35); e.st="hurt"; e.t=0; e.vy=-7; e.vx=(e.x<P.x?-1:1)*4; SFX.bossHurt(); }
+function bossW(e){ return e.world||(L&&L.world)||1; }
+function hitBoss(e,dmg,shot){ if(e.binv>0) return;
+  if(bossW(e)===2&&e.st!=="stun"&&e.hp>0.01){ if(!shot||tick%6===0){ SFX.crack(); sparkle(e.x,e.y-e.h,"#dff6ff",5); } if(shot) e.binv=0.05; return; } /* Frost Golem: Panzer, nur benommen verwundbar */ if(mpIsBossFollower()&&!e.remoteDeath){ mpBossHitReq(e,dmg,shot); return; } const hp0=e.hp; e.hp=Math.max(0,e.hp-dmg); bossSplit(e,hp0,e.hp); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",shot?5:16);
+  if(bossW(e)===2&&e.hp>0.01){ e.stunDmg=(e.stunDmg||0)+dmg; if(!shot||e.stunDmg>=1){ trauma=Math.min(1,trauma+0.35); e.st="hurt"; e.t=0; e.vy=-4; e.vx=(e.x<P.x?-1:1)*2.5; e.stunDmg=0; SFX.bossHurt(); SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*1.6,y:e.y-1.2-Math.random()*0.8,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#e8fbff":"#8fd8ff",r:0.09,g:20}); } }
+  else if(!shot){ trauma=Math.min(1,trauma+0.35); e.st="hurt"; e.t=0; e.vy=-7; e.vx=(e.x<P.x?-1:1)*4; SFX.bossHurt(); }
   if(e.hp<=0.01){ killEnemy(e,true); L.bossDead=true; SFX.win(); trauma=0.9; freeze=10; for(let i=0;i<4;i++) sparkle(e.x+(Math.random()-.5)*1.5,e.y-1-Math.random(),["#b6ff7a","#ffd45a","#ffffff","#ff8fda"][i],18);
-    ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave"); for(const o of ents) if(o.sun&&o.alive) killEnemy(o,true); } }
+    ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave"); for(const o of ents) if(o.sun&&o.alive) killEnemy(o,true); for(const o of ents) if(o.temp) o.gone=true; } }
 // Sonnenschleim-König (Welt 1): bei jedem vollen Lebenspunkt Verlust springen zwei glühende Schleimlinge ab
 function bossSplit(e,hp0,hp1){ if((e.world||L.world)!==1||hp1<=0.01) return; const n=Math.floor(hp0+1e-6)-Math.floor(hp1+1e-6); if(n<=0) return;
   const alive=ents.filter(o=>o.k==="enemy"&&o.sun&&o.alive).length; if(alive>=4) return;
   for(const d of [-1,1]){ const m=mkEnemy("glorp",Math.floor(e.x),Math.floor(e.y-1)); m.x=e.x+d*0.6; m.y=e.y-0.6; m.vx=d*3.2; m.vy=-9; m.dir=d; m.sun=true; m.spd=2.2; m.boss_minion=true; ents.push(m); }
   sparkle(e.x,e.y-1.2,"#ffd45a",20); }
+// Frost Golem (Welt 2): stampft heran, nimmt Anlauf und rast los. Wer drüberspringt, lässt ihn gegen die Wand krachen → benommen, dann verwundbar.
+function golemArena(e){ if(e.ax0!=null) return; let a=Math.floor(e.x), b=a; const gy=Math.floor(e.y-0.5); while(a>0&&!SOLID.has(tch(a-1,gy))) a--; while(b<L.W-1&&!SOLID.has(tch(b+1,gy))) b++; e.ax0=a; e.ax1=b+1; }
+function golemIcicles(e,tx,n){ golemArena(e); for(let i=0;i<n;i++){ const x=clamp(tx+(i-(n-1)/2)*2.6+(Math.random()-.5)*0.8,e.ax0+1,e.ax1-1), c=mkEnemy("icicle",Math.floor(x),Math.floor(e.y-8.5));
+    c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.25-i*0.18; c.temp=true; c.gy=e.y; ents.push(c); } }
+function golemCrash(e,tg){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6; trauma=Math.min(1,trauma+0.75); freeze=6; SFX.slam(); SFX.shatter(); dust(e.x+e.dir*0.9,e.y,10);
+  for(let i=0;i<14;i++) parts.push({x:e.x+e.dir*1.0,y:e.y-0.4-Math.random()*1.6,vx:-e.dir*(1+Math.random()*5),vy:-2-Math.random()*5,t:0,life:0.7,c:i%3?"#e8fbff":"#8fd8ff",r:0.08,g:20});
+  golemIcicles(e,tg.x,ph2?3:1); }
+function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph2=e.hp<=mh/2+1e-6;
+  golemArena(e);
+  switch(e.st){
+    case "walk": e.dir=face; e.vx=e.dir*(ph2?1.6:1.2); if(Math.floor(e.t*2.2)!==Math.floor((e.t-TICK)*2.2)){ trauma=Math.min(1,trauma+0.12); SFX.slam(); dust(e.x,e.y,3); }
+      if(tg.y<e.y-2.6&&e.t>1.2){ e.st="jumpWind"; e.t=0; break; }
+      if(e.t>(ph2?0.9:1.4)){ e.st="chargeWind"; e.t=0; e.dir=face; SFX.bossRoar(); } break;
+    case "chargeWind": e.vx=0; e.dir=e.t<0.25?face:e.dir; e.squash=Math.min(0.7,e.t*1.4); if(tick%3===0) parts.push({x:e.x-e.dir*0.9,y:e.y-0.05,vx:-e.dir*(2+Math.random()*3),vy:-1-Math.random()*2,t:0,life:0.4,c:"#e8fbff",r:0.08,g:10});
+      if(e.t>(ph2?0.55:0.85)){ e.st="charge"; e.t=0; SFX.jump(); } break;
+    case "charge": e.vx=e.dir*(ph2?13:10.5); if(tick%2===0) parts.push({x:e.x-e.dir*0.8,y:e.y-0.1-Math.random()*0.3,vx:-e.dir*3,vy:-Math.random()*2,t:0,life:0.35,c:"#cfefff",r:0.07});
+      if(e.hitX||e.t>6){ if(e.hitX){ e.st="stun"; e.t=0; e.vx=-e.dir*2.5; e.vy=-4; e.stunDmg=0; golemCrash(e,tg); } else { e.st="land"; e.t=0; } } break;
+    case "stun": e.vx*=0.9; if(e.t>(ph2?1.9:2.5)){ e.st="land"; e.t=0.3; } break;
+    case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-9; e.vx=0; SFX.jump(); } break;
+    case "jump": if(e.ground&&e.t>0.15){ e.st="land"; e.t=0; e.vx=0; trauma=Math.min(1,trauma+0.6); SFX.slam(); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6);
+        for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.1,y:e.y,dir:d,life:2.2,ox:e.x+d*1.1,oy:e.y}); golemIcicles(e,tg.x,ph2?3:2); } break;
+    case "land": e.vx=0; if(e.t>0.6){ e.st="walk"; e.t=0; } break;
+    case "hurt": e.vx*=0.9; if(e.t>0.6){ e.st="chargeWind"; e.t=0.2; e.dir=face; } break;
+    default: e.st="walk"; e.t=0;
+  }
+  e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL); moveBody(e,e.w,e.h,TICK,false);
+  if(e.st!=="chargeWind"&&e.st!=="jumpWind") e.squash=Math.max(0,(e.squash||0)-TICK*4);
+  bossContact(e); }
 function updateBoss(e){ // Zustände: laufen → (Sprung-Stampfer | Schleim spucken) → kurze Pause; nach Treffer: zurückweichen, wütender
   e.t+=TICK; if(e.binv>0) e.binv-=TICK; const tg=MP.inGame?mpBossTarget(e):{x:P.x,y:P.y,d:Math.abs(P.x-e.x)}; const mh=e.maxHp||3, rage=Math.min(2,(e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp))*3/mh)), face=tg.x<e.x?-1:1;
   if(!e.seen&&tg.d<VIEW_W*0.55){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
   if(MP.inGame&&!e.seen){ e.vx=0; e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL); moveBody(e,e.w,e.h,TICK,false); return; }
+  if(bossW(e)===2){ updateGolem(e,tg,face); return; }
   switch(e.st){
     case "walk": e.dir=face; e.vx=e.dir*(1.7+rage*0.8)*(e.spdK||1); if(e.t>1.6-rage*0.35){ e.nextAtk=(e.nextAtk+1)%(rage>=1?3:2); e.st=e.nextAtk===1?"spitWind":"jumpWind"; e.t=0; } break;
     case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-15.5; e.vx=clamp((tg.x-e.x)/1.25,-10,10); SFX.jump(); } break;
@@ -238,7 +270,7 @@ function bossContact(e){
   if(!e.alive||P.dead||P.win) return;
   if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.05&&P.y>e.y-e.h&&P.y-PH<e.y){
     if(P.vy>0&&P.oy<=e.y-e.h+0.5&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; hitBoss(e,1); }
-    else if(P.nova<=0) hurt(); }
+    else if(P.nova<=0&&!(bossW(e)===2&&e.st==="stun")) hurt(); }
 }
 function hurt(){
   if(P.inv>0||P.dead||P.win||P.nova>0) return;
@@ -253,7 +285,7 @@ function respawn(){
   const sp=mpRespawnPoint()||L.check||L.start;
   // lebende Gegner zurücksetzen
   if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
-  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="wave"&&!e.sun);
+  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="wave"&&!e.sun&&!e.temp);
   if(L.boss&&L.boss.alive&&!MP.inGame){ const b=L.boss; b.hp=b.maxHp||3; b.st="walk"; b.t=0; b.binv=0; b.seen=false; b.vx=0; }
   for(const e of ents) if(e.k==="plat"){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.dir=e.type==="h"?1:-1; e.dx=e.dy=0; }
   spawnPlayer(sp); P.inv=1.0;
@@ -261,7 +293,7 @@ function respawn(){
 function killEnemy(e,flip){ if(MP.inGame&&e.eid!=null&&!e.remoteKill&&e.type!=="boss") mpReportKill(e); e.alive=false; e.squash=0; e.flip=!!flip; e.vy=flip?-8:0; SFX.stomp(); sparkle(e.x,e.y-0.3,"#b6ff7a",10); }
 
 function updateEnt(e){
-  const near=Math.abs(e.x-(cam.x+VIEW_W/2))<VIEW_W/2+5;
+  const near=Math.abs(e.x-(cam.x+VIEW_W/2))<VIEW_W/2+5||(e.type==="boss"&&e.seen)||e.temp;
   switch(e.k){
   case "coin": if(e.cid!=null&&MP.inGame){ mpUpdateCoin(e); break; } if(Math.abs(P.x-e.x)<0.65&&Math.abs((P.y-PH/2)-e.y)<0.75){ collectCoin(e.x,e.y); e.gone=true; } break;
   case "star": if(Math.abs(P.x-e.x)<0.8&&Math.abs((P.y-PH/2)-e.y)<0.9){ L.stars[e.idx]=true; e.gone=true; SFX.star(); sparkle(e.x,e.y,"#ff9ee3",22); } break;
@@ -337,7 +369,7 @@ function updateSpecial(e){
       case "shake": e.x=e.sx+Math.sin(e.t*70)*0.05; if(e.t>0.35){ e.st="fall"; e.t=0; e.x=e.sx; e.vy=0; } break;
       case "fall": e.vy=Math.min(e.vy+42*TICK,24); e.y+=e.vy*TICK; { const c=tch(Math.floor(e.x),Math.floor(e.y-0.05));
         if(SOLID.has(c)||c==="-"||c==="L"||e.y>L.H+1){ e.st="broken"; e.hidden=true; e.t=0; SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*0.4,y:Math.floor(e.y-0.05)-0.05,vx:(Math.random()-.5)*6,vy:-2-Math.random()*4,t:0,life:0.5,c:i%2?"#e8fbff":"#8fd8ff",r:0.07,g:20}); } } break;
-      case "broken": if(e.t>3.2){ e.st="grow"; e.t=0; e.x=e.sx; e.y=e.sy; e.hidden=false; } break;
+      case "broken": if(e.temp){ e.gone=true; break; } if(e.t>3.2){ e.st="grow"; e.t=0; e.x=e.sx; e.y=e.sy; e.hidden=false; } break;
       case "grow": if(e.t>0.8){ e.st="hang"; e.t=0; } break; }
     if(e.st!=="grow"&&touchesP(e)){ if(P.nova>0) killEnemy(e,true); else hurt(); }
     return; }
