@@ -29,7 +29,7 @@ function drawTitle(dt){
   { const [sn,sm]=starsTotal(), done=LEVELS.filter((l,i)=>lvDone(i)).length; if(done){ cx.save();cx.textAlign="center";cx.font=font(SH*0.04,700);cx.fillStyle="#e8e4ff";
     cx.fillText(`${done}/${LEVELS.length} Level geschafft · ${sn}/${sm} Sterne`,SW*0.32,SH*0.82);cx.restore(); } }
   cx.save();cx.textAlign="center";cx.font=font(SH*0.032,600);cx.fillStyle="rgba(230,225,255,.55)";
-  cx.fillText("◀ ▶ laufen · rechts tippen = springen · PC: Pfeiltasten + Leertaste",SW*0.32,SH*0.91);cx.restore();
+  cx.fillText("◀ ▶ laufen · rechts tippen = springen · PC: Pfeiltasten, Leertaste, X = schießen",SW*0.32,SH*0.91);cx.restore();
 }
 function fmtT(t){ if(t==null) return "–"; const m=Math.floor(t/60), s=t-m*60; return `${m}:${s.toFixed(1).padStart(4,"0")}`; }
 function dim(a=0.55){cx.fillStyle=`rgba(7,7,28,${a})`;cx.fillRect(0,0,SW,SH);}

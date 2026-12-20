@@ -2,7 +2,7 @@
 let state="title", paused=false, lvlIdx=0, L=null, P=null, cam={x:0,y:0,look:0};
 let ents=[], parts=[], pops=[], tick=0, freeze=0, trauma=0, banner=0, winT=0, deadT=0, levelTime=0;
 const SOLID=new Set(["#","B","?","P","E","I","K","N","U","X"]);
-const ITEM_OF={P:"shield",K:"blaster",N:"nova",U:"shoes"};
+const ITEM_OF={P:"shield",K:"mega",N:"nova",U:"shoes"};
 const PLAT_W=3, PLAT_SPD_H=2.2, PLAT_SPD_V=1.8, PLAT_RANGE=12;
 
 let playOpts={};
@@ -73,7 +73,7 @@ function solidAt(x,y){ return SOLID.has(tch(x,y)); }
 
 function spawnPlayer(p){
   P={x:p.x,y:p.y,vx:0,vy:0,ox:p.x,oy:p.y,face:1,ground:false,lastGround:-99,lastPress:-99,shield:false,inv:0,
-     sqx:1,sqy:1,walk:0,dead:false,airJumps:1,airT:0,blink:0,win:false,nova:0,shoes:0};
+     sqx:1,sqy:1,walk:0,dead:false,airJumps:1,airT:0,blink:0,win:false,nova:0,shoes:0,blaster:true,mega:0};
   P.ground=landsWithin(0.05); if(P.ground) P.lastGround=tick;
   const v=camView(P.x,P.y,1); cam.x=v.x; cam.y=v.y; cam.look=VIEW_W*0.08; cam.px=cam.x; cam.py=cam.y;
 }
@@ -177,6 +177,7 @@ function step(){
   P.sqT=lerp(P.sqT??1,1,0.16); P.sqy=lerp(P.sqy,P.sqT,0.35); P.sqx=1+(1-P.sqy)*0.75;
   if(P.inv>0) P.inv-=TICK; if(P.fireCd>0) P.fireCd-=TICK;
   if(P.nova>0){ P.nova-=TICK; if(tick%3===0) parts.push({x:P.x+(Math.random()-.5)*0.6,y:P.y-Math.random()*0.9,vx:0,vy:-1,t:0,life:0.4,c:`hsl(${(tick*12)%360},100%,70%)`,r:0.08,star:true}); }
+  if(P.mega>0) P.mega-=TICK;
   if(P.shoes>0){ P.shoes-=TICK; if(!P.ground&&tick%4===0) parts.push({x:P.x,y:P.y,vx:0,vy:0.5,t:0,life:0.35,c:"#9fd0ff",r:0.07}); }
   if(input.fireEdge){ input.fireEdge=false; fire(); }
   // Stacheln
@@ -204,15 +205,17 @@ function collectCoin(x,y,fromBlock){
   L.coins++; SFX.coin(); sparkle(x,y,"#ffd45a",6);
   if(fromBlock) pops.push({x,y,vy:-9,t:0});
 }
-const POWER_INFO={shield:["Schutzschild"],blaster:["Blaster"],nova:["Supernova"],shoes:["Antigrav-Schuhe"]};
+const POWER_INFO={shield:["Schutzschild"],blaster:["Blaster"],mega:["Mega-Blaster"],nova:["Supernova"],shoes:["Antigrav-Schuhe"]};
 let toast=null;
 function givePower(t){ SFX.power(); P.sqT=0.88; toast={type:t,end:performance.now()+2600};
   if(t==="shield"){ P.shield=true; sparkle(P.x,P.y-0.5,"#8fe9ff",18); }
-  else if(t==="blaster"){ P.blaster=true; sparkle(P.x,P.y-0.5,"#ffb347",18); }
+  else if(t==="blaster"||t==="mega"){ P.blaster=true; P.mega=12; sparkle(P.x,P.y-0.5,"#ff7ae0",22); }
   else if(t==="nova"){ P.nova=9; sparkle(P.x,P.y-0.5,"#fff38a",26); }
   else if(t==="shoes"){ P.shoes=15; sparkle(P.x,P.y-0.5,"#9fd0ff",18); } }
-function fire(){ if(!P.blaster||P.dead||P.win||P.fireCd>0) return; if(ents.filter(e=>e.k==="shot").length>=2) return;
-  P.fireCd=0.2; ents.push({k:"shot",x:P.x+P.face*0.45,y:P.y-0.32,vx:P.face*14+P.vx*0.3,vy:0,life:0.85,ox:P.x+P.face*0.45,oy:P.y-0.32}); SFX.shot(); }
+/* Blaster ist immer dabei: höchstens 3 Schüsse gleichzeitig; Mega-Blaster (Item) schießt 12 s lang dreifach und durchschlagend */
+function fire(){ if(P.dead||P.win||P.fireCd>0) return; const mega=P.mega>0; if(ents.filter(e=>e.k==="shot").length>=(mega?9:3)) return;
+  P.fireCd=mega?0.22:0.3; const x=P.x+P.face*0.45, y=P.y-0.32;
+  for(const vy of mega?[-3.2,0,3.2]:[0]) ents.push({k:"shot",x,y,vx:P.face*14+P.vx*0.3,vy,life:0.85,ox:x,oy:y,pierce:mega,hit:mega?new Set():null}); SFX.shot(); }
 function bossW(e){ return e.world||(L&&L.world)||1; }
 function hitBoss(e,dmg,shot){ if(e.binv>0) return;
   if(bossW(e)>=2&&!bossVulnerable(e)&&e.hp>0.01){ if(!shot||tick%6===0){ SFX.crack(); sparkle(e.x,e.y-e.h,bossW(e)===2?"#dff6ff":bossW(e)===3?"#ffb347":"#c8a8ff",5); } if(shot) e.binv=0.05; return; } /* Frost Golem: Panzer, nur benommen verwundbar */ if(mpIsBossFollower()&&!e.remoteDeath){ mpBossHitReq(e,dmg,shot); return; } const hp0=e.hp; e.hp=Math.max(0,e.hp-dmg); bossSplit(e,hp0,e.hp); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,BOSS_SPK[(bossW(e)||1)-1],shot?5:16);
@@ -300,7 +303,6 @@ function bossContact(e){
 }
 function hurt(){
   if(P.inv>0||P.dead||P.win||P.nova>0) return;
-  if(P.blaster){ P.blaster=false; P.inv=1.6; SFX.hurt(); trauma=Math.min(1,trauma+0.25); sparkle(P.x,P.y-0.5,"#ffb347",14); return; }
   if(P.shield){ P.shield=false; P.inv=1.6; SFX.hurt(); trauma=Math.min(1,trauma+0.25); sparkle(P.x,P.y-0.5,"#8fe9ff",14); return; }
   die(false);
 }
@@ -332,7 +334,7 @@ function updateEnt(e){
   case "item": {
     e.ox=e.x;e.oy=e.y;
     if(e.emerge>0){ e.emerge-=TICK; e.y-=TICK*2; if(tick%3===0) parts.push({x:e.x+(Math.random()-.5)*0.6,y:e.y-0.2,vx:(Math.random()-.5)*2,vy:-2-Math.random()*2,t:0,life:0.45,c:e.type==="shield"?"#bff4ff":e.type==="nova"?"#fff38a":e.type==="shoes"?"#9fd0ff":"#ffb347",r:0.08,star:true}); break; }
-    const spd=e.type==="blaster"?0:(e.type==="nova"?3:2.2);
+    const spd=(e.type==="blaster"||e.type==="mega")?0:(e.type==="nova"?3:2.2);
     e.vy=Math.min(e.vy+G_RISE*0.6*TICK,12); moveBody(e,0.6,0.6,TICK,false); if(e.hitX) e.vx=-e.hitX*spd; else if(e.vx===0&&spd) e.vx=spd;
     if(e.type==="nova"&&e.ground) e.vy=-10;
     if(e.y>L.H+2) e.gone=true;
@@ -359,11 +361,11 @@ function updateEnt(e){
     if(tick%3===0) parts.push({x:e.x,y:e.y-0.1,vx:-e.dir*1.5,vy:-2,t:0,life:0.35,c:"#d9cfee",r:0.1,g:4});
     if(Math.abs(P.x-e.x)<0.5&&P.y>e.y-0.75&&P.y<=e.y+0.1) hurt(); break; }
   case "shot": {
-    e.ox=e.x; e.oy=e.y; e.life-=TICK; e.x+=e.vx*TICK;
+    e.ox=e.x; e.oy=e.y; e.life-=TICK; e.x+=e.vx*TICK; e.y+=(e.vy||0)*TICK;
     if(solidAt(Math.floor(e.x+Math.sign(e.vx)*0.15),Math.floor(e.y-0.18))||e.life<=0){ e.gone=true; sparkle(e.x,e.y-0.2,"#ffb347",6); break; }
     if(tick%2===0) parts.push({x:e.x-Math.sign(e.vx)*0.2,y:e.y-0.18,vx:0,vy:0,t:0,life:0.18,c:"#ffcf7a",r:0.07});
     for(const o of ents) if(o.k==="enemy"&&o.alive&&!o.hidden&&Math.abs(o.x-e.x)<o.w/2+0.2&&e.y>o.y-o.h-0.1&&e.y-0.36<o.y){
-      e.gone=true; if(o.type==="boss") hitBoss(o,0.2,true); else killEnemy(o,true); break; }
+      if(e.pierce){ if(e.hit.has(o)) continue; e.hit.add(o); } else e.gone=true; if(o.type==="boss") hitBoss(o,0.2,true); else killEnemy(o,true); if(!e.pierce) break; }
     if(!e.gone) for(const o of ents) if(o.k==="gen"&&o.alive&&Math.abs(o.x-e.x)<0.5&&e.y>o.y-1.2&&e.y-0.36<o.y){ e.gone=true; hitGen(o,1); break; }
     break; }
   case "enemy": {

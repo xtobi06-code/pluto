@@ -85,7 +85,8 @@ function drawItem(type,x,y,t){ // Mittelpunkt x,y
     starPath(g,0,-r*0.02,r*0.22,r*0.1); g.fillStyle="#1d6fa8"; g.fill();
     g.fillStyle="rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(-r*0.45,-r*0.5,r*0.18,r*0.09,-0.7,0,7); g.fill();
     for(let k=0;k<3;k++){ const a=t*2.4+k*2.094; g.fillStyle="#e8fbff"; starPath(g,Math.cos(a)*r*1.25,Math.sin(a)*r*0.5,r*0.14,r*0.05,4,a); g.fill(); } }
-  else if(type==="blaster"){ glow("rgba(255,170,80,.7)"); g.rotate(-0.15);
+  else if(type==="blaster"||type==="mega"){ const mg=type==="mega"; glow(mg?`hsla(${300+Math.sin(t*5)*30},100%,70%,.85)`:"rgba(255,170,80,.7)"); g.rotate(-0.15);
+    if(mg) for(const dy of [-0.55,0.45]){ g.fillStyle="#ff7ae0"; rr(g,r*0.35,dy*r,r*0.5,r*0.18,r*0.08); g.fill(); }
     g.fillStyle="#7a3b12"; g.beginPath(); g.moveTo(-r*0.55,r*0.05); g.lineTo(-r*0.15,r*0.05); g.lineTo(-r*0.3,r*0.95); g.lineTo(-r*0.75,r*0.9); g.closePath(); g.fill();   // Griff
     g.fillStyle="#ffffff"; rr(g,-r*0.85,-r*0.45,r*1.3,r*0.6,r*0.28); g.fill(); g.strokeStyle="#c2531a"; g.lineWidth=r*0.08; g.stroke();          // Körper
     g.fillStyle="#ff8a3d"; for(const fx of [-0.55,-0.3,-0.05]){ g.fillRect(fx*r,-r*0.62,r*0.13,r*0.2); }                                         // Kühlrippen
@@ -443,7 +444,7 @@ function drawHUD(){
   cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.36);cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.12);cx.lineTo(g.jx-g.jr*0.34,g.jy+g.jr*0.12);cx.closePath();cx.fill();cx.restore();
   if(P.blaster){ const on=[...pointers.values()].some(p=>p.role==="fire"); cx.save(); cx.globalAlpha=on?0.85:0.5; cx.fillStyle=on?"rgba(255,150,60,.75)":"rgba(20,18,60,.6)"; cx.beginPath(); cx.arc(g.fx,g.fy,g.fr,0,7); cx.fill();
     cx.lineWidth=2.5*DPR; cx.strokeStyle="rgba(255,255,255,.55)"; cx.stroke(); cx.globalAlpha=1; drawItem("blaster",g.fx,g.fy,0); cx.restore(); }
-  { let px0=m+s*3.4+L.starTotal*s+s*0.4; const pw=[]; if(P.shield) pw.push(["shield",1]); if(P.blaster) pw.push(["blaster",1]); if(P.nova>0) pw.push(["nova",P.nova/9]); if(P.shoes>0) pw.push(["shoes",P.shoes/15]);
+  { let px0=m+s*3.4+L.starTotal*s+s*0.4; const pw=[]; if(P.shield) pw.push(["shield",1]); if(P.mega>0) pw.push(["mega",P.mega/12]); if(P.nova>0) pw.push(["nova",P.nova/9]); if(P.shoes>0) pw.push(["shoes",P.shoes/15]);
     for(const [t2,f] of pw){ cx.save(); cx.translate(px0+s*0.5,my+s*0.5); cx.scale(s/TS*1.25,s/TS*1.25); drawItem(t2,0,0,performance.now()/1000); cx.restore();
       if(f<1){ cx.strokeStyle="#fff"; cx.lineWidth=2.5*DPR; cx.beginPath(); cx.arc(px0+s*0.5,my+s*0.5,s*0.55,-Math.PI/2,-Math.PI/2+f*Math.PI*2); cx.stroke(); } px0+=s*1.25; } }
   if(perfOn){ const f=perf.frames, n=f.length, avg=n?f.reduce((a,b)=>a+b,0)/n:0, worst=n?Math.max(...f):0, over=f.filter(v=>v>avg*1.8).length;
