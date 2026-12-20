@@ -58,7 +58,7 @@ function startLevel(src,opts={}){
     outer: for(let x=0;x<W;x++) for(let y=0;y<H-1;y++){ const c=String.fromCharCode(grid[y*W+x]), b=String.fromCharCode(grid[(y+1)*W+x]); if(!SOLID.has(c)&&(SOLID.has(b)||b==="-")){ L.start={x:x+0.5,y:y+1}; break outer; } } }
   // nicht in festem Boden starten
   for(let i=0;i<H&&overlapSolid(L.start.x,L.start.y,PW,PH);i++) L.start={x:L.start.x,y:Math.floor(L.start.y)-1};
-  ents.forEach(e=>{ if(e.k==="enemy"){e.sx=e.x;e.sy=e.y;} });
+  ents.forEach(e=>{ if(e.k==="enemy"&&!(e.type==="boss"&&e.sx!=null)){e.sx=e.x;e.sy=e.y;} });
   spawnPlayer(L.start); levelTime=0; SKIN_NEW=[]; banner=opts.test?0:2.6; state="play"; paused=false; winT=0; acc=0;
 }
 function tileAt(x,y){ if(x<0||x>=L.W) return 35; if(y<0||y>=L.H) return 46; return L.grid[y*L.W+x]; }
