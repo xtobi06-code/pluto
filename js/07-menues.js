@@ -44,7 +44,7 @@ function drawPause(){ dim(); uiButtons=[]; cx.save();cx.textAlign="center";cx.fi
 }
 function drawComplete(){
   dim(0.65); uiButtons=[]; cx.save();cx.textAlign="center";cx.textBaseline="middle";
-  cx.fillStyle="#fff";cx.font=font(SH*0.1,900);cx.fillText("Level geschafft!",SW/2,SH*0.18);
+  const fin=L.name&&/^8-F/.test(L.name); cx.fillStyle="#fff";cx.font=font(SH*0.1,900);cx.fillText(fin?"Pluto ist zurück!":"Level geschafft!",SW/2,SH*0.18); if(fin){ cx.font=font(SH*0.045,700); cx.fillStyle="#bff3ff"; cx.fillText("Der Void Shepherd ist besiegt – das Sonnensystem ist gerettet. Danke fürs Spielen!",SW/2,SH*0.25); }
   for(let i=0;i<L.starTotal;i++){ const x=SW/2+(i-(L.starTotal-1)/2)*SH*0.17, y=SH*0.36, on=L.stars[i]; const r=SH*0.07*(i===1?1.2:1);
     starPath(cx,x,y,r,r*0.45);cx.fillStyle=on?"#ff8fda":"rgba(255,255,255,.12)";cx.fill();cx.lineWidth=3*DPR;cx.strokeStyle=on?"#fff":"rgba(255,255,255,.3)";cx.stroke(); }
   cx.font=font(SH*0.05,700);cx.fillStyle="#e8e4ff";

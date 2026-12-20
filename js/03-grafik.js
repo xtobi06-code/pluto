@@ -168,6 +168,7 @@ function drawBG(camX){
   else if(TH.back==="neptune") drawNeptune(bx, SH*0.24, SH*0.13);
   else if(TH.back==="sun") drawSun(bx, SH*0.34, SH*0.24);
   else if(TH.back==="asteroids") drawAsteroids(camX,tt);
+  else if(TH.back==="pluto") drawPlutoHome(bx, SH*0.24, SH*0.11);
   if(TH.embers||TH.snow){ cx.save(); for(let i=0;i<40;i++){ const sp=0.03+hash(i,3)*0.05, ph=hash(i,7);
       let x=((hash(i,1)*SW*1.3 - camX*TS*(0.1+sp) + Math.sin(tt*0.7+i)*SH*0.03)%(SW*1.3)+SW*1.3)%(SW*1.3)-SW*0.15;
       let fy=((ph+tt*sp*(TH.embers?-1.2:0.8))%1+1)%1, y=fy*SH, r=(1+hash(i,9)*2.2)*DPR;

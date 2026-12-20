@@ -68,7 +68,7 @@ const THEME_COL={krater:["#f3d9c1","#a5715c"],eis:["#d9f4ff","#3f86c4"],glut:["#
 const MAP={w:0,cur:0,sel:0,travel:null,reveal:null,t:0,walk:0,face:1};
 // alte Speicherstände (L0…L3) übernehmen
 (function migrate(){ const m={L0:"1-1",L1:"2-1",L2:"3-1",L3:"4-1"}; let ch=false; for(const k in m) if(save.levels[k]){ if(!save.levels[m[k]]) save.levels[m[k]]=save.levels[k]; delete save.levels[k]; ch=true; } if(save.map&&save.map.cur!==undefined&&save.map.w===undefined){ save.map={w:0,cur:0}; ch=true; } if(ch) persist(); })();
-try{ if(save.map&&Number.isInteger(save.map.w)){ MAP.w=clamp(save.map.w,0,3); MAP.cur=MAP.sel=clamp(save.map.cur|0,0,6); } }catch(e){}
+try{ if(save.map&&Number.isInteger(save.map.w)){ MAP.w=clamp(save.map.w,0,7); MAP.cur=MAP.sel=clamp(save.map.cur|0,0,6); } }catch(e){}
 let mapPending=null;
 
 function idDone(id){ const s=save.levels[id]; return !!(s&&s.done); }
@@ -87,6 +87,7 @@ function segCurve(i){ const a=mapPt(NODE_POS[i]), b=mapPt(NODE_POS[i+1]); const 
 function bez(c,t){ const u=1-t; return {x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x, y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y}; }
 
 function goMap(){
+  if(!(MAP.w<WORLDS.length)) MAP.w=WORLDS.length-1;
   hideUI(); state="map"; paused=false; MAP.travel=null;
   if(mapPending){ const p=mapPending; mapPending=null; MAP.w=p.w; MAP.cur=MAP.sel=p.k;
     if(p.unlock&&p.k<6&&idBuilt(WORLDS[p.w].ids[p.k+1])) MAP.reveal={seg:p.k,t:0};

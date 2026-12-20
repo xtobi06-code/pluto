@@ -310,7 +310,7 @@ function mpAdvanceEnemies(now){ // alle Geräte rechnen dieselben Gegner auf der
   while(g.et<want&&n<900){ for(const e of ents) if(mpDet(e)&&!e.gone) updateEnt(e); g.et++; n++; }
 }
 // ---- gemeinsamer Boss: der Host rechnet, alle anderen folgen ------
-const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun","throwWind","hidden","warn","rise","spit","rest","dive","hover","beam","laser","drop","down","up"];
+const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun","throwWind","hidden","warn","rise","spit","rest","dive","hover","beam","laser","drop","down","up","beam2"];
 function mpIsBossFollower(){ return MP.inGame&&!MP.host&&!!L&&!!L.boss&&!!MP.hostPeer; }
 function mpBossTarget(e){ let best={x:P.x,y:P.y,d:(P.dead||P.win)?1e9:Math.abs(P.x-e.x)};
   for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const d=Math.abs(q.x-e.x); if(d<best.d) best={x:q.x,y:q.y,d}; } return best; }
