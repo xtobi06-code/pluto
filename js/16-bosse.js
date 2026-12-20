@@ -255,3 +255,57 @@ function updateWdecoy(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive){ d.gone=tr
   if(!P.dead&&!(P.nova>0)&&Math.abs(P.x-d.x)<(PW+d.w)/2-0.15&&P.y>d.y-d.h+0.15&&P.y-PH<d.y-0.1) hurt(); }
 { const prevUpd=updateMech; updateMech=function(e){ if(e.k==="wdecoy") return updateWdecoy(e); return prevUpd(e); };
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="wdecoy"){ cx.save(); cx.translate(sx,sy); drawWorm(cx,e,TS); cx.restore(); return; } return prevEnt(e,sx,sy,t,ox,oy); }; }
+// ---- Mothership: Schildplatten unterm Rumpf abschießen → Traktorstrahl hebt dich aufs Schiff → Kuppel zertreten ----
+// Phase 2: Drohnen-Eskorte, höher. Phase 3: das Schiff stürzt ab und wird zum Wrack, Kuppel öffnet sich nur zeitweise, Trümmerwellen.
+{ const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==4) return; const gY=b.sy??b.y; b.gY=gY; b.hoverY=gY-3.4; b.y=b.oy=b.hoverY; b.phaseHp=[4,2]; b.phaseN=null; b.panels=[-1.6,0,1.6].map(dx=>({dx,on:true}));
+    if(typeof ents!=="undefined"){ for(const o of ents) if(o.k==="gen") o.alive=false; ents=ents.filter(o=>!(o.type==="drone"&&o.boss)); } };
+  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===4?!!e.domeHit:prevVul(e); };
+  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==4) return prevHurt(e); trauma=Math.min(1,trauma+0.5); SFX2.zap(); SFX.bossHurt();
+    for(let i=0;i<18;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1.4,vx:(Math.random()-.5)*8,vy:-2-Math.random()*6,t:0,life:0.6,c:i%2?"#ff7ae0":"#c8a8ff",r:0.09,g:16});
+    if(e.st!=="wreck"){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; } };
+  const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===4&&shot){ if(e.st==="hover"||e.st==="laser"){ const al=e.panels.filter(p=>p.on); if(al.length&&e.binv<=0){ const side=P.x<e.x?-1:1; al.sort((a,b)=>side*(b.dx-a.dx)); al[0].on=false; e.binv=0.15; SFX.shatter(); sparkle(e.x+al[0].dx,e.y,"#7ff3ff",12); trauma=Math.min(1,trauma+0.12);
+          if(!e.panels.some(p=>p.on)){ e.st="lift"; e.t=0; SFX2.beam(); } return; } } sparkle(e.x,e.y-0.8,"#c8a8ff",3); return; } return prevHB(e,dmg,shot); }; }
+function updateShip(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.6, hi=e.ax1-2.6, bob=Math.sin(levelTime*1.6)*0.12, gY=e.gY;
+  if(bossPhaseCheck(e)&&ph>=3){ e.st="crash"; e.t=0; e.sx0=e.x; SFX.bossRoar(); }
+  const hoverY=gY-(ph>=2?3.8:3.4), move=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.5,-s,s); e.x+=e.vx*TICK; };
+  switch(e.st){
+    case "hover": move([0,2.4,3.2,3.2][ph]); e.y=hoverY+bob;
+      if(e.t>[0,2.2,1.6,1.6][ph]){ e.t=0; e.st=ph>=2&&(e.atk=((e.atk|0)+1)%3)===0?"beam":"laser"; if(e.st==="beam") SFX2.beam(); } break;
+    case "laser": move(1); e.y=hoverY+bob;
+      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-4.5,-1.5,1.5,4.5]:[-3.4,3.4]; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
+        if(ph>=2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
+          if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); } }
+      if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
+    case "beam": e.vx=0; e.y=hoverY+bob;
+      if(e.t>2.4&&!e.blast){ e.blast=true; SFX2.laser(); trauma=Math.min(1,trauma+0.3); ents.push({k:"laser",x:e.x,y0:e.y,t:0,warn:0,fire:0.5,wide:1}); }
+      if(e.t>3.0){ e.st="hover"; e.t=0; e.blast=false; } break;
+    case "lift": e.vx=0; e.y=hoverY+bob; if(e.t>[0,6,5,5][ph]){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; sparkle(e.x,e.y,"#7ff3ff",10); } break;
+    case "crash": { const k=Math.min(1,e.t/1.1); e.y=hoverY+(gY-0.6-hoverY)*k*k; e.x=e.sx0+Math.sin(e.t*20)*0.1*(1-k); if(k>=1){ e.st="wreck"; e.t=0; trauma=1; SFX.slam(); dust(e.x-2,gY,12); dust(e.x+2,gY,12); } break; }
+    case "wreck": { e.y=gY-0.6; const cyc=e.t%3.4; e.domeOpen=cyc>2.0; if(Math.floor(e.t/1.7)!==Math.floor((e.t-TICK)/1.7)){ for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*2.6,y:gY,dir:d,life:2.6,ox:e.x+d*2.6,oy:gY}); SFX.slam(); } break; }
+    default: e.st="hover"; e.t=0;
+  }
+  bossContact(e); }
+function shipContact(e){ if(P.dead) return; const top=e.y-e.h;
+  if(e.st==="beam"&&e.t>0.6&&e.t<2.4&&Math.abs(P.x-e.x)<3.4&&P.y>e.y){ const d=e.x-P.x, ox=P.x; P.x+=Math.sign(d)*Math.min(Math.abs(d),2.7*TICK); if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; }
+  if(e.st==="lift"&&Math.abs(P.x-e.x)<1.4&&P.y>top-0.3&&P.y<e.gY+0.5){ P.vy=Math.max(P.vy-70*TICK,-8.5); P.airJumps=1; if(tick%3===0) parts.push({x:P.x+(Math.random()-.5),y:P.y,vx:0,vy:-4,t:0,life:0.4,c:"rgba(150,255,220,.8)",r:0.07}); }
+  /* oben auf dem Schiff landen */ if(P.vy>0&&Math.abs(P.x-e.x)<e.w/2&&P.y>top-0.1&&P.oy<=top+0.45&&(e.st==="lift"||e.st==="wreck"||e.st==="hover"||e.st==="laser")){
+    const dome=Math.abs(P.x-e.x)<1.1&&(e.st==="lift"||(e.st==="wreck"&&e.domeOpen));
+    P.y=top; P.vy=-V_JUMP*(dome?0.85:0.6); P.airJumps=1; P.sqT=0.88;
+    if(dome&&e.binv<=0&&!mpIsBossFollower()){ e.domeHit=true; hitBoss(e,1); e.domeHit=false; } else SFX.bump(); return; }
+  if(e.st==="wreck"&&!(P.nova>0)&&Math.abs(P.x-e.x)<e.w/2-0.3&&P.y>top+0.4&&P.y-PH<e.y) hurt(); }
+{ const prevDS=drawShip; drawShip=function(g,e,T){ const st0=e.st; if(st0==="lift"||st0==="wreck") e.st=st0==="lift"?"down":"down"; const open=st0==="lift"||(st0==="wreck"&&e.domeOpen);
+    if(st0==="lift"){ const len=T*(e.gY-e.y+1), gr=g.createLinearGradient(0,0,0,len); gr.addColorStop(0,"rgba(150,255,220,.5)"); gr.addColorStop(1,"rgba(150,255,220,.05)"); g.fillStyle=gr; g.fillRect(-T*1.4,0,T*2.8,len);
+      g.strokeStyle="rgba(200,255,240,.5)"; g.lineWidth=T*0.04; for(let i=0;i<4;i++){ const yy=len-((tick/60*2.5+i/4)%1)*len; g.beginPath(); g.moveTo(-T*1.2,yy); g.lineTo(0,yy-T*0.4); g.lineTo(T*1.2,yy); g.stroke(); } }
+    if(!open&&st0==="wreck"){ e.st="hover"; } prevDS(g,e,T); e.st=st0;
+    if(e.panels&&st0!=="wreck"&&st0!=="crash") for(const p of e.panels){ const x=p.dx*T, y=T*0.05; g.fillStyle=p.on?"#7ff3ff":"rgba(80,70,120,.8)"; g.beginPath(); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; g.lineTo(x+Math.cos(a)*T*0.28,y+Math.sin(a)*T*0.2); } g.closePath(); g.fill(); if(p.on){ g.strokeStyle="#ffffff"; g.lineWidth=T*0.03; g.stroke(); } }
+    if(st0==="wreck"){ g.fillStyle="rgba(40,30,60,.5)"; for(let i=0;i<5;i++){ const a=tick/20+i; g.beginPath(); g.arc(Math.sin(a*1.3)*T*1.5,-T*2-((tick/60+i*0.4)%2)*T,T*0.2,0,7); g.fill(); } } }; }
+// ---- Solar Slime King: Phase 2 teilt er sich, Phase 3 vier kleine Schleime ----
+{ const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==1) return; b.phaseHp=[4,2]; b.phaseN=null; b.cloneT=0; if(typeof ents!=="undefined") ents=ents.filter(o=>!o.kclone); };
+  const prevBS=bossSplit; bossSplit=function(e,h0,h1){ if(bossW(e)===1) return; return prevBS(e,h0,h1); };
+  const prevKill=killEnemy; killEnemy=function(e,flip){ if(e.kclone){ if(flip&&e.alive){ sparkle(e.x,e.y-0.4,"#ffd45a",4); return; } prevKill(e,flip); const b=L.boss; if(b&&b.alive&&!mpIsBossFollower()){ b.binv=0; const st=b.st; hitBoss(b,e.kdmg||1); b.binv=0.3; } return; }
+    if(e.type==="boss"&&bossW(e)===1&&bossPhase(e)>=3&&!flip){ } return prevKill(e,flip); }; }
+function slimeClones(e,n,size,dmg){ for(let i=0;i<n;i++){ const d=i%2?1:-1, m=mkEnemy("glorp",Math.floor(e.x),Math.floor(e.y-1)); m.x=e.x+d*(0.8+i*0.4); m.y=e.y-0.6; m.vx=d*(3+i); m.vy=-9; m.dir=d; m.sun=true; m.kclone=true; m.kdmg=dmg; m.spd=size>1?2.4:3.0; m.ksize=size; m.boss_minion=true; ents.push(m); }
+  sparkle(e.x,e.y-1.2,"#ffd45a",24); trauma=Math.min(1,trauma+0.4); SFX.splash&&SFX.splash(); }
+{ const prevUB=updateBoss; updateBoss=function(e){ if(bossW(e)===1&&e.alive&&e.seen){ const ph=bossPhase(e), alive=ents.filter(o=>o.kclone&&o.alive).length; if(bossPhaseCheck(e)){ if(ph===2) slimeClones(e,1,2,1); if(ph===3) slimeClones(e,3,1,0.5); }
+      e.cloneT=(e.cloneT||0)+TICK; if(ph===2&&alive===0&&e.cloneT>4){ e.cloneT=0; slimeClones(e,1,2,1); } if(ph===3&&alive<2&&e.cloneT>5){ e.cloneT=0; slimeClones(e,2,1,0.5); } }
+    return prevUB(e); }; }
