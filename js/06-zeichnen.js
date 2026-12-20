@@ -1,5 +1,6 @@
 // ---------- Zeichnen -------------------------------------------
 function drawTile(c,x,y,sx,sy,t){
+  if(drawMechTile(c,x,y,sx,sy,t)) return;
   if(c==="#"){ const top=(y>0&&tch(x,y-1)!=="#"&&tch(x,y-1)!=="I")?1:0, Lf=tch(x-1,y)!=="#"?2:0, R=tch(x+1,y)!=="#"?4:0;
     cx.drawImage(SPR["g"+(top|Lf|R)+"_"+((hash(x,y)*3)|0)],sx,sy);
     if(!top){ let d=1; while(d<4&&tch(x,y-d-1)==="#") d++; cx.fillStyle=`rgba(25,10,35,${0.13*d})`; cx.fillRect(sx,sy,TS,TS); }
@@ -359,7 +360,7 @@ function drawWorld(alpha){
   const ox=Math.round((lerp(cxp,cam.x,alpha)+shx)*TS)/TS, oy=Math.round((lerp(cyp,cam.y,alpha)+shy)*TS)/TS;
   drawBG(ox);
   drawTiles(ox,oy);
-  CAMY=oy; drawArenaUnder(ox,oy);
+  CAMY=oy; drawArenaUnder(ox,oy); drawMechUnder(ox,oy,performance.now()/1000);
   const t=performance.now()/1000;
   for(const e of ents){
     const ix=e.ox!==undefined?lerp(e.ox,e.x,alpha):e.x, iy=e.oy!==undefined?lerp(e.oy,e.y,alpha):e.y;
@@ -373,6 +374,7 @@ function drawWorld(alpha){
     else if(e.k==="door") drawDoor(e,sx,sy,t);
     else if(e.k==="goo"){ const r=TS*(L&&L.world===3?0.3:0.24), sun=L&&(L.world===1||L.world===3); if(sun){ const gl=cx.createRadialGradient(sx,sy,0,sx,sy,r*2.4); gl.addColorStop(0,"rgba(255,190,70,.55)"); gl.addColorStop(1,"rgba(255,110,30,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy,r*2.4,0,7); cx.fill(); } cx.fillStyle=sun?"#ff9a2a":"#7dff6a"; cx.beginPath(); cx.ellipse(sx,sy,r*1.1,r*0.9,Math.atan2(e.vy,e.vx),0,7); cx.fill(); cx.fillStyle=sun?"#fff1a8":"#d8ffc8"; cx.beginPath(); cx.arc(sx-r*0.3,sy-r*0.3,r*0.3,0,7); cx.fill(); }
     else if(e.k==="laser") drawLaser(e,sx,t);
+    else if(e.k==="sbeam"||e.k==="geyser"||e.k==="firebar"||e.k==="gate"||e.k==="tele") drawMechEnt(e,sx,sy,t,ox,oy);
     else if(e.k==="gen") drawGen(e,sx,sy,t);
     else if(e.k==="boulder"){ drawIceBoulder(cx,sx,sy-e.r*TS,e.r*TS,e.rot||0); }
     else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
@@ -396,6 +398,7 @@ function drawWorld(alpha){
       cx.fillStyle=gl;cx.beginPath();cx.arc(sx,sy-TS*0.66,r,0,7);cx.fill(); }
   }
   mpDrawRemotes(ox,oy);
+  drawMechOver(ox,oy,t);
   // Partikel
   for(const p of parts){ const a=1-p.t/p.life; cx.globalAlpha=a; cx.fillStyle=p.c; const px=(p.x-ox)*TS,py=(p.y-oy)*TS,r=p.r*TS*(p.star?1.4:1)*(0.5+a*0.5);
     if(p.star){starPath(cx,px,py,r,r*0.45,4);cx.fill();} else {cx.beginPath();cx.arc(px,py,r,0,7);cx.fill();} }

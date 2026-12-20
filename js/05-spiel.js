@@ -9,7 +9,7 @@ let playOpts={};
 function loadLevel(i){ startLevel(decodeLevel(LEVELS[i]),{idx:i}); }
 function restartLevel(){ startLevel(playOpts.src,playOpts); }
 function padTop(src){ // Luft nach oben, damit man nicht an die unsichtbare Levelgrenze stößt
-  const R=src.rows, W=R[0].length, st=c=>"#BIKNUP?-EX".includes(c); let top=R.length;
+  const R=src.rows, W=R[0].length, st=c=>"#BIKNUP?-EXWDO<>".includes(c); let top=R.length;
   for(let y=1;y<R.length&&top===R.length;y++) for(let x=0;x<W;x++) if(st(R[y][x])&&!st(R[y-1][x])){ top=y; break; }
   const pad=Math.max(0,7-top); if(!pad) return src;
   return Object.assign({},src,{rows:Array(pad).fill(".".repeat(W)).concat(R), padded:pad}); }
@@ -24,8 +24,8 @@ function startLevel(src,opts={}){
   ents=[]; parts=[]; pops=[];
   let si=0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const ch=src.rows[y][x]; let t=".";
-    switch(ch){
+    const ch=src.rows[y][x]; let t="."; const mt=mechDecode(ch,x,y);
+    if(mt!==null) t=mt; else switch(ch){
       case "?": L.coinsTotal++; t=ch; break;
       case "#":case "B":case "P":case "K":case "N":case "U":case "-":case "^":case "v":case "I":case "L":case "|":case "X": t=ch; break;
       case "H": t="#"; (L.hotCells||(L.hotCells=[])).push([x,y]); break;      // Glutfeld (Boden, heizt sich auf)
@@ -49,8 +49,8 @@ function startLevel(src,opts={}){
     }
     grid[y*W+x]=code(t);
   }
-  { const lv=opts.idx!=null&&opts.idx>=0?LEVELS[opts.idx]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,4):1; }
-  arenaSetup();
+  { const lv=opts.idx!=null&&opts.idx>=0?LEVELS[opts.idx]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,8):1; }
+  mechInit(); arenaSetup();
   if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,4,3][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
   if(opts.spawn) L.start=opts.spawn;
@@ -140,7 +140,7 @@ function step(){
   if(input.jumpEdge){ P.lastPress=tick; input.jumpEdge=false; }
   if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(deadT>1.4){ respawn(); } updateParts(); return; }
   if(P.win){ updateWin(); updateParts(); return; }
-  P.ox=P.x; P.oy=P.y;
+  P.ox=P.x; P.oy=P.y; mechPre();
   for(const e of ents) if(e.k==="plat") movePlat(e);
   if(P.plat&&P.ground){ const pl=P.plat;
     if(P.x+PW/2>pl.x-0.05&&P.x-PW/2<pl.x+pl.w+0.05){ const ox=P.x; P.x+=pl.dx; if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; P.y=pl.y; if(overlapSolid(P.x,P.y,PW,PH)){ P.y=pl.y+0.5; P.plat=null; } }
@@ -160,7 +160,7 @@ function step(){
   }
   // Schwerkraft
   if(P.boost>0){ P.boost-=TICK; P.vy=Math.max(-JET_V,P.vy-JET_ACC*TICK); jetPuff(P.x,P.y,2); }
-  else { let g=P.vy>0?G_FALL:G_RISE; if(Math.abs(P.vy)<APEX_V) g*=APEX_HANG; if(P.shoes>0) g*=0.6; P.vy=Math.min(P.vy+g*TICK,P.shoes>0?MAX_FALL*0.7:MAX_FALL); }
+  else { let g=P.vy>0?G_FALL:G_RISE; if(Math.abs(P.vy)<APEX_V) g*=APEX_HANG; if(P.shoes>0) g*=0.6; g=mechGravity(g); P.vy=Math.min(P.vy+g*TICK,mechMaxFall(P.shoes>0?MAX_FALL*0.7:MAX_FALL)); mechAfterGravity(); }
   const wasGround=P.ground, vyBefore=P.vy, feetBefore=P.y;
   moveBody(P,PW,PH,TICK,true);
   if(!P.ground){ P.plat=null; if(P.vy>=0) for(const e of ents){ if(e.k!=="plat") continue;
@@ -310,6 +310,7 @@ function die(fell,lava){
   if(P.dead) return; mpOnDie(); if(lava) sparkle(P.x,P.y-0.3,"#ffb347",16); P.dead=true; deadT=0; P.vy=fell?-6:-11; P.vx=0; SFX.die(); trauma=0.6; freeze=fell?0:12;
 }
 function respawn(){
+  mechReset();
   const sp=mpRespawnPoint()||L.check||L.start;
   // lebende Gegner zurücksetzen
   if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
@@ -345,6 +346,7 @@ function updateEnt(e){
     if(solidAt(Math.floor(e.x),Math.floor(e.y))||e.y>L.H+1){ e.gone=true; sparkle(e.x,e.y-0.1,"#9dff6a",8); break; }
     if(Math.hypot(P.x-e.x,(P.y-PH/2)-e.y)<0.6) hurt(); break; }
   case "hot": updateHot(e); break;
+  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": updateMech(e); break;
   case "gen": updateGen(e); break;
   case "laser": updateLaser(e); break;
   case "boulder": { e.ox=e.x; e.oy=e.y; e.life-=TICK; e.vy=Math.min(e.vy+30*TICK,20); e.x+=e.vx*TICK; e.y+=e.vy*TICK; e.rot+=e.vx*TICK/e.r;
@@ -362,6 +364,7 @@ function updateEnt(e){
     if(Math.abs(P.x-e.x)<0.5&&P.y>e.y-0.75&&P.y<=e.y+0.1) hurt(); break; }
   case "shot": {
     e.ox=e.x; e.oy=e.y; e.life-=TICK; e.x+=e.vx*TICK; e.y+=(e.vy||0)*TICK;
+    { const hx=Math.floor(e.x+Math.sign(e.vx)*0.15), hy=Math.floor(e.y-0.18); if(tch(hx,hy)==="W"){ e.gone=true; meltHit(hx,hy); break; } }
     if(solidAt(Math.floor(e.x+Math.sign(e.vx)*0.15),Math.floor(e.y-0.18))||e.life<=0){ e.gone=true; sparkle(e.x,e.y-0.2,"#ffb347",6); break; }
     if(tick%2===0) parts.push({x:e.x-Math.sign(e.vx)*0.2,y:e.y-0.18,vx:0,vy:0,t:0,life:0.18,c:"#ffcf7a",r:0.07});
     for(const o of ents) if(o.k==="enemy"&&o.alive&&!o.hidden&&Math.abs(o.x-e.x)<o.w/2+0.2&&e.y>o.y-o.h-0.1&&e.y-0.36<o.y){
