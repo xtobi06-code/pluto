@@ -56,7 +56,7 @@ function updateMech(e){ const t=levelTime;
   if(e.k==="sbeam"){ const s=((t*0.18+e.ph)%1), f=s<0.5?s*2:2-s*2; e.x=e.x0+f*e.range; e.y1=floorBelow(e.x,e.y0); e.y=e.y1;
     if(!P.dead&&Math.abs(P.x-e.x)<0.5&&P.y>e.y0&&P.y-PH<e.y1-0.02) hurt(); return; }
   if(e.k==="geyser"){ const c=(t/3.2+e.ph)%1; e.warn=c>0.55&&c<0.75; e.on=c>=0.75; e.h=4.5;
-    if(e.on&&!P.dead&&Math.abs(P.x-e.x)<0.6&&P.y<=e.y-1+0.1&&P.y>e.y-1-e.h){ P.vy=-22; P.ground=false; P.airJumps=1; if(tick%10===0) SFX.jump(); }
+    if(e.on&&!P.dead&&Math.abs(P.x-e.x)<0.6&&P.y<=e.y-1+0.1&&P.y>e.y-1-e.h){ P.vy=-22; P.ground=false; P.airJumps=1; P.bounceT=1.0; if(tick%10===0) SFX.jump(); }
     if(e.on&&tick%2===0) parts.push({x:e.x+(Math.random()-.5)*0.6,y:e.y-1,vx:(Math.random()-.5)*2,vy:-12-Math.random()*4,t:0,life:0.4,c:Math.random()<0.5?"#ffd45a":"#ff8a2a",r:0.12,g:10}); return; }
   if(e.k==="firebar"){ e.a=(t*1.6*e.dir)%(Math.PI*2); if(P.dead||P.nova>0) return;
     for(let i=1;i<=e.n;i++){ const bx=e.x+Math.cos(e.a)*i*0.5, by=e.y+Math.sin(e.a)*i*0.5; if(Math.abs(P.x-bx)<0.35+PW/2-0.1&&Math.abs(P.y-PH/2-by)<0.35+PH/2-0.1){ hurt(); break; } } return; }

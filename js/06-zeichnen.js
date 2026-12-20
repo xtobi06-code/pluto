@@ -234,7 +234,7 @@ function drawEnemy(e,sx,sy){
     g.strokeStyle="#2a0718"; g.lineWidth=T*0.04; g.beginPath(); g.moveTo(-T*0.22,-T*0.48); g.lineTo(-T*0.05,-T*0.43); g.moveTo(T*0.22,-T*0.48); g.lineTo(T*0.05,-T*0.43); g.stroke();
   } else if(e.type==="boss"){
     if(e.binv>0.15&&((tick>>2)&1)) g.globalAlpha=0.45;
-    const BW=(e.world||(L&&L.world)||1); if(BW===2){ drawGolem(g,e,T); } else if(BW===3){ drawWorm(g,e,T); } else if(BW===4){ drawShip(g,e,T); } else if(BW===5){ drawStorm(g,e,T); } else {
+    const BW=(e.world||(L&&L.world)||1); if(BW===2){ drawGolem(g,e,T); } else if(BW===3){ drawWorm(g,e,T); } else if(BW===4){ drawShip(g,e,T); } else if(BW===5){ drawStorm(g,e,T); } else if(BW===6){ drawWarden(g,e,T); } else {
     const sq=e.squash||0, wob=Math.sin(t*6)*0.04; g.scale(1+wob+sq*0.22,1-wob-sq*0.28); const W=T*0.95, H=T*1.65, mh=e.maxHp||3, rage=clamp((e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp??mh))*3/mh),0,2), BP=BOSS_PAL[(e.world||(L&&L.world)||1)-1]||BOSS_PAL[0], SC=BP[2];
     if((e.world||(L&&L.world)||1)===1){ const pul=0.5+0.5*Math.sin(t*4), au=g.createRadialGradient(0,-H*0.5,W*0.3,0,-H*0.5,W*2.1); au.addColorStop(0,`rgba(255,200,80,${0.35+0.15*pul})`); au.addColorStop(1,"rgba(255,120,30,0)"); g.fillStyle=au; g.beginPath(); g.arc(0,-H*0.5,W*2.1,0,7); g.fill();
       g.save(); g.globalAlpha=0.5; g.strokeStyle="#ffe08a"; g.lineWidth=T*0.05; for(let k=0;k<8;k++){ const a=k/8*Math.PI*2+t*0.6, r1=W*1.25, r2=W*(1.45+0.12*Math.sin(t*5+k)); g.beginPath(); g.moveTo(Math.cos(a)*r1,-H*0.5+Math.sin(a)*r1*0.85); g.lineTo(Math.cos(a)*r2,-H*0.5+Math.sin(a)*r2*0.85); g.stroke(); } g.restore(); }
@@ -373,6 +373,7 @@ function drawWorld(alpha){
     else if(e.k==="check") drawFlag(e,sx,sy,t);
     else if(e.k==="rocket") drawRocket(e,sx,sy);
     else if(e.k==="door") drawDoor(e,sx,sy,t);
+    else if(e.k==="goo"&&L&&L.world===6){ cx.save(); cx.translate(sx,sy); cx.rotate(t*12); cx.strokeStyle="#f0d890"; cx.lineWidth=TS*0.1; cx.beginPath(); cx.ellipse(0,0,TS*0.32,TS*0.12,0,0,7); cx.stroke(); cx.strokeStyle="rgba(255,255,255,.7)"; cx.lineWidth=TS*0.03; cx.stroke(); cx.restore(); }
     else if(e.k==="goo"){ const r=TS*(L&&L.world===3?0.3:0.24), sun=L&&(L.world===1||L.world===3); if(sun){ const gl=cx.createRadialGradient(sx,sy,0,sx,sy,r*2.4); gl.addColorStop(0,"rgba(255,190,70,.55)"); gl.addColorStop(1,"rgba(255,110,30,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy,r*2.4,0,7); cx.fill(); } cx.fillStyle=sun?"#ff9a2a":"#7dff6a"; cx.beginPath(); cx.ellipse(sx,sy,r*1.1,r*0.9,Math.atan2(e.vy,e.vx),0,7); cx.fill(); cx.fillStyle=sun?"#fff1a8":"#d8ffc8"; cx.beginPath(); cx.arc(sx-r*0.3,sy-r*0.3,r*0.3,0,7); cx.fill(); }
     else if(e.k==="laser") drawLaser(e,sx,t);
     else if(e.k==="sbeam"||e.k==="geyser"||e.k==="firebar"||e.k==="gate"||e.k==="tele"||e.k==="bolt") drawMechEnt(e,sx,sy,t,ox,oy);

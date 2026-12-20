@@ -131,7 +131,7 @@ function solKey(code){ if(code==="ArrowRight"||code==="KeyD") solSelect(SOL.targ
 const S3={ok:false,tried:false};
 function sol3Tex(theme){ const W=512,H=256,c=mk(W,H),g=c.getContext("2d"), R=(a,b)=>a+Math.random()*(b-a);
   let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-  const base={krater:["#dcc9b1","#9c8670"],eis:["#d9f2ff","#6fb3e3"],glut:["#3b1210","#1d0807"],nebel:["#b77ae0","#5a2a8a"],soon:["#4a4762","#2a283c"],wolken:["#f4d4a8","#c07a48"]}[theme]||["#4a4762","#2a283c"];
+  const base={krater:["#dcc9b1","#9c8670"],eis:["#d9f2ff","#6fb3e3"],glut:["#3b1210","#1d0807"],nebel:["#b77ae0","#5a2a8a"],soon:["#4a4762","#2a283c"],wolken:["#f4d4a8","#c07a48"],ringe:["#f0e2c0","#b89a6a"]}[theme]||["#4a4762","#2a283c"];
   const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,base[0]); gr.addColorStop(0.5,base[1]); gr.addColorStop(1,base[0]); g.fillStyle=gr; g.fillRect(0,0,W,H);
   const wrap=(fn)=>{ for(const d of [-W,0,W]) fn(d); };
   if(theme==="krater"||theme==="soon"){ for(let i=0;i<70;i++){ const x=rnd()*W,y=H*0.1+rnd()*H*0.8,r=2+rnd()*rnd()*22; wrap(d=>{ g.fillStyle="rgba(70,40,30,.22)"; g.beginPath(); g.ellipse(x+d,y,r*1.2,r,0,0,7); g.fill(); g.fillStyle="rgba(255,245,235,.18)"; g.beginPath(); g.ellipse(x+d-r*0.25,y-r*0.25,r*0.8,r*0.6,0,0,7); g.fill(); }); }
@@ -175,10 +175,11 @@ function sol3Init(){ S3.tried=true;
     const glow=new THREE.Mesh(new THREE.SphereGeometry(3.2*1.9,48,32),glowMat); sc.add(glow);
     // Planeten auf ihren Bahnen
     const n=solCount(), planets=[];
-    for(let i=0;i<n;i++){ const th=solTheme(i), rad=th==="wolken"?1.45:th==="nebel"?1.15:th==="soon"?0.75:0.9, orb=8+i*3.2, ang=-0.2-i*0.62;
+    for(let i=0;i<n;i++){ const th=solTheme(i), rad=th==="ringe"?1.25:th==="wolken"?1.45:th==="nebel"?1.15:th==="soon"?0.75:0.9, orb=8+i*3.2, ang=-0.2-i*0.62;
       const m=new THREE.MeshStandardMaterial({map:sol3Tex(th),roughness:0.9,metalness:0});
       if(th==="glut"){ m.emissiveMap=sol3Lava(); m.emissive=new THREE.Color(0xffffff); m.emissiveIntensity=1.1; }
       const mesh=new THREE.Mesh(new THREE.SphereGeometry(rad,48,32),m); mesh.position.set(Math.cos(ang)*orb,0,Math.sin(ang)*orb); mesh.rotation.z=0.25; sc.add(mesh);
+      if(th==="ringe"){ const ring=new THREE.Mesh(new THREE.RingGeometry(rad*1.35,rad*2.6,96),new THREE.MeshStandardMaterial({color:0xf0dcb0,side:THREE.DoubleSide,transparent:true,opacity:0.75,roughness:1})); ring.rotation.x=Math.PI/2-0.35; mesh.add(ring); }
       if(th==="nebel"){ const ring=new THREE.Mesh(new THREE.RingGeometry(rad*1.4,rad*2.2,64),new THREE.MeshStandardMaterial({color:0xe7c8ff,side:THREE.DoubleSide,transparent:true,opacity:0.55,roughness:1})); ring.rotation.x=-Math.PI/2+0.45; mesh.add(ring); }
       if(th==="eis"){ const gl=new THREE.Sprite(sol3Glow("rgba(140,210,255,.35)")); gl.scale.set(rad*3.4,rad*3.4,1); mesh.add(gl); }
       if(th==="glut"){ const gl=new THREE.Sprite(sol3Glow("rgba(255,110,40,.45)")); gl.scale.set(rad*3.4,rad*3.4,1); mesh.add(gl); }

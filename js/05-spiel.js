@@ -150,6 +150,7 @@ function step(){
   const accM=P.ground?(onIce?0.22:1):AIR_MULT, decM=P.ground?(onIce?0.07:1):AIR_MULT;
   if(dir!==0){ P.face=dir; const turning=Math.sign(P.vx)===-dir&&P.vx!==0; const a=turning?DEC_GROUND*1.4*(onIce?0.18:1)/accM:ACC_GROUND; P.vx+=dir*a*accM*TICK; const rk=RUN*mpRunK(); P.vx=clamp(P.vx,-rk,rk); }
   else { const d=DEC_GROUND*decM*TICK; P.vx=Math.abs(P.vx)<=d?0:P.vx-Math.sign(P.vx)*d; }
+  if(P.bounceT>0){ P.bounceT-=TICK; if(dir!==0) P.vx=dir*Math.max(Math.abs(P.vx),RUN*mpRunK()); } /* nach Trampolin/Geysir volle Luftsteuerung */
   // Sprung (Coyote + Buffer, feste Höhe)
   if(P.ground&&P.vy>=0) P.lastGround=tick;
   if(tick-P.lastPress<=BUFFER && tick-P.lastGround<=COYOTE){
@@ -279,6 +280,7 @@ function updateBoss(e){ // Zustände: laufen → (Sprung-Stampfer | Schleim spuc
   if(bossW(e)===3){ updateWorm(e,tg,face); return; }
   if(bossW(e)===4){ updateShip(e,tg,face); return; }
   if(bossW(e)===5){ updateStorm(e,tg,face); return; }
+  if(bossW(e)===6){ updateWarden(e,tg,face); return; }
   switch(e.st){
     case "walk": e.dir=face; e.vx=e.dir*(1.7+rage*0.8)*(e.spdK||1); if(e.t>1.6-rage*0.35){ e.nextAtk=(e.nextAtk+1)%(rage>=1?3:2); e.st=e.nextAtk===1?"spitWind":"jumpWind"; e.t=0; } break;
     case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-15.5; e.vx=clamp((tg.x-e.x)/1.25,-10,10); SFX.jump(); } break;
@@ -299,6 +301,7 @@ function bossContact(e){
   if(bossW(e)===3) return wormContact(e);
   if(bossW(e)===4) return shipContact(e);
   if(bossW(e)===5) return stormContact(e);
+  if(bossW(e)===6) return wardenContact(e);
   if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.05&&P.y>e.y-e.h&&P.y-PH<e.y){
     if(P.vy>0&&P.oy<=e.y-e.h+0.5&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; hitBoss(e,1); }
     else if(!(P.nova>0)&&!(bossW(e)===2&&e.st==="stun")) hurt(); }
