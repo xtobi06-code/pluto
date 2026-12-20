@@ -318,3 +318,12 @@ function slimeClones(e,n,size,dmg){ for(let i=0;i<n;i++){ const d=i%2?1:-1, m=mk
     cx.save(); cx.translate(sx,sy); cx.scale(s,s); cx.translate(-sx,-sy);
     if(e.kclone){ const f={type:"boss",world:1,x:e.x,y:e.y,dir:e.dir,hp:3,maxHp:6,squash:e.squash||0,st:"walk",binv:0,alive:true,rageBase:0,seen:true}; prevDE(f,sx,sy); }
     else prevDE(e,sx,sy); cx.restore(); }; }
+// ---- Arena-Sperre: hinter dem Spieler schließt sich die Eingangswand bis ganz nach oben ----
+function arenaLockFind(b){ const gy=Math.round(b.sy??b.y); const sol=(x,y)=>SOLID.has(tch(x,y))&&tch(x,y)!=="X";
+  for(let c=Math.floor(b.sx??b.x)-1;c>0;c--){ if(sol(c,gy-1)&&sol(c,gy-2)&&sol(c,gy-3)&&(sol(c,gy)||tch(c,gy)==="L")){ let top=gy-1; while(top>0&&sol(c,top-1)) top--; return {x:c,top}; } } return null; }
+function arenaUnlock(){ if(L&&L.lock&&L.lock.cells){ for(const [x,y] of L.lock.cells) if(tch(x,y)==="B") setTile(x,y,"."); L.lock.cells=null; L.lock.on=false; } }
+{ const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(typeof L==="undefined"||!L) return; arenaUnlock(); L.lock=arenaLockFind(b); if(L.lock) L.lock.on=false; };
+  const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.lock||MP.inGame) return; const b=L.boss, k=L.lock;
+    if(b&&b.alive&&!L.bossDead&&!k.on&&!P.dead&&P.x>k.x+1.7){ k.on=true; k.cells=[]; for(let y=0;y<k.top;y++) if(tch(k.x,y)==="."){ setTile(k.x,y,"B"); k.cells.push([k.x,y]); }
+      trauma=Math.min(1,trauma+0.4); SFX.slam(); for(let i=0;i<14;i++) parts.push({x:k.x+0.5,y:k.top-1-Math.random()*8,vx:(Math.random()-.5)*4,vy:Math.random()*3,t:0,life:0.6,c:"#ffffff",r:0.08}); }
+    if(k.on&&(L.bossDead||(b&&!b.alive))) arenaUnlock(); }; }
