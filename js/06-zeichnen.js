@@ -280,7 +280,7 @@ function drawEnemy(e,sx,sy){
     if(BG.theme==="krater"||BG.theme==="hoehle"){ g.fillStyle="rgba(90,40,20,.28)"; [[-0.18,-0.25,0.07],[0.2,-0.18,0.05],[0.02,-0.52,0.05]].forEach(([a,b,r2])=>{g.beginPath();g.arc(a*T,b*T,r2*T,0,7);g.fill();}); }
     if(BG.theme==="eis"){ g.fillStyle="rgba(255,255,255,.85)"; g.beginPath(); g.moveTo(-T*0.3,-T*0.52); g.quadraticCurveTo(0,-T*0.78,T*0.3,-T*0.52); g.lineTo(T*0.2,-T*0.47); g.lineTo(T*0.1,-T*0.55); g.lineTo(0,-T*0.48); g.lineTo(-T*0.12,-T*0.56); g.lineTo(-T*0.2,-T*0.47); g.closePath(); g.fill(); }
     if(BG.theme==="glut"){ g.strokeStyle="rgba(255,140,50,.9)"; g.lineWidth=T*0.035; g.beginPath(); g.moveTo(-T*0.28,-T*0.15); g.lineTo(-T*0.12,-T*0.3); g.lineTo(-T*0.18,-T*0.45); g.moveTo(T*0.25,-T*0.12); g.lineTo(T*0.15,-T*0.28); g.stroke(); }
-    if(BG.theme==="festung"){ g.fillStyle="rgba(255,255,255,.6)"; [[-0.25,-0.15],[0.25,-0.15],[0,-0.6]].forEach(([a,b])=>{g.beginPath();g.arc(a*T,b*T,T*0.035,0,7);g.fill();}); }
+    if(THEMES[BG.theme]&&THEMES[BG.theme].fort||BG.theme==="festung"){ g.fillStyle="rgba(255,255,255,.6)"; [[-0.25,-0.15],[0.25,-0.15],[0,-0.6]].forEach(([a,b])=>{g.beginPath();g.arc(a*T,b*T,T*0.035,0,7);g.fill();}); }
     // Fühler
     g.strokeStyle=pG[1];g.lineWidth=T*0.05;[-1,1].forEach(s=>{g.beginPath();g.moveTo(s*T*0.12,-T*0.6);g.quadraticCurveTo(s*T*0.2,-T*0.9,s*T*0.28+Math.sin(t*6)*T*0.03,-T*0.95);g.stroke();
       g.fillStyle=pG[3];g.beginPath();g.arc(s*T*0.28+Math.sin(t*6)*T*0.03,-T*0.95,T*0.06,0,7);g.fill();});

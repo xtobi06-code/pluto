@@ -45,7 +45,7 @@ function buildObjects(){
     if(fn)fn(g);return c;};
   const rivets=g=>{g.fillStyle="rgba(255,255,255,.55)";[[.2,.2],[.8,.2],[.2,.8],[.8,.8]].forEach(([a,b])=>{g.beginPath();g.arc(a*T,b*T,T*0.045,0,7);g.fill();});
     g.strokeStyle="rgba(0,0,0,.2)";g.lineWidth=Math.max(1,T*0.04);g.beginPath();g.moveTo(T*.3,T*.5);g.lineTo(T*.7,T*.5);g.stroke();};
-  SPR.B=blk("#8ea0c8","#56638d","#2d3456",rivets);
+  { const bc=(THEMES[BG.theme]&&THEMES[BG.theme].blk)||["#8ea0c8","#56638d","#2d3456"]; SPR.B=blk(bc[0],bc[1],bc[2],rivets); }
   SPR.E=blk("#5d607a","#3d3f55","#26283a",rivets);
   SPR.Q=blk("#ffd45a","#ff9a2e","#9a4a12",g=>{g.fillStyle="#fff7d6";g.font=`900 ${Math.round(T*0.62)}px system-ui,sans-serif`;
     g.textAlign="center";g.textBaseline="middle";g.fillStyle="rgba(120,50,0,.45)";g.fillText("?",T*0.53,T*0.56);g.fillStyle="#fff7d6";g.fillText("?",T*0.5,T*0.52);});
@@ -89,7 +89,7 @@ function buildObjects(){
 // ---------- Hintergrund (Parallax) ------------------------------
 const THEMES={
   krater:{name:"Krater",sky:["#07071c","#1b1145","#3a1f62"],h1:["#4b2f7a","#2a1a4e","#7b5bb0"],h2:["#3a2560","#1c1238","#6a4c98"],neb:["rgba(255,90,200,.10)","rgba(90,140,255,.12)","rgba(160,90,255,.10)"],
-    hills:"round",back:"ringed",gBody:["#a3836f","#86665a"],gCrust:["#ffffff","#cfc6f0"],gEdge:"rgba(255,255,255,.9)"},
+    hills:"round",back:"ringed",gBody:["#a3836f","#86665a"],gCrust:["#f2d6a8","#c99a6a"],gEdge:"rgba(255,226,170,.9)"},
   eis:{name:"Eis",sky:["#01060f","#0a2140","#2a6a8f"],h1:["#3b7cab","#173a5a","#bfe8ff"],h2:["#27597f","#0c2238","#8cc6e8"],neb:["rgba(80,255,200,.13)","rgba(120,160,255,.12)","rgba(90,220,255,.10)"],
     hills:"peaks",back:"neptune",gBody:["#7d9fc0","#5f80a3"],gCrust:["#ffffff","#a9dcff"],gEdge:"rgba(220,245,255,.95)",aurora:true,snow:true},
   nebel:{name:"Nebel",sky:["#0a0418","#2a0f3d","#62215f"],h1:["#3a1f55","#1a0d2c","#c07ad8"],h2:["#2a1440","#12081e","#9a58c0"],neb:["rgba(255,80,200,.17)","rgba(120,90,255,.15)","rgba(255,150,120,.11)"],
@@ -100,9 +100,18 @@ const THEMES={
     hills:"blocks",back:"none",gBody:["#6b7286","#4d5366"],gCrust:["#d0d7ea","#8d97b3"],gEdge:"rgba(255,206,84,.95)"},
   glut:{name:"Glut",sky:["#0c0204","#3d0c12","#8a2a1a"],h1:["#5e1f1c","#2a0a0a","#ff7a3d"],h2:["#3e1412","#1a0606","#c2412d"],neb:["rgba(255,140,60,.14)","rgba(255,70,90,.10)","rgba(255,200,90,.08)"],
     hills:"volcano",back:"sun",gBody:["#5a3a36","#43292a"],gCrust:["#ffb15c","#d9452b"],gEdge:"rgba(255,225,150,.95)",embers:true},
+  /* eigene Festungs-Optik je Welt */
+  sonnenburg:{name:"Sun Castle",fort:true,sky:["#140804","#4a1c0c","#b0522a"],h1:["#6a3a22","#3a1c10","#e0a060"],h2:["#4a2818","#24100a","#c07840"],neb:["rgba(255,180,80,.14)","rgba(255,120,60,.10)","rgba(255,220,120,.08)"],
+    hills:"blocks",back:"sun",gBody:["#c8925a","#9a6a3a"],gCrust:["#f4d49a","#d8a868"],gEdge:"rgba(255,230,170,.95)",blk:["#f0c88a","#b8844a","#6a3e1a"]},
+  eispalast:{name:"Ice Palace",fort:true,sky:["#020812","#0c2848","#3a7aa8"],h1:["#3a6a98","#183858","#cfeeff"],h2:["#2a5078","#0c2034","#9ad0f0"],neb:["rgba(120,255,230,.12)","rgba(140,180,255,.12)","rgba(200,240,255,.08)"],
+    hills:"blocks",back:"neptune",gBody:["#8aaed0","#6a8eb0"],gCrust:["#ffffff","#bfe8ff"],gEdge:"rgba(230,248,255,.95)",aurora:true,snow:true,blk:["#e4f6ff","#8cc4ea","#3a6e9a"]},
+  vulkanfeste:{name:"Lava Fortress",fort:true,sky:["#0a0204","#2a0808","#6a1a10"],h1:["#3a1612","#1a0606","#c84a2a"],h2:["#2a0e0c","#120404","#8a2a1a"],neb:["rgba(255,120,50,.16)","rgba(255,60,60,.10)","rgba(255,180,80,.08)"],
+    hills:"volcano",back:"none",gBody:["#4a2e2a","#341e1c"],gCrust:["#ff9a4a","#c8381e"],gEdge:"rgba(255,200,120,.95)",embers:true,blk:["#5a3e38","#2e1a18","#ff6a2a"]},
+  sternenstation:{name:"Star Station",fort:true,sky:["#04030c","#140c2a","#2c1a50"],h1:["#2a2048","#120c24","#8a6ad8"],h2:["#1e1638","#0a0618","#5a46a0"],neb:["rgba(255,90,220,.12)","rgba(90,200,255,.12)","rgba(160,120,255,.10)"],
+    hills:"blocks",back:"asteroids",gBody:["#5a5478","#3e3a58"],gCrust:["#d8d0ff","#9a8ad8"],gEdge:"rgba(150,230,255,.95)",blk:["#b8b0e0","#6a60a0","#2a2050"]},
 };
 const BG={theme:null};
-function ensureBG(t){ t=THEMES[t]?t:"krater"; if(BG.theme!==t){ BG.theme=t; buildBackground(); buildGround(); bmpAll(); } }
+function ensureBG(t){ t=THEMES[t]?t:"krater"; if(BG.theme!==t){ const ob=(THEMES[BG.theme]||{}).blk, nb=THEMES[t].blk; BG.theme=t; buildBackground(); buildGround(); if(ob!==nb) buildObjects(); bmpAll(); } }
 function buildBackground(){
   const w=Math.ceil(SW*1.5), h=SH, TH=THEMES[BG.theme||"krater"];
   // Sky

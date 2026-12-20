@@ -14,13 +14,14 @@ function mechDecode(ch,x,y){ // gibt die Kachel zurück
     case "k": ents.push({k:"firebar",x:x+0.5,y:y+0.5,n:5,dir:x%2?1:-1}); return "B";
     case "n": ents.push({k:"gate",x:x+0.5,y0:y+1,ph:(x*0.13)%1}); return "B";
     case "p": { const t={k:"tele",x:x+0.5,y:y+1,id:(L.teles||(L.teles=[])).length}; L.teles.push(t); ents.push(t); return "."; }
-    case "Y": (L.riseTrig||(L.riseTrig=[])).push(x); return ".";
+    case "Y": (L.riseTrig||(L.riseTrig=[])).push(x); L.riseRow=y; return ".";
+    case "A": L.riseLimit=y; return ".";
   }
   return null; }
-function mechInit(){ L.crumb={}; L.melt={}; L.rise=null; if(L.teles) L.teles.forEach((t,i)=>t.to=L.teles[i^1]||null); }
+function mechInit(){ L.crumb={}; L.melt={}; L.rise=null; if(L.teles){ L.teles.sort((a,b)=>a.x-b.x); L.teles.forEach((t,i)=>{ t.id=i; t.to=L.teles[i^1]||null; }); } }
 function mechReset(){ // nach dem Tod: Sandstein und Eis wieder da, Lava zurück
   for(const k in L.crumb){ const [x,y]=k.split(",").map(Number), c=L.crumb[k].c; setTile(x,y,c); } L.crumb={};
-  if(L.rise){ const cp=(L.check||L.start); L.rise={y:Math.max(cp.y+5,L.rise.y0),y0:L.rise.y0,on:false,trig:cp.x+1.5}; } }
+  if(L.rise){ const cp=(L.check||L.start); Object.assign(L.rise,{y:Math.max(cp.y+5,L.rise.lim),on:false,trig:cp.x+1.5}); } }
 function zoneAt(x,y){ return L.zone?L.zone[Math.floor(x)+","+Math.floor(y)]:undefined; }
 function mechPre(){ if(!L) return;
   // Zonen am Körper (Mitte und Füße)
@@ -37,10 +38,11 @@ function mechPre(){ if(!L) return;
       if(o.t>lim){ o.gone=true; o.t=0; setTile(x,y,"."); SFX[o.c==="D"?"bump":"shatter"](); for(let i=0;i<6;i++) parts.push({x:x+Math.random(),y:y+0.5,vx:(Math.random()-.5)*3,vy:Math.random()*3,t:0,life:0.6,c:o.c==="D"?"#c89060":"#bfe8ff",r:0.09,g:20}); } }
     else if(o.c==="D"&&o.t>3){ const blocked=Math.abs(P.x-(x+0.5))<0.9&&P.y>y&&P.y-PH<y+1; if(!blocked){ setTile(x,y,"D"); delete L.crumb[k]; } } }
   // steigende Lava
-  if(L.riseTrig&&!L.rise) L.rise={y:L.H+1,y0:L.H+1,on:false,trig:Math.min(...L.riseTrig)};
+  if(L.riseTrig&&!L.rise){ const tx=Math.min(...L.riseTrig), ry=L.riseRow; let a=tx, b=tx; while(a>0&&!SOLID.has(tch(a-1,ry))) a--; while(b<L.W-1&&!SOLID.has(tch(b+1,ry))) b++;
+    L.rise={y:L.H+1,y0:L.H+1,on:false,trig:tx,x0:a,x1:b+1,lim:L.riseLimit??4}; }
   if(L.rise){ const r=L.rise; if(!r.on&&P.x>r.trig){ r.on=true; trauma=Math.min(1,trauma+0.3); SFX.slam(); }
-    if(r.on&&!L.bossDead&&!P.win){ const gap=r.y-P.y, sp=gap>9?3.2:gap>5?1.35:0.95; r.y=Math.max(4,r.y-sp*TICK); }
-    if(!P.dead&&P.y-0.3>r.y) die(false,true); }
+    if(r.on&&!L.bossDead&&!P.win){ const gap=r.y-P.y, sp=gap>9?3.2:gap>5?1.35:0.95; r.y=Math.max(r.lim,r.y-sp*TICK); }
+    if(!P.dead&&P.y-0.3>r.y&&P.x>r.x0&&P.x<r.x1) die(false,true); }
   // Teleporter
   if(P.teleCd>0) P.teleCd-=TICK; }
 function mechGravity(g){ return P.lowG?g*0.35:g; }
@@ -96,7 +98,10 @@ function drawMechEnt(e,sx,sy,t,ox,oy){ const T=TS;
   if(e.k==="tele"){ const cy=sy-T*0.6, pul=0.5+0.5*Math.sin(t*4+e.id); cx.strokeStyle=`rgba(200,168,255,${0.6+0.3*pul})`; cx.lineWidth=T*0.08; cx.beginPath(); cx.ellipse(sx,cy,T*0.38,T*0.6,0,0,7); cx.stroke();
     const gr=cx.createRadialGradient(sx,cy,0,sx,cy,T*0.5); gr.addColorStop(0,"rgba(255,255,255,.8)"); gr.addColorStop(1,"rgba(160,120,255,.15)"); cx.fillStyle=gr; cx.beginPath(); cx.ellipse(sx,cy,T*0.32,T*0.54,0,0,7); cx.fill();
     cx.fillStyle="#fff"; cx.font=`900 ${T*0.3}px system-ui`; cx.textAlign="center"; cx.fillText(String.fromCharCode(65+(e.id>>1)),sx,cy+T*0.1); cx.textAlign="left"; return; } }
-function drawMechOver(ox,oy,t){ if(!L.rise||L.rise.y>L.H) return; const T=TS, y=(L.rise.y-oy)*T; if(y>SH) return;
+function drawMechOver(ox,oy,t){ if(!L.rise||L.rise.y>L.H) return; const T=TS, y=(L.rise.y-oy)*T; if(y>SH) return; cx.save(); cx.beginPath(); cx.rect((L.rise.x0-ox)*T,0,(L.rise.x1-L.rise.x0)*T,SH); cx.clip();
   const gr=cx.createLinearGradient(0,y,0,y+T*2); gr.addColorStop(0,"#ffd45a"); gr.addColorStop(0.15,"#ff7a2a"); gr.addColorStop(1,"#a82010"); cx.fillStyle=gr; cx.beginPath(); cx.moveTo(0,SH);
   for(let x=0;x<=SW;x+=T*0.5){ cx.lineTo(x,y+Math.sin(x/T*1.3+t*3)*T*0.12); } cx.lineTo(SW,SH); cx.closePath(); cx.fill();
-  cx.fillStyle="rgba(255,240,180,.6)"; for(let i=0;i<8;i++){ const x=((i*137+t*40)%SW); cx.beginPath(); cx.arc(x,y+T*0.3+Math.sin(t*2+i)*T*0.1,T*0.06,0,7); cx.fill(); } }
+  cx.fillStyle="rgba(255,240,180,.6)"; for(let i=0;i<8;i++){ const x=((i*137+t*40)%SW); cx.beginPath(); cx.arc(x,y+T*0.3+Math.sin(t*2+i)*T*0.1,T*0.06,0,7); cx.fill(); } cx.restore(); }
+/* Gegnerfarben der Festungs-Themes passen zur jeweiligen Welt */
+Object.assign(ENEMY_PAL,{sonnenburg:ENEMY_PAL.krater,eispalast:ENEMY_PAL.eis,vulkanfeste:ENEMY_PAL.glut,sternenstation:ENEMY_PAL.nebel});
+Object.assign(THEME_COL,{sonnenburg:["#ffd8a0","#b0602a"],eispalast:["#e4f6ff","#3f86c4"],vulkanfeste:["#ffb070","#a82a1a"],sternenstation:["#d8d0ff","#5a46a0"]});
