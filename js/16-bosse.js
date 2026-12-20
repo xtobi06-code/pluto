@@ -327,3 +327,19 @@ function arenaUnlock(){ if(L&&L.lock&&L.lock.cells){ for(const [x,y] of L.lock.c
     if(b&&b.alive&&!L.bossDead&&!k.on&&!P.dead&&P.x>k.x+1.7){ k.on=true; k.cells=[]; for(let y=0;y<k.top;y++) if(tch(k.x,y)==="."){ setTile(k.x,y,"B"); k.cells.push([k.x,y]); }
       trauma=Math.min(1,trauma+0.4); SFX.slam(); for(let i=0;i<14;i++) parts.push({x:k.x+0.5,y:k.top-1-Math.random()*8,vx:(Math.random()-.5)*4,vy:Math.random()*3,t:0,life:0.6,c:"#ffffff",r:0.08}); }
     if(k.on&&(L.bossDead||(b&&!b.alive))) arenaUnlock(); }; }
+// ---- Keine sicheren Verstecke: erhöhte Plattformen in Boss-Arenen zerbröseln, wenn man zu lange darauf steht ----
+function arenaCrumbleFind(b){ if(!L.lock||bossW(b)===3) return []; const gy=Math.round(b.sy??b.y), sol=(x,y)=>SOLID.has(tch(x,y))&&tch(x,y)!=="X";
+  let rx=L.W-1; for(let c=Math.floor(b.sx??b.x)+1;c<L.W;c++){ if(sol(c,gy-1)&&sol(c,gy-2)&&sol(c,gy-3)){ rx=c; break; } }
+  const runs=[]; for(let y=1;y<=gy-3;y++){ let x=L.lock.x+1; while(x<rx){ const c=tch(x,y), ok=(c==="-"||(sol(x,y)&&c!=="y"&&c!=="m"))&&tch(x,y-1)===".";
+      if(!ok){ x++; continue; } const x0=x; while(x<rx&&tch(x,y)===c&&tch(x,y-1)===".") x++; if(!ents.some(o=>(o.k==="lantern"||o.k==="rod"||o.k==="dspike")&&o.x>=x0&&o.x<=x&&Math.abs(o.y-y)<0.6)) runs.push({x0,x1:x-1,y,ch:c,st:"solid",t:0}); } }
+  return runs; }
+{ const prevSetup=bossSetup; bossSetup=function(b){ if(typeof L!=="undefined"&&L&&L.crumble) for(const r of L.crumble) if(r.st==="gone") for(let x=r.x0;x<=r.x1;x++) setTile(x,r.y,r.ch);
+    prevSetup(b); if(typeof L==="undefined"||!L) return; L.crumble=L.lock?arenaCrumbleFind(b):[]; };
+  const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.crumble||!L.crumble.length) return; const b=L.boss; if(!b||!b.alive||L.bossDead||!(L.lock&&L.lock.on||MP.inGame)) return;
+    const lim=[0,1.6,1.25,0.95][bossPhase(b)]||1.2;
+    for(const r of L.crumble){ r.t+=0;
+      if(r.st==="solid"){ const on=P.ground&&!P.dead&&Math.abs(P.y-r.y)<0.05&&P.x>r.x0-0.3&&P.x<r.x1+1.3; r.t=on?r.t+TICK:Math.max(0,r.t-TICK*0.5); if(r.t>lim){ r.st="shake"; r.t=0; SFX.crack(); } }
+      else if(r.st==="shake"){ r.t+=TICK; if(tick%3===0) parts.push({x:r.x0+Math.random()*(r.x1-r.x0+1),y:r.y+0.9,vx:(Math.random()-.5)*2,vy:1,t:0,life:0.5,c:"#cfc8e8",r:0.07,g:12});
+        if(r.t>0.45){ r.st="gone"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,"."); for(let i=0;i<3;i++) parts.push({x:x+Math.random(),y:r.y+Math.random(),vx:(Math.random()-.5)*3,vy:-1-Math.random()*2,t:0,life:0.7,c:"#a8a0c8",r:0.09,g:18}); } SFX.shatter(); } }
+      else if(r.st==="gone"){ r.t+=TICK; const inside=P.x+PW/2>r.x0&&P.x-PW/2<r.x1+1&&P.y>r.y&&P.y-PH<r.y+1; if(r.t>4&&!inside){ r.st="solid"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,r.ch); sparkle(x+0.5,r.y+0.5,"#ffffff",3); } } } } };
+  const prevUnlock=arenaUnlock; arenaUnlock=function(){ prevUnlock(); if(L&&L.crumble) for(const r of L.crumble){ if(r.st==="gone") for(let x=r.x0;x<=r.x1;x++) setTile(x,r.y,r.ch); r.st="solid"; r.t=0; } }; }
