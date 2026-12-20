@@ -43,7 +43,7 @@ def l62():
     L.box(102, 110, 14, G-1, '#'); L.put(106, 13, 'C')
     L.box(112, 150, 0, 6, '#'); L.put(116, G, 'm'); L.put(124, G, 'm'); L.put(132, G, 'm'); L.put(140, G, 'm')   # niedrige Decke: kleine Sprünge
     L.put(120, G-1, 's'); L.put(136, G-1, 's')
-    L.box(152, 160, 12, G-1, '#'); L.put(156, 11, 'm'); L.row(155, 158, 5, '#'); L.put(157, 4, '*')   # Stern 3 per Trampolin
+    L.put(151, G-1, 'm'); L.box(152, 160, 13, G-1, '#'); L.put(156, 12, 'm'); L.row(155, 158, 5, '#'); L.put(157, 4, '*')   # Stern 3 per Trampolin
     L.put(178, G-1, 'F')
     return enc("6-2  Moon Bounce", "ringe", L)
 
