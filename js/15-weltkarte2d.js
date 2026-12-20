@@ -101,7 +101,7 @@ function m2Crater(g,u,x,y,r,P){ const ry=r*0.32;
   const gr=g.createLinearGradient(0,y-ry,0,y+ry); gr.addColorStop(0,P.craterD); gr.addColorStop(1,P.craterM); g.fillStyle=gr; g.beginPath(); g.ellipse(x,y+ry*0.08,r,ry,0,0,7); g.fill();
   g.strokeStyle="rgba(255,235,220,.35)"; g.lineWidth=Math.max(1,u*0.05); g.beginPath(); g.ellipse(x,y+ry*0.08,r,ry,0,0.05,Math.PI-0.05); g.stroke(); }
 
-// ---------- Welt 1 · Sonnenkrater ----------
+// ---------- Welt 1 · Solar Canyon ----------
 const M2_P1={ sky:[[0,"#05040c"],[0.42,"#1a1026"],[0.62,"#4a2420"],[0.8,"#b85a2a"],[0.9,"#e8893a"]], nebula:[[0.75,0.18,0.45,"rgba(120,80,160,.12)"]], sun:[0.2,0.5,0.24],
   rockL:"#dcc0a0", rockM:"#a68466", rockD:"#5c4536", topL:"#f6e7cc", topM:"#dcc4a2", topD:"#b2967a",
   ground:[[0,"#a88a70"],[0.5,"#86695a"],[1,"#4a3a32"]], rimL:"#ccb197", craterM:"#8a6f5c", craterD:"#5a473c", acc:"#ffb347", beam:"255,190,110",
@@ -129,13 +129,13 @@ function m2BuildGround(Wd,u){ const P=Wd.P, L={}, Wpx=Math.ceil(Wd.worldW*u), H=
 const M2_NODES=[[6.5,5.95],[12.9,5.45],[19.3,5.05],[25.7,5.35],[32.1,4.85],[38.5,4.6],[46.4,5.7]];
 function m2Rocks(g,w,u,rnd,G,cols,n=34){ for(let i=0;i<n;i++){ const x=rnd()*w, y=G+u*(0.1+rnd()*2); g.fillStyle="rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(x+u*0.1,y+u*0.06,u*(0.2+rnd()*0.3),u*0.06,0,0,7); g.fill(); g.fillStyle=rnd()<0.5?cols[0]:cols[1]; g.beginPath(); g.ellipse(x,y,u*(0.12+rnd()*0.2),u*(0.08+rnd()*0.1),0,Math.PI,0); g.fill(); } }
 
-// Welt 2 · Kristallgletscher
+// Welt 2 · Frost Peaks
 const M2_P2={ sky:[[0,"#020815"],[0.45,"#0a2140"],[0.75,"#1c5878"],[0.9,"#6aaecb"]], nebula:[[0.7,0.2,0.4,"rgba(80,200,220,.12)"]],
   rockL:"#eaf8ff", rockM:"#9cccec", rockD:"#3c74a4", topL:"#ffffff", topM:"#e6f3fb", topD:"#b4d2e8", topEdge:"rgba(255,255,255,.9)", icy:true, crystals:true,
   ground:[[0,"#eef8ff"],[0.5,"#bcdcf2"],[1,"#5f8fb8"]], acc:"#7fdcff", beam:"140,220,255",
   wallL:"#f4fcff", wallM:"#c6e4f6", wallD:"#7aaed2", roofL:"#c8f6ff", roofM:"#62c8ee", roofD:"#2a6ca6", roofE:"#1f4f80", glow:"#7fdcff", winL:"#effcff", winD:"rgba(70,190,255,.55)", bars:"#a8ecff", flag:"#3fa8e8", brick:"rgba(90,140,180,.25)",
   castle:{roof:"crystal",emblem:"snow",ban:["#6fc4f0","#1f5f9a","#effcff"],orb:["#ffffff","#bff3ff","#3fa8e8"],gateBg:"#10324e"} };
-// Welt 3 · Feuerschlund
+// Welt 3 · Magma Core
 const M2_P3={ sky:[[0,"#070203"],[0.4,"#1e0606"],[0.7,"#5c1408"],[0.88,"#c43a10"]], nebula:[[0.5,0.25,0.5,"rgba(255,90,30,.10)"]],
   rockL:"#6e4c44", rockM:"#3e2622", rockD:"#1a0c0a", topL:"#7e5c52", topM:"#4e3430", topD:"#2a1814", topEdge:"rgba(255,150,90,.5)", hex:true, glowCracks:"#ff7a2a", topGlow:"#ff8a3a",
   ground:[[0,"#4a2a24"],[0.5,"#2a1612"],[1,"#120606"]], acc:"#ff8a3a", beam:"255,140,60",
@@ -189,7 +189,7 @@ const M2_WORLDS=[
    build(u){ return m2BuildGround(this,u); } },
  { P:null, worldW:54, groundY:5.6, seed:60, space:true, nodes:[[6.5,5.4],[12.9,4.7],[19.3,5.2],[25.7,4.5],[32.1,5.1],[38.5,4.4],[46.4,4.9]], build(u){ return m2BuildSpace(this,u); } } ];
 
-// Welt 4 · Sternentrümmer: schwebende Asteroiden im Nebel, Raumstation als Festung
+// Welt 4 · Star Debris: schwebende Asteroiden im Nebel, Raumstation als Festung
 const M2_P4={ sky:[[0,"#04020c"],[0.45,"#140a30"],[0.75,"#2c1450"],[1,"#401a5c"]], nebula:[[0.25,0.3,0.6,"rgba(190,80,220,.22)"],[0.7,0.55,0.5,"rgba(70,120,240,.18)"],[0.5,0.85,0.5,"rgba(240,90,170,.14)"]],
   rockL:"#b6a6c8", rockM:"#76668e", rockD:"#352a4a", topL:"#e0d6ea", topM:"#b8a8cc", topD:"#8a7aa2", topEdge:"rgba(255,240,255,.7)", acc:"#ff7ae0", beam:"255,140,230",
   ground:[[0,"#000"],[1,"#000"]], flag:"#ff5fd8", glow:"#ff7ae0" };

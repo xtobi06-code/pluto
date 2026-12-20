@@ -1,6 +1,6 @@
 [
  {
-  "n": "1-1  Krater-Ebene",
+  "n": "1-1  Crater Plains",
   "t": "krater",
   "w": 180,
   "h": 15,
@@ -8,7 +8,7 @@
   "id": "1-1"
  },
  {
-  "n": "1-2  Stachelfelder",
+  "n": "1-2  Spike Fields",
   "t": "krater",
   "w": 232,
   "h": 15,
@@ -16,7 +16,7 @@
   "id": "1-2"
  },
  {
-  "n": "1-3  Mondbrücken",
+  "n": "1-3  Moon Bridges",
   "t": "krater",
   "w": 244,
   "h": 16,
@@ -24,7 +24,7 @@
   "id": "1-3"
  },
  {
-  "n": "1-4  Meteorhang",
+  "n": "1-4  Meteor Slope",
   "t": "krater",
   "w": 232,
   "h": 20,
@@ -32,7 +32,7 @@
   "id": "1-4"
  },
  {
-  "n": "1-5  Kraterhöhle",
+  "n": "1-5  Crater Cave",
   "t": "hoehle",
   "w": 224,
   "h": 16,
@@ -40,7 +40,7 @@
   "id": "1-5"
  },
  {
-  "n": "1-6  Kraterrand",
+  "n": "1-6  Crater Rim",
   "t": "krater",
   "w": 150,
   "h": 30,
@@ -48,7 +48,7 @@
   "id": "1-6"
  },
  {
-  "n": "1-F  Sonnenburg",
+  "n": "1-F  Sun Castle",
   "t": "festung",
   "w": 200,
   "h": 16,

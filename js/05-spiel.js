@@ -206,10 +206,15 @@ function givePower(t){ SFX.power(); P.sqT=0.88; toast={type:t,end:performance.no
   else if(t==="shoes"){ P.shoes=15; sparkle(P.x,P.y-0.5,"#9fd0ff",18); } }
 function fire(){ if(!P.blaster||P.dead||P.win||P.fireCd>0) return; if(ents.filter(e=>e.k==="shot").length>=2) return;
   P.fireCd=0.2; ents.push({k:"shot",x:P.x+P.face*0.45,y:P.y-0.32,vx:P.face*14+P.vx*0.3,vy:0,life:0.85,ox:P.x+P.face*0.45,oy:P.y-0.32}); SFX.shot(); }
-function hitBoss(e,dmg,shot){ if(e.binv>0) return; if(mpIsBossFollower()&&!e.remoteDeath){ mpBossHitReq(e,dmg,shot); return; } e.hp=Math.max(0,e.hp-dmg); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",shot?5:16);
+function hitBoss(e,dmg,shot){ if(e.binv>0) return; if(mpIsBossFollower()&&!e.remoteDeath){ mpBossHitReq(e,dmg,shot); return; } const hp0=e.hp; e.hp=Math.max(0,e.hp-dmg); bossSplit(e,hp0,e.hp); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",shot?5:16);
   if(!shot){ trauma=Math.min(1,trauma+0.35); e.st="hurt"; e.t=0; e.vy=-7; e.vx=(e.x<P.x?-1:1)*4; SFX.bossHurt(); }
   if(e.hp<=0.01){ killEnemy(e,true); L.bossDead=true; SFX.win(); trauma=0.9; freeze=10; for(let i=0;i<4;i++) sparkle(e.x+(Math.random()-.5)*1.5,e.y-1-Math.random(),["#b6ff7a","#ffd45a","#ffffff","#ff8fda"][i],18);
-    ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave"); } }
+    ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave"); for(const o of ents) if(o.sun&&o.alive) killEnemy(o,true); } }
+// Sonnenschleim-König (Welt 1): bei jedem vollen Lebenspunkt Verlust springen zwei glühende Schleimlinge ab
+function bossSplit(e,hp0,hp1){ if((e.world||L.world)!==1||hp1<=0.01) return; const n=Math.floor(hp0+1e-6)-Math.floor(hp1+1e-6); if(n<=0) return;
+  const alive=ents.filter(o=>o.k==="enemy"&&o.sun&&o.alive).length; if(alive>=4) return;
+  for(const d of [-1,1]){ const m=mkEnemy("glorp",Math.floor(e.x),Math.floor(e.y-1)); m.x=e.x+d*0.6; m.y=e.y-0.6; m.vx=d*3.2; m.vy=-9; m.dir=d; m.sun=true; m.spd=2.2; m.boss_minion=true; ents.push(m); }
+  sparkle(e.x,e.y-1.2,"#ffd45a",20); }
 function updateBoss(e){ // Zustände: laufen → (Sprung-Stampfer | Schleim spucken) → kurze Pause; nach Treffer: zurückweichen, wütender
   e.t+=TICK; if(e.binv>0) e.binv-=TICK; const tg=MP.inGame?mpBossTarget(e):{x:P.x,y:P.y,d:Math.abs(P.x-e.x)}; const mh=e.maxHp||3, rage=Math.min(2,(e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp))*3/mh)), face=tg.x<e.x?-1:1;
   if(!e.seen&&tg.d<VIEW_W*0.55){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
@@ -223,7 +228,7 @@ function updateBoss(e){ // Zustände: laufen → (Sprung-Stampfer | Schleim spuc
     case "spitWind": e.vx=0; if(e.t>0.45){ const n=2+rage; for(let i=0;i<n;i++){ const tx=tg.x+(i-(n-1)/2)*1.6, dx=tx-e.x, T2=0.95;
         ents.push({k:"goo",x:e.x+face*0.7,y:e.y-1.3,vx:dx/T2,vy:-(28*T2/2)-(1.3/T2)*0.2,ox:e.x,oy:e.y-1.3}); } SFX.spit(); e.st="land"; e.t=0; } break;
     case "land": e.vx=0; if(e.t>0.55-rage*0.12){ e.st="walk"; e.t=0; } break;
-    case "hurt": e.vx*=0.9; if(e.t>0.9){ e.st="walk"; e.t=0; } break;
+    case "hurt": e.vx*=0.9; if(e.t>0.65){ e.st="jumpWind"; e.t=0.15; } break; // Gegenangriff: kein Dauer-Draufspringen
   }
   e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL); moveBody(e,e.w,e.h,TICK,false); if(e.hitX&&e.st==="walk") e.dir=-e.hitX;
   if(e.st!=="jumpWind") e.squash=Math.max(0,(e.squash||0)-TICK*4);
@@ -248,7 +253,7 @@ function respawn(){
   const sp=mpRespawnPoint()||L.check||L.start;
   // lebende Gegner zurücksetzen
   if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
-  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="wave");
+  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="wave"&&!e.sun);
   if(L.boss&&L.boss.alive&&!MP.inGame){ const b=L.boss; b.hp=b.maxHp||3; b.st="walk"; b.t=0; b.binv=0; b.seen=false; b.vx=0; }
   for(const e of ents) if(e.k==="plat"){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.dir=e.type==="h"?1:-1; e.dx=e.dy=0; }
   spawnPlayer(sp); P.inv=1.0;
@@ -303,7 +308,8 @@ function updateEnt(e){
     if(e.type==="hopper"&&e.ground&&e.t>1.1){ e.t=0; const nx=Math.floor(e.x+e.dir*0.9), b=tch(nx,Math.floor(e.y+0.05)), w=tch(nx,Math.floor(e.y-0.5));
       if(!(SOLID.has(b)||b==="-")||SOLID.has(w)) e.dir*=-1; e.vy=-11; }
     e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL);
-    const sp=e.type==="boss"?e.spd:e.type==="hopper"?1.1:e.type==="spiky"?1.2:1.5; e.vx=e.dir*sp;
+    if(e.sun&&e.ground){ const tx=MP.inGame?(mpBossTarget(e).x):P.x; e.dir=tx<e.x?-1:1; if(Math.random()<0.02){ e.vy=-7.5; } }
+    const sp=e.type==="boss"?e.spd:e.sun?2.2:e.type==="hopper"?1.1:e.type==="spiky"?1.2:1.5; e.vx=e.dir*sp;
     moveBody(e,e.w,e.h,TICK,false);
     if(e.hitX) e.dir=-e.hitX;
     // Kante erkennen (am Boden umdrehen statt runterfallen)

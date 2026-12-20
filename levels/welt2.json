@@ -1,6 +1,6 @@
 [
  {
-  "n": "2-1  Frostgletscher",
+  "n": "2-1  Frost Glacier",
   "t": "eis",
   "w": 192,
   "h": 15,
@@ -8,7 +8,7 @@
   "id": "2-1"
  },
  {
-  "n": "2-2  Zapfenschlucht",
+  "n": "2-2  Icicle Gorge",
   "t": "eis",
   "w": 236,
   "h": 16,
@@ -16,7 +16,7 @@
   "id": "2-2"
  },
  {
-  "n": "2-3  Schollenmeer",
+  "n": "2-3  Floe Sea",
   "t": "eis",
   "w": 244,
   "h": 17,
@@ -24,7 +24,7 @@
   "id": "2-3"
  },
  {
-  "n": "2-4  Frosthöhle",
+  "n": "2-4  Frost Cave",
   "t": "eis",
   "w": 232,
   "h": 16,
@@ -32,7 +32,7 @@
   "id": "2-4"
  },
  {
-  "n": "2-5  Polarlicht-Aufstieg",
+  "n": "2-5  Aurora Climb",
   "t": "eis",
   "w": 140,
   "h": 32,
@@ -40,7 +40,7 @@
   "id": "2-5"
  },
  {
-  "n": "2-6  Gletscherspalte",
+  "n": "2-6  Glacier Rift",
   "t": "eis",
   "w": 256,
   "h": 17,
@@ -48,7 +48,7 @@
   "id": "2-6"
  },
  {
-  "n": "2-F  Eispalast",
+  "n": "2-F  Ice Palace",
   "t": "festung",
   "w": 214,
   "h": 16,

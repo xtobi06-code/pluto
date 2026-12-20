@@ -1,6 +1,6 @@
 [
  {
-  "n": "4-1  Asteroidengürtel",
+  "n": "4-1  Asteroid Belt",
   "t": "nebel",
   "w": 212,
   "h": 16,
@@ -8,7 +8,7 @@
   "id": "4-1"
  },
  {
-  "n": "4-2  Drohnenfeld",
+  "n": "4-2  Drone Field",
   "t": "nebel",
   "w": 240,
   "h": 16,
@@ -16,7 +16,7 @@
   "id": "4-2"
  },
  {
-  "n": "4-3  Schwebefelsen",
+  "n": "4-3  Floating Rocks",
   "t": "nebel",
   "w": 244,
   "h": 18,
@@ -24,7 +24,7 @@
   "id": "4-3"
  },
  {
-  "n": "4-4  Kometenhöhle",
+  "n": "4-4  Comet Cave",
   "t": "hoehle",
   "w": 236,
   "h": 16,
@@ -32,7 +32,7 @@
   "id": "4-4"
  },
  {
-  "n": "4-5  Sternenstraße",
+  "n": "4-5  Star Road",
   "t": "nebel",
   "w": 256,
   "h": 22,
@@ -40,7 +40,7 @@
   "id": "4-5"
  },
  {
-  "n": "4-6  Nebelsturm",
+  "n": "4-6  Nebula Storm",
   "t": "nebel",
   "w": 268,
   "h": 18,
@@ -48,7 +48,7 @@
   "id": "4-6"
  },
  {
-  "n": "4-F  Sternenstation",
+  "n": "4-F  Star Station",
   "t": "festung",
   "w": 232,
   "h": 16,

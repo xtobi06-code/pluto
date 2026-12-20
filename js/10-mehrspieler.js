@@ -312,7 +312,7 @@ function mpBossFollow(e){
   if(Array.isArray(bo)){
     if(bo!==MP.lastBo){ MP.lastBo=bo; MP.boAge=0;
       const st=BOSS_ST[bo[4]|0]||"walk"; if(st!==e.st){ if(st==="jump") SFX.jump(); if(e.st==="jump"&&st==="land"){ SFX.slam(); trauma=Math.min(1,trauma+0.5); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6); } if(st==="land"&&e.st==="spitWind") SFX.spit(); }
-      const nhp=+bo[5]; if(nhp<e.hp-0.01&&(e.binv||0)<0.3){ SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",nhp<e.hp-0.5?16:5); if(nhp<e.hp-0.5) trauma=Math.min(1,trauma+0.3); }
+      const nhp=+bo[5]; if(nhp<e.hp-0.01) bossSplit(e,e.hp,nhp); if(nhp<e.hp-0.01&&(e.binv||0)<0.3){ SFX.stomp(); sparkle(e.x,e.y-1,"#b6ff7a",nhp<e.hp-0.5?16:5); if(nhp<e.hp-0.5) trauma=Math.min(1,trauma+0.3); }
       if(bo[8]) e.binv=Math.max(e.binv||0,0.5);
       e.st=st; e.hp=nhp; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
       e.tx=+bo[0]; e.ty=+bo[1]; e.tvx=+bo[2]; e.tvy=+bo[3];

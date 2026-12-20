@@ -1,6 +1,6 @@
 [
  {
-  "n": "3-1  Glutschlot",
+  "n": "3-1  Ember Vent",
   "t": "glut",
   "w": 124,
   "h": 28,
@@ -8,7 +8,7 @@
   "id": "3-1"
  },
  {
-  "n": "3-2  Magmafluss",
+  "n": "3-2  Magma River",
   "t": "glut",
   "w": 240,
   "h": 16,
@@ -16,7 +16,7 @@
   "id": "3-2"
  },
  {
-  "n": "3-3  Ascheberge",
+  "n": "3-3  Ash Hills",
   "t": "glut",
   "w": 248,
   "h": 20,
@@ -24,7 +24,7 @@
   "id": "3-3"
  },
  {
-  "n": "3-4  Glutkessel",
+  "n": "3-4  Cinder Pit",
   "t": "glut",
   "w": 232,
   "h": 17,
@@ -32,7 +32,7 @@
   "id": "3-4"
  },
  {
-  "n": "3-5  Feuerfälle",
+  "n": "3-5  Fire Falls",
   "t": "glut",
   "w": 236,
   "h": 18,
@@ -40,7 +40,7 @@
   "id": "3-5"
  },
  {
-  "n": "3-6  Vulkanrand",
+  "n": "3-6  Volcano Rim",
   "t": "glut",
   "w": 262,
   "h": 20,
@@ -48,7 +48,7 @@
   "id": "3-6"
  },
  {
-  "n": "3-F  Vulkanfeste",
+  "n": "3-F  Lava Fortress",
   "t": "festung",
   "w": 220,
   "h": 16,
