@@ -72,6 +72,13 @@ function drawPlatform(sx,sy,w,type,t){ // sx,sy = linke obere Ecke
   if(type==="h"){ cx.moveTo(mx-TS*0.45,my); cx.lineTo(mx-TS*0.3,my-TS*0.07); cx.lineTo(mx-TS*0.3,my+TS*0.07); cx.moveTo(mx+TS*0.45,my); cx.lineTo(mx+TS*0.3,my-TS*0.07); cx.lineTo(mx+TS*0.3,my+TS*0.07); }
   else { cx.moveTo(mx,my-TS*0.1); cx.lineTo(mx-TS*0.09,my); cx.lineTo(mx+TS*0.09,my); cx.moveTo(mx,my+TS*0.1); cx.lineTo(mx-TS*0.09,my+TS*0.01); cx.lineTo(mx+TS*0.09,my+TS*0.01); }
   cx.fill(); }
+function drawBlasterGun(g,r,mg){ /* gleiche Form wie das Icon; Ursprung = Griff */ g.save(); g.translate(r*0.55,-r*0.08);
+  if(mg) for(const dy of [-0.55,0.45]){ g.fillStyle="#ff7ae0"; rr(g,r*0.35,dy*r,r*0.5,r*0.18,r*0.08); g.fill(); }
+  g.fillStyle="#7a3b12"; g.beginPath(); g.moveTo(-r*0.55,r*0.05); g.lineTo(-r*0.15,r*0.05); g.lineTo(-r*0.3,r*0.95); g.lineTo(-r*0.75,r*0.9); g.closePath(); g.fill();
+  g.fillStyle="#ffffff"; rr(g,-r*0.85,-r*0.45,r*1.3,r*0.6,r*0.28); g.fill(); g.strokeStyle="#c2531a"; g.lineWidth=r*0.1; g.stroke();
+  g.fillStyle="#ff8a3d"; for(const fx of [-0.55,-0.3,-0.05]) g.fillRect(fx*r,-r*0.62,r*0.13,r*0.2);
+  g.fillStyle="#c9d1e6"; rr(g,r*0.4,-r*0.3,r*0.55,r*0.3,r*0.1); g.fill(); g.strokeStyle="#7a849c"; g.lineWidth=r*0.06; g.stroke();
+  g.fillStyle=mg?"#ff9af0":"#ffd27a"; g.beginPath(); g.arc(r*0.98,-r*0.15,r*0.1,0,7); g.fill(); g.restore(); }
 function drawItem(type,x,y,t){ // Mittelpunkt x,y
   const r=TS*0.3, g=cx; g.save(); g.translate(x,y);
   const glow=(c)=>{ const gl=g.createRadialGradient(0,0,0,0,0,r*1.9); gl.addColorStop(0,c); gl.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,0,r*1.9,0,7); g.fill(); };
@@ -146,8 +153,7 @@ function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
   const still=air?0:Math.max(0,1-Math.abs(sw)/0.3); // im Stand: Arm seitlich am Körper statt vor dem Bauch
   g.save();g.translate(T*(0.02-0.03*still),-T*0.6);g.rotate(o.blaster?(-Math.PI/2+0.12+sw*0.08):air?-2.3:(-sw*0.9+0.5*still)); /* im Stand hängt die Hand seitlich an der Hüfte */ g.fillStyle="#eef1fb";rr(g,-T*0.07,0,T*0.14,T*0.28,T*0.07);g.fill();
   g.fillStyle=ACC;g.beginPath();g.arc(0,T*0.28,T*0.075,0,7);g.fill();
-  if(o.blaster){ g.fillStyle="#5a5a7a"; rr(g,T*0.02,T*0.2,T*0.1,T*0.12,T*0.03); g.fill(); g.fillStyle=ACC; rr(g,-T*0.1,T*0.22,T*0.2,T*0.26,T*0.07); g.fill(); g.fillStyle="#fff3c0"; g.beginPath(); g.arc(0,T*0.47,T*0.05,0,7); g.fill(); }
-  g.restore();
+  g.restore(); if(o.blaster){ const rot=-Math.PI/2+0.12+sw*0.08, ax=0.02-0.03*still, hx=ax-Math.sin(rot)*0.28, hy=-0.6+Math.cos(rot)*0.28; g.save(); g.translate(T*hx,T*hy); drawBlasterGun(g,T*0.27,o.mega); g.fillStyle=ACC; g.beginPath(); g.arc(0,0,T*0.075,0,7); g.fill(); g.restore(); }
   // Helm
   const hy=-T*0.86, hr=T*0.31;
   g.fillStyle="#ffffff";g.beginPath();g.arc(0,hy,hr,0,7);g.fill();g.strokeStyle="#b9c1dd";g.lineWidth=T*0.035;g.stroke();
@@ -393,7 +399,7 @@ function drawWorld(alpha){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
     if(!(P.inv>0&&((tick>>2)&1))){
       if(P.dead){ cx.save();cx.translate(sx,sy-TS*0.5);cx.rotate(deadT*6);cx.translate(-sx,-(sy-TS*0.5)); }
-      drawAstronaut(sx,sy,{skin:curSkin(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
+      drawAstronaut(sx,sy,{skin:curSkin(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,mega:P.mega>0,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
       if(P.dead) cx.restore();
     }
     if(P.shield){ const r=TS*0.86; const gl=cx.createRadialGradient(sx,sy-TS*0.66,r*0.6,sx,sy-TS*0.66,r);
