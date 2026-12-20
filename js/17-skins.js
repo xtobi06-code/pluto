@@ -135,7 +135,7 @@ const SKIN_DRAW={
 function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()/1000; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
   const air=o.air, sw=air?0.5:Math.sin(o.walk*Math.PI)*0.55, still=air?0:Math.max(0,1-Math.abs(sw)/0.3);
   if(o.nova){ const gl=g.createRadialGradient(0,-T*0.6,0,0,-T*0.6,T*0.95); gl.addColorStop(0,`hsla(${(performance.now()/4)%360},100%,70%,.55)`); gl.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,-T*0.6,T*0.95,0,7); g.fill(); }
-  if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"){ const fl=T*(0.35+0.35*o.boost+Math.random()*0.12), fx=-T*0.22, fy=-T*0.3; const fg=g.createLinearGradient(0,fy,0,fy+fl); fg.addColorStop(0,"#ffffff"); fg.addColorStop(0.3,"#8fe9ff"); fg.addColorStop(0.7,"rgba(255,160,70,.85)"); fg.addColorStop(1,"rgba(255,90,40,0)");
+  if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud"){ const fl=T*(0.35+0.35*o.boost+Math.random()*0.12), fx=-T*0.22, fy=-T*0.3; const fg=g.createLinearGradient(0,fy,0,fy+fl); fg.addColorStop(0,"#ffffff"); fg.addColorStop(0.3,"#8fe9ff"); fg.addColorStop(0.7,"rgba(255,160,70,.85)"); fg.addColorStop(1,"rgba(255,90,40,0)");
     g.fillStyle=fg; g.beginPath(); g.moveTo(fx-T*0.08,fy); g.quadraticCurveTo(fx,fy+fl*1.4,fx+T*0.08,fy); g.closePath(); g.fill(); }
   SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0});
   if(o.blaster){ g.save(); g.translate(T*0.2,-T*0.4); g.fillStyle=o.acc||"#ff8a3d"; rr(g,-T*0.06,-T*0.05,T*0.22,T*0.12,T*0.05); g.fill(); g.fillStyle="#fff3c0"; g.beginPath(); g.arc(T*0.17,T*0.01,T*0.04,0,7); g.fill(); g.restore(); }
@@ -147,7 +147,7 @@ let WARD={sel:null,shake:0,shakeId:null};
 function showWardrobe(){ hideUI(); state="wardrobe"; WARD.sel=curSkin(); }
 function drawWardrobe(dt){ titleT+=dt; ensureBG("krater"); drawBG(titleT*0.6); dim(0.35); uiButtons=[];
   cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(SH*0.075,900); cx.fillText("Kleiderschrank",SW/2,SH*0.1); cx.restore();
-  const cols=6, gap=SH*0.025, cw=Math.min((SW*0.92-gap*(cols-1))/cols,SH*0.3), ch=Math.min(cw*1.08,SH*0.33), x0=SW/2-(cols*cw+(cols-1)*gap)/2, y0=SH*0.17, cur=curSkin();
+  const cols=Math.ceil(SKINS.length/2), gap=SH*0.022, cw=Math.min((SW*0.94-gap*(cols-1))/cols,SH*0.3), ch=Math.min(cw*1.12,SH*0.33), x0=SW/2-(cols*cw+(cols-1)*gap)/2, y0=SH*0.17, cur=curSkin();
   if(WARD.shake>0) WARD.shake-=dt;
   SKINS.forEach((s,i)=>{ const c=i%cols, r=(i/cols)|0, x=x0+c*(cw+gap)+(WARD.shakeId===s.id&&WARD.shake>0?Math.sin(WARD.shake*60)*SH*0.01:0), y=y0+r*(ch+gap), un=skinUnlocked(s), on=cur===s.id;
     cx.save(); cx.fillStyle=on?"rgba(255,170,80,.28)":"rgba(255,255,255,.08)"; rr(cx,x,y,cw,ch,cw*0.12); cx.fill(); cx.lineWidth=(on?3:1.5)*DPR; cx.strokeStyle=on?"#ffb35c":"rgba(255,255,255,.25)"; cx.stroke();

@@ -8,7 +8,7 @@ const SFX2={
   zap:()=>{ tone(1500,0.1,"square",400,0.05); tone(700,0.2,"triangle",200,0.06,0.05); },
   bubble:()=>tone(120,0.12,"sine",260,0.06),
 };
-const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0"];
+const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff"];
 const ph2Of=e=>e.hp<=(e.maxHp||3)/2+1e-6;
 
 // ---- Aufbau beim Levelstart ----
@@ -84,7 +84,7 @@ function updateLaser(e){ e.t+=TICK; const on=e.t>e.warn&&e.t<e.warn+e.fire;
   if(on&&!P.dead&&Math.abs(P.x-e.x)<0.5&&P.y>e.y0) hurt();
   if(on&&tick%2===0){ const gy=floorAt(Math.floor(e.x)); if(gy>=0) parts.push({x:e.x+(Math.random()-.5)*0.4,y:gy,vx:(Math.random()-.5)*5,vy:-2-Math.random()*3,t:0,life:0.35,c:"#ffb6f0",r:0.07}); }
   if(e.t>e.warn+e.fire) e.gone=true; }
-function drawLaser(e,sx,t){ const y0=(e.y0-camY())*TS, k=e.t<e.warn?e.t/e.warn:1;
+function drawLaser(e,sx,t){ if(L&&L.world===5){ drawBolt(sx,e.x,e.y0-camY(),e.y0-camY()+30,e.t>e.warn&&e.t<e.warn+e.fire,e.t<e.warn,TS,t); return; } const y0=(e.y0-camY())*TS, k=e.t<e.warn?e.t/e.warn:1;
   if(e.t<e.warn){ cx.strokeStyle=`rgba(255,80,160,${0.3+0.5*k*(0.5+0.5*Math.sin(t*30))})`; cx.lineWidth=TS*0.05; cx.setLineDash([TS*0.25,TS*0.15]); cx.beginPath(); cx.moveTo(sx,y0); cx.lineTo(sx,SH); cx.stroke(); cx.setLineDash([]); return; }
   const f=1-Math.max(0,(e.t-e.warn)/e.fire-0.7)/0.3, w=TS*0.42*f;
   const gr=cx.createLinearGradient(sx-w,0,sx+w,0); gr.addColorStop(0,"rgba(255,80,200,0)"); gr.addColorStop(0.3,"rgba(255,120,220,.85)"); gr.addColorStop(0.5,"#ffffff"); gr.addColorStop(0.7,"rgba(255,120,220,.85)"); gr.addColorStop(1,"rgba(255,80,200,0)");

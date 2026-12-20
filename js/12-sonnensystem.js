@@ -16,7 +16,7 @@ function solGeom(i){ if(S3.ok) return sol3Geom(i); const d=i-SOL.pos, a=Math.abs
   const x=SW*0.5+d*sp, y=SH*0.43+Math.min(a,3)*Math.min(a,3)*SH*0.03, R=Math.min(SH*0.17,SW*0.12)*(1-Math.min(a,1.6)*0.3);
   return {x,y,R,d}; }
 function solSelect(i){ i=clamp(i,0,solCount()-1); if(i!==SOL.target) SFX.check&&SFX.check(); SOL.target=i; }
-function solEnter(i){ if(i>=WORLDS.length){ SOL.shake=0.4; return; } // gesperrte Welten darf man ansehen if(MAP.w!==i){ MAP.w=i; MAP.cur=MAP.sel=0; save.map={w:i,cur:0}; persist(); }
+function solEnter(i){ if(i>=WORLDS.length){ SOL.shake=0.4; return; } /* gesperrte Welten darf man ansehen */ if(MAP.w!==i){ MAP.w=i; MAP.cur=MAP.sel=0; save.map={w:i,cur:0}; persist(); }
   SOL.zoom={i,t:0}; }
 
 function updateSolar(dt){
@@ -131,7 +131,7 @@ function solKey(code){ if(code==="ArrowRight"||code==="KeyD") solSelect(SOL.targ
 const S3={ok:false,tried:false};
 function sol3Tex(theme){ const W=512,H=256,c=mk(W,H),g=c.getContext("2d"), R=(a,b)=>a+Math.random()*(b-a);
   let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-  const base={krater:["#dcc9b1","#9c8670"],eis:["#d9f2ff","#6fb3e3"],glut:["#3b1210","#1d0807"],nebel:["#b77ae0","#5a2a8a"],soon:["#4a4762","#2a283c"]}[theme];
+  const base={krater:["#dcc9b1","#9c8670"],eis:["#d9f2ff","#6fb3e3"],glut:["#3b1210","#1d0807"],nebel:["#b77ae0","#5a2a8a"],soon:["#4a4762","#2a283c"],wolken:["#f4d4a8","#c07a48"]}[theme]||["#4a4762","#2a283c"];
   const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,base[0]); gr.addColorStop(0.5,base[1]); gr.addColorStop(1,base[0]); g.fillStyle=gr; g.fillRect(0,0,W,H);
   const wrap=(fn)=>{ for(const d of [-W,0,W]) fn(d); };
   if(theme==="krater"||theme==="soon"){ for(let i=0;i<70;i++){ const x=rnd()*W,y=H*0.1+rnd()*H*0.8,r=2+rnd()*rnd()*22; wrap(d=>{ g.fillStyle="rgba(70,40,30,.22)"; g.beginPath(); g.ellipse(x+d,y,r*1.2,r,0,0,7); g.fill(); g.fillStyle="rgba(255,245,235,.18)"; g.beginPath(); g.ellipse(x+d-r*0.25,y-r*0.25,r*0.8,r*0.6,0,0,7); g.fill(); }); }
@@ -140,6 +140,8 @@ function sol3Tex(theme){ const W=512,H=256,c=mk(W,H),g=c.getContext("2d"), R=(a,
     g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(0,0,W,H*0.12); g.fillRect(0,H*0.9,W,H*0.1); }
   if(theme==="nebel"){ for(let y=0;y<H;y+=2){ const v=Math.sin(y*0.09)+0.5*Math.sin(y*0.23+1)+0.3*Math.sin(y*0.5); g.fillStyle=v>0?`rgba(255,215,255,${v*0.12})`:`rgba(40,10,80,${-v*0.2})`; g.fillRect(0,y,W,2); }
     g.fillStyle="rgba(255,200,240,.35)"; g.beginPath(); g.ellipse(W*0.3,H*0.62,30,14,0,0,7); g.fill(); }
+  if(theme==="wolken"){ for(let y=0;y<H;y+=2){ const v=Math.sin(y*0.11)+0.6*Math.sin(y*0.29+2)+0.3*Math.sin(y*0.7); g.fillStyle=v>0?`rgba(255,240,220,${v*0.16})`:`rgba(150,70,30,${-v*0.22})`; g.fillRect(0,y,W,2); }
+    g.fillStyle="rgba(190,70,40,.75)"; g.beginPath(); g.ellipse(W*0.35,H*0.64,34,15,0,0,7); g.fill(); g.strokeStyle="rgba(255,220,190,.5)"; g.lineWidth=3; g.stroke(); }
   const tex=new THREE.CanvasTexture(c); tex.wrapS=THREE.RepeatWrapping; tex.anisotropy=4; return tex; }
 function sol3Lava(){ const W=512,H=256,c=mk(W,H),g=c.getContext("2d"); g.fillStyle="#000"; g.fillRect(0,0,W,H); let seed=3; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   for(let i=0;i<45;i++){ let x=rnd()*W,y=H*0.1+rnd()*H*0.8; g.strokeStyle=`rgb(255,${120+rnd()*100|0},40)`; g.lineWidth=1+rnd()*3; g.beginPath(); g.moveTo(x,y); for(let k=0;k<5;k++){ x+=(rnd()-0.5)*50; y+=(rnd()-0.5)*24; g.lineTo(x,y); } g.stroke(); }
@@ -173,7 +175,7 @@ function sol3Init(){ S3.tried=true;
     const glow=new THREE.Mesh(new THREE.SphereGeometry(3.2*1.9,48,32),glowMat); sc.add(glow);
     // Planeten auf ihren Bahnen
     const n=solCount(), planets=[];
-    for(let i=0;i<n;i++){ const th=solTheme(i), rad=th==="nebel"?1.15:th==="soon"?0.75:0.9, orb=8+i*3.2, ang=-0.2-i*0.62;
+    for(let i=0;i<n;i++){ const th=solTheme(i), rad=th==="wolken"?1.45:th==="nebel"?1.15:th==="soon"?0.75:0.9, orb=8+i*3.2, ang=-0.2-i*0.62;
       const m=new THREE.MeshStandardMaterial({map:sol3Tex(th),roughness:0.9,metalness:0});
       if(th==="glut"){ m.emissiveMap=sol3Lava(); m.emissive=new THREE.Color(0xffffff); m.emissiveIntensity=1.1; }
       const mesh=new THREE.Mesh(new THREE.SphereGeometry(rad,48,32),m); mesh.position.set(Math.cos(ang)*orb,0,Math.sin(ang)*orb); mesh.rotation.z=0.25; sc.add(mesh);

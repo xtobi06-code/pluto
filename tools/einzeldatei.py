@@ -5,7 +5,9 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 boot = open(f"{R}/js/boot.js").read()
 files = json.loads(re.search(r"const FILES=(\[.*?\]);", boot).group(1))
 lv = []
-for w in "1234": lv += json.load(open(f"{R}/levels/welt{w}.json"))
+import os
+for w in range(1, 9):
+    if os.path.exists(f"{R}/levels/welt{w}.json"): lv += json.load(open(f"{R}/levels/welt{w}.json"))
 data = {"levels": lv, "arenas": json.load(open(f"{R}/levels/arenen.json"))}
 code = "\n".join(open(f"{R}/{f}").read() for f in files)
 import base64

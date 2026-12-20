@@ -51,7 +51,7 @@ function startLevel(src,opts={}){
   }
   { const lv=opts.idx!=null&&opts.idx>=0?LEVELS[opts.idx]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,8):1; }
   mechInit(); arenaSetup();
-  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,4,3][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
+  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,4,3,4,4,4,5][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
   if(opts.spawn) L.start=opts.spawn;
   else if(!src.rows.some(r=>r.includes("S"))){ // kein Start gesetzt -> erste Standfläche von links
@@ -278,6 +278,7 @@ function updateBoss(e){ // Zustände: laufen → (Sprung-Stampfer | Schleim spuc
   if(bossW(e)===2){ updateGolem(e,tg,face); return; }
   if(bossW(e)===3){ updateWorm(e,tg,face); return; }
   if(bossW(e)===4){ updateShip(e,tg,face); return; }
+  if(bossW(e)===5){ updateStorm(e,tg,face); return; }
   switch(e.st){
     case "walk": e.dir=face; e.vx=e.dir*(1.7+rage*0.8)*(e.spdK||1); if(e.t>1.6-rage*0.35){ e.nextAtk=(e.nextAtk+1)%(rage>=1?3:2); e.st=e.nextAtk===1?"spitWind":"jumpWind"; e.t=0; } break;
     case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-15.5; e.vx=clamp((tg.x-e.x)/1.25,-10,10); SFX.jump(); } break;
@@ -297,6 +298,7 @@ function bossContact(e){
   if(!e.alive||P.dead||P.win) return;
   if(bossW(e)===3) return wormContact(e);
   if(bossW(e)===4) return shipContact(e);
+  if(bossW(e)===5) return stormContact(e);
   if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.05&&P.y>e.y-e.h&&P.y-PH<e.y){
     if(P.vy>0&&P.oy<=e.y-e.h+0.5&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; hitBoss(e,1); }
     else if(!(P.nova>0)&&!(bossW(e)===2&&e.st==="stun")) hurt(); }
@@ -346,7 +348,7 @@ function updateEnt(e){
     if(solidAt(Math.floor(e.x),Math.floor(e.y))||e.y>L.H+1){ e.gone=true; sparkle(e.x,e.y-0.1,"#9dff6a",8); break; }
     if(Math.hypot(P.x-e.x,(P.y-PH/2)-e.y)<0.6) hurt(); break; }
   case "hot": updateHot(e); break;
-  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": updateMech(e); break;
+  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": updateMech(e); break;
   case "gen": updateGen(e); break;
   case "laser": updateLaser(e); break;
   case "boulder": { e.ox=e.x; e.oy=e.y; e.life-=TICK; e.vy=Math.min(e.vy+30*TICK,20); e.x+=e.vx*TICK; e.y+=e.vy*TICK; e.rot+=e.vx*TICK/e.r;
