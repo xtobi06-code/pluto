@@ -27,7 +27,8 @@ function skinLegs(g,T,sw,air,col,foot,len=0.3,w=0.2){
   return { back:()=>leg(-T*0.1,air?-0.5:-sw,shade(col,-0.18)), front:()=>leg(T*0.1,air?0.35:sw,col) }; }
 function shade(hex,k){ const n=parseInt(hex.slice(1),16); let r=n>>16, gg=(n>>8)&255, b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
   return "#"+((1<<24)|(f(r)<<16)|(f(gg)<<8)|f(b)).toString(16).slice(1); }
-function skinArm(g,T,sw,air,still,col,hand,ox=0.02,oy=-0.6,len=0.28){ g.save(); g.translate(T*(ox-0.03*still),T*oy); g.rotate(air?-2.3:(-sw*0.9+0.5*still)); g.fillStyle=col; rr(g,-T*0.07,0,T*0.14,T*len,T*0.07); g.fill();
+let SKIN_AIM=false, SKIN_HAND=null;
+function skinArm(g,T,sw,air,still,col,hand,ox=0.02,oy=-0.6,len=0.28){ g.save(); const ax=SKIN_AIM?ox:ox-0.03*still; g.translate(T*ax,T*oy); const rot=SKIN_AIM?(-Math.PI/2+0.12+sw*0.06):air?-2.3:(-sw*0.9+0.5*still); g.rotate(rot); if(SKIN_AIM) SKIN_HAND=[ax-Math.sin(rot)*len,oy+Math.cos(rot)*len]; g.fillStyle=col; rr(g,-T*0.07,0,T*0.14,T*len,T*0.07); g.fill();
   g.fillStyle=hand; g.beginPath(); g.arc(0,T*len,T*0.075,0,7); g.fill(); g.restore(); }
 function skinEyes(g,T,x,y,r,blink,c="#1c1240"){ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,r*0.75,r*(blink?0.15:1),0,0,7); g.ellipse(x+r*2.6,y,r*0.75,r*(blink?0.15:1),0,0,7); g.fill();
   if(!blink){ g.fillStyle="#fff"; g.beginPath(); g.arc(x+r*0.25,y-r*0.35,r*0.28,0,7); g.arc(x+r*2.85,y-r*0.35,r*0.28,0,7); g.fill(); } }
@@ -139,8 +140,8 @@ function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()
   if(o.nova){ const gl=g.createRadialGradient(0,-T*0.6,0,0,-T*0.6,T*0.95); gl.addColorStop(0,`hsla(${(performance.now()/4)%360},100%,70%,.55)`); gl.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,-T*0.6,T*0.95,0,7); g.fill(); }
   if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud"){ const fl=T*(0.35+0.35*o.boost+Math.random()*0.12), fx=-T*0.22, fy=-T*0.3; const fg=g.createLinearGradient(0,fy,0,fy+fl); fg.addColorStop(0,"#ffffff"); fg.addColorStop(0.3,"#8fe9ff"); fg.addColorStop(0.7,"rgba(255,160,70,.85)"); fg.addColorStop(1,"rgba(255,90,40,0)");
     g.fillStyle=fg; g.beginPath(); g.moveTo(fx-T*0.08,fy); g.quadraticCurveTo(fx,fy+fl*1.4,fx+T*0.08,fy); g.closePath(); g.fill(); }
-  SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0});
-  if(o.blaster){ g.save(); g.translate(T*0.2,-T*0.4); g.fillStyle=o.acc||"#ff8a3d"; rr(g,-T*0.06,-T*0.05,T*0.22,T*0.12,T*0.05); g.fill(); g.fillStyle="#fff3c0"; g.beginPath(); g.arc(T*0.17,T*0.01,T*0.04,0,7); g.fill(); g.restore(); }
+  SKIN_AIM=!!o.blaster; SKIN_HAND=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=false; const hand=SKIN_HAND; SKIN_HAND=null;
+  if(o.blaster){ g.save(); if(hand) g.translate(T*(hand[0]-0.02),T*(hand[1]-0.02)); else g.translate(T*0.24,-T*0.55); g.fillStyle="#5a5a7a"; rr(g,-T*0.02,T*0.02,T*0.08,T*0.1,T*0.02); g.fill(); g.fillStyle=o.acc||"#ff8a3d"; rr(g,-T*0.08,-T*0.06,T*0.28,T*0.13,T*0.06); g.fill(); g.fillStyle="#fff3c0"; g.beginPath(); g.arc(T*0.2,T*0.005,T*0.045,0,7); g.fill(); g.restore(); }
   if(o.acc&&o.skin){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt
   g.restore(); }
 
