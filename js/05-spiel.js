@@ -426,14 +426,14 @@ function floorAt(col){ if(col<0||col>=L.W) return -1; const cache=state!=="edito
 // Steht der Spieler so hoch, dass er sonst oben rausfällt, geht die Kamera mit (er bleibt bei 55 % Bildhöhe).
 function camTargetY(camX,py,px){
   let f=-1; for(let c=Math.floor(camX);c<=Math.ceil(camX+VIEW_W);c++) f=Math.max(f,floorAt(c));
-  let ty=f>=0?f+1.1-VIEW_H:py-VIEW_H*0.7;
+  let ty=f>=0?f+1.8-VIEW_H:py-VIEW_H*0.7;
   if(py<ty+VIEW_H*0.45){ // passt nicht alles ins Bild: die nächste Ebene unter dem Spieler unten zeigen
     let nb=-1; const stand=c=>SOLID.has(c)||c==="-"||c==="L";
     for(let c=Math.floor(px)-5;c<=Math.floor(px)+5;c++) for(let y=Math.floor(py)+1;y<Math.min(L.H,Math.floor(py)+VIEW_H);y++){
       if(stand(tch(c,y))&&!stand(tch(c,y-1))){ if(nb<0||y<nb) nb=y; break; } }
-    ty = nb>0 ? nb+1.1-VIEW_H : py-VIEW_H*0.55; }
+    ty = nb>0 ? nb+1.8-VIEW_H : py-VIEW_H*0.55; }
   ty=Math.min(ty,py-PH-JUMP_ROOM);                 // Platz über dem Kopf für einen Doppelsprung
-  if(py>ty+VIEW_H-1.2) ty=py-VIEW_H+1.2;
+  if(py>ty+VIEW_H-1.8) ty=py-VIEW_H+1.8;
   return ty; }
 function camView(px,py,face){ // Bildausschnitt im Stand (auch für die Editor-Vorschau)
   const x=clamp(px-VIEW_W*0.42+face*VIEW_W*0.08,0,Math.max(0,L.W-VIEW_W));
@@ -447,7 +447,7 @@ function updateCam(){
   // vertikal: neues Ziel nur im Stand; in der Luft bewegt sich die Kamera nur, wenn der Spieler sonst aus dem Bild gerät
   let ty=cam.y, kY=1-Math.exp(-3.5*TICK);
   if(F.ground||F.win) ty=camTargetY(cam.x,F.y,F.x);
-  const tMin=F.y-VIEW_H+0.8, tMax=F.y-PH-0.35;   // Spieler muss sichtbar bleiben
+  const tMin=F.y-VIEW_H+1.4, tMax=F.y-PH-0.35;   // Spieler muss sichtbar bleiben
   ty=clamp(ty,tMin,tMax); if(cam.y<tMin||cam.y>tMax) kY=1-Math.exp(-12*TICK);
   cam.x=lerp(cam.x,tx,k); cam.y=lerp(cam.y,ty,kY);
   cam.x=clamp(cam.x,0,Math.max(0,L.W-VIEW_W)); cam.y=clamp(cam.y,0,Math.max(0,L.H-VIEW_H));
