@@ -96,7 +96,9 @@ function updateWorm(e,tg,face){ const ph2=ph2Of(e), S=e.surf, lx0=e.lx0+1, lx1=e
   const aimX=clamp(tg.x,lx0,lx1);
   switch(e.st){
     case "hidden": e.bx+=clamp(aimX-e.bx,-7*TICK,7*TICK); e.x=e.bx; e.y=S+2.5;
-      if(e.t>(ph2?0.7:1.1)&&e.seen){ e.st="warn"; e.t=0; e.bx=clamp(aimX+(Math.random()-.5)*1.6,lx0,lx1); e.x=e.bx; SFX2.bubble(); } break;
+      if(e.t>(ph2?0.7:1.0)&&e.seen){ e.st="warn"; e.t=0; // abwechselnd links/rechts vom Spieler, nie zweimal an derselben Stelle
+        e.side=-(e.side||1); let x=aimX+e.side*(2.4+Math.random()*3); if(x<lx0||x>lx1) x=aimX-e.side*(2.4+Math.random()*3);
+        if(ph2&&Math.random()<0.3) x=aimX; if(e.lastX!=null&&Math.abs(x-e.lastX)<1.5) x+=e.side*2; e.bx=e.lastX=clamp(x,lx0,lx1); e.x=e.bx; SFX2.bubble(); } break;
     case "warn": if(tick%3===0) parts.push({x:e.bx+(Math.random()-.5)*1.2,y:S,vx:(Math.random()-.5)*2,vy:-2-Math.random()*3,t:0,life:0.45,c:Math.random()<0.5?"#ffd45a":"#ff6a2a",r:0.1,g:12});
       if(tick%14===0) SFX2.bubble(); if(e.t>(ph2?0.65:0.9)){ e.st="rise"; e.t=0; SFX.bossRoar(); SFX.splash(); trauma=Math.min(1,trauma+0.35); } break;
     case "rise": { const k=ease(e.t/0.45); e.y=S+1-(4.8)*k; e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)*k; if(e.t>0.45){ e.st="spit"; e.t=0; } break; }
@@ -104,9 +106,10 @@ function updateWorm(e,tg,face){ const ph2=ph2Of(e), S=e.surf, lx0=e.lx0+1, lx1=e
       if(e.t>0.35&&!e.spat){ e.spat=true; const n=ph2?5:3; SFX.spit(); for(let i=0;i<n;i++){ const tx=tg.x+(i-(n-1)/2)*1.5, T2=0.85+0.12*i, hx=e.x+face*0.5, hy=e.y-0.6;
           ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
       if(e.t>0.9){ e.st="rest"; e.t=0; e.spat=false; } break;
-    case "rest": { const k=ease(e.t/0.4), top=S-3.8, low=S-0.95; e.y=top+(low-top)*k; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)+face*0.6*k;
-      if(e.t>(ph2?1.5:2.0)){ e.st="dive"; e.t=0; } break; }
-    case "dive": { e.y+=9*TICK; if(e.y>S+2.5){ e.st="hidden"; e.t=0; SFX.splash();
+    case "rest": { const k=ease(e.t/0.5), top=S-3.8, low=S-0.55; if(e.t<0.05) e.restX=e.bx+clamp(tg.x-e.bx,-2.4,2.4)*0.85; // Kopf zum Spieler hin über der Lava ablegen
+      const dur=ph2?2.6:3.2, sh=e.t>dur-0.5?Math.sin(e.t*40)*0.08:0; e.y=top+(low-top)*k+Math.sin(e.t*2)*0.05; e.x=e.bx+(e.restX-e.bx)*k+sh;
+      if(e.t>dur){ e.st="dive"; e.t=0; } break; }
+    case "dive": { e.y+=5*TICK; if(e.y>S+2.5){ e.st="hidden"; e.t=0; SFX.splash();
         if(ph2) for(let i=0;i<2;i++){ const gx=clamp(tg.x+(i?2.2:-2.2),lx0,lx1); ents.push({k:"goo",x:gx,y:S,vx:0,vy:-15,ox:gx,oy:S}); } } break; }
     default: e.st="hidden"; e.t=0;
   }
@@ -141,7 +144,7 @@ function drawWorm(g,e,T){ const at=tick/60, ph2=ph2Of(e), S=e.surf, toS=(x,y)=>[
   g.fillStyle="#1c0c08"; g.beginPath(); g.moveTo(-T*0.35,hy-T*0.45); g.lineTo(-T*0.75,hy-T*0.95); g.lineTo(-T*0.12,hy-T*0.55); g.closePath(); g.fill(); g.beginPath(); g.moveTo(T*0.05,hy-T*0.55); g.lineTo(-T*0.15,hy-T*1.05); g.lineTo(T*0.3,hy-T*0.55); g.closePath(); g.fill();
   g.strokeStyle=`rgba(255,${ph2?110:170},50,.85)`; g.lineWidth=T*0.05; g.beginPath(); g.moveTo(-T*0.5,hy-T*0.15); g.lineTo(-T*0.2,hy-T*0.3); g.lineTo(0,hy-T*0.2); g.moveTo(T*0.15,hy-T*0.4); g.lineTo(T*0.4,hy-T*0.3); g.stroke();
   g.save(); g.shadowColor=ph2?"#ff5030":"#ffd45a"; g.shadowBlur=T*0.4; g.fillStyle=ph2?"#ff7a4a":"#ffe36a"; g.beginPath(); g.ellipse(T*0.3,hy-T*0.3,T*0.13,T*(e.st==="rest"?0.05:0.1),0.2,0,7); g.fill(); g.restore();
-  if(e.st==="rest"){ g.fillStyle="#fff"; g.font=`900 ${T*0.35}px system-ui`; g.fillText("z",T*0.6,hy-T*0.9-Math.sin(at*3)*T*0.1); }
+  if(e.st==="rest"&&e.t>0.4){ g.fillStyle="#fff"; g.font=`900 ${T*0.35}px system-ui`; g.fillText("z",T*0.6,hy-T*0.9-Math.sin(at*3)*T*0.1); }
   g.restore(); }
 
 // ---- Welt 4: Mutterschiff ----
