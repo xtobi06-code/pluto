@@ -160,7 +160,13 @@ function mpBuildPresence(){
     p.bd=L.bossDead?1:0; if(MP.ek.length) p.ek=MP.ek.slice(-80); if(MP.bk&&MP.bk.length) p.bk=MP.bk.slice(); if(MP.ic&&MP.ic.length) p.ic=MP.ic.slice(); if(MP.bh[0]) p.bh=MP.bh.slice(); if(MP.gh[0]) p.gh=MP.gh.slice();
     if(MP.host&&L.boss&&L.boss.alive){ const b=L.boss, r2=v=>Math.round(v*100)/100;
       p.bo=[r2(b.x),r2(b.y),r2(b.vx||0),r2(b.vy||0),Math.max(0,BOSS_ST.indexOf(b.st)),r2(b.hp),b.dir<0?-1:1,r2(b.squash||0),b.binv>0.2?1:0,b.seen?1:0,r2(bossExtra(b))];
-      p.bp=ents.filter(o=>o.k==="goo"||o.k==="wave"||o.k==="laser").slice(0,24).map(o=>o.k==="goo"?[0,r2(o.x),r2(o.y),r2(o.vx),r2(o.vy)]:o.k==="laser"?[2,r2(o.x),r2(o.y0),r2(o.t),r2(o.warn),r2(o.fire)]:[1,r2(o.x),r2(o.y),o.dir,r2(o.life),r2(o.delay||0)]); }
+      const IC=["shake","fall","broken"];
+      p.bp=ents.filter(o=>o.k==="goo"||o.k==="wave"||o.k==="laser"||o.k==="boulder"||(o.temp&&o.alive&&IC.includes(o.st))||(o.boss&&o.alive&&o.eid!=null)).slice(0,32).map(o=>o.k==="goo"?[0,r2(o.x),r2(o.y),r2(o.vx),r2(o.vy)]
+        :o.k==="laser"?[2,r2(o.x),r2(o.y0),r2(o.t),r2(o.warn),r2(o.fire)]
+        :o.k==="boulder"?[3,r2(o.x),r2(o.y),r2(o.vx),r2(o.vy),r2(o.r),r2(o.bnc??0.3),r2(o.life)]
+        :o.temp?[4,r2(o.x),r2(o.y),r2(o.sy),r2(o.gy||0),IC.indexOf(o.st),r2(o.t),r2(o.vy||0)]
+        :o.boss?[5,o.eid,r2(o.sx),r2(o.sy),r2(o.t),o.dir]
+        :[1,r2(o.x),r2(o.y),o.dir,r2(o.life),r2(o.delay||0)]); }
     if(mpMode()==="coins") p.cc=MP.cc.slice(-40);
     if(mpMode()==="tag"){ p.ft=Math.round((g?g.ft:0)*10)/10; p.tg=MP.tg; p.tgc=MP.tgc; }
   }
@@ -319,9 +325,12 @@ function mpBossFollow(e){
       if(st!==e.st) e.t=0; bossExtraApply(e,+bo[10]); e.st=st; e.hp=nhp; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
       e.tx=+bo[0]; e.ty=+bo[1]; e.tvx=+bo[2]; e.tvy=+bo[3];
       // Geschosse vom Host übernehmen
-      if(Array.isArray(r.pres.bp)){ ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave"&&o.k!=="laser");
-        for(const q of r.pres.bp.slice(0,24)){ if(!Array.isArray(q)) continue;
+      if(Array.isArray(r.pres.bp)){ ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave"&&o.k!=="laser"&&o.k!=="boulder"&&!o.temp);
+        for(const q of r.pres.bp.slice(0,32)){ if(!Array.isArray(q)) continue;
           if(q[0]===0) ents.push({k:"goo",x:+q[1],y:+q[2],vx:+q[3],vy:+q[4],ox:+q[1],oy:+q[2]});
+          else if(q[0]===3) ents.push({k:"boulder",x:+q[1],y:+q[2],ox:+q[1],oy:+q[2],vx:+q[3],vy:+q[4],r:+q[5],bnc:+q[6],life:+q[7],rot:0});
+          else if(q[0]===4){ const c=mkEnemy("icicle",0,0); Object.assign(c,{x:+q[1],y:+q[2],ox:+q[1],oy:+q[2],sx:+q[1],sy:+q[3],gy:+q[4],st:["shake","fall","broken"][q[5]|0]||"fall",t:+q[6],vy:+q[7],temp:true,hidden:(q[5]|0)===2}); ents.push(c); }
+          else if(q[0]===5){ const id=q[1]|0; if(MP.enemyById&&!MP.enemyById.has(id)){ const d=mkEnemy("drone",0,0); Object.assign(d,{x:+q[2],y:+q[3],ox:+q[2],oy:+q[3],sx:+q[2],sy:+q[3],t:+q[4],dir:q[5]<0?-1:1,eid:id,boss:true}); MP.enemyById.set(id,d); ents.push(d); } }
           else if(q[0]===2) ents.push({k:"laser",x:+q[1],y0:+q[2],t:+q[3],warn:+q[4],fire:+q[5],fired:+q[3]>+q[4],ox:+q[1],oy:+q[2]});
           else ents.push({k:"wave",x:+q[1],y:+q[2],dir:q[3]<0?-1:1,life:+q[4],delay:+q[5]||0,ox:+q[1],oy:+q[2]}); } } }
     MP.boAge+=TICK; e.t=(e.t||0)+TICK; const age=Math.min(MP.boAge,0.15);

@@ -157,7 +157,8 @@ function updateShip(e,tg,face){ const ph2=ph2Of(e), gens=ents.filter(o=>o.k==="g
       if(e.t>3.0){ e.st="hover"; e.t=0; e.blast=false; } break;
     case "laser": move(1); e.y=e.hoverY+bob;
       if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph2?[-4.5,-1.5,1.5,4.5]:[-3.4,0,3.4]; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
-        if(ph2&&!MP.inGame&&ents.filter(o=>o.type==="drone"&&o.alive).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y)); d.sx=d.x; d.sy=d.y; ents.push(d); } }
+        if(ph2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y)); d.sx=d.x; d.sy=d.y; d.boss=true;
+          if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); } }
       if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
     case "drop": { const k=Math.min(1,e.t/1.0); e.y=e.hoverY+(e.downY-e.hoverY)*k*k; e.vx=0; if(k>=1){ e.st="down"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x-1.5,e.downY,6); dust(e.x+1.5,e.downY,6); } break; }
     case "down": e.y=e.downY+Math.sin(e.t*20)*0.02; if(e.t>3.6){ e.st="up"; e.t=0; } break;
