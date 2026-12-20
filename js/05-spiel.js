@@ -215,7 +215,7 @@ function givePower(t){ SFX.power(); P.sqT=0.88; toast={type:t,end:performance.no
   else if(t==="shoes"){ P.shoes=15; sparkle(P.x,P.y-0.5,"#9fd0ff",18); } }
 /* Blaster ist immer dabei: höchstens 3 Schüsse gleichzeitig; Mega-Blaster (Item) schießt 12 s lang dreifach und durchschlagend */
 function fire(){ if(P.dead||P.win||P.fireCd>0) return; const mega=P.mega>0; if(ents.filter(e=>e.k==="shot").length>=(mega?9:3)) return;
-  P.fireCd=mega?0.22:0.3; const x=P.x+P.face*0.45, y=P.y-0.32;
+  P.fireCd=mega?0.22:0.3; const x=P.x+P.face*0.74, y=P.y-0.45; /* Mündung des Blasters */
   for(const vy of mega?[-3.2,0,3.2]:[0]) ents.push({k:"shot",x,y,vx:P.face*14+P.vx*0.3,vy,life:0.85,ox:x,oy:y,pierce:mega,hit:mega?new Set():null}); SFX.shot(); }
 function bossW(e){ return e.world||(L&&L.world)||1; }
 function hitBoss(e,dmg,shot){ if(e.binv>0) return;

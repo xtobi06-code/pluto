@@ -153,7 +153,7 @@ function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
   const still=air?0:Math.max(0,1-Math.abs(sw)/0.3); // im Stand: Arm seitlich am Körper statt vor dem Bauch
   g.save();g.translate(T*(o.blaster?0.1:0.02-0.03*still),-T*(o.blaster?0.56:0.6));g.rotate(o.blaster?(-Math.PI/2+0.3+sw*0.06):air?-2.3:(-sw*0.9+0.5*still)); /* im Stand hängt die Hand seitlich an der Hüfte */ g.fillStyle="#eef1fb";rr(g,-T*0.07,0,T*0.14,T*0.28,T*0.07);g.fill();
   g.fillStyle=ACC;g.beginPath();g.arc(0,T*0.28,T*0.075,0,7);g.fill();
-  g.restore(); if(o.blaster){ const rot=-Math.PI/2+0.3+sw*0.06, ax=0.1, hx=ax-Math.sin(rot)*0.28, hy=-0.56+Math.cos(rot)*0.28; g.save(); g.translate(T*hx,T*hy); drawBlasterGun(g,T*0.27,o.mega); g.restore(); }
+  g.restore(); if(o.blaster){ const rot=-Math.PI/2+0.3+sw*0.06, ax=0.1, hx=ax-Math.sin(rot)*0.28, hy=-0.56+Math.cos(rot)*0.28; g.save(); g.translate(T*hx,T*hy); drawBlasterGun(g,T*0.2,o.mega); g.restore(); }
   // Helm
   const hy=-T*0.86, hr=T*0.31;
   g.fillStyle="#ffffff";g.beginPath();g.arc(0,hy,hr,0,7);g.fill();g.strokeStyle="#b9c1dd";g.lineWidth=T*0.035;g.stroke();
