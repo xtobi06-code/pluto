@@ -51,7 +51,7 @@ function startLevel(src,opts={}){
   }
   { const lv=opts.idx!=null&&opts.idx>=0?LEVELS[opts.idx]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,8):1; }
   mechInit(); arenaSetup();
-  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,5,4,4,4,5,6][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
+  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[3,4,5,4,4,6,5,6][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
   if(opts.spawn) L.start=opts.spawn;
   else if(!src.rows.some(r=>r.includes("S"))){ // kein Start gesetzt -> erste Standfläche von links
@@ -355,7 +355,7 @@ function updateEnt(e){
     if(solidAt(Math.floor(e.x),Math.floor(e.y))||e.y>L.H+1){ e.gone=true; sparkle(e.x,e.y-0.1,"#9dff6a",8); break; }
     if(Math.hypot(P.x-e.x,(P.y-PH/2)-e.y)<0.6) hurt(); break; }
   case "hot": updateHot(e); break;
-  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": case "diarain": case "dia": case "lantern": updateMech(e); break;
+  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": case "diarain": case "dia": case "lantern": case "disc": updateMech(e); break;
   case "gen": updateGen(e); break;
   case "laser": updateLaser(e); break;
   case "boulder": { e.ox=e.x; e.oy=e.y; e.life-=TICK; e.vy=Math.min(e.vy+30*TICK,20); e.x+=e.vx*TICK; e.y+=e.vy*TICK; e.rot+=e.vx*TICK/e.r;

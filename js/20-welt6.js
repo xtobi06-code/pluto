@@ -34,26 +34,62 @@ Object.assign(THEME_COL,{ringe:["#f4ecd8","#8a7a6a"],ringburg:["#e8e0d0","#5a547
 
 // ---- Boss: Ring Warden ----
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==6) return; b.w=1.8; b.h=2.0; const gY=b.sy??b.y; b.ax0=null; golemArena(b,Math.floor(gY-2));
-    b.ocx=(b.ax0+b.ax1)/2; b.ocy=gY-5.6; b.orx=(b.ax1-b.ax0)/2-3; b.ory=2.4; b.downY=gY; b.oa=-Math.PI/2; b.x=b.ocx; b.y=b.oy=b.ocy; b.st="orbit"; b.t=0; b.throws=0; };
-  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===6?e.st==="dazed":prevVul(e); };
-  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==6) return prevHurt(e); trauma=Math.min(1,trauma+0.4); SFX.bossHurt(); e.st="rise"; e.t=0;
+    b.ocx=(b.ax0+b.ax1)/2; b.ocy=gY-6.2; b.orx=(b.ax1-b.ax0)/2-3; b.ory=2.2; b.downY=gY; b.oa=-Math.PI/2; b.x=b.ocx; b.y=b.oy=b.ocy; b.st="orbit"; b.t=0; b.throws=0;
+    b.phaseHp=[4,2]; b.shield=0; b.phaseN=null; b.hintStart=false; if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="disc"); };
+  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===6?!!e.discHit:prevVul(e); };
+  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==6) return prevHurt(e); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); e.st="reel"; e.t=0; if(bossPhase(e)>=3) e.shield=3;
     for(let i=0;i<14;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1.2,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#ffe08a":"#e8e0ff",r:0.1,g:16}); }; }
-function updateWarden(e,tg,face){ const ph2=ph2Of(e);
+const WARDEN_HINTS=["Stomp a rolling disc to kick it back!","Phase 2: discs must bounce off a wall first!","Phase 3: break his ring shield, then hit him!"];
+function wardenThrow(e,tg,n){ SFX.spit(); for(let i=0;i<n;i++){ const T2=0.9+i*0.3, hx=e.x, hy=e.y-1.0, ax=clamp(tg.x+(i-(n-1)/2)*3+(Math.random()-.5)*2,e.ax0+1.5,e.ax1-1.5);
+    ents.push({k:"disc",st:"fly",x:hx,y:hy,ox:hx,oy:hy,vx:(ax-hx)/T2,vy:((e.downY-0.35-hy)-0.5*28*T2*T2)/T2,t:0,b:0,boss:e}); } }
+function updateWarden(e,tg,face){ const ph=bossPhase(e); if(bossPhaseCheck(e,WARDEN_HINTS)&&ph>=3) e.shield=4;
+  const discs=ents.filter(o=>o.k==="disc"&&o.st!=="dead").length;
   switch(e.st){
-    case "orbit": e.oa+=(ph2?0.75:0.5)*TICK; const nx=e.ocx+Math.cos(e.oa)*e.orx, ny=e.ocy+Math.sin(e.oa)*e.ory; e.vx=(nx-e.x)/TICK; e.x=nx; e.y=ny; e.dir=face;
-      if(e.t>(ph2?1.2:1.7)){ e.t=0; e.throws++; SFX.spit(); const n=ph2?2:1; for(let i=0;i<n;i++){ const T2=0.9+i*0.25, hx=e.x, hy=e.y-1.0; ents.push({k:"goo",x:hx,y:hy,vx:(tg.x-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); }
-        if(e.throws>=(ph2?4:3)){ e.throws=0; e.st="land"; e.t=0; e.lx=clamp(tg.x,e.ax0+2,e.ax1-2); e.sy0=e.y; e.sx0=e.x; SFX.bossRoar(); } } break;
-    case "land": { const k=Math.min(1,e.t/0.8); e.x=e.sx0+(e.lx-e.sx0)*k; e.y=e.sy0+(e.downY-e.sy0)*k*k; if(k>=1){ e.st="dazed"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x,e.y,10);
-        for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.2,y:e.y,dir:d,life:2.2,ox:e.x+d*1.2,oy:e.y}); } break; }
-    case "dazed": e.y=e.downY; if(e.t>(ph2?2.1:2.8)){ e.st="rise"; e.t=0; } break;
+    case "orbit": { e.oa+=[0,0.45,0.6,0.75][ph]*TICK; const nx=e.ocx+Math.cos(e.oa)*e.orx, ny=e.ocy+Math.sin(e.oa)*e.ory; e.vx=(nx-e.x)/TICK; e.x=nx; e.y=ny; e.dir=face;
+      if(e.t>[0,2.1,1.8,1.6][ph]&&e.seen){ e.t=0; if(discs<[0,3,3,4][ph]){ wardenThrow(e,tg,ph>=3?2:1); e.throws++; }
+        if(e.throws>=[0,5,4,4][ph]){ e.throws=0; e.st="land"; e.t=0; e.lx=clamp(tg.x,e.ax0+2,e.ax1-2); e.sy0=e.y; e.sx0=e.x; SFX.bossRoar(); } } break; }
+    case "land": { const k=Math.min(1,e.t/0.8); e.x=e.sx0+(e.lx-e.sx0)*k; e.y=e.sy0+(e.downY-e.sy0)*k*k; if(k>=1){ e.st="slam"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x,e.y,10);
+        for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.2,y:e.y,dir:d,life:2.2,ox:e.x+d*1.2,oy:e.y}); if(ph>=2) wardenThrow(e,tg,1); } break; }
+    case "slam": e.y=e.downY; if(e.t>0.9){ e.st="rise"; e.t=0; } break;
+    case "reel": e.x+=Math.sin(e.t*40)*0.03; if(e.t>0.7){ e.st="orbit"; e.t=0; } break;
     case "rise": { const k=Math.min(1,e.t/1.0), tx=e.ocx+Math.cos(e.oa)*e.orx, ty=e.ocy+Math.sin(e.oa)*e.ory; e.x+=(tx-e.x)*0.08; e.y=e.downY+(ty-e.downY)*(1-(1-k)*(1-k)); if(k>=1){ e.st="orbit"; e.t=0; } break; }
     default: e.st="orbit"; e.t=0;
   }
   bossContact(e); }
 function wardenContact(e){ if(P.dead) return; const over=Math.abs(P.x-e.x)<(PW+e.w)/2-0.1&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.05;
-  if(e.st==="dazed"&&P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; hitBoss(e,1); return; }
-  if(over&&e.st!=="dazed"&&!(P.nova>0)) hurt(); }
-function drawWarden(g,e,T){ const at=tick/60, ph2=ph2Of(e), dz=e.st==="dazed";
+  if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); sparkle(P.x,P.y,"#f0d890",4); return; }
+  if(over&&!(P.nova>0)) hurt(); }
+function updateDisc(d){ const e=d.boss; d.t+=TICK; d.ox=d.x; d.oy=d.y; if(!e||!e.alive){ d.gone=true; return; } const ph=bossPhase(e), gY=e.downY;
+  if(d.st==="fly"){ d.vy+=28*TICK; d.x+=d.vx*TICK; d.y+=d.vy*TICK; if(d.y>=gY-0.35){ d.y=gY-0.35; d.st="roll"; d.t=0; d.vx=(P.x<d.x?-1:1)*[0,3.0,3.6,4.2][ph]; SFX.bump(); dust(d.x,gY,4); }
+    else if(!P.dead&&Math.hypot(P.x-d.x,P.y-0.7-d.y)<0.75&&!(P.nova>0)) { hurt(); d.gone=true; } return; }
+  if(d.st==="roll"){ const nx=d.x+d.vx*TICK; if(nx<e.ax0+0.6||nx>e.ax1-0.6||SOLID.has(tch(Math.floor(nx+Math.sign(d.vx)*0.35),Math.floor(d.y)))) d.vx=-d.vx; else d.x=nx;
+    if(d.t>9){ d.gone=true; sparkle(d.x,d.y,"#f0d890",5); return; }
+    if(P.dead) return; const dx=Math.abs(P.x-d.x);
+    if(P.vy>0&&dx<0.8&&P.y>d.y-0.55&&P.oy<=d.y-0.25){ /* Kick! */ P.vy=-V_JUMP*0.75; P.airJumps=1; P.y=d.y-0.4; P.sqT=0.88; SFX.stomp(); trauma=Math.min(1,trauma+0.15);
+      const tx=e.x, ty=e.y-1.0, sp=13; let ang;
+      if(ph===2){ const side=P.face||1; ang=Math.atan2(-1.3,side); } else ang=Math.atan2(ty-d.y,tx-d.x);
+      d.st="kick"; d.t=0; d.b=0; d.vx=Math.cos(ang)*sp; d.vy=Math.sin(ang)*sp; return; }
+    if(dx<0.65&&P.y>d.y-0.4&&P.y-PH<d.y+0.3&&!(P.nova>0)) hurt(); return; }
+  if(d.st==="kick"){ const sp=Math.hypot(d.vx,d.vy), home=ph===2?(d.b>0?2.6:0):3.2;
+    if(home>0){ const want=Math.atan2(e.y-1.0-d.y,e.x-d.x), cur=Math.atan2(d.vy,d.vx); let da=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI; da=clamp(da,-home*TICK,home*TICK); const a=cur+da; d.vx=Math.cos(a)*sp; d.vy=Math.sin(a)*sp; }
+    d.x+=d.vx*TICK; d.y+=d.vy*TICK;
+    if(d.x<e.ax0+0.6){ d.x=e.ax0+0.6; d.vx=Math.abs(d.vx); d.b++; SFX.bump(); sparkle(d.x,d.y,"#fff",6); }
+    if(d.x>e.ax1-0.6){ d.x=e.ax1-0.6; d.vx=-Math.abs(d.vx); d.b++; SFX.bump(); sparkle(d.x,d.y,"#fff",6); }
+    if(d.y<gY-12){ d.y=gY-12; d.vy=Math.abs(d.vy); d.b++; } if(d.y>gY-0.4){ d.y=gY-0.4; d.vy=-Math.abs(d.vy); d.b++; }
+    if(d.t>3.2||d.b>4){ d.gone=true; sparkle(d.x,d.y,"#f0d890",6); return; }
+    if(e.st!=="reel"&&Math.hypot(e.x-d.x,e.y-1.0-d.y)<1.35){ d.gone=true;
+      if(ph===2&&d.b===0){ SFX.crack(); sparkle(d.x,d.y,"#ffffff",10); bossHint(e,"Bounce it off a wall first!",2.5); return; }
+      if(ph>=3&&e.shield>0){ e.shield--; SFX.shatter(); sparkle(d.x,d.y,"#ffe08a",14); trauma=Math.min(1,trauma+0.2); return; }
+      if(mpIsBossFollower()) return; e.discHit=true; e.binv=0; hitBoss(e,1); e.discHit=false; } } }
+function drawDisc(d,sx,sy,t){ const T=TS, r=T*0.38, k=d.st==="kick"; cx.save(); cx.translate(sx,sy);
+  if(k){ cx.strokeStyle="rgba(255,230,150,.5)"; cx.lineWidth=T*0.12; cx.beginPath(); cx.moveTo(0,0); cx.lineTo(-d.vx*0.05*T,-d.vy*0.05*T); cx.stroke(); }
+  cx.rotate(t*(k?20:d.st==="roll"?Math.sign(d.vx)*8:10)); cx.scale(1,d.st==="roll"?0.55:1);
+  cx.fillStyle=k?"#fff3c0":"#f0d890"; cx.beginPath(); cx.arc(0,0,r,0,7); cx.fill(); cx.fillStyle="#6a5aa0"; cx.beginPath(); cx.arc(0,0,r*0.45,0,7); cx.fill();
+  cx.strokeStyle="#8a6a20"; cx.lineWidth=T*0.04; cx.beginPath(); cx.arc(0,0,r,0,7); cx.stroke(); cx.restore();
+  if(d.st==="roll"&&d.t<1.5){ cx.fillStyle=`rgba(255,240,180,${0.6-0.4*d.t})`; cx.font=font(T*0.3,900); cx.textAlign="center"; cx.fillText("▼",sx,sy-T*0.75); cx.textAlign="left"; } }
+{ const prevUpd=updateMech; updateMech=function(e){ if(e.k==="disc") return updateDisc(e); return prevUpd(e); };
+  const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="disc") return drawDisc(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
+function drawWarden(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, dz=e.st==="slam";
   // Ring um den Körper
   g.save(); g.translate(0,-T*1.0); g.rotate(dz?0:Math.sin(at*2)*0.15); g.strokeStyle=ph2?"#ff9a6a":"#f0d890"; g.lineWidth=T*0.14; g.beginPath(); g.ellipse(0,0,T*1.25,T*0.32,0,Math.PI,0); g.stroke(); g.restore();
   const bg=g.createLinearGradient(0,-T*2,0,0); bg.addColorStop(0,"#e8e0ff"); bg.addColorStop(1,"#6a5aa0"); g.fillStyle=bg; g.beginPath(); g.moveTo(-T*0.6,0); g.lineTo(-T*0.75,-T*1.3); g.quadraticCurveTo(0,-T*2.25,T*0.75,-T*1.3); g.lineTo(T*0.6,0); g.closePath(); g.fill();
@@ -62,7 +98,8 @@ function drawWarden(g,e,T){ const at=tick/60, ph2=ph2Of(e), dz=e.st==="dazed";
   const ec=dz?"#ffffff":ph2?"#ff7a5a":"#ffe36a"; if(dz){ g.strokeStyle=ec; g.lineWidth=T*0.05; for(const x of [-0.2,0.2]){ g.beginPath(); g.moveTo((x-0.08)*T,-T*1.45); g.lineTo((x+0.08)*T,-T*1.35); g.moveTo((x+0.08)*T,-T*1.45); g.lineTo((x-0.08)*T,-T*1.35); g.stroke(); } }
   else { g.save(); g.shadowColor=ec; g.shadowBlur=T*0.3; g.fillStyle=ec; g.fillRect(-T*0.3+(e.dir>0?T*0.06:0),-T*1.46,T*0.18,T*0.1); g.fillRect(T*0.12+(e.dir>0?T*0.06:0),-T*1.46,T*0.18,T*0.1); g.restore(); }
   g.save(); g.translate(0,-T*1.0); g.rotate(dz?0:Math.sin(at*2)*0.15); g.strokeStyle=ph2?"#ff9a6a":"#f0d890"; g.lineWidth=T*0.14; g.beginPath(); g.ellipse(0,0,T*1.25,T*0.32,0,0,Math.PI); g.stroke(); g.restore();
-  if(dz){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px system-ui`; g.textAlign="center"; g.fillText("!",0,-T*2.4-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left"; } }
+  if(e.shield>0){ for(let i=0;i<e.shield;i++){ const a2=at*2.4+i/e.shield*Math.PI*2, x=Math.cos(a2)*T*1.55, y=-T*1.0+Math.sin(a2)*T*0.9; g.fillStyle="#ffe08a"; g.beginPath(); g.arc(x,y,T*0.24,0,7); g.fill(); g.fillStyle="#6a5aa0"; g.beginPath(); g.arc(x,y,T*0.1,0,7); g.fill(); } }
+  if(e.st==="reel"){ g.globalAlpha=0.5+0.5*Math.sin(at*40); } }
 
 // ---- 2D-Weltkarte ----
 const M2_P6={ sky:[[0,"#04030a"],[0.45,"#141228"],[0.75,"#3a3050"],[1,"#6a5868"]], nebula:[[0.3,0.25,0.5,"rgba(200,180,255,.10)"]],

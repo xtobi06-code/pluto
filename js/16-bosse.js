@@ -202,3 +202,10 @@ function drawShip(g,e,T){ const at=tick/60, ph2=ph2Of(e), gens=ents.some(o=>o.k=
   if(gens&&!exposed){ g.strokeStyle=`rgba(255,160,240,${0.35+0.2*Math.sin(at*5)})`; g.lineWidth=T*0.07; g.beginPath(); g.ellipse(0,hy-T*0.2,W*1.12,T*1.25,0,0,7); g.stroke();
     g.fillStyle="rgba(255,160,240,.08)"; g.fill(); }
 }
+// ---- Phasen & Hinweise für alle Bosse ----
+function bossPhaseHp(e){ return e.phaseHp||[(e.maxHp||3)/2]; }
+function bossPhase(e){ let p=1; for(const h of bossPhaseHp(e)) if(e.hp<=h+1e-6) p++; return p; }
+function bossHint(e,txt,dur=4){ e.hint=txt; e.hintT=dur; }
+function bossPhaseCheck(e,hints){ const p=bossPhase(e); if(e.seen&&!e.hintStart&&hints&&hints[0]){ e.hintStart=true; bossHint(e,hints[0],5); }
+  if(e.phaseN==null) e.phaseN=p; if(p!==e.phaseN){ e.phaseN=p; trauma=Math.min(1,trauma+0.5); SFX.bossRoar(); if(hints&&hints[p-1]) bossHint(e,hints[p-1],4.5); e.phaseFlash=1; return true; }
+  if(e.hintT>0) e.hintT-=TICK; if(e.phaseFlash>0) e.phaseFlash-=TICK*1.5; return false; }
