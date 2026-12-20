@@ -281,6 +281,7 @@ function updateBoss(e){ // Zustände: laufen → (Sprung-Stampfer | Schleim spuc
   if(bossW(e)===4){ updateShip(e,tg,face); return; }
   if(bossW(e)===5){ updateStorm(e,tg,face); return; }
   if(bossW(e)===6){ updateWarden(e,tg,face); return; }
+  if(bossW(e)===7){ updateKraken(e,tg,face); return; }
   switch(e.st){
     case "walk": e.dir=face; e.vx=e.dir*(1.7+rage*0.8)*(e.spdK||1); if(e.t>1.6-rage*0.35){ e.nextAtk=(e.nextAtk+1)%(rage>=1?3:2); e.st=e.nextAtk===1?"spitWind":"jumpWind"; e.t=0; } break;
     case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-15.5; e.vx=clamp((tg.x-e.x)/1.25,-10,10); SFX.jump(); } break;
@@ -302,6 +303,7 @@ function bossContact(e){
   if(bossW(e)===4) return shipContact(e);
   if(bossW(e)===5) return stormContact(e);
   if(bossW(e)===6) return wardenContact(e);
+  if(bossW(e)===7) return krakenContact(e);
   if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.05&&P.y>e.y-e.h&&P.y-PH<e.y){
     if(P.vy>0&&P.oy<=e.y-e.h+0.5&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; hitBoss(e,1); }
     else if(!(P.nova>0)&&!(bossW(e)===2&&e.st==="stun")) hurt(); }
@@ -319,7 +321,7 @@ function respawn(){
   const sp=mpRespawnPoint()||L.check||L.start;
   // lebende Gegner zurücksetzen
   if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
-  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="wave"&&e.k!=="boulder"&&e.k!=="laser"&&!e.sun&&!e.temp);
+  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="wave"&&e.k!=="boulder"&&e.k!=="laser"&&e.k!=="dia"&&!e.sun&&!e.temp);
   if(L.boss&&L.boss.alive&&!MP.inGame){ const b=L.boss; b.hp=b.maxHp||3; b.st="walk"; b.t=0; b.binv=0; b.seen=false; b.vx=0; b.stunDmg=0; b.x=b.ox=b.sx??b.x; b.y=b.oy=b.sy??b.y; bossSetup(b); arenaReset(); }
   for(const e of ents) if(e.k==="plat"){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.dir=e.type==="h"?1:-1; e.dx=e.dy=0; }
   spawnPlayer(sp); P.inv=1.0;
@@ -351,7 +353,7 @@ function updateEnt(e){
     if(solidAt(Math.floor(e.x),Math.floor(e.y))||e.y>L.H+1){ e.gone=true; sparkle(e.x,e.y-0.1,"#9dff6a",8); break; }
     if(Math.hypot(P.x-e.x,(P.y-PH/2)-e.y)<0.6) hurt(); break; }
   case "hot": updateHot(e); break;
-  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": updateMech(e); break;
+  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": case "diarain": case "dia": updateMech(e); break;
   case "gen": updateGen(e); break;
   case "laser": updateLaser(e); break;
   case "boulder": { e.ox=e.x; e.oy=e.y; e.life-=TICK; e.vy=Math.min(e.vy+30*TICK,20); e.x+=e.vx*TICK; e.y+=e.vy*TICK; e.rot+=e.vx*TICK/e.r;

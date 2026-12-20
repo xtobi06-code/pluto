@@ -8,7 +8,7 @@ const SFX2={
   zap:()=>{ tone(1500,0.1,"square",400,0.05); tone(700,0.2,"triangle",200,0.06,0.05); },
   bubble:()=>tone(120,0.12,"sine",260,0.06),
 };
-const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff"];
+const BOSS_SPK_OLD=0; const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff"];
 const ph2Of=e=>e.hp<=(e.maxHp||3)/2+1e-6;
 
 // ---- Aufbau beim Levelstart ----
@@ -41,8 +41,8 @@ function bossHurtFx(e){ const w=bossW(e); trauma=Math.min(1,trauma+0.4); SFX.bos
   if(w===4){ e.st="up"; e.t=0; SFX2.zap(); for(let i=0;i<16;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1.4,vx:(Math.random()-.5)*8,vy:-2-Math.random()*6,t:0,life:0.6,c:i%2?"#ff7ae0":"#c8a8ff",r:0.09,g:16}); }
 }
 // Zusatzwert für den Mehrspieler-Abgleich: Welt 3 = Position des Wurmkörpers, Welt 4 = lebende Generatoren als Bitmaske
-function bossExtra(b){ const w=bossW(b); if(w===3) return b.bx||b.x; if(w===4){ let m=0; for(const e of ents) if(e.k==="gen"&&e.alive) m|=1<<e.idx; return m; } return 0; }
-function bossExtraApply(b,v){ const w=bossW(b); if(w===3&&isFinite(v)) b.bx+=(v-b.bx)*0.5;
+function bossExtra(b){ const w=bossW(b); if(w===3||w===7) return b.bx||b.x; if(w===4){ let m=0; for(const e of ents) if(e.k==="gen"&&e.alive) m|=1<<e.idx; return m; } return 0; }
+function bossExtraApply(b,v){ const w=bossW(b); if((w===3||w===7)&&isFinite(v)) b.bx+=(v-b.bx)*0.5;
   if(w===4&&isFinite(v)) for(const e of ents) if(e.k==="gen"){ const on=!!(v&(1<<e.idx)); if(on&&!e.alive){ e.alive=true; e.t=0; } else if(!on&&e.alive){ genBoom(e); } } }
 
 // ---- Welt 1: Glutfelder ----
