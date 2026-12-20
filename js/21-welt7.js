@@ -59,26 +59,48 @@ function updateDias(){ if(!L.dias) return; for(const d of L.dias){ d.t+=TICK; if
     return prevEnt(e,sx,sy,t,ox,oy); }; }
 
 // ---- Boss: Diamond Kraken ----
+// Schaden nur, wenn ein Tentakel in eine Diamantspitze schlägt: davor stellen, im letzten Moment ausweichen.
+// Phase 2: mehr Tentakel, Spitzen wandern nach jedem Treffer. Phase 3: schnellere Schläge, ein Tentakel fegt quer.
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==7) return; b.w=1.9; b.h=1.5; b.surf=Math.round(b.sy??b.y); const r=b.surf; let a=Math.floor(b.x), c=a;
-    while(a>0&&L.zone&&L.zone[(a-1)+","+r]==="t") a--; while(c<L.W-1&&L.zone&&L.zone[(c+1)+","+r]==="t") c++; b.lx0=a; b.lx1=c+1; b.bx=b.x; b.y=b.surf+2.5; b.st="sub"; b.t=0; b.volley=0; };
-  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===7?e.st==="rest":prevVul(e); };
-  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==7) return prevHurt(e); trauma=Math.min(1,trauma+0.4); SFX.bossHurt(); e.st="dive"; e.t=0;
-    for(let i=0;i<14;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#dff8ff":"#8ad8ff",r:0.1,g:16}); }; }
-function updateKraken(e,tg,face){ const ph2=ph2Of(e), S=e.surf, lx0=e.lx0+1.2, lx1=e.lx1-1.2;
+    while(a>0&&L.zone&&L.zone[(a-1)+","+r]==="t") a--; while(c<L.W-1&&L.zone&&L.zone[(c+1)+","+r]==="t") c++; b.lx0=a; b.lx1=c+1; b.bx=b.x; b.y=b.surf+2.5; b.st="sub"; b.t=0; b.volley=0; b.phaseHp=[4,2]; b.phaseN=null; b.tents=[];
+    if(typeof ents==="undefined") return; ents=ents.filter(o=>o.k!=="dspike"); golemArena(b,Math.floor(r-3));
+    /* Spitzen auf festen Standflächen: linkes Ufer, Trittsteine, rechtes Ufer */ const spots=[]; for(let x=b.ax0+1;x<b.ax1-1;x++){ const t=tch(x,r-1), u=tch(x,r); if(SOLID.has(u)&&t==="."&&!SOLID.has(tch(x,r-2))) spots.push(x); else if(SOLID.has(t)&&tch(x,r-2)===".") spots.push(x+0.001); }
+    const cand=[]; for(const x of spots){ if(!cand.length||Math.abs(x-cand[cand.length-1])>3.5) cand.push(x); } const stones=cand.filter(x=>x%1>0), shore=cand.filter(x=>x%1===0); const pick=stones.length&&shore.length?[shore[0],...stones,shore[shore.length-1]]:cand;
+    for(const x of pick){ const top=SOLID.has(tch(Math.floor(x),r-1))?r-1:r; ents.push({k:"dspike",x:Math.floor(x)+0.5,y:top,st:"up",t:0,boss:b}); } };
+  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===7?!!e.spikeHit:prevVul(e); };
+  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==7) return prevHurt(e); trauma=Math.min(1,trauma+0.5); SFX.bossHurt(); e.st="howl"; e.t=0; e.y=e.surf+2.5;
+    for(let i=0;i<14;i++) parts.push({x:e.bx+(Math.random()-.5)*2,y:e.surf-1,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#dff8ff":"#8ad8ff",r:0.1,g:16}); }; }
+function updateDspike(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive) return; if(d.st==="broken"&&d.t>[0,6,8,10][bossPhase(e)]){ d.st="up"; d.t=0; sparkle(d.x,d.y-0.6,"#dff8ff",8); } }
+function drawDspike(d,sx,sy,t){ const T=TS; if(d.st==="broken"){ cx.fillStyle="rgba(200,240,255,.5)"; for(const dx of [-0.25,0.05,0.3]){ cx.beginPath(); cx.moveTo(sx+dx*T-T*0.1,sy); cx.lineTo(sx+dx*T,sy-T*0.25); cx.lineTo(sx+dx*T+T*0.1,sy); cx.fill(); } return; }
+  const k=Math.min(1,d.t/0.6); for(const [dx,h,w] of [[-0.28,1.0,0.22],[0.3,1.15,0.22],[0,1.6,0.3]]){ const gr=cx.createLinearGradient(0,sy-h*T*k,0,sy); gr.addColorStop(0,"#ffffff"); gr.addColorStop(1,"#6ac8ff"); cx.fillStyle=gr;
+    cx.beginPath(); cx.moveTo(sx+(dx-w/2)*T,sy); cx.lineTo(sx+dx*T,sy-h*T*k); cx.lineTo(sx+(dx+w/2)*T,sy); cx.closePath(); cx.fill(); cx.strokeStyle="rgba(40,90,170,.7)"; cx.lineWidth=T*0.035; cx.stroke(); }
+  cx.fillStyle=`rgba(255,255,255,${0.5+0.5*Math.sin(t*4+d.x)})`; cx.beginPath(); cx.arc(sx,sy-T*1.3*k,T*0.06,0,7); cx.fill(); }
+{ const prevUpd=updateMech; updateMech=function(e){ if(e.k==="dspike") return updateDspike(e); return prevUpd(e); };
+  const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="dspike") return drawDspike(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
+function krakenVolley(e,tg,ph){ SFX.splash(); const offs=ph>=2?[-3.6,-1.2,1.2,3.6]:[-2.6,0,2.6]; const xs=offs.map(o=>tg.x+o);
+  if(ph<2) xs[1]=tg.x; else xs[1]=tg.x; /* einer zielt genau auf dich */
+  for(const x of xs){ const b={k:"laser",x:clamp(x,e.ax0+0.6,e.ax1-0.6),y0:e.surf-4.2,t:0,warn:[0,0.85,0.75,0.6][ph],fire:0.55,kr:true}; ents.push(b); e.tents.push(b); } }
+function updateKraken(e,tg,face){ const ph=bossPhase(e), S=e.surf, lx0=e.lx0+1.2, lx1=e.lx1-1.2; bossPhaseCheck(e);
+  /* Tentakel-Einschläge in Diamantspitzen */ for(const b of e.tents){ if(!b.done&&b.t>=b.warn){ b.done=true; for(const d of ents) if(d.k==="dspike"&&d.st==="up"&&Math.abs(d.x-b.x)<0.75){ d.st="broken"; d.t=0; SFX.shatter(); trauma=Math.min(1,trauma+0.3);
+          for(let i=0;i<16;i++) parts.push({x:d.x+(Math.random()-.5),y:d.y-0.8,vx:(Math.random()-.5)*8,vy:-3-Math.random()*5,t:0,life:0.7,c:i%2?"#ffffff":"#7fd8ff",r:0.09,g:18});
+          if(!mpIsBossFollower()&&e.st!=="howl"){ e.spikeHit=true; e.binv=0; hitBoss(e,1); e.spikeHit=false; } } } }
+  e.tents=e.tents.filter(b=>!b.done&&!b.gone);
   switch(e.st){
-    case "sub": e.y=S+2.5; e.bx+=clamp(clamp(tg.x,lx0,lx1)-e.bx,-6*TICK,6*TICK); e.x=e.bx; if(e.t>(ph2?0.6:1.0)&&e.seen){ e.st="tent"; e.t=0; } break;
-    case "tent": if(!e.fired){ e.fired=true; SFX.splash(); const offs=ph2?[-3.6,-1.2,1.2,3.6]:[-2.6,0,2.6]; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+o,e.ax0??0+0.6,L.W-1),y0:S-4.2,t:0,warn:0.8,fire:0.55}); }
-      if(e.t>1.5){ e.fired=false; e.volley++; e.t=0; if(e.volley>=(ph2?3:2)){ e.volley=0; e.st="head"; e.bx=clamp(tg.x<(lx0+lx1)/2?lx0:lx1,lx0,lx1); e.x=e.bx; } } break;
-    case "head": { const k=Math.min(1,e.t/0.5); e.y=S+2.5-(3.0)*k; if(k>=1){ e.st="rest"; e.t=0; SFX.bossRoar(); } break; }
-    case "rest": e.y=S-0.5+Math.sin(e.t*2)*0.05; if(e.t>(ph2?2.4:3.0)){ e.st="dive"; e.t=0; } break;
+    case "sub": e.y=S+2.5; e.bx+=clamp(clamp(tg.x,lx0,lx1)-e.bx,-6*TICK,6*TICK); e.x=e.bx; if(e.t>[0,1.0,0.75,0.55][ph]&&e.seen){ e.st="tent"; e.t=0; } break;
+    case "tent": if(!e.fired){ e.fired=true; krakenVolley(e,tg,ph); }
+      if(e.t>[0,1.6,1.45,1.25][ph]){ e.fired=false; e.volley++; e.t=0; if(e.volley>=[0,3,3,4][ph]){ e.volley=0; e.st="head"; e.bx=clamp(tg.x<(lx0+lx1)/2?lx1:lx0,lx0,lx1); e.x=e.bx; } } break;
+    case "head": { const k=Math.min(1,e.t/0.5); e.y=S+2.5-(3.0)*k; if(k>=1){ e.st="spray"; e.t=0; SFX.bossRoar(); } break; }
+    case "spray": e.y=S-0.5+Math.sin(e.t*2)*0.05; if(e.t>0.3&&!e.sprayed){ e.sprayed=true; SFX.spit(); const n=ph+1; for(let i=0;i<n;i++){ const T2=0.9+i*0.2, hx=e.x, hy=e.y-1.0, ax=tg.x+(i-(n-1)/2)*2; ents.push({k:"goo",x:hx,y:hy,vx:(ax-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
+      if(e.t>1.2){ e.sprayed=false; e.st="dive"; e.t=0; } break;
+    case "howl": { const k=e.t<0.4?e.t/0.4:e.t<1.2?1:Math.max(0,1-(e.t-1.2)/0.5); e.y=S+2.5-3.0*k; e.x=e.bx; if(e.t>1.7){ e.st="sub"; e.t=0; } break; }
     case "dive": e.y+=5*TICK; if(e.y>S+2.5){ e.st="sub"; e.t=0; SFX.splash(); } break;
     default: e.st="sub"; e.t=0;
   }
   e.vx=0; e.vy=0; bossContact(e); }
 function krakenContact(e){ if(P.dead||e.st==="sub"||e.st==="tent") return;
-  if(e.st==="rest"&&P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; hitBoss(e,1); return; }
-  if(!(P.nova>0)&&e.st!=="rest"&&Math.abs(P.x-e.x)<(PW+e.w)/2-0.15&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.1) hurt(); }
-function drawKraken(g,e,T){ const at=tick/60, ph2=ph2Of(e), rest=e.st==="rest"; if(e.st==="sub"||e.st==="tent"){ g.fillStyle="rgba(200,255,255,.25)"; g.beginPath(); g.ellipse((e.bx-e.x)*T,(e.surf-e.y)*T,T*1.2,T*0.18,0,0,7); g.fill(); return; }
+  if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); return; }
+  if(!(P.nova>0)&&Math.abs(P.x-e.x)<(PW+e.w)/2-0.15&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.1) hurt(); }
+function drawKraken(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, rest=e.st==="howl"; if(e.st==="sub"||e.st==="tent"){ g.fillStyle="rgba(200,255,255,.25)"; g.beginPath(); g.ellipse((e.bx-e.x)*T,(e.surf-e.y)*T,T*1.2,T*0.18,0,0,7); g.fill(); return; }
   // Kopf: Kuppel mit Diamanten
   const hy=-T*0.75, gr=g.createLinearGradient(0,-T*1.6,0,0); gr.addColorStop(0,"#8a7ae8"); gr.addColorStop(1,"#3a2a8a"); g.fillStyle=gr;
   g.beginPath(); g.ellipse(0,hy,T*1.0,T*0.85,0,Math.PI,0); g.lineTo(T*1.0,hy+T*0.4); g.quadraticCurveTo(0,hy+T*0.75,-T*1.0,hy+T*0.4); g.closePath(); g.fill();

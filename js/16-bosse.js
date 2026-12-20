@@ -33,7 +33,7 @@ function bossSetup(b){ const w=bossW(b); if(b.sx==null){ b.sx=b.x; b.sy=b.y; } b
 }
 function bossVulnerable(e){ const w=bossW(e);
   if(w===2) return e.st==="stun";
-  if(w===3) return e.st==="rise"||e.st==="spit"||e.st==="rest";
+  if(w===3) return !!e.mouthOpen;
   if(w===4) return e.st==="down";
   return true; }
 function bossHurtFx(e){ const w=bossW(e); trauma=Math.min(1,trauma+0.4); SFX.bossHurt();
@@ -92,7 +92,7 @@ function drawLaser(e,sx,t){ if(L&&L.world===5){ drawBolt(sx,e.x,e.y0-camY(),e.y0
 let CAMY=0; function camY(){ return CAMY; }
 
 // ---- Welt 3: Magmawurm ----
-function updateWorm(e,tg,face){ const ph2=ph2Of(e), S=e.surf, lx0=e.lx0+1, lx1=e.lx1-1, ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+function updateWorm(e,tg,face){ const ph=bossPhase(e), ph2=ph>=2, S=e.surf, openDur=[0,1.1,0.85,0.7][ph]; lx0=e.lx0+1, lx1=e.lx1-1, ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
   const aimX=clamp(tg.x,lx0,lx1);
   switch(e.st){
     case "hidden": e.bx+=clamp(aimX-e.bx,-7*TICK,7*TICK); e.x=e.bx; e.y=S+2.5;
@@ -101,15 +101,15 @@ function updateWorm(e,tg,face){ const ph2=ph2Of(e), S=e.surf, lx0=e.lx0+1, lx1=e
         if(ph2&&Math.random()<0.3) x=aimX; if(e.lastX!=null&&Math.abs(x-e.lastX)<1.5) x+=e.side*2; e.bx=e.lastX=clamp(x,lx0,lx1); e.x=e.bx; SFX2.bubble(); } break;
     case "warn": if(tick%3===0) parts.push({x:e.bx+(Math.random()-.5)*1.2,y:S,vx:(Math.random()-.5)*2,vy:-2-Math.random()*3,t:0,life:0.45,c:Math.random()<0.5?"#ffd45a":"#ff6a2a",r:0.1,g:12});
       if(tick%14===0) SFX2.bubble(); if(e.t>(ph2?0.65:0.9)){ e.st="rise"; e.t=0; SFX.bossRoar(); SFX.splash(); trauma=Math.min(1,trauma+0.35); } break;
-    case "rise": { const k=ease(e.t/0.45); e.y=S+1-(4.8)*k; e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)*k; if(e.t>0.45){ e.st="spit"; e.t=0; } break; }
-    case "spit": e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)+Math.sin(e.t*5)*0.08;
-      if(e.t>0.35&&!e.spat){ e.spat=true; const n=ph2?5:3; SFX.spit(); for(let i=0;i<n;i++){ const tx=tg.x+(i-(n-1)/2)*1.5, T2=0.85+0.12*i, hx=e.x+face*0.5, hy=e.y-0.6;
+    case "rise": { if(e.t<TICK*1.5&&ph>=3&&!e.decoyMade){ e.decoyMade=true; wormDecoy(e,tg); } const k=ease(e.t/0.45); e.y=S+1-(4.0)*k; e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)*k; if(e.t>0.45){ e.st="spit"; e.t=0; } break; }
+    case "spit": e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)+Math.sin(e.t*5)*0.08; e.mouthOpen=e.t<openDur&&!e.spat;
+      if(e.t>openDur&&!e.spat){ e.spat=true; const n=ph2?5:3; SFX.spit(); for(let i=0;i<n;i++){ const tx=tg.x+(i-(n-1)/2)*1.5, T2=0.85+0.12*i, hx=e.x+face*0.5, hy=e.y-0.6;
           ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
-      if(e.t>0.9){ e.st="rest"; e.t=0; e.spat=false; } break;
+      if(e.t>openDur+0.55){ e.spat=false; e.mouthOpen=false; if(ph2&&!e.second){ e.second=true; e.t=0; e.bx=clamp(e.bx+clamp(tg.x-e.bx,-2.5,2.5),lx0,lx1); } else { e.second=false; e.st="rest"; e.t=0; } } break;
     case "rest": { const k=ease(e.t/0.5), top=S-3.8, low=S-0.55; if(e.t<0.05) e.restX=e.bx+clamp(tg.x-e.bx,-2.4,2.4)*0.85; // Kopf zum Spieler hin über der Lava ablegen
-      const dur=ph2?2.6:3.2, sh=e.t>dur-0.5?Math.sin(e.t*40)*0.08:0; e.y=top+(low-top)*k+Math.sin(e.t*2)*0.05; e.x=e.bx+(e.restX-e.bx)*k+sh;
+      const dur=[0,1.2,0.9,0.7][ph], sh=e.t>dur-0.5?Math.sin(e.t*40)*0.08:0; e.y=top+(low-top)*k+Math.sin(e.t*2)*0.05; e.x=e.bx+(e.restX-e.bx)*k+sh;
       if(e.t>dur){ e.st="dive"; e.t=0; } break; }
-    case "dive": { e.y+=5*TICK; if(e.y>S+2.5){ e.st="hidden"; e.t=0; SFX.splash();
+    case "dive": { e.mouthOpen=false; e.decoyMade=false; e.y+=5*TICK; if(e.y>S+2.5){ e.st="hidden"; e.t=0; SFX.splash();
         if(ph2) for(let i=0;i<2;i++){ const gx=clamp(tg.x+(i?2.2:-2.2),lx0,lx1); ents.push({k:"goo",x:gx,y:S,vx:0,vy:-15,ox:gx,oy:S}); } } break; }
     default: e.st="hidden"; e.t=0;
   }
@@ -134,7 +134,7 @@ function drawWorm(g,e,T){ const at=tick/60, ph2=ph2Of(e), S=e.surf, toS=(x,y)=>[
   { const [rx,ry]=toS(e.bx,S); g.fillStyle="rgba(255,190,70,.55)"; g.beginPath(); g.ellipse(rx,ry+T*0.12,T*0.95,T*0.2,0,0,7); g.fill(); }
   // Kopf
   g.save(); g.scale((e.dir<0?-1:1)*1.3,1.3);
-  const open=e.st==="spit"?Math.min(1,e.t/0.3)*(e.t<0.7?1:Math.max(0,1-(e.t-0.7)/0.2)):e.st==="rest"?0.15:0.3;
+  const od=e.openDur||[0,1.1,0.85,0.7][bossPhase(e)]||1, open=e.st==="spit"?Math.min(1,e.t/0.25)*(e.t<od?1:Math.max(0,1-(e.t-od)/0.3)):e.st==="rest"?0.15:0.3;
   const hy=-T*0.55, gr=g.createLinearGradient(0,-T*1.2,0,0); gr.addColorStop(0,"#7a4030"); gr.addColorStop(1,"#2e1410");
   g.fillStyle=gr; g.beginPath(); g.ellipse(0,hy-T*0.05,T*0.72,T*0.55,0,Math.PI*1.05,Math.PI*2.02); g.lineTo(T*0.72,hy); g.lineTo(-T*0.5,hy+T*0.05); g.closePath(); g.fill();
   // Unterkiefer
@@ -143,7 +143,7 @@ function drawWorm(g,e,T){ const at=tick/60, ph2=ph2Of(e), S=e.surf, toS=(x,y)=>[
   // Hörner, Glutadern, Auge
   g.fillStyle="#1c0c08"; g.beginPath(); g.moveTo(-T*0.35,hy-T*0.45); g.lineTo(-T*0.75,hy-T*0.95); g.lineTo(-T*0.12,hy-T*0.55); g.closePath(); g.fill(); g.beginPath(); g.moveTo(T*0.05,hy-T*0.55); g.lineTo(-T*0.15,hy-T*1.05); g.lineTo(T*0.3,hy-T*0.55); g.closePath(); g.fill();
   g.strokeStyle=`rgba(255,${ph2?110:170},50,.85)`; g.lineWidth=T*0.05; g.beginPath(); g.moveTo(-T*0.5,hy-T*0.15); g.lineTo(-T*0.2,hy-T*0.3); g.lineTo(0,hy-T*0.2); g.moveTo(T*0.15,hy-T*0.4); g.lineTo(T*0.4,hy-T*0.3); g.stroke();
-  g.save(); g.shadowColor=ph2?"#ff5030":"#ffd45a"; g.shadowBlur=T*0.4; g.fillStyle=ph2?"#ff7a4a":"#ffe36a"; g.beginPath(); g.ellipse(T*0.3,hy-T*0.3,T*0.13,T*(e.st==="rest"?0.05:0.1),0.2,0,7); g.fill(); g.restore();
+  g.save(); g.shadowColor=e.decoy?"#5a7aa0":ph2?"#ff5030":"#ffd45a"; g.shadowBlur=e.decoy?0:T*0.4; g.fillStyle=e.decoy?"#6a5a50":ph2?"#ff7a4a":"#ffe36a"; g.beginPath(); g.ellipse(T*0.3,hy-T*0.3,T*0.13,T*(e.st==="rest"?0.05:0.1),0.2,0,7); g.fill(); g.restore();
   if(e.st==="rest"&&e.t>0.4){ g.fillStyle="#fff"; g.font=`900 ${T*0.35}px system-ui`; g.fillText("z",T*0.6,hy-T*0.9-Math.sin(at*3)*T*0.1); }
   g.restore(); }
 
@@ -239,3 +239,19 @@ function drawGice(c,sx,sy,t){ const T=TS, ay=(c.sy-(L?0:0)); const k=c.st==="gro
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="gice") return drawGice(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
 { const prevDG=drawGolem; drawGolem=function(g,e,T){ prevDG(g,e,T); if(bossPhase(e)>=2&&e.st==="stun"&&e.t<0.8){ const a=1-e.t/0.8; g.save(); g.globalAlpha=0.5+0.5*a; g.fillStyle="#dff6ff"; g.strokeStyle="#5ab0e8"; g.lineWidth=T*0.05;
     g.beginPath(); g.ellipse(0,-T*2.45,T*1.0,T*0.22,0,0,7); g.fill(); g.stroke(); g.restore(); } }; }
+
+// ---- Magma Worm: Schaden nur durch Schüsse ins offene Maul ----
+{ const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===3&&e.mouthOpen&&shot){ e.binv=0; const r=prevHB(e,1,false); e.mouthOpen=false; return r; } return prevHB(e,dmg,shot); };
+  const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==3) return; b.phaseHp=[4,2]; b.phaseN=null; b.mouthOpen=false; b.second=false; if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="wdecoy"); }; }
+function wormDecoy(e,tg){ const S=e.surf, lx0=e.lx0+1, lx1=e.lx1-1; let x=clamp(tg.x-(e.bx-tg.x),lx0,lx1); if(Math.abs(x-e.bx)<2.5) x=clamp(e.bx+(e.bx<tg.x?5:-5),lx0,lx1);
+  ents.push({k:"wdecoy",decoy:true,boss:e,bx:x,x,y:S+2.5,surf:S,st:"rise",t:0,dir:1,hp:e.hp,maxHp:e.maxHp,phaseHp:e.phaseHp,w:1.5,h:1.25,lx0:e.lx0,lx1:e.lx1}); }
+function updateWdecoy(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive){ d.gone=true; return; } const S=d.surf, face=P.x<d.x?-1:1, od=[0,1.1,0.85,0.7][bossPhase(e)], ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+  d.hp=e.hp; d.dir=face;
+  if(d.st==="rise"){ const k=ease(d.t/0.45); d.y=S+1-4.0*k; d.x=d.bx; if(d.t>0.45){ d.st="spit"; d.t=0; } }
+  else if(d.st==="spit"){ if(d.t>od&&!d.spat){ d.spat=true; SFX.spit(); for(let i=0;i<3;i++){ const tx=P.x+(i-1)*1.5, T2=0.85+0.12*i, hx=d.x+face*0.5, hy=d.y-0.6; ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((P.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
+    if(d.t>od+0.55){ d.st="dive"; d.t=0; } }
+  else { d.y+=5*TICK; if(d.y>S+2.5){ d.gone=true; SFX.splash(); return; } }
+  for(const s of ents) if(s.k==="shot"&&!s.gone&&Math.abs(s.x-d.x)<0.9&&s.y>d.y-1.4&&s.y<d.y+0.2){ s.gone=true; sparkle(s.x,s.y,"#8a7a70",6); SFX.crack(); }
+  if(!P.dead&&!(P.nova>0)&&Math.abs(P.x-d.x)<(PW+d.w)/2-0.15&&P.y>d.y-d.h+0.15&&P.y-PH<d.y-0.1) hurt(); }
+{ const prevUpd=updateMech; updateMech=function(e){ if(e.k==="wdecoy") return updateWdecoy(e); return prevUpd(e); };
+  const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="wdecoy"){ cx.save(); cx.translate(sx,sy); drawWorm(cx,e,TS); cx.restore(); return; } return prevEnt(e,sx,sy,t,ox,oy); }; }
