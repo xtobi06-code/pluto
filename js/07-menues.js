@@ -49,7 +49,7 @@ function drawComplete(){
   for(let i=0;i<L.starTotal;i++){ const x=SW/2+(i-(L.starTotal-1)/2)*SH*0.17, y=SH*0.36, on=L.stars[i]; const r=SH*0.07*(i===1?1.2:1);
     starPath(cx,x,y,r,r*0.45);cx.fillStyle=on?"#ff8fda":"rgba(255,255,255,.12)";cx.fill();cx.lineWidth=3*DPR;cx.strokeStyle=on?"#fff":"rgba(255,255,255,.3)";cx.stroke(); }
   cx.font=font(SH*0.05,700);cx.fillStyle="#e8e4ff";
-  cx.fillText(`Coins ${L.coins}/${L.coinsTotal}   ·   Time ${fmtT(levelTime)}`,SW/2,SH*0.52);
+  cx.fillText(`Coins ${L.coins}/${L.coinsTotal}${playOpts.idx>=0?`   ·   Total ${wallet()}`:""}   ·   Time ${fmtT(levelTime)}`,SW/2,SH*0.52);
   cx.restore();
   if(SKIN_NEW.length){ const s=SKINS.find(k=>k.id===SKIN_NEW[0]), w=SH*0.62, h=SH*0.13, x=SW/2-w/2, y=SH*0.565; cx.save(); cx.fillStyle="rgba(255,170,80,.22)"; rr(cx,x,y,w,h,h*0.3); cx.fill(); cx.strokeStyle="#ffb35c"; cx.lineWidth=2*DPR; cx.stroke();
     const k=h*0.8/(1.2*TS); cx.save(); cx.translate(x+h*0.55,y+h*0.92); cx.scale(k,k); drawAstronaut(0,0,{skin:s.id,face:1,sqx:1,sqy:1,walk:titleT*2,air:false}); cx.restore(); titleT+=1/60;

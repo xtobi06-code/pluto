@@ -71,6 +71,8 @@ const MAP={w:0,cur:0,sel:0,travel:null,reveal:null,t:0,walk:0,face:1};
 try{ if(save.map&&Number.isInteger(save.map.w)){ MAP.w=clamp(save.map.w,0,7); MAP.cur=MAP.sel=clamp(save.map.cur|0,0,6); } }catch(e){}
 let mapPending=null;
 
+/* Münzkonto: alle je eingenommenen Münzen. Startguthaben = bisherige Bestwerte. */
+function wallet(){ if(typeof save.coins!=="number") save.coins=Object.values(save.levels||{}).reduce((n,l)=>n+(l.bestCoins||0),0); return save.coins; }
 function idDone(id){ const s=save.levels[id]; return !!(s&&s.done); }
 function idStars(id){ const s=save.levels[id]; return s?s.stars:[false,false,false]; }
 function idBuilt(id){ return LV_BY_ID[id]!==undefined; }
@@ -167,7 +169,9 @@ function drawMap(dt){
   const arrow=(d,on)=>{ const b={x:SW/2+d*tw-bs*0.4,y:my+bs*0.1,w:bs*0.8,h:bs*0.8}; if(!on) cx.globalAlpha=0.25; edIconBtn(b,q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); cx.globalAlpha=1; if(on) uiButtons.push({...b,act:()=>mapWorld(d)}); };
 
   const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; starPath(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.03,SH*0.013); cx.fillStyle="#ff8fda"; cx.fill();
-  cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2); cx.restore();
+  cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2);
+  { const t=String(wallet()), y=my+bs*1.15, s=SH*0.055; cx.fillText(t,SW-m,y); cx.drawImage(SPR.coin[0],SW-m-cx.measureText(t).width-s*1.25,y-s/2,s,s); }
+  cx.restore();
   if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill();
     cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`🔒 Beat the fortress of World ${MAP.w} first`,SW/2,py+ph/2); cx.restore(); }
   else if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;

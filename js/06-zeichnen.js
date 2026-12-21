@@ -427,6 +427,8 @@ function hudTap(x,y){ const b=hudButtons(); const inB=o=>x>=o.x&&x<=o.x+o.s&&y>=
 function togglePause(){ if(state!=="play") return; paused=!paused; pointers.clear(); updateMoveFromPointers(); }
 function roundBtn(x,y,s,draw,alpha=0.85){ cx.save();cx.globalAlpha=alpha;cx.fillStyle="rgba(20,18,60,.55)";rr(cx,x,y,s,s,s*0.3);cx.fill();
   cx.strokeStyle="rgba(255,255,255,.25)";cx.lineWidth=2*DPR;cx.stroke();cx.translate(x+s/2,y+s/2);cx.fillStyle="#fff";cx.strokeStyle="#fff";draw(s);cx.restore(); }
+function heartPath(g,x,y,r,full){ g.beginPath(); g.moveTo(x,y+r*0.85); g.bezierCurveTo(x-r*1.5,y-r*0.15,x-r*0.75,y-r*1.25,x,y-r*0.45); g.bezierCurveTo(x+r*0.75,y-r*1.25,x+r*1.5,y-r*0.15,x,y+r*0.85); g.closePath();
+  g.fillStyle=full?"#ff5a72":"rgba(255,255,255,.16)"; g.fill(); g.lineWidth=2*DPR; g.strokeStyle=full?"#fff":"rgba(255,255,255,.35)"; g.stroke(); }
 function drawHUD(){
   const s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR, my=s*0.45+SAFE_T*DPR;
   // Münzen
@@ -436,6 +438,9 @@ function drawHUD(){
   // Sterne
   for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; starPath(cx,x,y,s*0.42,s*0.19);
     cx.fillStyle=L.stars[i]?"#ff8fda":"rgba(255,255,255,.18)";cx.fill();cx.lineWidth=2*DPR;cx.strokeStyle=L.stars[i]?"#fff":"rgba(255,255,255,.35)";cx.stroke(); }
+  // Leben
+  if(L.lives!=null) for(let i=0;i<3;i++) heartPath(cx,m+s*0.45+i*s*0.85,my+s*1.55,s*0.34,i<L.lives);
+  if(L.lives===0&&P.dead){ cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.09,900); cx.fillStyle="rgba(0,0,0,.45)"; cx.fillText("Out of lives!",SW/2+3*DPR,SH*0.34+3*DPR); cx.fillStyle="#fff"; cx.fillText("Out of lives!",SW/2,SH*0.34); cx.restore(); }
   // Buttons oben rechts
   const b=hudButtons();
   roundBtn(b.pause.x,b.pause.y,b.pause.s,s2=>{cx.fillRect(-s2*0.16,-s2*0.2,s2*0.11,s2*0.4);cx.fillRect(s2*0.05,-s2*0.2,s2*0.11,s2*0.4);},0.8);

@@ -20,6 +20,7 @@ function startLevel(src,opts={}){
   const H=src.rows.length, W=src.rows[0].length;
   const grid=new Uint8Array(W*H); const code=c=>c.charCodeAt(0);
   L={W,H,grid,name:src.name,coinsTotal:0,coins:0,stars:[false,false,false],starTotal:0,bumps:new Map(),
+     lives:opts.mp||opts.test?null:3,
      start:{x:2,y:H-4},check:null};
   ents=[]; parts=[]; pops=[];
   let si=0;
@@ -139,7 +140,7 @@ function step(){
   levelTime+=TICK; if(typeof MP!=="undefined"&&MP.inGame&&MP.game&&MP.game.t0!=null){ const tg=(performance.now()-MP.game.t0)/1000, d=tg-levelTime; levelTime=Math.abs(d)>0.25?tg:levelTime+d*0.1; }
   const inp=readInput();
   if(input.jumpEdge){ P.lastPress=tick; input.jumpEdge=false; }
-  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(deadT>1.4){ respawn(); } updateParts(); return; }
+  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>2.6) restartLevel(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
   if(P.win){ updateWin(); updateParts(); return; }
   P.ox=P.x; P.oy=P.y; mechPre();
   for(const e of ents) if(e.k==="plat") movePlat(e);
@@ -317,7 +318,7 @@ function hurt(){
   die(false);
 }
 function die(fell,lava){
-  if(P.dead) return; mpOnDie(); if(lava) sparkle(P.x,P.y-0.3,"#ffb347",16); P.dead=true; deadT=0; P.vy=fell?-6:-11; P.vx=0; SFX.die(); trauma=0.6; freeze=fell?0:12;
+  if(P.dead) return; mpOnDie(); if(lava) sparkle(P.x,P.y-0.3,"#ffb347",16); P.dead=true; deadT=0; P.vy=fell?-6:-11; P.vx=0; SFX.die(); trauma=0.6; freeze=fell?0:12; if(L.lives!=null) L.lives--;
 }
 function respawn(){
   mechReset();
@@ -444,6 +445,7 @@ function updateSpecial(e){
 function startWin(r){ P.win=true; winT=0; P.vx=0; P.rocket=r; r.fly=0; SFX.win();
   if(playOpts.idx==null||playOpts.idx<0) return;
   const skinsBefore=unlockedSkinIds(); setTimeout(()=>skinCheckNew(skinsBefore),0);
+  save.coins=wallet()+L.coins; /* vor dem neuen Bestwert, sonst zählt das Startguthaben doppelt */
   const k=LEVELS[lvlIdx].id, prev=save.levels[k]||{stars:[false,false,false],done:false,bestTime:null,bestCoins:0};
   const wi=WORLDS.findIndex(w=>w.ids.includes(k)), ki=wi>=0?WORLDS[wi].ids.indexOf(k):0;
   mapPending={w:Math.max(0,wi),k:ki,unlock:!prev.done}; save.map={w:Math.max(0,wi),cur:ki};

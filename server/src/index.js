@@ -82,6 +82,7 @@ function same(a, b) { if (a.length !== b.length) return false; let d = 0; for (l
 // Bestes aus beiden Spielständen: geschafft, Sterne einzeln, kürzeste Bestzeit. Karte/Skin vom neueren Gerät.
 function mergeSave(a, b) { a = a && typeof a === "object" ? a : { levels: {} }; b = b && typeof b === "object" ? b : { levels: {} };
   const out = { ...a, ...b, levels: {} }; const la = a.levels || {}, lb = b.levels || {};
+  const coins = [a.coins, b.coins].filter(v => Number.isFinite(v) && v >= 0); if (coins.length) out.coins = Math.floor(Math.max(...coins)); else delete out.coins;
   for (const id of new Set([...Object.keys(la), ...Object.keys(lb)])) { if (!/^[\w-]{1,24}$/.test(id)) continue; const x = la[id] || {}, y = lb[id] || {};
     const st = []; for (let i = 0; i < 3; i++) st.push(!!((x.stars || [])[i] || (y.stars || [])[i]));
     const bt = [x.bestTime, y.bestTime].filter(v => typeof v === "number" && v > 0);
