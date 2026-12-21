@@ -307,7 +307,7 @@ function bossContact(e){
   if(bossW(e)===7) return krakenContact(e);
   if(bossW(e)===8) return shepherdContact(e);
   if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.05&&P.y>e.y-e.h&&P.y-PH<e.y){
-    if(P.vy>0&&P.oy<=e.y-e.h+0.5&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; hitBoss(e,1); }
+    if(P.vy>0&&P.oy<=e.y-e.h+0.5){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; if(e.binv<=0) hitBoss(e,1); }
     else if(!(P.nova>0)&&!(bossW(e)===2&&e.st==="stun")) hurt(); }
 }
 function hurt(){
@@ -402,6 +402,7 @@ function updateEnt(e){
     // Spieler-Kontakt
     if(!P.dead&&Math.abs(P.x-e.x)<(PW+e.w)/2-0.05 && P.y>e.y-e.h && P.y-PH<e.y){
       if(P.nova>0&&e.type!=="boss"){ killEnemy(e,true); break; }
+      if(e.kclone&&levelTime<(e.safeUntil||0)) break; /* frisch abgespaltener Schleim: kurz harmlos */
       if(e.type==="boss"&&P.vy>0&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; freeze=4; hitBoss(e,1); break; }
       if(P.vy>0 && P.oy<=e.y-e.h+0.35 && e.type!=="spiky" && e.type!=="boss"){ killEnemy(e,false); P.airJumps=1; P.vy=-V_JUMP*0.72; P.y=e.y-e.h; P.sqT=0.88;
         // Sprung halten / gepuffert -> voller Sprung
