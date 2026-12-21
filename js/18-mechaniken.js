@@ -88,9 +88,8 @@ function drawMechUnder(ox,oy,t){ if(!L.zone) return; const T=TS;
     else if(z==="h"){ cx.fillStyle="rgba(120,255,220,.12)"; cx.fillRect(sx,sy,T,T); cx.strokeStyle="rgba(160,255,230,.5)"; cx.lineWidth=T*0.04; const yy=sy+T*(1-((t*1.5+hash(x,y))%1)); cx.beginPath(); cx.moveTo(sx+T*0.3,yy); cx.lineTo(sx+T*0.5,yy-T*0.2); cx.lineTo(sx+T*0.7,yy); cx.stroke(); }
     else { const d=z==="a"?1:-1; cx.strokeStyle="rgba(255,255,255,.25)"; cx.lineWidth=T*0.03; const xx=sx+T*(((t*2*d+hash(x,y))%1+1)%1); cx.beginPath(); cx.moveTo(xx,sy+T*0.4); cx.lineTo(xx+d*T*0.35,sy+T*0.4); cx.stroke(); } } }
 function drawMechEnt(e,sx,sy,t,ox,oy){ const T=TS;
-  if(e.k==="sbeam"){ const y0=(e.y0-oy)*T, y1=(e.y1-oy)*T; const gr=cx.createLinearGradient(sx-T*0.6,0,sx+T*0.6,0); gr.addColorStop(0,"rgba(255,230,120,0)"); gr.addColorStop(0.5,"rgba(255,240,170,.65)"); gr.addColorStop(1,"rgba(255,230,120,0)");
-    cx.fillStyle=gr; cx.fillRect(sx-T*0.6,y0,T*1.2,y1-y0); cx.fillStyle="rgba(255,250,210,.8)"; cx.fillRect(sx-T*0.08,y0,T*0.16,y1-y0);
-    cx.fillStyle="rgba(255,220,120,.5)"; cx.beginPath(); cx.ellipse(sx,y1,T*0.6,T*0.12,0,0,7); cx.fill(); cx.fillStyle="#ffe08a"; cx.beginPath(); cx.arc(sx,y0+T*0.2,T*0.22,0,7); cx.fill(); return; }
+  if(e.k==="sbeam"){ const y0=(e.y0-4-oy)*T, y1=(e.y1-oy)*T, im=sbeamImg(T), fy=Math.min(y1,y0+T*3.5); if(fy>y0) cx.drawImage(im.f,sx-T*0.6,y0,T*1.2,fy-y0); if(y1>fy) cx.drawImage(im.s,sx-T*0.6,fy,T*1.2,y1-fy);
+    cx.fillStyle="rgba(255,220,120,.5)"; cx.beginPath(); cx.ellipse(sx,y1,T*0.6,T*0.12,0,0,7); cx.fill(); return; }
   if(e.k==="geyser"){ const gy=(e.y-1-oy)*T; cx.fillStyle="#3a1a12"; rr(cx,sx-T*0.4,gy,T*0.8,T*0.25,T*0.1); cx.fill();
     if(e.warn){ cx.fillStyle=`rgba(255,180,60,${0.4+0.4*Math.sin(t*30)})`; cx.beginPath(); cx.ellipse(sx,gy,T*0.4,T*0.12,0,0,7); cx.fill(); }
     if(e.on){ const h=e.h*T, gr=cx.createLinearGradient(0,gy-h,0,gy); gr.addColorStop(0,"rgba(255,220,100,0)"); gr.addColorStop(0.3,"rgba(255,170,60,.8)"); gr.addColorStop(1,"rgba(255,110,30,.95)"); cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-T*0.3,gy); cx.quadraticCurveTo(sx-T*0.45,gy-h*0.6,sx,gy-h); cx.quadraticCurveTo(sx+T*0.45,gy-h*0.6,sx+T*0.3,gy); cx.fill(); } return; }
@@ -108,3 +107,11 @@ function drawMechOver(ox,oy,t){ if(!L.rise||L.rise.y>L.H) return; const T=TS, y=
 /* Gegnerfarben der Festungs-Themes passen zur jeweiligen Welt */
 Object.assign(ENEMY_PAL,{sonnenburg:ENEMY_PAL.krater,eispalast:ENEMY_PAL.eis,vulkanfeste:ENEMY_PAL.glut,sternenstation:ENEMY_PAL.nebel});
 Object.assign(THEME_COL,{sonnenburg:["#ffd8a0","#b0602a"],eispalast:["#e4f6ff","#3f86c4"],vulkanfeste:["#ffb070","#a82a1a"],sternenstation:["#d8d0ff","#5a46a0"]});
+
+let SBEAM_IMG=null; function sbeamImg(T){ const w=Math.max(8,Math.round(T*1.2)); if(SBEAM_IMG&&SBEAM_IMG.w===w) return SBEAM_IMG;
+  const mk=fade=>{ const c=document.createElement("canvas"); c.width=w; c.height=128; const g=c.getContext("2d");
+    const gr=g.createLinearGradient(0,0,w,0); gr.addColorStop(0,"rgba(255,230,120,0)"); gr.addColorStop(0.5,"rgba(255,240,170,.65)"); gr.addColorStop(1,"rgba(255,230,120,0)"); g.fillStyle=gr; g.fillRect(0,0,w,128);
+    g.fillStyle="rgba(255,250,210,.8)"; g.fillRect(w/2-w*0.067,0,w*0.133,128);
+    if(fade){ g.globalCompositeOperation="destination-in"; const v=g.createLinearGradient(0,0,0,128); v.addColorStop(0,"rgba(0,0,0,0)"); v.addColorStop(1,"rgba(0,0,0,1)"); g.fillStyle=v; g.fillRect(0,0,w,128); }
+    return c; };
+  return SBEAM_IMG={w,f:mk(true),s:mk(false)}; }
