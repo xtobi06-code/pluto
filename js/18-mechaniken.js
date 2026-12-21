@@ -88,7 +88,7 @@ function drawMechUnder(ox,oy,t){ if(!L.zone) return; const T=TS;
     else if(z==="h"){ cx.fillStyle="rgba(120,255,220,.12)"; cx.fillRect(sx,sy,T,T); cx.strokeStyle="rgba(160,255,230,.5)"; cx.lineWidth=T*0.04; const yy=sy+T*(1-((t*1.5+hash(x,y))%1)); cx.beginPath(); cx.moveTo(sx+T*0.3,yy); cx.lineTo(sx+T*0.5,yy-T*0.2); cx.lineTo(sx+T*0.7,yy); cx.stroke(); }
     else { const d=z==="a"?1:-1; cx.strokeStyle="rgba(255,255,255,.25)"; cx.lineWidth=T*0.03; const xx=sx+T*(((t*2*d+hash(x,y))%1+1)%1); cx.beginPath(); cx.moveTo(xx,sy+T*0.4); cx.lineTo(xx+d*T*0.35,sy+T*0.4); cx.stroke(); } } }
 function drawMechEnt(e,sx,sy,t,ox,oy){ const T=TS;
-  if(e.k==="sbeam"){ const y0=(e.y0-4-oy)*T, y1=(e.y1-oy)*T, im=sbeamImg(T), fy=Math.min(y1,y0+T*3.5); if(fy>y0) cx.drawImage(im.f,sx-T*0.6,y0,T*1.2,fy-y0); if(y1>fy) cx.drawImage(im.s,sx-T*0.6,fy,T*1.2,y1-fy);
+  if(e.k==="sbeam"){ let up=0; const cxl=Math.floor(e.x); while(up<4&&!SOLID.has(tch(cxl,e.y0-up-1))) up++; const y0=(e.y0-up-oy)*T, y1=(e.y1-oy)*T, im=sbeamImg(T), fy=Math.min(y1,y0+T*Math.max(1.2,up*0.9)); if(fy>y0) cx.drawImage(im.f,sx-T*0.6,y0,T*1.2,fy-y0); if(y1>fy) cx.drawImage(im.s,sx-T*0.6,fy,T*1.2,y1-fy);
     cx.fillStyle="rgba(255,220,120,.5)"; cx.beginPath(); cx.ellipse(sx,y1,T*0.6,T*0.12,0,0,7); cx.fill(); return; }
   if(e.k==="geyser"){ const gy=(e.y-1-oy)*T; cx.fillStyle="#3a1a12"; rr(cx,sx-T*0.4,gy,T*0.8,T*0.25,T*0.1); cx.fill();
     if(e.warn){ cx.fillStyle=`rgba(255,180,60,${0.4+0.4*Math.sin(t*30)})`; cx.beginPath(); cx.ellipse(sx,gy,T*0.4,T*0.12,0,0,7); cx.fill(); }
