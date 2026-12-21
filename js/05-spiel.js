@@ -53,6 +53,7 @@ function startLevel(src,opts={}){
   mechInit(); arenaSetup();
   if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[6,6,6,6,6,6,6,6][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
+  if(!opts.mp&&lvlIdx>=0&&LEVELS[lvlIdx]){ const have=idStars(LEVELS[lvlIdx].id); L.stars=[0,1,2].map(i=>!!have[i]); ents=ents.filter(e=>!(e.k==="star"&&have[e.idx])); } /* schon geholte Sterne bleiben geholt */
   if(opts.spawn) L.start=opts.spawn;
   else if(!src.rows.some(r=>r.includes("S"))){ // kein Start gesetzt -> erste Standfläche von links
     outer: for(let x=0;x<W;x++) for(let y=0;y<H-1;y++){ const c=String.fromCharCode(grid[y*W+x]), b=String.fromCharCode(grid[(y+1)*W+x]); if(!SOLID.has(c)&&(SOLID.has(b)||b==="-")){ L.start={x:x+0.5,y:y+1}; break outer; } } }
