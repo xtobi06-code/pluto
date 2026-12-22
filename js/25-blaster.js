@@ -85,37 +85,10 @@ const BLASTERS=[
   shot(g,mg,t){ bGlow(g,0,0,2.2,"rgba(170,90,255,.85)","rgba(120,50,220,0)"); g.save(); g.rotate(t*7); bP(g,Array.from({length:16},(_,i)=>{ const a=i*Math.PI/8, q=i%2?0.8:(i%4?1.2:1.6); return [Math.cos(a)*q,Math.sin(a)*q]; })); bF(g,"#a070ff"); g.restore(); g.save(); g.rotate(-t*9); for(const [a,c] of [[0,"#ff8af0"],[2.1,"#8ff0ff"],[4.2,"#ffffff"]]){ g.beginPath(); g.arc(0,0,0.78,a,a+1.45); bF(g,null,c,0.18); } g.restore(); bC(g,0,0,0.66,"#05030c"); }},
 ];
 /* ---------- Münzkonto-Guthaben und Besitz ----------
+   Dazu kommen die Münzpakete vom Star Path (pathCoins), die sich allein aus der Sternzahl ergeben.
    save.coins = alle je eingenommenen Münzen, save.shop = {id: bezahlter Preis}. Guthaben = Einnahmen - Ausgaben, dadurch überlebt ein Kauf auch das Zusammenführen in der Cloud. */
 const blasterById=id=>BLASTERS.find(b=>b.id===id)||BLASTERS[0];
-function balance(){ return Math.max(0,wallet()-Object.values(save.shop||{}).reduce((n,v)=>n+(+v||0),0)); }
+function balance(){ return Math.max(0,wallet()+pathCoins()-Object.values(save.shop||{}).reduce((n,v)=>n+(+v||0),0)); }
 function blasterBought(id){ return id==="std"||!!(save.shop&&save.shop[id]!=null); }
 function blasterOwned(id){ return blasterBought(id)||DEV; }
 function curBlaster(){ const id=save.blaster||"std"; return BLASTERS.some(b=>b.id===id)&&blasterOwned(id)?id:"std"; }
-function buyBlaster(b){ if(blasterBought(b.id)||balance()<b.price) return false; const left=balance()-b.price; wallet(); save.shop=Object.assign({},save.shop,{[b.id]:b.price}); save.blaster=b.id; persist(); return left===balance(); }
-// ---------- Shop ----------
-let SHOP={sel:"std",shake:0,armed:false,flash:0};
-function showShop(){ hideUI(); state="shop"; SHOP={sel:curBlaster(),shake:0,armed:false,flash:0}; }
-function drawShop(dt){ titleT+=dt; ensureBG("krater"); drawBG(titleT*0.6); dim(0.45); uiButtons=[];
-  const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR), t=titleT;
-  if(SHOP.shake>0) SHOP.shake-=dt; if(SHOP.flash>0) SHOP.flash-=dt;
-  uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()}); edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
-  const coins=(n,x,y,s,col)=>{ const tx=String(n); cx.save(); cx.font=font(s,900); cx.textAlign="left"; cx.textBaseline="middle"; const w=cx.measureText(tx).width+s*1.25, x0=x-w; cx.drawImage(SPR.coin[0],x0,y-s*0.55,s*1.05,s*1.05); cx.fillStyle=col||"#fff"; cx.fillText(tx,x0+s*1.25,y+s*0.04); cx.restore(); return w; };
-  cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(SH*0.07,900); cx.fillText("Shop",SW/2,my+bs/2); cx.restore(); coins(balance(),SW-m,my+bs/2,SH*0.06);
-  const gap=SH*0.02, top=my+bs+gap*1.2, H=SH-top-SH*0.03, W=SW-2*m, gw=Math.min(W*0.58,SH*1.25), cw=(gw-2*gap)/3, ch=(H-2*gap)/3, pw=Math.min(W-gw-gap*1.5,SH*0.85), ox=(SW-(gw+gap*1.5+pw))/2, cur=curBlaster();
-  BLASTERS.forEach((b,i)=>{ const x=ox+(i%3)*(cw+gap), y=top+((i/3)|0)*(ch+gap), on=SHOP.sel===b.id, own=blasterOwned(b.id);
-    cx.save(); cx.fillStyle=on?"rgba(255,170,80,.28)":"rgba(255,255,255,.08)"; rr(cx,x,y,cw,ch,ch*0.14); cx.fill(); cx.lineWidth=(on?3:1.5)*DPR; cx.strokeStyle=on?"#ffb35c":"rgba(255,255,255,.25)"; cx.stroke();
-    const k=Math.min(ch*0.27,cw*0.24); cx.save(); cx.translate(x+cw*0.5,y+ch*0.44); cx.scale(k,k); b.gun(cx,false,t); cx.restore();
-    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(Math.min(ch*0.13,cw*0.1),800); cx.fillText(b.name,x+cw/2,y+ch*0.87);
-    if(cur===b.id){ cx.fillStyle="#6fe08a"; cx.font=font(ch*0.17,900); cx.textAlign="right"; cx.fillText("✓",x+cw-ch*0.08,y+ch*0.15); }
-    cx.restore(); if(!own) coins(b.price,x+cw-ch*0.08,y+ch*0.14,ch*0.13,"#ffd45a");
-    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ SHOP.sel=b.id; SHOP.armed=false; SFX.bump(); if(blasterOwned(b.id)&&curBlaster()!==b.id){ save.blaster=b.id; persist(); SFX.coin(); } }}); });
-  // Vorschau rechts: Pluto schießt, abwechselnd normal und Mega
-  const b=blasterById(SHOP.sel), px=ox+gw+gap*1.5, mega=Math.floor(t/2.4)%2===1, ty=T=>top+H*T; cx.save(); cx.fillStyle="rgba(255,255,255,.08)"; rr(cx,px,top,pw,H,SH*0.04); cx.fill(); rr(cx,px,top,pw,H,SH*0.04); cx.clip();
-  cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(Math.min(H*0.085,pw*0.1),900); cx.fillText(b.name,px+pw/2,ty(0.09)); cx.font=font(H*0.05,700); cx.fillStyle=mega?"#ff9ae8":"rgba(230,225,255,.7)"; cx.fillText(mega?"with Mega-Blaster":"Normal",px+pw/2,ty(0.175));
-  const k=Math.min(H*0.36,pw*0.42)/(1.2*TS), T=TS*k, gx=px+pw*0.27, gy=ty(0.68);
-  cx.save(); cx.translate(gx,gy); cx.scale(k,k); drawAstronaut(0,0,{skin:curSkin(),face:1,sqx:1,sqy:1,walk:0,air:false,blaster:true,mega,gun:b.id,blink:((t*60)|0)%200<6}); cx.restore();
-  { const tip=GUN_TIP||[gx+T*0.7,gy-T*0.53], x0=tip[0]+T*0.12, sy=tip[1], len=px+pw+T*0.3-x0, sp=T*1.35, ph=(t*T*3.2)%sp; for(let d=ph;d<len;d+=sp) for(const v of mega?[-0.23,0,0.23]:[0]){ cx.save(); cx.translate(x0+d,sy+d*v+Math.sign(v)*T*0.3); if(v) cx.rotate(Math.atan(v)); cx.scale(T*0.17,T*0.17); cx.globalAlpha=Math.min(1,d/(T*0.2)); b.shot(cx,mega,t); cx.restore(); } }
-  cx.restore();
-  const own=blasterOwned(b.id), can=balance()>=b.price, bx=px+pw/2+(SHOP.shake>0?Math.sin(SHOP.shake*60)*SH*0.01:0), bw=pw*0.86, bh=Math.min(H*0.15,SH*0.12), by=ty(0.88);
-  if(own){ cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(bh*0.42,900); cx.fillStyle="#6fe08a"; cx.fillText(SHOP.flash>0?"Bought! ✓":"Equipped ✓",px+pw/2,by); cx.restore(); }
-  else button(!can?`${b.price-balance()} coins missing`:SHOP.armed?"Tap again to buy":`Buy for ${b.price}`,bx,by,bw,bh,()=>{ if(!can){ SHOP.shake=0.35; SFX.bump(); } else if(!SHOP.armed){ SHOP.armed=true; SFX.bump(); } else { SHOP.armed=false; if(buyBlaster(b)){ SHOP.flash=2; SFX.power(); } } },can); }

@@ -13,7 +13,7 @@ const SKINS=[
   {id:"dragon", name:"Mini Dragon", stars:70},
   {id:"phantom",name:"Phantom",     stars:"all"},
 ];
-function skinNeed(s){ if(DEV) return 0; const [n,m]=starsTotal(); if(s.fort) return idDone(s.fort)?0:-1; if(s.stars==="all") return Math.max(0,m-n); if(s.stars) return Math.max(0,s.stars-n); return 0; }
+function skinNeed(s){ if(DEV) return 0; if(s.coins) return save.shop&&save.shop["skin-"+s.id]!=null?0:-1; const [n,m]=starsTotal(); if(s.fort) return idDone(s.fort)?0:-1; if(s.stars==="all") return Math.max(0,m-n); if(s.stars) return Math.max(0,s.stars-n); return 0; }
 function skinUnlocked(s){ return skinNeed(s)===0; }
 function skinReqText(s){ if(s.fort) return `Beat the fortress of World ${s.fort[0]}`; const need=skinNeed(s); return s.stars==="all"?`Collect all stars (${need} to go)`:`${s.stars} stars (${need} to go)`; }
 function curSkin(){ const id=save.skin||"pluto", s=SKINS.find(k=>k.id===id); return s&&skinUnlocked(s)?id:"pluto"; }
@@ -145,23 +145,5 @@ function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()
   if(o.acc&&o.skin){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt
   g.restore(); }
 
-// ---- Kleiderschrank ----
-let WARD={sel:null,shake:0,shakeId:null};
-function showWardrobe(){ hideUI(); state="wardrobe"; WARD.sel=curSkin(); }
-function drawWardrobe(dt){ titleT+=dt; ensureBG("krater"); drawBG(titleT*0.6); dim(0.35); uiButtons=[];
-  cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(SH*0.075,900); cx.fillText("Wardrobe",SW/2,SH*0.1); cx.restore();
-  const cols=Math.ceil(SKINS.length/2), gap=SH*0.022, cw=Math.min((SW*0.94-gap*(cols-1))/cols,SH*0.3), ch=Math.min(cw*1.12,SH*0.33), x0=SW/2-(cols*cw+(cols-1)*gap)/2, y0=SH*0.17, cur=curSkin();
-  if(WARD.shake>0) WARD.shake-=dt;
-  SKINS.forEach((s,i)=>{ const c=i%cols, r=(i/cols)|0, x=x0+c*(cw+gap)+(WARD.shakeId===s.id&&WARD.shake>0?Math.sin(WARD.shake*60)*SH*0.01:0), y=y0+r*(ch+gap), un=skinUnlocked(s), on=cur===s.id;
-    cx.save(); cx.fillStyle=on?"rgba(255,170,80,.28)":"rgba(255,255,255,.08)"; rr(cx,x,y,cw,ch,cw*0.12); cx.fill(); cx.lineWidth=(on?3:1.5)*DPR; cx.strokeStyle=on?"#ffb35c":"rgba(255,255,255,.25)"; cx.stroke();
-    // Vorschau: läuft auf der Stelle
-    const k=ch*0.52/(1.2*TS); cx.save(); cx.translate(x+cw/2,y+ch*0.7); cx.scale(k,k); if(!un) cx.globalAlpha=0.28;
-    drawAstronaut(0,0,{skin:s.id,face:1,sqx:1,sqy:1,walk:on?titleT*2.2:0,air:false,blink:((titleT*60+i*37)|0)%200<6}); cx.restore();
-    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle=un?"#fff":"rgba(255,255,255,.6)"; cx.font=font(cw*0.12,800); cx.fillText(s.name,x+cw/2,y+ch*0.8);
-    if(!un){ cx.font=font(cw*0.075,600); cx.fillStyle="rgba(255,220,180,.85)"; wrapText(skinReqText(s),x+cw/2,y+ch*0.91,cw*0.9,cw*0.085); cx.font=font(cw*0.2,900); cx.fillText("🔒",x+cw/2,y+ch*0.32); }
-    cx.restore();
-    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ if(un){ save.skin=s.id; persist(); SFX.coin(); } else { WARD.shake=0.35; WARD.shakeId=s.id; SFX.bump(); } }}); });
-  button("Back",SW/2,SH*0.935,SH*0.38,SH*0.085,()=>{ if(MP.wardBack){ MP.wardBack=false; showMP(); } else toMenu(); },true);
-}
 function wrapText(t,x,y,maxW,lh){ const w=t.split(" "); let line="", lines=[]; for(const s of w){ const tt=line?line+" "+s:s; if(cx.measureText(tt).width>maxW&&line){ lines.push(line); line=s; } else line=tt; } lines.push(line);
   lines.forEach((l,i)=>cx.fillText(l,x,y+(i-(lines.length-1)/2)*lh)); }

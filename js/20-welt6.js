@@ -132,9 +132,12 @@ M2_WORLDS.push({ P:M2_P6, worldW:54, groundY:7.5, seed:100, nodes:M2_NODES,
 
 SKINS.splice(6,0,{id:"ringknight",name:"Ring Knight",fort:"6-F"});
 SKIN_DRAW.ringknight=function(g,T,o,p){ const L2=skinLegs(g,T,p.sw,p.air,"#6a5aa0","#2a2050"); L2.back();
+  /* Ringe in zwei Hälften: hinten vor dem Körper zeichnen, vorne danach – so verschwindet der hintere Teil wirklich */
+  const ring=(y,rx,ry,rot,w,front)=>{ g.save(); g.translate(0,y); g.rotate(rot); g.strokeStyle=front?"#f0d890":"#b89a58"; g.lineWidth=w; g.beginPath(); g.ellipse(0,0,rx,ry,0,front?0:Math.PI,front?Math.PI:Math.PI*2); g.stroke(); g.restore(); };
+  const hy=-T*0.88, hr=T*0.29, tilt=-0.3+Math.sin(p.at*2)*0.1;
+  ring(-T*0.44,T*0.33,T*0.08,-0.2,T*0.05,false); ring(hy,hr*1.7,hr*0.42,tilt,T*0.06,false);
   const bg=g.createLinearGradient(0,-T*0.7,0,-T*0.2); bg.addColorStop(0,"#e8e0ff"); bg.addColorStop(1,"#8a7ac0"); g.fillStyle=bg; rr(g,-T*0.23,-T*0.68,T*0.46,T*0.44,T*0.12); g.fill();
-  g.strokeStyle="#f0d890"; g.lineWidth=T*0.05; g.beginPath(); g.ellipse(0,-T*0.46,T*0.32,T*0.08,-0.2,0,7); g.stroke();
-  L2.front(); skinArm(g,T,p.sw,p.air,p.still,"#c8c0e8","#2a2050");
-  const hy=-T*0.88, hr=T*0.29; g.fillStyle="#d8d0f0"; g.beginPath(); g.arc(0,hy,hr,0,7); g.fill(); g.fillStyle="#2a2050"; rr(g,-hr*0.2,hy-hr*0.25,hr*1.1,hr*0.4,hr*0.15); g.fill();
-  g.fillStyle=p.blink?"#2a2050":"#ffe36a"; g.fillRect(hr*0.05,hy-hr*0.12,hr*0.25,hr*0.12); g.fillRect(hr*0.45,hy-hr*0.12,hr*0.25,hr*0.12);
-  g.save(); g.translate(0,hy); g.rotate(-0.3+Math.sin(p.at*2)*0.1); g.strokeStyle="#f0d890"; g.lineWidth=T*0.06; g.beginPath(); g.ellipse(0,0,hr*1.7,hr*0.4,0,0,7); g.stroke(); g.restore(); };
+  L2.front(); ring(-T*0.44,T*0.33,T*0.08,-0.2,T*0.05,true); skinArm(g,T,p.sw,p.air,p.still,"#c8c0e8","#2a2050");
+  const hg=g.createRadialGradient(-hr*0.3,hy-hr*0.4,0,0,hy,hr); hg.addColorStop(0,"#f4f0ff"); hg.addColorStop(1,"#c2b6ea"); g.fillStyle=hg; g.beginPath(); g.arc(0,hy,hr,0,7); g.fill(); g.fillStyle="#2a2050"; rr(g,-hr*0.2,hy-hr*0.42,hr*1.1,hr*0.4,hr*0.15); g.fill();
+  g.fillStyle=p.blink?"#2a2050":"#ffe36a"; g.fillRect(hr*0.05,hy-hr*0.29,hr*0.25,hr*0.12); g.fillRect(hr*0.45,hy-hr*0.29,hr*0.25,hr*0.12);
+  ring(hy,hr*1.7,hr*0.42,tilt,T*0.06,true); };

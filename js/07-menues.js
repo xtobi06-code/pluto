@@ -24,11 +24,11 @@ function drawTitle(dt){
   uiButtons=[]; const bw=SH*0.5,bh=SH*0.13;
   button("Play",SW*0.32,SH*0.55,bw*1.1,bh,()=>{audioInit();goSolar();},true);
   const rw=Math.min(bw,SW*0.62/1.9), ry=SH*0.7, rx=SW*0.32;
-  button((mpUnlocked()?"":"🔒 ")+"Multiplayer",rx-rw*0.63,ry,rw*0.62,bh*0.9,()=>{audioInit(); if(mpUnlocked()) showMP(); else showMPLocked();});
+  button((mpUnlocked()?"":"🔒 ")+"Multiplayer",rx-rw*0.56,ry,rw*0.66,bh*0.9,()=>{audioInit(); if(mpUnlocked()) showMP(); else showMPLocked();});
   button("⚙",SW-SH*0.1,SH*0.1,SH*0.11,SH*0.11,()=>{audioInit();showSettings();});
-  button("Skins",rx-rw*0.09,ry,rw*0.38,bh*0.9,()=>{audioInit();showWardrobe();});
-  button("Shop",rx+rw*0.33,ry,rw*0.38,bh*0.9,()=>{audioInit();showShop();});
-  button("Editor",rx+rw*0.75,ry,rw*0.38,bh*0.9,()=>{audioInit();showEdList();});
+  button("Hangar",rx+rw*0.06,ry,rw*0.5,bh*0.9,()=>{audioInit();showHangar();});
+  if(hangarNews()){ cx.save(); cx.beginPath(); cx.arc(rx+rw*0.28,ry-bh*0.38,SH*0.018,0,7); cx.fillStyle="#ff4d6d"; cx.fill(); cx.lineWidth=2*DPR; cx.strokeStyle="#fff"; cx.stroke(); cx.restore(); }
+  button("Editor",rx+rw*0.6,ry,rw*0.5,bh*0.9,()=>{audioInit();showEdList();});
   { const [sn,sm]=starsTotal(), done=LEVELS.filter((l,i)=>lvDone(i)).length; if(done){ cx.save();cx.textAlign="center";cx.font=font(SH*0.04,700);cx.fillStyle="#e8e4ff";
     cx.fillText(`${done}/${LEVELS.length} levels cleared · ${sn}/${sm} stars`,SW*0.32,SH*0.82);cx.restore(); } }
   cx.save();cx.textAlign="center";cx.font=font(SH*0.032,600);cx.fillStyle="rgba(230,225,255,.55)";
@@ -55,7 +55,7 @@ function drawComplete(){
   cx.restore();
   if(SKIN_NEW.length){ const s=SKINS.find(k=>k.id===SKIN_NEW[0]), w=SH*0.62, h=SH*0.13, x=SW/2-w/2, y=SH*0.565; cx.save(); cx.fillStyle="rgba(255,170,80,.22)"; rr(cx,x,y,w,h,h*0.3); cx.fill(); cx.strokeStyle="#ffb35c"; cx.lineWidth=2*DPR; cx.stroke();
     const k=h*0.8/(1.2*TS); cx.save(); cx.translate(x+h*0.55,y+h*0.92); cx.scale(k,k); drawAstronaut(0,0,{skin:s.id,face:1,sqx:1,sqy:1,walk:titleT*2,air:false}); cx.restore(); titleT+=1/60;
-    cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(h*0.28,900); cx.fillText(`New skin: ${s.name}!`,x+h*1.1,y+h*0.38); cx.font=font(h*0.2,600); cx.fillStyle="#ffe0c0"; cx.fillText("Wear it via “Skins” in the title menu",x+h*1.1,y+h*0.7); cx.restore(); }
+    cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(h*0.28,900); cx.fillText(`New skin: ${s.name}!`,x+h*1.1,y+h*0.38); cx.font=font(h*0.2,600); cx.fillStyle="#ffe0c0"; cx.fillText("Wear it in the Hangar",x+h*1.1,y+h*0.7); cx.restore(); }
   const bw=SH*0.5,bh=SH*0.12, by=SKIN_NEW.length?SH*0.8:SH*0.72;
   button("Again",SW/2-bw*0.55,by,bw,bh,()=>restartLevel());
   if(playOpts.test) button("Editor",SW/2+bw*0.55,by,bw,bh,()=>edResume(),true);

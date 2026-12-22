@@ -430,7 +430,7 @@ function mpRenderMenu(){
   MP.gamesBox=el("div",{class:"list"});
   const box=openUI(el("h2",{textContent:"Multiplayer"}), status,
     el("div",{class:"mpg"},
-      el("div",{}, el("label",{textContent:"Name"}), nameIn, el("label",{textContent:"Skin"}), el("div",{class:"bar"}, skinIconEl(curSkin(),40), el("span",{textContent:" "+((SKINS.find(s=>s.id===curSkin())||{}).name||"Pluto")}), el("button",{class:"ghost",textContent:"Change",on:{click:()=>{ MP.ui=null; hideUI(); MP.wardBack=true; showWardrobe(); }}})), el("div",{class:"bar"}, create)),
+      el("div",{}, el("label",{textContent:"Name"}), nameIn, el("label",{textContent:"Skin"}), el("div",{class:"bar"}, skinIconEl(curSkin(),40), el("span",{textContent:" "+((SKINS.find(s=>s.id===curSkin())||{}).name||"Pluto")}), el("button",{class:"ghost",textContent:"Change",on:{click:()=>{ MP.ui=null; hideUI(); MP.wardBack=true; showHangar("equip"); }}})), el("div",{class:"bar"}, create)),
       el("div",{}, el("label",{textContent:"Join with code"}), el("div",{class:"bar"}, codeIn, join), el("label",{textContent:"Open games"}), MP.gamesBox)),
     el("p",{class:"muted",textContent:MP.via==="server"?"Your friends open xtobi06-code.github.io/pluto on their device and join with your code.":"Your friends open Pluto on their own device and join with your code. You can invite them via “Share”."}),
     el("div",{class:"bar end"}, el("button",{class:"ghost",textContent:"Back",on:{click:()=>{ MP.ui=null; hideUI(); toMenu(); }}})));
