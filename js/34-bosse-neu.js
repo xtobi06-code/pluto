@@ -366,3 +366,5 @@ function foeWorth(e){ if(e.type==="boss") return 15+5*bossW(e); if(e.type==="ici
   const pK=killEnemy; killEnemy=function(e,flip){ const n=!MP.inGame&&e.alive&&e.worth||0, x=e.x, y=e.y-(e.h||0.8); e.worth=0; const r=pK(e,flip);
     if(n&&L){ L.coins+=n; if(e.type!=="boss") SFX.coin(); const m=Math.min(n,24); for(let i=0;i<m;i++){ const a=m>1?(i/(m-1)-0.5)*2:0, big=e.type==="boss"; pops.push({x:x+a*(big?1.2:0.25),y:y-(big?(i%3)*0.4:0),vx:a*(big?6:1.6),vy:-9-(big?(i%4)*1.6:0),t:big?-0.12*(i%4):0}); } } return r; }; }
 { const pH=hitBoss; hitBoss=function(e){ if(bossSleeps(e)) return; if(!e.seen&&!MP.inGame&&e.alive){ /* Beschuss aus der Ferne weckt ihn */ e.seen=true; SFX.bossRoar(); trauma=0.4; } return pH.apply(this,arguments); }; }
+/* Abgeschossener Eiszapfen zerspringt sofort, statt noch durchs Bild zu fallen */
+{ const pK=killEnemy; killEnemy=function(e,flip){ const r=pK(e,flip); if(e.type==="icicle"){ e.gone=true; SFX.shatter(); for(let i=0;i<12;i++) parts.push({x:e.x+(Math.random()-.5)*0.5,y:e.y-Math.random()*0.8,vx:(Math.random()-.5)*7,vy:-1-Math.random()*4,t:0,life:0.5,c:i%2?"#e8fbff":"#8fd8ff",r:0.07,g:20}); } return r; }; }

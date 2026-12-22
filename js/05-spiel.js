@@ -234,7 +234,9 @@ function bossSplit(){} /* früher: Schleim teilt sich */
 // Frost Golem (Welt 2): stampft heran, nimmt Anlauf und rast los. Wer drüberspringt, lässt ihn gegen die Wand krachen → benommen, dann verwundbar.
 function golemArena(e,gy){ if(e.ax0!=null) return; let a=Math.floor(e.x), b=a; gy=gy??Math.floor(e.y-0.5); const wall=c=>SOLID.has(c)&&c!=="X"; while(a>0&&!wall(tch(a-1,gy))) a--; while(b<L.W-1&&!wall(tch(b+1,gy))) b++; e.ax0=a; e.ax1=b+1; }
 function golemIcicles(e,tx,n){ if(mpIsBossFollower()) return; /* im Mehrspieler kommen sie vom Host */ golemArena(e); for(let i=0;i<n;i++){ const x=clamp(tx+(i-(n-1)/2)*2.6+(Math.random()-.5)*0.8,e.ax0+1,e.ax1-1), c=mkEnemy("icicle",Math.floor(x),Math.floor(e.y-8.5));
-    c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.25-i*0.18; c.temp=true; c.gy=e.y; ents.push(c); } }
+    c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.25-i*0.18; c.temp=true; c.gy=e.y;
+    for(let y=Math.floor(c.y)+1;y<e.y;y++){ const q=tch(Math.floor(x),y); if(SOLID.has(q)||q==="-"){ c.gy=y; c.t-=0.3; break; } } /* Plattform darunter: Schatten dort, und mehr Zeit zum Ausweichen, weil der Fallweg kürzer ist */
+    ents.push(c); } }
 function golemThrow(e){ if(mpIsBossFollower()){ SFX.bossHurt(); return; } const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=(L.boss===e&&MP.inGame?mpBossTarget(e).x:P.x)+aimErr(e); SFX.bossHurt();
   const m=(e.throwN=((e.throwN|0)+1+((Math.random()*2)|0))%3); let vx,vy,bnc,r=0.55;
   if(m===0){ vy=-(10+Math.random()*2.5); const ft=(-vy+Math.sqrt(vy*vy+2*30*2.6))/30; vx=clamp((tx-x)/ft,-13,13); bnc=0.25; r=0.65; }  // hoher Bogen, landet beim Spieler
