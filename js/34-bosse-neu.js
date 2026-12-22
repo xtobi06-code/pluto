@@ -359,3 +359,9 @@ kuiper(g,u,o){ const K=fortKit(g,u), C=["#c8a8ff","#6a48d8","#2a1878"], D=["#8a6
 { const NAMES=["krater","eis","glut","nebel","wolken","ringe","eisriese","kuiper"], themeOf=P=>{ const W=M2_WORLDS.find(q=>q.P===P); return NAMES[M2_WORLDS.indexOf(W)]; };
   const draw=(g,u,x,top,P)=>{ g.save(); g.translate(x,top); FORT[themeOf(P)](g,u*0.86,{flag:(a,b)=>M2.flags.push([x+a*u*0.86,top+b*u*0.86]),light:(a,b)=>M2.lights.push([x+a*u*0.86,top+b*u*0.86])}); g.restore(); };
   m2Castle=function(g,u,x,top,G,P){ m2Pillar(g,u,x,top,G+u*0.35,u*8.6,77,P); draw(g,u,x,top,P); }; m2Station=function(g,u,x,top,P){ M2.lights=[]; draw(g,u,x,top,P); }; }
+/* Münzen für besiegte Gegner: 1 leicht, 2 mittel, 3 schwer; Bosse 20 (Welt 1) bis 55 (Welt 8).
+   Nur Gegner aus dem Level zählen, von Bossen gerufene nicht (sonst könnte man sie endlos ernten). Im Mehrspieler bleibt alles wie bisher. */
+function foeWorth(e){ if(e.type==="boss") return 15+5*bossW(e); if(e.type==="icicle"||e.type==="fireball") return 0; if(e.type==="glorp"||e.type==="hopper") return 1; return e.type==="spiky"||e.type==="blink"||e.type==="bat"||e.hard?3:2; }
+{ const pS=startLevel; startLevel=function(){ const r=pS.apply(this,arguments); if(L&&!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.worth=foeWorth(e); L.coinsTotal+=e.worth; } return r; };
+  const pK=killEnemy; killEnemy=function(e,flip){ const n=!MP.inGame&&e.alive&&e.worth||0, x=e.x, y=e.y-(e.h||0.8); e.worth=0; const r=pK(e,flip);
+    if(n&&L){ L.coins+=n; if(e.type!=="boss") SFX.coin(); const m=Math.min(n,24); for(let i=0;i<m;i++){ const a=m>1?(i/(m-1)-0.5)*2:0, big=e.type==="boss"; pops.push({x:x+a*(big?1.2:0.25),y:y-(big?(i%3)*0.4:0),vx:a*(big?6:1.6),vy:-9-(big?(i%4)*1.6:0),t:big?-0.12*(i%4):0}); } } return r; }; }

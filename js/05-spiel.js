@@ -460,7 +460,7 @@ function dust(x,y,n){ for(let i=0;i<n;i++) parts.push({x:x+(Math.random()-.5)*0.
 function sparkle(x,y,c,n){ for(let i=0;i<n;i++){const a=Math.random()*7,s=2+Math.random()*4; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:0.4+Math.random()*0.3,c,r:0.07+Math.random()*0.07,star:Math.random()<.5});} }
 function updateParts(){
   let n=0; for(const p of parts){p.t+=TICK;p.vx*=0.94;p.vy=p.vy*0.94+(p.g||0)*TICK;p.x+=p.vx*TICK;p.y+=p.vy*TICK; if(p.t<p.life) parts[n++]=p;} parts.length=Math.min(n,220);
-  n=0; for(const p of pops){p.t+=TICK;p.vy+=30*TICK;p.y+=p.vy*TICK; if(p.t<0.55) pops[n++]=p;} pops.length=n;
+  n=0; for(const p of pops){p.t+=TICK;p.vy+=30*TICK;p.y+=p.vy*TICK;if(p.vx)p.x+=p.vx*TICK; if(p.t<0.55) pops[n++]=p;} pops.length=n;
   for(const [k,v] of L.bumps){ const nv=v-TICK*6; if(nv<=0){ L.bumps.delete(k); const i=k.indexOf(","); tcInval(+k.slice(0,i),+k.slice(i+1),0); } else L.bumps.set(k,nv); }
 }
 

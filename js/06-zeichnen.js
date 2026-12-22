@@ -270,7 +270,7 @@ function drawWorld(alpha){
     else if(e.k==="shot"){ const r=TS*0.17; cx.save(); cx.translate(sx,sy-r-(e.mo||0)*TS); cx.scale(e.vx<0?-r:r,r); if(e.vy) cx.rotate(Math.atan2(e.vy,Math.abs(e.vx)||1)); blasterById(e.gun).shot(cx,!!e.pierce,performance.now()/1000); cx.restore(); }
   }
   // Münz-Pops aus Blöcken
-  for(const p of pops){ const f=((t*20)|0)%8; cx.globalAlpha=1-p.t/0.55; cx.drawImage(SPR.coin[f],(p.x-ox)*TS-TS/2,(p.y-oy)*TS-TS/2); cx.globalAlpha=1; }
+  for(const p of pops){ const f=((t*20)|0)%8; cx.globalAlpha=clamp(1-p.t/0.55,0,1); cx.drawImage(SPR.coin[f],(p.x-ox)*TS-TS/2,(p.y-oy)*TS-TS/2); cx.globalAlpha=1; }
   // Spieler
   if(!P.hidden){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
