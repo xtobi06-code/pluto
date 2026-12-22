@@ -44,8 +44,8 @@ const TOOLS=[
   {c:"K",n:"?-Block (Blaster)"},{c:"N",n:"?-Block (Supernova)"},{c:"U",n:"?-Block (antigrav boots)"},
   {c:"s",n:"Spiky (don’t stomp!)"},{c:"Z",n:"Boss (rocket only after)"},
   {c:"I",n:"Ice (slippery)"},{c:"L",n:"Lava"},{c:"M",n:"Platform ↔"},{c:"V",n:"Platform ↕"},{c:"|",n:"Platform turn marker"},
-  {c:"j",n:"Hopper"},{c:"i",n:"Icicle (on ceiling)"},{c:"f",n:"Lava jumper (in lava)"},{c:"u",n:"Drone"},{c:"T",n:"Teleport door (at the edge)"},{c:"C",n:"Checkpoint"},{c:"F",n:"Rocket (goal)"},{c:"S",n:"Start"}];
-const ENT_CH=new Set(["o","*","g","j","C","F","S","M","V","s","Z","i","f","u","T"]);
+  {c:"j",n:"Hopper"},{c:"i",n:"Icicle (on ceiling)"},{c:"f",n:"Lava jumper (in lava)"},{c:"u",n:"Drone"},{c:"$",n:"Drill Mole"},{c:"%",n:"Frost Ram"},{c:"&",n:"Lava Toad"},{c:"+",n:"Blinker"},{c:"=",n:"Storm Puff"},{c:"~",n:"Moonling"},{c:"@",n:"Shard Crab"},{c:"!",n:"Night Swooper"},{c:"T",n:"Teleport door (at the edge)"},{c:"C",n:"Checkpoint"},{c:"F",n:"Rocket (goal)"},{c:"S",n:"Start"}];
+const ENT_CH=new Set(["o","*","g","j","C","F","S","M","V","s","Z","i","f","u","T","$","%","&","+","=","~","@","!"]);
 const CUSTOM_KEY="pluto_custom_v1";
 let ED=null;
 

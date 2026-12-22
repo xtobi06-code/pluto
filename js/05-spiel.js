@@ -237,7 +237,7 @@ function bossSplit(e,hp0,hp1){ if((e.world||L.world)!==1||hp1<=0.01) return; con
 function golemArena(e,gy){ if(e.ax0!=null) return; let a=Math.floor(e.x), b=a; gy=gy??Math.floor(e.y-0.5); const wall=c=>SOLID.has(c)&&c!=="X"; while(a>0&&!wall(tch(a-1,gy))) a--; while(b<L.W-1&&!wall(tch(b+1,gy))) b++; e.ax0=a; e.ax1=b+1; }
 function golemIcicles(e,tx,n){ if(mpIsBossFollower()) return; /* im Mehrspieler kommen sie vom Host */ golemArena(e); for(let i=0;i<n;i++){ const x=clamp(tx+(i-(n-1)/2)*2.6+(Math.random()-.5)*0.8,e.ax0+1,e.ax1-1), c=mkEnemy("icicle",Math.floor(x),Math.floor(e.y-8.5));
     c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.25-i*0.18; c.temp=true; c.gy=e.y; ents.push(c); } }
-function golemThrow(e){ if(mpIsBossFollower()){ SFX.bossHurt(); return; } const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=(L.boss===e&&MP.inGame?mpBossTarget(e).x:P.x); SFX.bossHurt();
+function golemThrow(e){ if(mpIsBossFollower()){ SFX.bossHurt(); return; } const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=(L.boss===e&&MP.inGame?mpBossTarget(e).x:P.x)+aimErr(e); SFX.bossHurt();
   const m=(e.throwN=((e.throwN|0)+1+((Math.random()*2)|0))%3); let vx,vy,bnc,r=0.55;
   if(m===0){ vy=-(10+Math.random()*2.5); const ft=(-vy+Math.sqrt(vy*vy+2*30*2.6))/30; vx=clamp((tx-x)/ft,-13,13); bnc=0.25; r=0.65; }  // hoher Bogen, landet beim Spieler
   else if(m===1){ vy=-2.5; vx=e.dir*(ph2?11:9.5); bnc=0.1; r=0.48; }                                                      // flacher, schneller Roller
@@ -248,7 +248,7 @@ function golemBreakPillar(e){ const c=Math.floor(e.x+e.dir*(e.w/2+0.35)); let n=
 function golemRegrow(){ for(const [x,y] of L.pillars||[]){ if(Math.abs(P.x-(x+0.5))<0.9&&P.y>y&&P.y-PH<y+1) continue; if(L.boss&&Math.abs(L.boss.x-(x+0.5))<1.4) continue; if(tch(x,y)!=="X"){ setTile(x,y,"X"); sparkle(x+0.5,y+0.5,"#dff6ff",6); } } SFX.crack(); }
 function golemCrash(e,tg,bounce){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6; golemBreakPillar(e); trauma=Math.min(1,trauma+0.75); freeze=6; SFX.slam(); SFX.shatter(); dust(e.x+e.dir*0.9,e.y,10);
   for(let i=0;i<14;i++) parts.push({x:e.x+e.dir*1.0,y:e.y-0.4-Math.random()*1.6,vx:-e.dir*(1+Math.random()*5),vy:-2-Math.random()*5,t:0,life:0.7,c:i%3?"#e8fbff":"#8fd8ff",r:0.08,g:20});
-  golemIcicles(e,tg.x,bounce?2:ph2?3:1); }
+  golemIcicles(e,tg.x+aimErr(e),ph2?2:1); }
 function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2; bossPhaseCheck(e); if(ph2&&!e.regrown){ e.regrown=true; golemRegrow(); }
   golemArena(e);
   switch(e.st){
@@ -257,9 +257,9 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2
       e.dir=face; e.vx=e.dir*(ph2?1.6:1.2); if(Math.floor(e.t*2.2)!==Math.floor((e.t-TICK)*2.2)){ trauma=Math.min(1,trauma+0.12); SFX.slam(); dust(e.x,e.y,3); }
       if(tg.y<e.y-2.6&&e.t>1.2){ e.st="jumpWind"; e.t=0; break; }
       if(e.t>(ph2?0.5:0.75)){ e.atk=((e.atk|0)+1)%3; e.t=0; e.dir=face; if(e.atk===2&&tg.d>3){ e.st="throwWind"; } else { e.st="chargeWind"; SFX.bossRoar(); } } break;
-    case "throwWind": e.vx=0; e.dir=face; if(e.t>(ph2?0.55:0.75)){ golemThrow(e); if(ph2&&!e.thrown2){ e.thrown2=true; e.t=0.25; } else { e.thrown2=false; e.st="land"; e.t=0.15; } } break;
+    case "throwWind": e.vx=0; e.dir=face; if(e.t>(ph2?0.55:0.75)){ golemThrow(e); if(ph>=3&&!e.thrown2){ e.thrown2=true; e.t=0.1; } else { e.thrown2=false; e.st="land"; e.t=0.15; } } break;
     case "chargeWind": e.vx=0; e.dir=e.t<0.25?face:e.dir; e.squash=Math.min(0.7,e.t*1.4); if(tick%3===0) parts.push({x:e.x-e.dir*0.9,y:e.y-0.05,vx:-e.dir*(2+Math.random()*3),vy:-1-Math.random()*2,t:0,life:0.4,c:"#e8fbff",r:0.08,g:10});
-      if(e.t>(ph2?0.55:0.85)){ e.st="charge"; e.t=0; SFX.jump(); } break;
+      if(e.t>(ph2?0.65:0.95)){ e.st="charge"; e.t=0; SFX.jump(); } break;
     case "charge": e.vx=e.dir*(ph2?12.5:11); if(tick%2===0) parts.push({x:e.x-e.dir*0.8,y:e.y-0.1-Math.random()*0.3,vx:-e.dir*3,vy:-Math.random()*2,t:0,life:0.35,c:"#cfefff",r:0.07});
       if(e.hitX&&e.t<0.25){ e.st="land"; e.t=0.2; e.bounced=false; trauma=Math.min(1,trauma+0.2); SFX.slam(); break; } // zu kurzer Anlauf: nur abprallen
       if(e.hitX||e.t>6){ if(e.hitX&&ph2&&!e.bounced&&(ph>=3||Math.random()<0.4)){ e.bounced=true; golemCrash(e,tg,true); e.vx=-e.dir*2; e.vy=-3; e.dir=-e.dir; e.st="chargeWind"; e.t=0.3; }
@@ -287,12 +287,12 @@ function updateBoss(e){ // Zustände: laufen → (Sprung-Stampfer | Schleim spuc
   if(bossW(e)===7){ updateKraken(e,tg,face); return; }
   if(bossW(e)===8){ updateShepherd(e,tg,face); return; }
   switch(e.st){
-    case "walk": e.dir=face; e.vx=e.dir*(1.7+rage*0.8)*(e.spdK||1); if(e.t>1.6-rage*0.35){ e.nextAtk=(e.nextAtk+1)%(rage>=1?3:2); e.st=e.nextAtk===1?"spitWind":"jumpWind"; e.t=0; } break;
-    case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-15.5; e.vx=clamp((tg.x-e.x)/1.25,-10,10); SFX.jump(); } break;
+    case "walk": e.dir=face; e.vx=e.dir*(1.6+rage*0.6)*(e.spdK||1); if(e.t>1.7-rage*0.28){ e.nextAtk=(e.nextAtk+1)%(rage>=1?3:2); e.st=e.nextAtk===1?"spitWind":"jumpWind"; e.t=0; } break;
+    case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-15.5; e.vx=clamp((tg.x+aimErr(e)-e.x)/1.25,-9.5,9.5); SFX.jump(); } break;
     case "jump": if(e.ground&&e.t>0.15){ e.st="land"; e.t=0; e.vx=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6);
         for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.0,y:e.y,dir:d,life:2.2,ox:e.x+d*1.0,oy:e.y});
         if(rage>=2){ for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.0,y:e.y,dir:d,life:2.2,delay:0.35,ox:e.x,oy:e.y}); } } break;
-    case "spitWind": e.vx=0; if(e.t>0.45){ const n=2+rage; for(let i=0;i<n;i++){ const tx=tg.x+(i-(n-1)/2)*1.6, dx=tx-e.x, T2=0.95;
+    case "spitWind": e.vx=0; if(e.t>0.55){ const n=Math.min(3,2+rage), mis=aimErr(e); for(let i=0;i<n;i++){ const tx=tg.x+mis+(i-(n-1)/2)*1.6, dx=tx-e.x, T2=0.95;
         ents.push({k:"goo",x:e.x+face*0.7,y:e.y-1.3,vx:dx/T2,vy:-(28*T2/2)-(1.3/T2)*0.2,ox:e.x,oy:e.y-1.3}); } SFX.spit(); e.st="land"; e.t=0; } break;
     case "land": e.vx=0; if(e.t>0.55-rage*0.12){ e.st="walk"; e.t=0; } break;
     case "hurt": e.vx*=0.9; if(e.t>0.65){ e.st="jumpWind"; e.t=0.15; } break; // Gegenangriff: kein Dauer-Draufspringen
@@ -325,8 +325,8 @@ function respawn(){
   mechReset();
   const sp=mpRespawnPoint()||L.check||L.start;
   // lebende Gegner zurücksetzen
-  if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
-  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="wave"&&e.k!=="boulder"&&e.k!=="laser"&&e.k!=="dia"&&!e.sun&&!e.temp);
+  if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(MON[e.type]){ e.vx=0; e.cyc=0; e.shot=undefined; e.under=e.hard=e.on=e.up=e.swoop=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
+  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="ember"&&e.k!=="wave"&&e.k!=="boulder"&&e.k!=="laser"&&e.k!=="dia"&&!e.sun&&!e.temp);
   if(L.boss&&L.boss.alive&&!MP.inGame){ const b=L.boss; b.hp=b.maxHp||3; b.st="walk"; b.t=0; b.binv=0; b.seen=false; b.vx=0; b.stunDmg=0; b.x=b.ox=b.sx??b.x; b.y=b.oy=b.sy??b.y; bossSetup(b); arenaReset(); }
   for(const e of ents) if(e.k==="plat"){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.dir=e.type==="h"?1:-1; e.dx=e.dy=0; }
   spawnPlayer(sp); P.inv=1.0;
@@ -358,7 +358,7 @@ function updateEnt(e){
     if(solidAt(Math.floor(e.x),Math.floor(e.y))||e.y>L.H+1){ e.gone=true; sparkle(e.x,e.y-0.1,"#9dff6a",8); break; }
     if(Math.hypot(P.x-e.x,(P.y-PH/2)-e.y)<0.6) hurt(); break; }
   case "hot": updateHot(e); break;
-  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": case "diarain": case "dia": case "lantern": case "disc": case "rod": case "gice": case "wdecoy": case "dspike": updateMech(e); break;
+  case "sbeam": case "geyser": case "firebar": case "gate": case "tele": case "bolt": case "diarain": case "dia": case "lantern": case "disc": case "rod": case "gice": case "wdecoy": case "dspike": case "ember": updateMech(e); break;
   case "gen": updateGen(e); break;
   case "laser": updateLaser(e); break;
   case "boulder": { e.ox=e.x; e.oy=e.y; e.life-=TICK; e.vy=Math.min(e.vy+30*TICK,20); e.x+=e.vx*TICK; e.y+=e.vy*TICK; e.rot+=e.vx*TICK/e.r;
@@ -379,7 +379,8 @@ function updateEnt(e){
     { const hx=Math.floor(e.x+Math.sign(e.vx)*0.15), hy=Math.floor(e.y-0.18); if(tch(hx,hy)==="W"){ e.gone=true; meltHit(hx,hy); break; } }
     if(solidAt(Math.floor(e.x+Math.sign(e.vx)*0.15),Math.floor(e.y-0.18))||e.life<=0){ e.gone=true; sparkle(e.x,e.y-0.2,"#ffb347",6); break; }
     if(tick%2===0) parts.push({x:e.x-Math.sign(e.vx)*0.2,y:e.y-0.18,vx:0,vy:0,t:0,life:0.18,c:"#ffcf7a",r:0.07});
-    for(const o of ents) if(o.k==="enemy"&&o.alive&&!o.hidden&&Math.abs(o.x-e.x)<o.w/2+0.2&&e.y>o.y-o.h-0.1&&e.y-0.36<o.y){
+    for(const o of ents) if(o.k==="enemy"&&o.alive&&!o.hidden&&!o.under&&Math.abs(o.x-e.x)<o.w/2+0.2&&e.y>o.y-o.h-0.1&&e.y-0.36<o.y){
+      if(o.hard){ e.gone=true; SFX.crack(); sparkle(e.x,e.y-0.2,"#dff6ff",6); break; }
       if(e.pierce){ if(e.hit.has(o)) continue; e.hit.add(o); } else e.gone=true; if(o.type==="boss") hitBoss(o,0.2,true); else killEnemy(o,true); if(!e.pierce) break; }
     if(!e.gone) for(const o of ents) if(o.k==="gen"&&o.alive&&Math.abs(o.x-e.x)<0.5&&e.y>o.y-1.2&&e.y-0.36<o.y){ e.gone=true; hitGen(o,1); break; }
     break; }
@@ -388,6 +389,7 @@ function updateEnt(e){
     if(!e.alive){ e.squash+=TICK; if(e.flip){ e.vy+=G_RISE*0.7*TICK; e.y+=e.vy*TICK; } if(e.squash>(e.flip?2:0.5)) e.gone=true; break; }
     if(!near&&!MP.inGame) break;
     if(e.type==="boss"){ if(mpIsBossFollower()) mpBossFollow(e); else updateBoss(e); break; }
+    if(MON[e.type]){ e.ox=e.x; e.oy=e.y; updateMon(e); break; } /* 35-gegner-neu.js */
     if(e.type==="icicle"||e.type==="fireball"||e.type==="drone"){ updateSpecial(e); break; }
     e.t+=TICK;
     if(e.binv>0) e.binv-=TICK;

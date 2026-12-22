@@ -56,9 +56,9 @@ let darkCv=null, darkCx=null;
       case "coin": case "star": hole(e.x,e.y,0.8,0.5); break;
       case "rocket": hole(e.x,e.y-1,2.2,0.8); break;
       case "check": hole(e.x,e.y-1,1.4,0.6); break;
-      case "shot": case "goo": hole(e.x,e.y,1.1,0.8); break;
+      case "shot": case "goo": case "ember": hole(e.x,e.y,1.1,0.8); break;
       case "item": hole(e.x,e.y,1,0.7); break;
-      case "enemy": if(e.alive!==false&&!e.hidden) hole(e.x,e.y-(e.h||0.8)/2,e.type==="boss"?2.6:0.9,e.type==="boss"?0.75:0.45); break; } }
+      case "enemy": if(e.alive!==false&&!e.hidden) hole(e.x,e.y-(e.h||0.8)/2,e.type==="boss"?2.6:e.type==="bat"?1.5:0.9,e.type==="boss"?0.75:e.type==="bat"?0.8:0.45); break; } }
     if(MP.inGame) for(const q of MP.remotes.values()) if(q.vis&&isFinite(q.x)) hole(q.x,q.y-0.7,LIGHT_P*0.8,0.8);
     cx.drawImage(darkCv,0,0,SW,SH);
     { const X=(px-ox)*T, Y=(py-0.7-oy)*T, R=LIGHT_P*T; const g=cx.createRadialGradient(X,Y,R*0.55,X,Y,R); g.addColorStop(0,"rgba(150,220,255,0)"); g.addColorStop(0.8,"rgba(150,220,255,.07)"); g.addColorStop(1,"rgba(150,220,255,0)"); cx.fillStyle=g; cx.beginPath(); cx.arc(X,Y,R,0,7); cx.fill(); } }; }

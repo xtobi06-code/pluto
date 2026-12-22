@@ -9,6 +9,8 @@ const SFX2={
   bubble:()=>tone(120,0.12,"sine",260,0.06),
 };
 const BOSS_SPK_OLD=0; const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff"];
+/* Zielfehler in Feldern: vordere Welten schießen daneben, ab Welt 7 sitzt jeder Schuss; spätere Phasen genauer */
+const aimErr=e=>(Math.random()-0.5)*2*[1.3,1.4,1.5,1.5,0.7,0.4,0,0][(bossW(e)||1)-1]*[1,1,0.8,0.6][Math.min(3,bossPhase(e))];
 const ph2Of=e=>e.hp<=(e.maxHp||3)/2+1e-6;
 
 // ---- Aufbau beim Levelstart ----
@@ -92,25 +94,25 @@ function drawLaser(e,sx,t){ if(L&&L.world===5){ drawBolt(sx,e.x,e.y0-camY(),e.y0
 let CAMY=0; function camY(){ return CAMY; }
 
 // ---- Welt 3: Magmawurm ----
-function updateWorm(e,tg,face){ const ph=bossPhase(e), ph2=ph>=2, S=e.surf, openDur=[0,1.1,0.85,0.7][ph]; lx0=e.lx0+1, lx1=e.lx1-1, ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+function updateWorm(e,tg,face){ const ph=bossPhase(e), ph2=ph>=2, S=e.surf, openDur=[0,1.35,1.05,0.8][ph]; lx0=e.lx0+1, lx1=e.lx1-1, ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
   const aimX=clamp(tg.x,lx0,lx1);
   switch(e.st){
     case "hidden": e.bx+=clamp(aimX-e.bx,-7*TICK,7*TICK); e.x=e.bx; e.y=S+2.5;
-      if(e.t>(ph2?0.7:1.0)&&e.seen){ e.st="warn"; e.t=0; // abwechselnd links/rechts vom Spieler, nie zweimal an derselben Stelle
+      if(e.t>[0,1.2,1.0,0.8][ph]&&e.seen){ e.st="warn"; e.t=0; // abwechselnd links/rechts vom Spieler, nie zweimal an derselben Stelle
         e.side=-(e.side||1); let x=aimX+e.side*(2.4+Math.random()*3); if(x<lx0||x>lx1) x=aimX-e.side*(2.4+Math.random()*3);
         if(ph2&&Math.random()<0.3) x=aimX; if(e.lastX!=null&&Math.abs(x-e.lastX)<1.5) x+=e.side*2; e.bx=e.lastX=clamp(x,lx0,lx1); e.x=e.bx; SFX2.bubble(); } break;
     case "warn": if(tick%3===0) parts.push({x:e.bx+(Math.random()-.5)*1.2,y:S,vx:(Math.random()-.5)*2,vy:-2-Math.random()*3,t:0,life:0.45,c:Math.random()<0.5?"#ffd45a":"#ff6a2a",r:0.1,g:12});
-      if(tick%14===0) SFX2.bubble(); if(e.t>(ph2?0.65:0.9)){ e.st="rise"; e.t=0; SFX.bossRoar(); SFX.splash(); trauma=Math.min(1,trauma+0.35); } break;
+      if(tick%14===0) SFX2.bubble(); if(e.t>(ph2?0.8:1.1)){ e.st="rise"; e.t=0; SFX.bossRoar(); SFX.splash(); trauma=Math.min(1,trauma+0.35); } break;
     case "rise": { if(e.t<TICK*1.5&&ph>=3&&!e.decoyMade){ e.decoyMade=true; wormDecoy(e,tg); } const k=ease(e.t/0.45); e.y=S+1-(4.0)*k; e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)*k; if(e.t>0.45){ e.st="spit"; e.t=0; } break; }
     case "spit": e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)+Math.sin(e.t*5)*0.08; e.mouthOpen=e.t<openDur&&!e.spat;
-      if(e.t>openDur&&!e.spat){ e.spat=true; const n=ph2?5:3; SFX.spit(); for(let i=0;i<n;i++){ const tx=tg.x+(i-(n-1)/2)*1.5, T2=0.85+0.12*i, hx=e.x+face*0.5, hy=e.y-0.6;
+      if(e.t>openDur&&!e.spat){ e.spat=true; const n=ph>=3?4:3, mis=aimErr(e); SFX.spit(); for(let i=0;i<n;i++){ const tx=tg.x+mis+(i-(n-1)/2)*1.8, T2=0.85+0.12*i, hx=e.x+face*0.5, hy=e.y-0.6;
           ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
-      if(e.t>openDur+0.55){ e.spat=false; e.mouthOpen=false; if(ph2&&!e.second){ e.second=true; e.t=0; e.bx=clamp(e.bx+clamp(tg.x-e.bx,-2.5,2.5),lx0,lx1); } else { e.second=false; e.st="rest"; e.t=0; } } break;
+      if(e.t>openDur+0.55){ e.spat=false; e.mouthOpen=false; if(ph>=3&&!e.second){ e.second=true; e.t=0; e.bx=clamp(e.bx+clamp(tg.x-e.bx,-2.5,2.5),lx0,lx1); } else { e.second=false; e.st="rest"; e.t=0; } } break;
     case "rest": { const k=ease(e.t/0.5), top=S-3.8, low=S-0.55; if(e.t<0.05) e.restX=e.bx+clamp(tg.x-e.bx,-2.4,2.4)*0.85; // Kopf zum Spieler hin über der Lava ablegen
       const dur=[0,1.2,0.9,0.7][ph], sh=e.t>dur-0.5?Math.sin(e.t*40)*0.08:0; e.y=top+(low-top)*k+Math.sin(e.t*2)*0.05; e.x=e.bx+(e.restX-e.bx)*k+sh;
       if(e.t>dur){ e.st="dive"; e.t=0; } break; }
     case "dive": { e.mouthOpen=false; e.decoyMade=false; e.y+=5*TICK; if(e.y>S+2.5){ e.st="hidden"; e.t=0; SFX.splash();
-        if(ph2) for(let i=0;i<2;i++){ const gx=clamp(tg.x+(i?2.2:-2.2),lx0,lx1); ents.push({k:"goo",x:gx,y:S,vx:0,vy:-15,ox:gx,oy:S}); } } break; }
+        if(ph>=3) for(let i=0;i<2;i++){ const gx=clamp(tg.x+(i?2.9:-2.9),lx0,lx1); ents.push({k:"goo",x:gx,y:S,vx:0,vy:-15,ox:gx,oy:S}); } } break; }
     default: e.st="hidden"; e.t=0;
   }
   e.vx=0; e.vy=0; bossContact(e); }
@@ -134,7 +136,7 @@ function drawWorm(g,e,T){ const at=tick/60, ph2=ph2Of(e), S=e.surf, toS=(x,y)=>[
   { const [rx,ry]=toS(e.bx,S); g.fillStyle="rgba(255,190,70,.55)"; g.beginPath(); g.ellipse(rx,ry+T*0.12,T*0.95,T*0.2,0,0,7); g.fill(); }
   // Kopf
   g.save(); g.scale((e.dir<0?-1:1)*1.3,1.3);
-  const od=e.openDur||[0,1.1,0.85,0.7][bossPhase(e)]||1, open=e.st==="spit"?Math.min(1,e.t/0.25)*(e.t<od?1:Math.max(0,1-(e.t-od)/0.3)):e.st==="rest"?0.15:0.3;
+  const od=e.openDur||[0,1.35,1.05,0.8][bossPhase(e)]||1, open=e.st==="spit"?Math.min(1,e.t/0.25)*(e.t<od?1:Math.max(0,1-(e.t-od)/0.3)):e.st==="rest"?0.15:0.3;
   const hy=-T*0.55, gr=g.createLinearGradient(0,-T*1.2,0,0); gr.addColorStop(0,"#7a4030"); gr.addColorStop(1,"#2e1410");
   g.fillStyle=gr; g.beginPath(); g.ellipse(0,hy-T*0.05,T*0.72,T*0.55,0,Math.PI*1.05,Math.PI*2.02); g.lineTo(T*0.72,hy); g.lineTo(-T*0.5,hy+T*0.05); g.closePath(); g.fill();
   // Unterkiefer
@@ -245,10 +247,10 @@ function drawGice(c,sx,sy,t){ const T=TS, ay=(c.sy-(L?0:0)); const k=c.st==="gro
   const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==3) return; b.phaseHp=[4,2]; b.phaseN=null; b.mouthOpen=false; b.second=false; if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="wdecoy"); }; }
 function wormDecoy(e,tg){ const S=e.surf, lx0=e.lx0+1, lx1=e.lx1-1; let x=clamp(tg.x-(e.bx-tg.x),lx0,lx1); if(Math.abs(x-e.bx)<2.5) x=clamp(e.bx+(e.bx<tg.x?5:-5),lx0,lx1);
   ents.push({k:"wdecoy",decoy:true,boss:e,bx:x,x,y:S+2.5,surf:S,st:"rise",t:0,dir:1,hp:e.hp,maxHp:e.maxHp,phaseHp:e.phaseHp,w:1.5,h:1.25,lx0:e.lx0,lx1:e.lx1}); }
-function updateWdecoy(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive){ d.gone=true; return; } const S=d.surf, face=P.x<d.x?-1:1, od=[0,1.1,0.85,0.7][bossPhase(e)], ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+function updateWdecoy(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive){ d.gone=true; return; } const S=d.surf, face=P.x<d.x?-1:1, od=[0,1.35,1.05,0.8][bossPhase(e)], ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
   d.hp=e.hp; d.dir=face;
   if(d.st==="rise"){ const k=ease(d.t/0.45); d.y=S+1-4.0*k; d.x=d.bx; if(d.t>0.45){ d.st="spit"; d.t=0; } }
-  else if(d.st==="spit"){ if(d.t>od&&!d.spat){ d.spat=true; SFX.spit(); for(let i=0;i<3;i++){ const tx=P.x+(i-1)*1.5, T2=0.85+0.12*i, hx=d.x+face*0.5, hy=d.y-0.6; ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((P.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
+  else if(d.st==="spit"){ if(d.t>od&&!d.spat){ d.spat=true; SFX.spit(); const mis=aimErr(e); for(let i=0;i<2;i++){ const tx=P.x+mis+(i-0.5)*2.4, T2=0.85+0.12*i, hx=d.x+face*0.5, hy=d.y-0.6; ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((P.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
     if(d.t>od+0.55){ d.st="dive"; d.t=0; } }
   else { d.y+=5*TICK; if(d.y>S+2.5){ d.gone=true; SFX.splash(); return; } }
   for(const s of ents) if(s.k==="shot"&&!s.gone&&Math.abs(s.x-d.x)<0.9&&s.y>d.y-1.4&&s.y<d.y+0.2){ s.gone=true; sparkle(s.x,s.y,"#8a7a70",6); SFX.crack(); }
@@ -269,24 +271,24 @@ function updateShip(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.6, hi=e.ax1-2.
   if(bossPhaseCheck(e)&&ph>=3){ e.st="crash"; e.t=0; e.sx0=e.x; SFX.bossRoar(); }
   const hoverY=gY-(ph>=2?3.8:3.4), move=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.5,-s,s); e.x+=e.vx*TICK; };
   switch(e.st){
-    case "hover": move([0,2.4,3.2,3.2][ph]); e.y=hoverY+bob;
-      if(e.t>[0,2.2,1.6,1.6][ph]){ e.t=0; e.st=ph>=2&&(e.atk=((e.atk|0)+1)%3)===0?"beam":"laser"; if(e.st==="beam") SFX2.beam(); } break;
+    case "hover": move([0,2.2,2.7,2.7][ph]); e.y=hoverY+bob;
+      if(e.t>[0,2.4,2.0,2.0][ph]){ e.t=0; e.st=ph>=2&&(e.atk=((e.atk|0)+1)%3)===0?"beam":"laser"; if(e.st==="beam") SFX2.beam(); } break;
     case "laser": move(1); e.y=hoverY+bob;
-      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-4.5,-1.5,1.5,4.5]:[-3.4,3.4]; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
-        if(ph>=2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
+      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-3.6,0.4,4.2]:[-3.4,3.4], mis=aimErr(e); for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+mis+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:1.0,fire:0.4});
+        if(ph>=2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<1){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
           if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); } }
       if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
     case "beam": e.vx=0; e.y=hoverY+bob;
       if(e.t>2.4&&!e.blast){ e.blast=true; SFX2.laser(); trauma=Math.min(1,trauma+0.3); ents.push({k:"laser",x:e.x,y0:e.y,t:0,warn:0,fire:0.5,wide:1}); }
       if(e.t>3.0){ e.st="hover"; e.t=0; e.blast=false; } break;
-    case "lift": e.vx=0; e.y=hoverY+bob; if(e.t>[0,6,5,5][ph]){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; sparkle(e.x,e.y,"#7ff3ff",10); } break;
+    case "lift": e.vx=0; e.y=hoverY+bob; if(e.t>[0,7,6,6][ph]){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; sparkle(e.x,e.y,"#7ff3ff",10); } break;
     case "crash": { const k=Math.min(1,e.t/1.1); e.y=hoverY+(gY-0.6-hoverY)*k*k; e.x=e.sx0+Math.sin(e.t*20)*0.1*(1-k); if(k>=1){ e.st="wreck"; e.t=0; trauma=1; SFX.slam(); dust(e.x-2,gY,12); dust(e.x+2,gY,12); } break; }
-    case "wreck": { e.y=gY-0.6; const cyc=e.t%3.4; e.domeOpen=cyc>2.0; if(Math.floor(e.t/1.7)!==Math.floor((e.t-TICK)/1.7)){ for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*2.6,y:gY,dir:d,life:2.6,ox:e.x+d*2.6,oy:gY}); SFX.slam(); } break; }
+    case "wreck": { e.y=gY-0.6; const cyc=e.t%4; e.domeOpen=cyc>2.1; if(Math.floor(e.t/2)!==Math.floor((e.t-TICK)/2)){ for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*2.6,y:gY,dir:d,life:2.6,ox:e.x+d*2.6,oy:gY}); SFX.slam(); } break; }
     default: e.st="hover"; e.t=0;
   }
   bossContact(e); }
 function shipContact(e){ if(P.dead) return; const top=e.y-e.h;
-  if(e.st==="beam"&&e.t>0.6&&e.t<2.4&&Math.abs(P.x-e.x)<3.4&&P.y>e.y){ const d=e.x-P.x, ox=P.x; P.x+=Math.sign(d)*Math.min(Math.abs(d),2.7*TICK); if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; }
+  if(e.st==="beam"&&e.t>0.6&&e.t<2.4&&Math.abs(P.x-e.x)<3.4&&P.y>e.y){ const d=e.x-P.x, ox=P.x; P.x+=Math.sign(d)*Math.min(Math.abs(d),2.3*TICK); if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; }
   if(e.st==="lift"&&Math.abs(P.x-e.x)<1.4&&P.y>top-0.3&&P.y<e.gY+0.5){ P.vy=Math.max(P.vy-70*TICK,-8.5); P.airJumps=1; if(tick%3===0) parts.push({x:P.x+(Math.random()-.5),y:P.y,vx:0,vy:-4,t:0,life:0.4,c:"rgba(150,255,220,.8)",r:0.07}); }
   /* oben auf dem Schiff landen */ if(P.vy>0&&Math.abs(P.x-e.x)<e.w/2&&P.y>top-0.1&&P.oy<=top+0.45&&(e.st==="lift"||e.st==="wreck"||e.st==="hover"||e.st==="laser")){
     const dome=Math.abs(P.x-e.x)<1.1&&(e.st==="lift"||(e.st==="wreck"&&e.domeOpen));
