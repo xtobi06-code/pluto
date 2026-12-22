@@ -435,6 +435,7 @@ function startWin(r){ P.win=true; winT=0; P.vx=0; P.rocket=r; r.fly=0; r.ign=0; 
   const k=LEVELS[lvlIdx].id, prev=save.levels[k]||{stars:[false,false,false],done:false,bestTime:null,bestCoins:0};
   const wi=WORLDS.findIndex(w=>w.ids.includes(k)), ki=wi>=0?WORLDS[wi].ids.indexOf(k):0;
   mapPending={w:Math.max(0,wi),k:ki,unlock:!prev.done}; save.map={w:Math.max(0,wi),cur:ki};
+  L.newBest=prev.bestTime!=null&&levelTime<prev.bestTime;
   prev.done=true; prev.stars=prev.stars.map((s,i)=>s||L.stars[i]); prev.bestCoins=Math.max(prev.bestCoins||0,L.coins);
   prev.bestTime=prev.bestTime?Math.min(prev.bestTime,levelTime):levelTime; save.levels[k]=prev; persist(); }
 /* Einstieg: ducken, in die offene Luke springen, Luke zu, Zündung, Start */

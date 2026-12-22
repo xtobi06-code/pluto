@@ -27,7 +27,7 @@ const RAR_OF={
  blaster:{1:"retro storm saturn banana",2:"void photon",3:"quasar eclipse"},
  buddy:{1:"pup bunny ufo",2:"guardian serpent",3:"quasar raven"},
  rocket:{1:"ice saucer banana",2:"gold seraph",3:"quasar eclipse"},
- jet:{1:"frost rainbow",2:"void"}};
+ jet:{1:"frost rainbow pixel thunder",2:"void feather galaxy",3:"quasar eclipse"}};
 const RAR_MAP={}; for(const k in RAR_OF) for(const n in RAR_OF[k]) for(const id of RAR_OF[k][n].split(" ")) RAR_MAP[k+"-"+id]=+n;
 const rarity=(kind,s)=>RAR_MAP[kind+"-"+s.id]||0;
 const rarSort=(kind,l)=>l.map((s,i)=>[rarity(kind,s),i,s]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(q=>q[2]);
@@ -139,7 +139,7 @@ function hgShop(A){ const S=SH, t=titleT, kind=HG.cat, items=kind==="pack"?[]:hg
   else if(kind==="skin") hgSkin(it.id,mid,gy+H*0.065,h*1.12,{walk:t*2.2,blink:bl});
   else if(kind==="buddy"){ hgSkin(curSkin(),mid+pw*0.17,gy,h,{walk:t*2.2,blink:bl}); drawBuddy(it.id,mid-pw*0.2,gy-h*0.72+Math.sin(t*2.6)*h*0.05,h*0.72,t); }
   else if(kind==="rocket"){ const c=t%3.6, f=c<1.6?0:c-1.6, dy=f*f*H*0.42; hgRocket(it.id,mid,ty(0.76)-dy,H*0.5,f); }
-  else { const c=(t*0.9)%2, k=Math.sin(Math.min(c,1)*Math.PI), y=gy-k*H*0.12-H*0.05, gx=mid+T*0.1; jetDemo(it.id,gx-T*0.24,y-T*0.12,T,t); hgSkin(curSkin(),gx,y,h,{air:true,boost:0.7,jet:it.id,blink:bl}); }
+  else { const c=(t*0.9)%2, k=Math.sin(Math.min(c,1)*Math.PI), y=gy-k*H*0.06, gx=mid+T*0.1; jetDemo(it.id,gx-T*0.24,y-T*0.12,T,t); hgSkin(curSkin(),gx,y,h,{air:true,boost:0.7,jet:it.id,blink:bl}); }
   hgText(it.name,mid,ty(0.09),Math.min(H*0.085,pw*0.1),"#fff","center",900,pw*0.9); { const q=RAR[rarity(kind,it.s)]; hgText(q[0],mid,ty(0.165),H*0.05,q[1],"center",900); } cx.restore();
   const own=hgOwned(it), can=balance()>=it.price, bx=mid+(HG.shake>0?Math.sin(HG.shake*60)*S*0.01:0), bw=pw*0.86, bh=Math.min(H*0.15,S*0.12), by=ty(0.88), worn=COSM[kind].cur()===it.id;
   if(own&&worn) hgText("Equipped ✓",mid,by,bh*0.42,"#6fe08a","center",900); else if(own) button(HG.flash>0?"Bought! Go equip":"Equip in Hangar",bx,by,bw,bh,()=>hgGoEquip(kind,it.id),HG.flash>0);
