@@ -1,12 +1,6 @@
 // ================================================================
 //  WELTALL: Leben im Sonnensystem, Raketenton beim Fliegen, Startbasis auf den Karten, weiches Wischen
 // ================================================================
-// ---- Raketenton für den Flug zwischen den Planeten: wie beim Start, nur kürzer und leiser ----
-SFX.flight=()=>{ if(!AC||muted) return; const t=AC.currentTime, d=1.25, n=AC.sampleRate*d|0, buf=AC.createBuffer(1,n,AC.sampleRate), ch=buf.getChannelData(0); let l=0; for(let i=0;i<n;i++){ l=l*0.6+(Math.random()*2-1)*0.4; ch[i]=l; }
-  const s=AC.createBufferSource(); s.buffer=buf; const f=AC.createBiquadFilter(); f.type="lowpass"; f.Q.value=0.8; f.frequency.setValueAtTime(260,t); f.frequency.exponentialRampToValueAtTime(1500,t+0.35); f.frequency.exponentialRampToValueAtTime(320,t+d);
-  const g=AC.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.32,t+0.12); g.gain.setValueAtTime(0.32,t+0.4); g.gain.exponentialRampToValueAtTime(0.0001,t+d); s.connect(f).connect(g).connect(AC.destination); s.start(t); s.stop(t+d);
-  const o=AC.createOscillator(), og=AC.createGain(); o.type="sine"; o.frequency.setValueAtTime(58,t); o.frequency.exponentialRampToValueAtTime(96,t+0.5); o.frequency.exponentialRampToValueAtTime(50,t+d); og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.18,t+0.1); og.gain.exponentialRampToValueAtTime(0.0001,t+d*0.9); o.connect(og).connect(AC.destination); o.start(t); o.stop(t+d); };
-
 // ---- Flugzustand: Blickrichtung folgt der echten Bewegung, egal ob getippt oder gewischt ----
 function solFlight(pos,off){ const d=pos-(SOL.lp??pos); SOL.lp=pos; if(Math.abs(d)>0.0006) SOL.dir=d>0?1:-1; if(off>=0.1){ if(!SOL.fly){ SOL.fly=true; SFX.flight(); } } else if(Math.abs(d)<0.02) SOL.fly=false; return SOL.dir||1; }
 

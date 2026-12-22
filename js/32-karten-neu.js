@@ -2,7 +2,7 @@
 //  WELTKARTEN UND SONNENSYSTEM in der Bildsprache der Level (docs/STIL.md)
 //  Dieselben Landschaften, Paletten und Himmelskörper wie im Level; Lichtrichtung links oben.
 // ================================================================
-const MAP_CASTLE=["#f0483a","#3f7ff0","#ff6a2a","#2fb8a8","#6a5ae0","#c8603a","#1fa8e8","#8a5af0"]; /* Dachfarbe je Welt */
+const MAP_CASTLE=["#f0483a","#3f7ff0","#ff6a2a","#2fb8a8","#ac3c8c","#c8603a","#1fa8e8","#8a5af0"]; /* Dachfarbe je Welt */
 M2_WORLDS.forEach((Wd,i)=>{ const W=WORLD_LOOK[WORLDS[i].theme], F=WORLD_LOOK[({krater:"sonnenburg",eis:"eispalast",glut:"vulkanfeste",nebel:"sternenstation",wolken:"sturmburg",ringe:"ringburg",eisriese:"diamantburg",kuiper:"voidburg"})[WORLDS[i].theme]]||W, r=MAP_CASTLE[i], old=Wd.P||{};
   Wd.look=W; Wd.P=Object.assign({},old,{rockL:wMix(W.g[0],W.c[1],0.45),rockM:W.g[0],rockD:wMix(W.g[1],"#1c0f4a",0.3),topL:W.c[0],topM:wMix(W.c[0],W.c[1],0.5),topD:W.c[1],acc:"#ff8a2a",flag:r,glow:F.win||W.c[1],wallL:F.b[0],wallM:F.b[1],wallD:F.b[2],roofL:wMix(r,"#ffffff",0.25),roofM:r,roofD:wMix(r,"#1c0f4a",0.45),roofE:wMix(r,"#1c0f4a",0.6),winL:F.win||"#ffe2a0",winD:"rgba(200,110,50,.35)",bars:wMix(F.b[1],"#ffffff",0.2),brick:"rgba(20,28,34,.16)",castle:Object.assign({},old.castle||{},{ban:[wMix(r,"#ffffff",0.12),wMix(r,"#1c0f4a",0.35),W.c[0]],orb:["#fffaf0",F.win||"#ffe2a0",wMix(F.win||"#ffe2a0",r,0.5)],gateBg:"#16202a"})});
   Wd.build=function(u){ return mapBuild(this,u); }; });

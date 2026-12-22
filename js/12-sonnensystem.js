@@ -21,8 +21,8 @@ function solEnter(i){ if(i>=WORLDS.length){ SOL.shake=0.4; SFX.bump(); return; }
 
 function updateSolar(dt){
   SOL.t+=dt; if(SOL.shake>0) SOL.shake-=dt;
-  if(!SOL.drag||!SOL.drag.moved){ /* ein Tipp hält den Flug nicht an, erst echtes Wischen */ const k=Math.min(1,dt*60); // gedämpfte Feder zum gewählten Planeten
-    SOL.vel+=(SOL.target-SOL.pos)*0.07*k; SOL.vel*=Math.pow(0.74,k); SOL.pos=clamp(SOL.pos+SOL.vel*k,-0.3,solCount()-0.7); }
+  if(!SOL.drag||!SOL.drag.moved){ /* ein Tipp hält den Flug nicht an, erst echtes Wischen */ const w=13, d=SOL.pos-SOL.target, v=SOL.vel*60, h=Math.min(dt,0.05), e=Math.exp(-w*h), c=v+w*d; /* zügig hin, ohne Nachfedern (kritisch gedämpft, exakt gerechnet) */
+    let p=SOL.target+(d+c*h)*e; SOL.vel=(v-w*c*h)*e/60; if((p-SOL.target)*d<0){ p=SOL.target; SOL.vel=0; } SOL.pos=clamp(p,-0.3,solCount()-0.7); }
   if(SOL.zoom){ SOL.zoom.t+=dt*1.6; if(SOL.zoom.t>=1){ const i=SOL.zoom.i; SOL.zoom=null; goMap(); MAP.w=i; ensureBG(WORLDS[i].theme); MAP.fadeIn=1; } }
 }
 

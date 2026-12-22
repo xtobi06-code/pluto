@@ -160,7 +160,7 @@ function step(){
   if(tick-P.lastPress<=BUFFER && tick-P.lastGround<=COYOTE){
     P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); DIAG.jAt=performance.now();
   } else if(P.lastPress===tick && !P.ground && P.airJumps>0 && !(P.vy>0 && landsWithin(P.vy*TICK*BUFFER+0.05))){ // Doppelsprung (Rucksack-Düse)
-    P.airJumps--; P.lastPress=-999; P.boost=JET_T; P.jetT=0.42; DIAG.jAt=performance.now(); if(P.vy>0) P.vy*=0.25; P.sqT=1.08; SFX.air();
+    P.airJumps--; P.lastPress=-999; P.boost=JET_T; P.jetT=0.42; DIAG.jAt=performance.now(); if(P.vy>0) P.vy*=0.25; P.sqT=1.08; SFX.jet(COSM.jet.cur());
     if(dir!==0) P.vx=dir*Math.max(Math.abs(P.vx),RUN*mpRunK()*0.75);
   }
   // Schwerkraft
@@ -221,7 +221,7 @@ function givePower(t){ SFX.power(); P.sqT=0.88; toast={type:t,end:performance.no
 /* Blaster ist immer dabei: höchstens 3 Schüsse gleichzeitig; Mega-Blaster (Item) schießt 12 s lang dreifach und durchschlagend */
 function fire(){ if(P.dead||P.win||P.fireCd>0) return; const mega=P.mega>0; if(ents.filter(e=>e.k==="shot").length>=(mega?9:3)) return;
   P.fireCd=mega?0.22:0.3; const x=P.x+P.face*0.74, y=P.y-0.45, gun=curBlaster(); /* Mündung des Blasters */
-  for(const vy of mega?[-3.2,0,3.2]:[0]) ents.push({k:"shot",gun,mo:(P.tipH||0.62)-0.62 /* nur Optik: Höhe der Mündung je Skin */,x,y,vx:P.face*14+P.vx*0.3,vy,life:0.85,ox:x,oy:y,pierce:mega,hit:mega?new Set():null}); SFX.shot(); }
+  for(const vy of mega?[-3.2,0,3.2]:[0]) ents.push({k:"shot",gun,mo:(P.tipH||0.62)-0.62 /* nur Optik: Höhe der Mündung je Skin */,x,y,vx:P.face*14+P.vx*0.3,vy,life:0.85,ox:x,oy:y,pierce:mega,hit:mega?new Set():null}); SFX.blast(gun,mega); }
 function bossW(e){ return e.world||(L&&L.world)||1; }
 function hitBoss(e,dmg,shot){ if(e.binv>0) return;
   if(bossW(e)>=2&&!bossVulnerable(e)&&e.hp>0.01){ if(!shot||tick%6===0){ SFX.crack(); sparkle(e.x,e.y-e.h,bossW(e)===2?"#dff6ff":bossW(e)===3?"#ffb347":"#c8a8ff",5); } if(shot) e.binv=0.05; return; } /* Frost Golem: Panzer, nur benommen verwundbar */ if(mpIsBossFollower()&&!e.remoteDeath){ mpBossHitReq(e,dmg,shot); return; } const hp0=e.hp; e.hp=Math.max(0,e.hp-dmg); bossSplit(e,hp0,e.hp); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,BOSS_SPK[(bossW(e)||1)-1],shot?5:16);

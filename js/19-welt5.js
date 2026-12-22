@@ -8,7 +8,7 @@ THEMES.wolken={name:"Gas Giant",sky:["#1a0c08","#6a2e18","#d88a4a"],h1:["#c8784a
 THEMES.sturmburg={name:"Storm Citadel",fort:true,sky:["#0a0610","#2a1a3a","#5a3a6a"],h1:["#4a3a5a","#20182c","#b8a0d8"],h2:["#3a2a4a","#140c1c","#8a70b0"],neb:["rgba(200,180,255,.12)","rgba(255,220,120,.08)","rgba(140,120,255,.10)"],
   hills:"blocks",back:"moons",gBody:["#6a5a7a","#4a3c5a"],gCrust:["#e8e0ff","#b0a0d8"],gEdge:"rgba(255,240,150,.95)",blk:["#c8bce8","#7a6aa0","#2a2040"]};
 Object.assign(ENEMY_PAL,{wolken:ENEMY_PAL.nebel,sturmburg:ENEMY_PAL.nebel});
-Object.assign(THEME_COL,{wolken:["#ffe0b8","#b0602a"],sturmburg:["#e9f2f6","#6e838c"]});
+Object.assign(THEME_COL,{wolken:["#ffe0b8","#b0602a"],sturmburg:["#ffdcb8","#ac3c8c"]});
 
 // ---- Mechaniken ----
 { const prevDecode=mechDecode;
