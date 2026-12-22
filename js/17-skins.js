@@ -9,7 +9,8 @@ const SKINS=[
   {id:"cat",    name:"Space Cat",   stars:10},
   {id:"zib",    name:"Alien Zib",   stars:50},
   {id:"dragon", name:"Mini Dragon", stars:70},
-  {id:"phantom",name:"Phantom",     stars:"all"},
+  {id:"phantom",name:"Phantom",     stars:140},
+  {id:"eclipse",name:"Eclipse Lord", stars:"all"},
 ];
 function skinNeed(s){ if(DEV) return 0; if(s.coins) return save.shop&&save.shop["skin-"+s.id]!=null?0:-1; const [n,m]=starsTotal(); if(s.fort) return idDone(s.fort)?0:-1; if(s.stars==="all") return Math.max(0,m-n); if(s.stars) return Math.max(0,s.stars-n); return 0; }
 function skinUnlocked(s){ return skinNeed(s)===0; }
