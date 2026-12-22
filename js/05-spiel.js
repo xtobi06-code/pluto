@@ -180,7 +180,7 @@ function step(){
   P.walk+= P.ground? Math.abs(P.vx)*TICK*1.6 : 0; if(P.ground&&Math.abs(P.vx)<0.3) P.walk+=(Math.round(P.walk)-P.walk)*0.2; /* im Stehen Beine schließen */
   P.sqT=lerp(P.sqT??1,1,0.16); P.sqy=lerp(P.sqy,P.sqT,0.35); P.sqx=1+(1-P.sqy)*0.75;
   if(P.inv>0) P.inv-=TICK; if(P.fireCd>0) P.fireCd-=TICK;
-  if(P.nova>0){ P.nova-=TICK; if(tick%3===0) parts.push({x:P.x+(Math.random()-.5)*0.6,y:P.y-Math.random()*0.9,vx:0,vy:-1,t:0,life:0.4,c:`hsl(${(tick*12)%360},100%,70%)`,r:0.08,star:true}); }
+  if(P.nova>0){ P.nova-=TICK; if(P.nova<2.5&&P.nova>0&&(P.nova*2|0)!==((P.nova+TICK)*2|0)) tone(740,0.07,"triangle",520,0.09); /* hörbarer Countdown */ if(tick%3===0) parts.push({x:P.x+(Math.random()-.5)*0.6,y:P.y-Math.random()*0.9,vx:0,vy:-1,t:0,life:0.4,c:`hsl(${(tick*12)%360},100%,70%)`,r:0.08,star:true}); }
   if(P.mega>0) P.mega-=TICK;
   if(P.shoes>0){ P.shoes-=TICK; if(!P.ground&&tick%4===0) parts.push({x:P.x,y:P.y,vx:0,vy:0.5,t:0,life:0.35,c:"#9fd0ff",r:0.07}); }
   if(input.fireEdge){ input.fireEdge=false; fire(); }
@@ -428,7 +428,7 @@ function updateSpecial(e){
       else hurt(); }
     return; }
 }
-function startWin(r){ P.win=true; winT=0; P.vx=0; P.rocket=r; r.fly=0; SFX.win();
+function startWin(r){ P.win=true; winT=0; P.vx=0; P.rocket=r; r.fly=0; r.ign=0; r.x0=P.x; r.y0=P.y; r.y1=r.y; r.gr0=P.ground; P.walk=0; if(Math.abs(r.x-P.x)>0.1) P.face=r.x>P.x?1:-1; SFX.win();
   if(playOpts.idx==null||playOpts.idx<0) return;
   const skinsBefore=unlockedSkinIds(); setTimeout(()=>skinCheckNew(skinsBefore),0);
   save.coins=wallet()+L.coins; /* vor dem neuen Bestwert, sonst zählt das Startguthaben doppelt */
@@ -437,12 +437,18 @@ function startWin(r){ P.win=true; winT=0; P.vx=0; P.rocket=r; r.fly=0; SFX.win()
   mapPending={w:Math.max(0,wi),k:ki,unlock:!prev.done}; save.map={w:Math.max(0,wi),cur:ki};
   prev.done=true; prev.stars=prev.stars.map((s,i)=>s||L.stars[i]); prev.bestCoins=Math.max(prev.bestCoins||0,L.coins);
   prev.bestTime=prev.bestTime?Math.min(prev.bestTime,levelTime):levelTime; save.levels[k]=prev; persist(); }
+/* Einstieg: ducken, in die offene Luke springen, Luke zu, Zündung, Start */
+const HATCH={saucer:0.98}, hatchH=()=>HATCH[COSM.rocket.cur()]||1.35;
+function winTimes(r){ const t0=r.gr0?0.18:0, tin=t0+0.52; return {t0,tin,ign:tin+0.3,go:tin+0.78}; }
 function updateWin(){
-  winT+=TICK; const r=P.rocket;
-  if(winT<0.6){ P.x=lerp(P.x,r.x,0.15); P.y=lerp(P.y,r.y-1.2,0.12); P.ox=P.x;P.oy=P.y; }
-  else { P.hidden=true; if(winT>1.0){ if(!r.fly) SFX.launch(); r.fly+=TICK; r.vy=(r.vy||0)-TICK*22; r.y+=r.vy*TICK;
-    for(let i=0;i<3;i++) parts.push({x:r.x+(Math.random()-.5)*0.5,y:r.y+0.1,vx:(Math.random()-.5)*3,vy:4+Math.random()*4,t:0,life:0.6,c:Math.random()<.5?"#ffb347":"#fff3b0",r:0.18});
-    trauma=Math.min(0.35,trauma+0.02);} }
+  winT+=TICK; const r=P.rocket, W=winTimes(r), h=hatchH(); P.ox=P.x; P.oy=P.y;
+  if(winT<W.t0){ P.sqy=1-0.2*Math.sin(Math.PI*winT/W.t0); P.sqx=2-P.sqy; }
+  else if(winT<W.tin){ if(!r.hop){ r.hop=true; SFX.jump(); } const u=(winT-W.t0)/0.52, e=u*u*(3-2*u), z=clamp((u-0.4)/0.6,0,1), sc=1-0.68*z*z; P.ground=false; P.sqx=P.sqy=P.winS=sc; P.x=lerp(r.x0,r.x,e); P.y=lerp(r.y0,r.y-h+0.7*sc,u)-Math.sin(Math.PI*u)*Math.max(0.55,1.5-(r.y-r.y0)*0.5); }
+  else { if(!P.hidden){ P.hidden=true; SFX.bump(); sparkle(r.x,r.y-h,"#fff3b0",10); }
+    if(winT>W.ign){ if(!r.ign){ r.ign=0.01; SFX.launch(); } r.ign=Math.min(1,r.ign+TICK*2.4); trauma=Math.max(trauma,0.3);
+      if(r.y>r.y1-2.5) for(const s of [-1,1]) if(Math.random()<0.8) parts.push({x:r.x+s*(0.1+Math.random()*0.35),y:r.y1-0.12,vx:s*(2+Math.random()*5.5),vy:-0.2-Math.random()*1.1,t:0,life:0.7+Math.random()*0.5,c:Math.random()<0.5?"rgba(235,240,255,.75)":"rgba(196,206,240,.7)",r:0.2+Math.random()*0.2}); }
+    if(winT>W.go){ r.fly+=TICK; r.vy=(r.vy||0)-TICK*(7+r.fly*24); r.y+=r.vy*TICK;
+      if(r.y<r.y1-2.6) for(let i=0;i<2;i++) parts.push({x:r.x+(Math.random()-.5)*0.4,y:r.y+0.5+Math.random()*0.4,vx:(Math.random()-.5)*1.6,vy:1.5+Math.random()*2,t:0,life:0.65,c:Math.random()<.45?"#ffc861":"rgba(225,232,255,.7)",r:0.2}); } }
   if(winT>3.2&&state==="play"&&!playOpts.mp){ state="complete"; }
   updateCam();
 }
