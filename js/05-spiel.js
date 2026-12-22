@@ -193,7 +193,7 @@ function step(){
     for(let ty=ty0;ty<=ty1;ty++)for(let tx=x0;tx<=x1;tx++) if(tch(tx,ty)==="L" && P.y>ty+0.4) die(false,true); }
   if(P.y>L.H+1.5) die(true);
   // Entities
-  for(const e of ents){ if(MP.inGame&&mpDet(e)) continue; if(P.wait&&e.k==="enemy"&&e.type!=="boss"&&!P.dead){ e.ox=e.x; e.oy=e.y; continue; } updateEnt(e); }
+  for(const e of ents){ if(MP.inGame&&mpDet(e)) continue; if(P.wait&&e.k==="enemy"&&e.type!=="boss"&&!P.dead||bossSleeps(e)){ e.ox=e.x; e.oy=e.y; continue; } updateEnt(e); }
   { let n=0; for(const e of ents) if(!e.gone) ents[n++]=e; ents.length=n; }
   updateParts();
   // Kamera
@@ -319,6 +319,8 @@ function respawn(){
 }
 function killEnemy(e,flip){ if(MP.inGame&&e.eid!=null&&!e.remoteKill&&e.type!=="boss") mpReportKill(e); e.alive=false; e.squash=0; e.flip=!!flip; e.vy=flip?-8:0; SFX.stomp(); sparkle(e.x,e.y-0.3,"#b6ff7a",10); }
 
+/* Der Boss rührt sich erst, wenn sich die Wand hinter dem Spieler geschlossen hat */
+function bossSleeps(e){ return e.type==="boss"&&e.alive&&!MP.inGame&&!!L.lock&&!L.lock.on; }
 function updateEnt(e){
   const near=Math.abs(e.x-(cam.x+VIEW_W/2))<VIEW_W/2+5||(e.type==="boss"&&e.seen)||e.temp;
   switch(e.k){

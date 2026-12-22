@@ -365,3 +365,4 @@ function foeWorth(e){ if(e.type==="boss") return 15+5*bossW(e); if(e.type==="ici
 { const pS=startLevel; startLevel=function(){ const r=pS.apply(this,arguments); if(L&&!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.worth=foeWorth(e); L.coinsTotal+=e.worth; } return r; };
   const pK=killEnemy; killEnemy=function(e,flip){ const n=!MP.inGame&&e.alive&&e.worth||0, x=e.x, y=e.y-(e.h||0.8); e.worth=0; const r=pK(e,flip);
     if(n&&L){ L.coins+=n; if(e.type!=="boss") SFX.coin(); const m=Math.min(n,24); for(let i=0;i<m;i++){ const a=m>1?(i/(m-1)-0.5)*2:0, big=e.type==="boss"; pops.push({x:x+a*(big?1.2:0.25),y:y-(big?(i%3)*0.4:0),vx:a*(big?6:1.6),vy:-9-(big?(i%4)*1.6:0),t:big?-0.12*(i%4):0}); } } return r; }; }
+{ const pH=hitBoss; hitBoss=function(e){ if(bossSleeps(e)) return; if(!e.seen&&!MP.inGame&&e.alive){ /* Beschuss aus der Ferne weckt ihn */ e.seen=true; SFX.bossRoar(); trauma=0.4; } return pH.apply(this,arguments); }; }
