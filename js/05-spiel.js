@@ -456,7 +456,7 @@ function updateWin(){
       if(r.y>r.y1-2.5) for(const s of [-1,1]) if(Math.random()<0.8) parts.push({x:r.x+s*(0.1+Math.random()*0.35),y:r.y1-0.12,vx:s*(2+Math.random()*5.5),vy:-0.2-Math.random()*1.1,t:0,life:0.7+Math.random()*0.5,c:Math.random()<0.5?"rgba(235,240,255,.75)":"rgba(196,206,240,.7)",r:0.2+Math.random()*0.2}); }
     if(winT>W.go){ r.fly+=TICK; r.vy=(r.vy||0)-TICK*(7+r.fly*24); r.y+=r.vy*TICK;
       if(r.y<r.y1-2.6) for(let i=0;i<2;i++) parts.push({x:r.x+(Math.random()-.5)*0.4,y:r.y+0.5+Math.random()*0.4,vx:(Math.random()-.5)*1.6,vy:1.5+Math.random()*2,t:0,life:0.65,c:Math.random()<.45?"#ffc861":"rgba(225,232,255,.7)",r:0.2}); } }
-  if(winT>3.2&&state==="play"&&!playOpts.mp){ state="complete"; }
+  if(winT>(L.fort&&!MP.inGame?4.6:3.2)&&state==="play"&&!playOpts.mp){ state="complete"; }
   updateCam();
 }
 

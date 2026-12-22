@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 F=sys.argv[1] if len(sys.argv)>1 else "/home/claude/pluto/pluto.html"; W=[int(x) for x in sys.argv[2].split(",")] if len(sys.argv)>2 and sys.argv[2][0].isdigit() else list(range(1,9))
 JS=r"""(w)=>{ const g=window.__pluto; let s=7; Math.random=()=>{ s=(s*16807)%2147483647; return s/2147483647; }; let hits=0, falls=0; const spot={x:0,y:0};
   hurt=function(){ if(P.dead||P.inv>0||P.nova>0) return; hits++; P.inv=1.0; }; die=function(){ if(P.inv>0.9) return; falls++; P.plat=null; P.x=P.ox=spot.x; P.y=P.oy=spot.y; P.vx=P.vy=0; P.inv=1.0; };
-  const fresh=()=>{ loadLevel(LV_BY_ID[w+'-F']); banner=0; const B=L.boss; B.seen=true; P.dead=false; P.inv=0; return B; };
+  const fresh=()=>{ loadLevel(LV_BY_ID[w+'-F']); banner=0; const B=L.boss; B.seen=true; P.dead=false; P.inv=0; P.wait=false; L.lives=99; return B; };
   const put=()=>{ P.plat=null; P.x=P.ox=spot.x; P.y=P.oy=spot.y; P.vx=P.vy=0; P.ground=false; cam.x=cam.px=Math.max(0,spot.x-9); };
   const B0=fresh(); if(B0.ax0==null){ B0.ax0=B0.lx0!=null?B0.lx0-8:B0.sx-14; B0.ax1=B0.lx1!=null?B0.lx1+8:B0.sx+14; } const gy=Math.round(B0.sy??B0.y), a0=Math.floor(B0.ax0), a1=Math.ceil(B0.ax1), spots=[], full=c=>SOLID.has(c)||c==='-';
   for(let x=a0-3;x<a1+3;x++) for(let y=gy-9;y<=gy+1;y++) if(full(tch(x,y))&&!full(tch(x,y-1))&&!SOLID.has(tch(x,y-2))&&!"L^".includes(tch(x,y-1))) spots.push([x+0.5,y]);
