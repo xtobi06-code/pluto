@@ -119,7 +119,7 @@ const nPl=(g,c,q,r=0.04)=>{ const xs=q.map(a=>a[0]), ys=q.map(a=>a[1]), a=Math.m
 const E_BK=["#5a5268","#221c2e","#07050c"], E_AU=["#fff7d8","#ffc85a","#b0641a"], E_WH=["#ffffff","#e4e9f6","#9aa6c8"], E_PU=["#9a6af0","#4c2a9c","#1e0f4e"], E_TE=["#d8fff6","#3fe0d0","#127a9a"];
 
 // ---- Venom Hunter ----
-SKINS.push({id:"venom",name:"Venom Hunter",coins:900},{id:"valkyrie",name:"Astral Valkyrie",coins:1500},{id:"quasar",name:"Quasar Knight",coins:3000});
+SKINS.push({id:"venom",name:"Venom Hunter",coins:900},{id:"valkyrie",name:"Astral Valkyrie",coins:1500},{id:"quasar",name:"Quasar Knight",coins:2500});
 { const co=SKINS.filter(s=>s.coins).sort((a,b)=>a.coins-b.coins); for(const s of co) SKINS.splice(SKINS.indexOf(s),1); SKINS.push(...co); }
 SKIN_DRAW.venom=function(g,T,o,p){ const at=p.at||0, k=0.65+0.35*Math.sin(at*3.6), G="#a8ff4a", C=["#4f7a68","#1f3f3c","#0a1a1e"], C2=["#34564c","#152c2c","#071214"], B=["#d8e88a","#7a9a3a","#3a5220"]; g.save(); g.scale(T,T);
   /* vier Rückenbeine wie bei einer Spinne */ for(const [a,l,b,f] of [[-2.55,0.34,0.95,1],[-2.05,0.4,1.1,0],[-1.5,0.4,1.25,1],[-3.05,0.3,0.8,0]]){ const w=Math.sin(at*2.4+a*3)*0.09+(p.air?-0.25:0), x0=-0.12,y0=-0.6,x1=x0+Math.cos(a+w)*l,y1=y0+Math.sin(a+w)*l,x2=x1+Math.cos(a+w-b)*l*0.9,y2=y1+Math.sin(a+w-b)*l*0.9; const n=(xa,ya,xb,yb,r0,r1,c)=>{ const q=Math.atan2(yb-ya,xb-xa)+Math.PI/2; nP(g,c,[[xa+Math.cos(q)*r0,ya+Math.sin(q)*r0],[xb+Math.cos(q)*r1,yb+Math.sin(q)*r1],[xb-Math.cos(q)*r1,yb-Math.sin(q)*r1],[xa-Math.cos(q)*r0,ya-Math.sin(q)*r0]]); }; n(x0,y0,x1,y1,0.035,0.028,f?C2[0]:C[0]); n(x1,y1,x2,y2,0.034,0.002,sL(g,x1,y1,x2,y2,f?C2[1]:C[1],G)); sOval(g,x1,y1,0.036,0.036,f?"#6fae3a":G); }
@@ -262,7 +262,7 @@ SKIN_DRAW.diver=function(g,T,o,p){ const at=p.at||0, A=["#8f7cf4","#4a36b0","#1c
 
 // ---------- Packs: ganze Sets günstiger; jedes Teil hat einen festen Paketpreis, Vorhandenes fällt weg ----------
 const PACKS=[
- {id:"quasar",name:"Quasar Pack",col:["#d02a90","#1a90b0"],items:[["skin","quasar",2200],["blaster","quasar",260],["rocket","quasar",330],["buddy","quasar",220],["jet","quasar",190]]},
+ {id:"quasar",name:"Quasar Pack",col:["#d02a90","#1a90b0"],items:[["skin","quasar",2100],["blaster","quasar",290],["rocket","quasar",370],["buddy","quasar",240],["jet","quasar",200]]},
  {id:"valkyrie",name:"Valkyrie Pack",col:["#4a7af0","#c8923a"],items:[["skin","valkyrie",1100],["blaster","photon",190],["rocket","seraph",225],["buddy","guardian",150],["jet","feather",135]]}];
 function packInfo(P){ const all=P.items.map(([kind,id,cut])=>{ const C=COSM[kind], s=C.list().find(q=>q.id===id); return {kind,s,cut,key:C.key(s),full:C.price(s),own:C.own(s)}; }), miss=all.filter(q=>!q.own); return {all,miss,cut:miss.reduce((n,q)=>n+q.cut,0),full:miss.reduce((n,q)=>n+q.full,0)}; }
 function packBuy(P){ const I=packInfo(P); if(!I.miss.length||balance()<I.cut) return false; wallet(); const add={}; for(const q of I.miss) add[q.key]=q.cut; save.shop=Object.assign({},save.shop,add); persist(); return true; }
