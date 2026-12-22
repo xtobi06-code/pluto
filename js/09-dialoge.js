@@ -109,7 +109,7 @@ function goMap(){
 }
 function mapWorld(d){ const nw=MAP.w+d; if(nw<0||nw>=WORLDS.length||!worldOpen(nw)||MAP.reveal) return; MAP.w=nw; MAP.cur=MAP.sel=0; MAP.travel=null; M3.camF=M3.camTarget=0; M3.follow=true; ensureBG(WORLDS[nw].theme); save.map={w:MAP.w,cur:0}; persist(); }
 function mapSelect(k){
-  if(k<0||k>6||!slotOpen(MAP.w,k)||MAP.reveal) return;
+  if(k<0||k>6||!slotOpen(MAP.w,k)||MAP.reveal) return; uiClick();
   if(k===MAP.sel&&!MAP.travel){ mapStart(); return; }
   MAP.sel=k; M3.follow=true; const tr=MAP.travel;
   if(tr){ // schon unterwegs: sanft umlenken statt neu zu starten
@@ -185,7 +185,7 @@ function drawMap(dt){
   if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#07071c"; cx.fillRect(0,0,SW,SH); cx.restore(); }
   if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("New world unlocked! ›",SW/2,SH*0.3); cx.restore(); }
 }
-function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ b.act(); return; } }
+function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ uiAct(b); return; } }
   if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; }
   if(m3Active()&&M3.S){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m3NodeScreen(k), d=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(d<Math.max(s.R*1.6,SH*0.09)&&d<bd){ bd=d; best=k; } } if(best>=0) mapSelect(best); return; }
   const R=mapNodeR(); NODE_POS.forEach((n,k)=>{ const p=mapPt(n); if(Math.hypot(x-p.x,y-p.y)<R*1.5) mapSelect(k); }); }

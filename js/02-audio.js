@@ -5,7 +5,7 @@ let acTry=0;
 function audioInit(){ if(AC){ if(!muted&&AC.state!=="running"&&performance.now()-acTry>600){ acTry=performance.now(); AC.resume().catch(()=>{}); } return; } if(muted) return;
   try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} }
 function tone(f,d,type="square",f2=null,vol=0.12,delay=0){
-  if(!AC||muted) return; const t=AC.currentTime+delay;
+  if(!AC||muted) return; sndAt=performance.now(); const t=AC.currentTime+delay;
   const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
   if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01);
@@ -43,7 +43,13 @@ function launchSound(){
   og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.25,t+0.2); og.gain.exponentialRampToValueAtTime(0.0001,t+d*0.9);
   o.connect(og).connect(AC.destination); o.start(t); o.stop(t+d);
 }
+/* Knopfdruck: kurzes, weiches „Tock“. Nur, wenn die Aktion nicht schon selbst einen Ton gemacht hat */
+let sndAt=-1e9;
+function uiClick(){ if(performance.now()-sndAt>45) SFX.click(); }
+function uiAct(b){ b.act(); uiClick(); }
+document.addEventListener("click",e=>{ const b=e.target&&e.target.closest&&e.target.closest("button"); if(b&&!b.disabled){ audioInit(); uiClick(); } });
 const SFX={
+  click:()=>{ tone(430,0.07,"triangle",250,0.1); tone(1250,0.025,"sine",800,0.035); },
   crack:()=>tone(1400,0.08,"square",900,0.03),
   shatter:()=>{tone(1800,0.12,"triangle",600,0.05);tone(2400,0.08,"triangle",1200,0.03,0.03);},
   splash:()=>tone(180,0.15,"sine",420,0.05),

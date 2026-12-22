@@ -298,9 +298,9 @@ function hudButtons(){ const s=Math.min(SH*0.085,54*DPR), m=s*0.35+SAFE*DPR, my=
 let perfOn=false; const perf={frames:[],worst:0,steps:0};
 function hudTap(x,y){ const b=hudButtons(); const inB=o=>x>=o.x&&x<=o.x+o.s&&y>=o.y&&y<=o.y+o.s;
   if(x<SH*0.3+SAFE*DPR&&y<SH*0.15){ perfOn=!perfOn; if(perfOn){ perf.frames.length=0; Object.assign(DIAG,{long:0,longT:0,longJ:0,longM:0,touch:0,tMax:0,cancel:0,vv:0,resize:0,rebuild:0}); } return true; }
-  if(inB(b.pause)){ togglePause(); return true; }
-  if(b.edit&&inB(b.edit)){ edResume(); return true; }
-  if(inB(b.mute)){ muted=!muted; try{localStorage.setItem("pluto_mute",muted?"1":"0");}catch(e){} return true; }
+  if(inB(b.pause)){ togglePause(); uiClick(); return true; }
+  if(b.edit&&inB(b.edit)){ edResume(); uiClick(); return true; }
+  if(inB(b.mute)){ muted=!muted; try{localStorage.setItem("pluto_mute",muted?"1":"0");}catch(e){} if(!muted){ audioInit(); uiClick(); } return true; }
   return false; }
 function togglePause(){ if(state!=="play") return; paused=!paused; pointers.clear(); updateMoveFromPointers(); }
 function roundBtn(x,y,s,draw,alpha=0.85){ cx.save();cx.globalAlpha=alpha;plateBtn(cx,x,y,s,s,s*0.2,false,s*0.06);

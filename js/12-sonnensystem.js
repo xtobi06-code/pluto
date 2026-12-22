@@ -16,7 +16,7 @@ function solGeom(i){ if(S3.ok) return sol3Geom(i); const d=i-SOL.pos, a=Math.abs
   const x=SW*0.5+d*sp, y=SH*0.43+Math.min(a,3)*Math.min(a,3)*SH*0.03, R=Math.min(SH*0.17,SW*0.12)*(1-Math.min(a,1.6)*0.3);
   return {x,y,R,d}; }
 function solSelect(i){ i=clamp(i,0,solCount()-1); if(i!==SOL.target) SFX.check&&SFX.check(); SOL.target=i; }
-function solEnter(i){ if(i>=WORLDS.length){ SOL.shake=0.4; return; } /* gesperrte Welten darf man ansehen */ if(MAP.w!==i){ MAP.w=i; MAP.cur=MAP.sel=0; save.map={w:i,cur:0}; persist(); }
+function solEnter(i){ if(i>=WORLDS.length){ SOL.shake=0.4; SFX.bump(); return; } uiClick(); /* gesperrte Welten darf man ansehen */ if(MAP.w!==i){ MAP.w=i; MAP.cur=MAP.sel=0; save.map={w:i,cur:0}; persist(); }
   SOL.zoom={i,t:0}; }
 
 function updateSolar(dt){
@@ -118,7 +118,7 @@ function solMove(x,y,id){ const d=SOL.drag; if(!d||d.id!==id) return; const now=
 function solUp(x,y,id){ const d=SOL.drag; if(!d||d.id!==id) return; SOL.drag=null; d.v=clamp(d.v,-0.3,0.3);
   if(!d.moved){ SOL.pos=d.pos0; solTap(x,y); return; }
   const proj=SOL.pos+d.v*6; SOL.target=clamp(Math.round(proj),0,solCount()-1); SOL.vel=d.v; }
-function solTap(x,y){ for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ b.act(); return; } }
+function solTap(x,y){ for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ uiAct(b); return; } }
   const hs=(SOL.hits||[]).slice().reverse(); for(const h of hs){ if(Math.hypot(x-h.x,y-h.y)<h.R*1.2){ if(h.i===SOL.target&&Math.abs(SOL.pos-h.i)<0.3) solEnter(h.i); else solSelect(h.i); return; } }
   // Tipp links/rechts außerhalb der Planeten blättert
   if(x<SW*0.3) solSelect(SOL.target-1); else if(x>SW*0.7) solSelect(SOL.target+1); }

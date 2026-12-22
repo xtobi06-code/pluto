@@ -99,12 +99,12 @@ function edAction(id){
 }
 
 // ---------- Eingabe im Editor -----------------------------------
-function edPickTool(c){ ED.tool=c; ED.view=null; edMsg(TOOLS.find(q=>q.c===c).n); }
+function edPickTool(c){ uiClick(); ED.tool=c; ED.view=null; edMsg(TOOLS.find(q=>q.c===c).n); }
 function edTouch(e){
   for(const t of e.changedTouches){ const id=t.identifier, x=t.clientX*DPR, y=t.clientY*DPR;
     if(e.type==="touchstart"){
       if(ED.touches.size===0){ const h=edHit(x,y);
-        if(h){ if(h.pal){ ED.palDrag={id,x0:x,p0:ED.palX||0,moved:false,tool:h.tool}; } else if(h.btn) edAction(h.btn); ED.uiTouch=id; continue; } }
+        if(h){ if(h.pal){ ED.palDrag={id,x0:x,p0:ED.palX||0,moved:false,tool:h.tool}; } else if(h.btn){ edAction(h.btn); uiClick(); }; ED.uiTouch=id; continue; } }
       if(ED.uiTouch!=null&&ED.touches.size===0&&id===ED.uiTouch) continue;
       ED.touches.set(id,{x,y});
       if(ED.touches.size===1&&!ED.pan){ if(ED.view) edViewAt(x,y); else edStrokeStart(x,y); }
@@ -123,7 +123,7 @@ function edPanMove(){ const p=[...ED.touches.values()].slice(0,2), cx2=(p[0].x+p
   const ts=TS*ED.z; ED.x-=(cx2-ED.pan.cx)/ts; ED.y-=(cy2-ED.pan.cy)/ts; ED.pan.cx=cx2; ED.pan.cy=cy2;
   if(ED.pan.d>10) edZoomAt(cx2,cy2,ED.pan.z*d/ED.pan.d); edClampView(); }
 function edMouse(e,ph){ const x=e.clientX*DPR, y=e.clientY*DPR;
-  if(ph==="down"){ const h=edHit(x,y); if(h){ if(h.btn) edAction(h.btn); else if(h.tool) edPickTool(h.tool); return; }
+  if(ph==="down"){ const h=edHit(x,y); if(h){ if(h.btn){ edAction(h.btn); uiClick(); } else if(h.tool) edPickTool(h.tool); return; }
     if(e.button===0&&ED.view){ ED.mouse={view:true}; edViewAt(x,y); } else if(e.button===0) { ED.mouse={paint:true}; edStrokeStart(x,y); } else ED.mouse={pan:true,x,y}; }
   else if(ph==="move"&&ED.mouse){ if(ED.mouse.view) edViewAt(x,y); else if(ED.mouse.paint) edStrokeMove(x,y); else { const ts=TS*ED.z; ED.x-=(x-ED.mouse.x)/ts; ED.y-=(y-ED.mouse.y)/ts; ED.mouse.x=x; ED.mouse.y=y; edClampView(); } }
   else if(ph==="up"){ if(ED.mouse&&ED.mouse.paint) edStrokeEnd(); ED.mouse=null; }
