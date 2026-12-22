@@ -172,10 +172,10 @@ function drawMap(dt){
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2);
   { const t=String(balance()), y=my+bs*1.15, s=SH*0.055; cx.fillText(t,SW-m,y); cx.drawImage(SPR.coin[0],SW-m-cx.measureText(t).width-s*1.25,y-s/2,s,s); }
   cx.restore();
-  if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(15,24,33,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill();
+  if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(15,24,33,.85)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill();
     cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`Beat the fortress of World ${MAP.w} first`,SW/2,py+ph/2); cx.restore(); }
   else if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;
-    cx.save(); cx.fillStyle="rgba(15,24,33,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.15)"; cx.lineWidth=1.5*DPR; cx.stroke();
+    cx.save(); cx.fillStyle="rgba(15,24,33,.85)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill(); 
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
     cx.font=font(ph*0.19,600); cx.fillStyle="#d9c3a4"; const nS=lvStarCount(id);
     cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();

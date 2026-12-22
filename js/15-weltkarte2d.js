@@ -219,53 +219,53 @@ function m2BuildSpace(Wd,u){ const P=Wd.P, L={}, Wpx=Math.ceil(Wd.worldW*u), H=S
   return L; }
 // Sternenstation: Kuppel-Zentrale mit Ring, Modulen, Antennen und Andocktor
 function m2Station(g,u,x,top,P){ M2.lights=[];
-  const metal=(x0,y0,w,h)=>{ g.fillStyle=m2Grad(g,x0,0,x0+w,0,[[0,"#eef0f8"],[0.5,"#b8bccc"],[1,"#6a6e84"]]); g.fillRect(x0,y0,w,h); };
+  const metal=(x0,y0,w,h)=>{ g.fillStyle=m2Grad(g,x0,0,x0+w,0,[[0,"#f1f5f5"],[0.5,"#bdc6c6"],[1,"#717d7d"]]); g.fillRect(x0,y0,w,h); };
   // Antennen
-  for(const [ax,h] of [[-2.6,2.8],[2.8,2.2]]){ g.strokeStyle="#9a9eb4"; g.lineWidth=u*0.06; g.beginPath(); g.moveTo(x+ax*u,top); g.lineTo(x+ax*u,top-h*u); g.stroke(); M2.lights.push([x+ax*u,top-h*u]); }
+  for(const [ax,h] of [[-2.6,2.8],[2.8,2.2]]){ g.strokeStyle="#a1adad"; g.lineWidth=u*0.06; g.beginPath(); g.moveTo(x+ax*u,top); g.lineTo(x+ax*u,top-h*u); g.stroke(); M2.lights.push([x+ax*u,top-h*u]); }
   // Seitenmodule
-  for(const d of [-1,1]){ metal(x+d*u*2.6-u*0.9,top-u*1.2,u*1.8,u*1.2); g.fillStyle="#2a2e44"; g.fillRect(x+d*u*2.6-u*0.9,top-u*0.32,u*1.8,u*0.1);
+  for(const d of [-1,1]){ metal(x+d*u*2.6-u*0.9,top-u*1.2,u*1.8,u*1.2); g.fillStyle="#313d3d"; g.fillRect(x+d*u*2.6-u*0.9,top-u*0.32,u*1.8,u*0.1);
     for(let k=0;k<3;k++){ g.fillStyle="#bff3ff"; g.fillRect(x+d*u*2.6-u*0.65+k*u*0.5,top-u*0.95,u*0.26,u*0.18); } }
   // Solarflügel
-  for(const d of [-1,1]){ const sx=x+d*u*4.3; g.strokeStyle="#8a8ea4"; g.lineWidth=u*0.06; g.beginPath(); g.moveTo(x+d*u*3.5,top-u*0.7); g.lineTo(sx,top-u*0.7); g.stroke();
-    g.fillStyle=m2Grad(g,sx-u*0.6,top-u*1.5,sx+u*0.6,top+u*0.1,[[0,"#7fb5ff"],[1,"#22357a"]]); g.fillRect(sx-u*0.55,top-u*1.6,u*1.1,u*1.8); g.strokeStyle="rgba(200,230,255,.5)"; g.lineWidth=u*0.02; for(let k=1;k<4;k++){ g.beginPath(); g.moveTo(sx-u*0.55,top-u*1.6+k*u*0.45); g.lineTo(sx+u*0.55,top-u*1.6+k*u*0.45); g.stroke(); } }
+  for(const d of [-1,1]){ const sx=x+d*u*4.3; g.strokeStyle="#919d9d"; g.lineWidth=u*0.06; g.beginPath(); g.moveTo(x+d*u*3.5,top-u*0.7); g.lineTo(sx,top-u*0.7); g.stroke();
+    g.fillStyle=m2Grad(g,sx-u*0.6,top-u*1.5,sx+u*0.6,top+u*0.1,[[0,"#7fb5ff"],[1,"#3a6262"]]); g.fillRect(sx-u*0.55,top-u*1.6,u*1.1,u*1.8); g.strokeStyle="rgba(200,230,255,.5)"; g.lineWidth=u*0.02; for(let k=1;k<4;k++){ g.beginPath(); g.moveTo(sx-u*0.55,top-u*1.6+k*u*0.45); g.lineTo(sx+u*0.55,top-u*1.6+k*u*0.45); g.stroke(); } }
   // Zentrale + Ring hinten
-  g.strokeStyle="#9a9eb4"; g.lineWidth=u*0.22; g.beginPath(); g.ellipse(x,top-u*2.2,u*3.1,u*0.7,0,Math.PI,0); g.stroke();
-  metal(x-u*1.5,top-u*2.6,u*3.0,u*2.6); g.fillStyle="#2a2e44"; for(let k=0;k<4;k++) g.fillRect(x-u*1.5,top-u*2.4+k*u*0.6,u*3.0,u*0.05);
-  const dg=g.createRadialGradient(x-u*0.4,top-u*3.3,u*0.1,x,top-u*2.6,u*1.4); dg.addColorStop(0,"rgba(255,230,250,.95)"); dg.addColorStop(0.6,"rgba(240,130,220,.8)"); dg.addColorStop(1,"rgba(120,40,140,.9)");
-  g.fillStyle=dg; g.beginPath(); g.arc(x,top-u*2.6,u*1.4,Math.PI,0); g.fill(); g.strokeStyle="rgba(255,240,255,.7)"; g.lineWidth=u*0.04; for(let k=1;k<4;k++){ g.beginPath(); g.ellipse(x,top-u*2.6,u*1.4*k/4,u*1.4,0,Math.PI,0); g.stroke(); }
+  g.strokeStyle="#a1adad"; g.lineWidth=u*0.22; g.beginPath(); g.ellipse(x,top-u*2.2,u*3.1,u*0.7,0,Math.PI,0); g.stroke();
+  metal(x-u*1.5,top-u*2.6,u*3.0,u*2.6); g.fillStyle="#313d3d"; for(let k=0;k<4;k++) g.fillRect(x-u*1.5,top-u*2.4+k*u*0.6,u*3.0,u*0.05);
+  const dg=g.createRadialGradient(x-u*0.4,top-u*3.3,u*0.1,x,top-u*2.6,u*1.4); dg.addColorStop(0,"rgba(237,248,248,.95)"); dg.addColorStop(0.6,"rgba(160,210,210,.8)"); dg.addColorStop(1,"rgba(68,112,113,.9)");
+  g.fillStyle=dg; g.beginPath(); g.arc(x,top-u*2.6,u*1.4,Math.PI,0); g.fill(); g.strokeStyle="rgba(244,251,251,.7)"; g.lineWidth=u*0.04; for(let k=1;k<4;k++){ g.beginPath(); g.ellipse(x,top-u*2.6,u*1.4*k/4,u*1.4,0,Math.PI,0); g.stroke(); }
   // Ring vorne
-  g.strokeStyle=m2Grad(g,x-u*3,0,x+u*3,0,[[0,"#eef0f8"],[1,"#6a6e84"]]); g.lineWidth=u*0.22; g.beginPath(); g.ellipse(x,top-u*2.2,u*3.1,u*0.7,0,0,Math.PI); g.stroke();
+  g.strokeStyle=m2Grad(g,x-u*3,0,x+u*3,0,[[0,"#f1f5f5"],[1,"#717d7d"]]); g.lineWidth=u*0.22; g.beginPath(); g.ellipse(x,top-u*2.2,u*3.1,u*0.7,0,0,Math.PI); g.stroke();
   for(let k=0;k<6;k++){ const a=k/6*Math.PI; M2.lights.push([x+Math.cos(a)*u*3.1,top-u*2.2+Math.sin(a)*u*0.7]); }
   // Andocktor (Pluto steht davor)
-  g.save(); g.shadowColor=P.glow; g.shadowBlur=u*0.5; g.fillStyle="#ffd6f6"; g.beginPath(); g.moveTo(x-u*0.55,top); g.lineTo(x-u*0.55,top-u*0.8); g.arc(x,top-u*0.8,u*0.55,Math.PI,0); g.lineTo(x+u*0.55,top); g.closePath(); g.fill(); g.restore();
-  g.fillStyle="rgba(200,80,190,.6)"; g.fillRect(x-u*0.55,top-u*0.6,u*1.1,u*0.6); }
+  g.save(); g.shadowColor=P.glow; g.shadowBlur=u*0.5; g.fillStyle="#e1f4f4"; g.beginPath(); g.moveTo(x-u*0.55,top); g.lineTo(x-u*0.55,top-u*0.8); g.arc(x,top-u*0.8,u*0.55,Math.PI,0); g.lineTo(x+u*0.55,top); g.closePath(); g.fill(); g.restore();
+  g.fillStyle="rgba(113,167,167,.6)"; g.fillRect(x-u*0.55,top-u*0.6,u*1.1,u*0.6); }
 
 
 // Plutos Forschungsstation (Kuppel, Rakete, Solarpaneele, Antenne)
 function m2Base(g,u,x,G,P){ // Landeplatz
-  g.fillStyle="rgba(40,15,25,.35)"; g.beginPath(); g.ellipse(x+u*0.3,G+u*0.12,u*2.6,u*0.4,0,0,7); g.fill();
-  g.fillStyle=m2Grad(g,x-u*2.4,0,x+u*2.4,0,[[0,"#c9c7d6"],[1,"#6e6c80"]]); g.beginPath(); g.ellipse(x,G,u*2.3,u*0.36,0,0,7); g.fill();
+  g.fillStyle="rgba(22,33,33,.35)"; g.beginPath(); g.ellipse(x+u*0.3,G+u*0.12,u*2.6,u*0.4,0,0,7); g.fill();
+  g.fillStyle=m2Grad(g,x-u*2.4,0,x+u*2.4,0,[[0,"#cbd2d2"],[1,"#727a7a"]]); g.beginPath(); g.ellipse(x,G,u*2.3,u*0.36,0,0,7); g.fill();
   g.strokeStyle="#ffb347"; g.lineWidth=u*0.06; g.setLineDash([u*0.2,u*0.15]); g.beginPath(); g.ellipse(x,G,u*1.9,u*0.28,0,0,7); g.stroke(); g.setLineDash([]);
   // Solarpaneele
-  for(let i=0;i<2;i++){ const px=x+u*(1.2+i*0.95), py=G-u*0.05; g.fillStyle="#8a8aa0"; g.fillRect(px-u*0.04,py-u*0.55,u*0.08,u*0.55);
-    g.save(); g.translate(px,py-u*0.55); g.transform(1,0,-0.5,0.55,0,0); g.fillStyle=m2Grad(g,-u*0.4,-u*0.4,u*0.4,u*0.4,[[0,"#7fb5ff"],[1,"#22357a"]]); g.fillRect(-u*0.45,-u*0.5,u*0.9,u*0.9);
+  for(let i=0;i<2;i++){ const px=x+u*(1.2+i*0.95), py=G-u*0.05; g.fillStyle="#909a9a"; g.fillRect(px-u*0.04,py-u*0.55,u*0.08,u*0.55);
+    g.save(); g.translate(px,py-u*0.55); g.transform(1,0,-0.5,0.55,0,0); g.fillStyle=m2Grad(g,-u*0.4,-u*0.4,u*0.4,u*0.4,[[0,"#7fb5ff"],[1,"#3a6262"]]); g.fillRect(-u*0.45,-u*0.5,u*0.9,u*0.9);
     g.strokeStyle="rgba(200,230,255,.6)"; g.lineWidth=u*0.025; for(let k=1;k<4;k++){ g.beginPath(); g.moveTo(-u*0.45+k*u*0.225,-u*0.5); g.lineTo(-u*0.45+k*u*0.225,u*0.4); g.stroke(); g.beginPath(); g.moveTo(-u*0.45,-u*0.5+k*u*0.225); g.lineTo(u*0.45,-u*0.5+k*u*0.225); g.stroke(); } g.restore(); }
   // Kuppel
-  const dx=x-u*0.9, dr=u*1.05; g.fillStyle=m2Grad(g,dx-dr,0,dx+dr,0,[[0,"#e9e6f2"],[1,"#8f8ba6"]]); g.fillRect(dx-dr,G-u*0.35,dr*2,u*0.35);
-  const dg=g.createRadialGradient(dx-dr*0.35,G-u*0.35-dr*0.6,dr*0.1,dx,G-u*0.35,dr); dg.addColorStop(0,"rgba(220,245,255,.95)"); dg.addColorStop(0.6,"rgba(120,190,230,.75)"); dg.addColorStop(1,"rgba(60,90,150,.85)");
-  g.fillStyle=dg; g.beginPath(); g.arc(dx,G-u*0.35,dr,Math.PI,0); g.fill(); g.strokeStyle="rgba(240,245,255,.8)"; g.lineWidth=u*0.04;
+  const dx=x-u*0.9, dr=u*1.05; g.fillStyle=m2Grad(g,dx-dr,0,dx+dr,0,[[0,"#e9efef"],[1,"#929f9f"]]); g.fillRect(dx-dr,G-u*0.35,dr*2,u*0.35);
+  const dg=g.createRadialGradient(dx-dr*0.35,G-u*0.35-dr*0.6,dr*0.1,dx,G-u*0.35,dr); dg.addColorStop(0,"rgba(220,245,255,.95)"); dg.addColorStop(0.6,"rgba(120,190,230,.75)"); dg.addColorStop(1,"rgba(85,125,125,.85)");
+  g.fillStyle=dg; g.beginPath(); g.arc(dx,G-u*0.35,dr,Math.PI,0); g.fill(); g.strokeStyle="rgba(244,251,251,.8)"; g.lineWidth=u*0.04;
   for(let k=1;k<4;k++){ g.beginPath(); g.ellipse(dx,G-u*0.35,dr*k/4,dr,0,Math.PI,0); g.stroke(); } g.beginPath(); g.ellipse(dx,G-u*0.35-dr*0.5,dr*0.87,dr*0.12,0,Math.PI,0); g.stroke();
   g.fillStyle="rgba(255,210,140,.85)"; g.beginPath(); g.ellipse(dx,G-u*0.36,dr*0.35,u*0.08,0,0,7); g.fill();
   // Rakete
   const rx=x+u*0.25, rb=G-u*0.05, rh=u*2.1; g.fillStyle="#ff8a3d"; [[-1],[1]].forEach(([d])=>{ g.beginPath(); g.moveTo(rx+d*u*0.22,rb-rh*0.3); g.lineTo(rx+d*u*0.5,rb); g.lineTo(rx+d*u*0.2,rb-u*0.05); g.closePath(); g.fill(); });
-  g.fillStyle=m2Grad(g,rx-u*0.25,0,rx+u*0.25,0,[[0,"#ffffff"],[1,"#b9b6cc"]]); g.beginPath(); g.moveTo(rx-u*0.24,rb); g.lineTo(rx-u*0.26,rb-rh*0.6); g.quadraticCurveTo(rx-u*0.2,rb-rh*0.92,rx,rb-rh); g.quadraticCurveTo(rx+u*0.2,rb-rh*0.92,rx+u*0.26,rb-rh*0.6); g.lineTo(rx+u*0.24,rb); g.closePath(); g.fill();
+  g.fillStyle=m2Grad(g,rx-u*0.25,0,rx+u*0.25,0,[[0,"#ffffff"],[1,"#bcc6c6"]]); g.beginPath(); g.moveTo(rx-u*0.24,rb); g.lineTo(rx-u*0.26,rb-rh*0.6); g.quadraticCurveTo(rx-u*0.2,rb-rh*0.92,rx,rb-rh); g.quadraticCurveTo(rx+u*0.2,rb-rh*0.92,rx+u*0.26,rb-rh*0.6); g.lineTo(rx+u*0.24,rb); g.closePath(); g.fill();
   g.fillStyle="#ff8a3d"; g.fillRect(rx-u*0.26,rb-rh*0.42,u*0.52,u*0.12); g.fillStyle=m2Grad(g,rx-u*0.1,rb-rh*0.7,rx+u*0.1,rb-rh*0.6,[[0,"#bff3ff"],[1,"#3a6ab0"]]); g.beginPath(); g.arc(rx,rb-rh*0.66,u*0.12,0,7); g.fill();
   // Antenne
-  const ax=x-u*2.1; g.fillStyle="#8d8ba3"; g.fillRect(ax-u*0.18,G-u*0.12,u*0.36,u*0.12); g.strokeStyle="#9a98ae"; g.lineWidth=u*0.07; g.beginPath(); g.moveTo(ax,G-u*0.1); g.lineTo(ax,G-u*1.5); g.stroke();
+  const ax=x-u*2.1; g.fillStyle="#929c9c"; g.fillRect(ax-u*0.18,G-u*0.12,u*0.36,u*0.12); g.strokeStyle="#9ea8a8"; g.lineWidth=u*0.07; g.beginPath(); g.moveTo(ax,G-u*0.1); g.lineTo(ax,G-u*1.5); g.stroke();
   g.save(); g.translate(ax,G-u*1.55); g.rotate(-0.55);
-  g.fillStyle=m2Grad(g,-u*0.45,0,u*0.45,u*0.45,[[0,"#d9d8e6"],[1,"#86849c"]]); g.beginPath(); g.ellipse(0,0,u*0.48,u*0.42,0,0,Math.PI); g.fill();
-  g.fillStyle=m2Grad(g,-u*0.48,0,u*0.48,0,[[0,"#ffffff"],[1,"#c9c7d8"]]); g.beginPath(); g.ellipse(0,0,u*0.48,u*0.13,0,0,7); g.fill(); g.strokeStyle="#8d8ba3"; g.lineWidth=u*0.03; g.stroke();
-  g.strokeStyle="#9a98ae"; g.lineWidth=u*0.03; g.beginPath(); g.moveTo(-u*0.32,u*0.02); g.lineTo(0,-u*0.45); g.lineTo(u*0.32,u*0.02); g.stroke(); g.restore(); }
+  g.fillStyle=m2Grad(g,-u*0.45,0,u*0.45,u*0.45,[[0,"#dce2e2"],[1,"#8b9595"]]); g.beginPath(); g.ellipse(0,0,u*0.48,u*0.42,0,0,Math.PI); g.fill();
+  g.fillStyle=m2Grad(g,-u*0.48,0,u*0.48,0,[[0,"#ffffff"],[1,"#ccd3d3"]]); g.beginPath(); g.ellipse(0,0,u*0.48,u*0.13,0,0,7); g.fill(); g.strokeStyle="#929c9c"; g.lineWidth=u*0.03; g.stroke();
+  g.strokeStyle="#9ea8a8"; g.lineWidth=u*0.03; g.beginPath(); g.moveTo(-u*0.32,u*0.02); g.lineTo(0,-u*0.45); g.lineTo(u*0.32,u*0.02); g.stroke(); g.restore(); }
 
 // Kraterburg auf einem großen Tafelberg
 function m2Castle(g,u,x,gateY,G,P){ const top=gateY;
@@ -334,8 +334,6 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
   const cam=m2Cam(C)*u;
   cx.drawImage(C.L.sky[0],0,0);
   for(const k of ["far","mid","mesa","plain","path"]){ const [c,f]=C.L[k]; cx.drawImage(c,-Math.round(cam*f),0); }
-  // funkelnde Sterne
-  for(let i=0;i<14;i++){ const a=0.5+0.5*Math.sin(t*2+i*1.7); cx.fillStyle=`rgba(255,250,255,${a*0.9})`; cx.beginPath(); cx.arc(hash(i,3)*SW,hash(i,8)*SH*0.45,(0.8+a)*DPR,0,7); cx.fill(); }
   // Trittplatten (schwebend, bauen sich beim Freischalten auf)
   for(let i=0;i<6;i++){ const done=idDone(W.ids[i])&&idBuilt(W.ids[i+1]); let v=done?1:0; if(MAP.reveal&&MAP.reveal.seg===i) v=clamp(MAP.reveal.t,0,1); if(v<=0) continue;
     for(let k=1;k<=3;k++){ const e=clamp(v*3-(k-1),0,1); if(e<=0) continue; const [px,py]=m2SegPt(Wd,i,k/4), img=C.plat[(i+k)%3], s=e<1?e*e*(3-2*e):1, bob=Math.sin(t*1.4+i*2+k)*u*0.07;
@@ -343,13 +341,11 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
   // Fähnchen an den Stationen, Funkfeuer am aktuellen Level
   const here=MAP.travel?-1:MAP.cur;
   Wd.nodes.forEach(([x,y],k)=>{ if(k===6) return; const sx=x*u-cam, sy=y*u, un=slotOpen(MAP.w,k), dn=idDone(W.ids[k]);
-    if(un){ const fx=sx+u*0.7, fy=sy-u*0.05; cx.strokeStyle="#e8e2f0"; cx.lineWidth=u*0.05; cx.beginPath(); cx.moveTo(fx,fy); cx.lineTo(fx,fy-u*1.0); cx.stroke();
+    if(un){ const fx=sx+u*0.7, fy=sy-u*0.05; cx.strokeStyle="#e8e4d8"; cx.lineWidth=u*0.05; cx.beginPath(); cx.moveTo(fx,fy); cx.lineTo(fx,fy-u*1.0); cx.stroke();
       cx.fillStyle=dn?"#ffd45a":P.acc; cx.beginPath(); cx.moveTo(fx,fy-u*1.0); for(let j=0;j<=6;j++){ const q=j/6; cx.lineTo(fx+q*u*0.55,fy-u*1.0+Math.sin(t*5+q*4+k)*u*0.05*q+q*u*0.12); } cx.lineTo(fx,fy-u*0.65); cx.closePath(); cx.fill(); }
-    if(k===here&&worldOpen(MAP.w)){ cx.save(); cx.globalCompositeOperation="lighter"; const a=0.55+0.15*Math.sin(t*3);
-      cx.fillStyle=m2Grad(cx,sx-u*0.6,0,sx+u*0.6,0,[[0,`rgba(${P.beam},0)`],[0.5,`rgba(${P.beam},${a*0.7})`],[1,`rgba(${P.beam},0)`]]); cx.fillRect(sx-u*0.6,0,u*1.2,sy);
-      const gl=cx.createRadialGradient(sx,sy,0,sx,sy,u*1.4); gl.addColorStop(0,`rgba(${P.beam},${a})`); gl.addColorStop(1,`rgba(${P.beam},0)`); cx.fillStyle=gl; cx.beginPath(); cx.ellipse(sx,sy,u*1.4,u*0.5,0,0,7); cx.fill(); cx.restore(); } });
+    if(k===here&&worldOpen(MAP.w)){ cx.save(); cx.strokeStyle=PAL.accent; cx.lineWidth=u*0.07; const q=1+0.06*Math.sin(t*3); cx.beginPath(); cx.ellipse(sx,sy,u*0.62*q,u*0.16*q,0,0,7); cx.stroke(); cx.restore(); } });
   // wehende Fahnen auf der Burg
-  for(const [fx0,fy] of C.flags){ const fx=fx0-cam; cx.strokeStyle="#5b4a6a"; cx.lineWidth=u*0.05; cx.beginPath(); cx.moveTo(fx,fy); cx.lineTo(fx,fy-u*0.9); cx.stroke();
+  for(const [fx0,fy] of C.flags){ const fx=fx0-cam; cx.strokeStyle="#4b5a62"; cx.lineWidth=u*0.05; cx.beginPath(); cx.moveTo(fx,fy); cx.lineTo(fx,fy-u*0.9); cx.stroke();
     cx.fillStyle=P.flag; cx.beginPath(); cx.moveTo(fx,fy-u*0.9); for(let j=0;j<=6;j++){ const q=j/6; cx.lineTo(fx+q*u*0.6,fy-u*0.9+Math.sin(t*5+q*4+fx0)*u*0.06*q); } for(let j=6;j>=0;j--){ const q=j/6; cx.lineTo(fx+q*u*0.6,fy-u*0.55+Math.sin(t*5+q*4+fx0)*u*0.06*q); } cx.closePath(); cx.fill(); }
   // Lichter der Raumstation
   for(const [lx,ly] of C.lights){ if(((t*2+lx*0.01)%1)<0.5){ cx.fillStyle=P.flag; cx.beginPath(); cx.arc(lx-cam,ly,u*0.08,0,7); cx.fill(); } }
@@ -358,7 +354,7 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
   // Beschriftung
   W.ids.forEach((id,k)=>{ const [x,y]=Wd.nodes[k], sx=x*u-cam; if(sx<-u*3||sx>SW+u*3) return; const built=idBuilt(id), un=slotOpen(MAP.w,k)&&!(MAP.reveal&&MAP.reveal.seg===k-1), fort=k===6;
     const fs=u*0.36, ly=fort?y*u+u*0.55:y*u+u*0.95, label=fort?"Fortress":(built?id:"…"); cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(fs,900);
-    const tw=cx.measureText(label).width+fs*1.0; cx.fillStyle="rgba(20,10,35,.72)"; rr(cx,sx-tw/2,ly-fs*0.7,tw,fs*1.4,fs*0.55); cx.fill();
+    const tw=cx.measureText(label).width+fs*1.0; cx.fillStyle="#1c2b36"; hullPath(cx,sx-tw/2,ly-fs*0.7,tw,fs*1.4,fs*0.3); cx.fill();
     cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(label,sx,ly+fs*0.04);
     if(!un&&built){ const q=fs*0.55, lx=sx-tw/2-q*1.2; cx.fillStyle="rgba(255,255,255,.9)"; rr(cx,lx-q*0.5,ly-q*0.2,q,q*0.8,q*0.15); cx.fill(); cx.strokeStyle="rgba(255,255,255,.9)"; cx.lineWidth=q*0.16; cx.beginPath(); cx.arc(lx,ly-q*0.22,q*0.32,Math.PI,0); cx.stroke(); }
     if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const qx=sx+(q-(nS-1)/2)*fs*0.9, qy=ly+fs*1.2; starPath(cx,qx,qy,fs*0.36,fs*0.16); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.3)"; cx.fill(); } }

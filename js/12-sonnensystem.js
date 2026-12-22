@@ -85,7 +85,7 @@ function drawSolar(dt){
     if(SOL.zoom||(D3&&near<0.35)) continue;
     const W=solWorld(i); cx.save(); cx.globalAlpha=D3?clamp((near-0.35)/0.5,0,1):0.35+0.65*near; cx.textAlign="center"; cx.textBaseline="middle";
     const ty=p.y+p.R*1.25+SH*0.025;
-    /* Name enthält die Weltnummer schon */
+    { /* Platte, damit der Name auch vor Ringen lesbar bleibt */ cx.font=font(SH*0.055,900); const pw=Math.max(cx.measureText(solName(i)).width,SH*0.5)+SH*0.07, ph=W&&solOpen(i)&&worldDone(i)?SH*0.175:SH*0.13; cx.fillStyle="rgba(12,20,27,.82)"; hullPath(cx,p.x-pw/2,ty+SH*0.015,pw,ph,SH*0.022); cx.fill(); }
     cx.font=font(SH*0.055,900); cx.fillStyle="#fff"; cx.fillText(solName(i),p.x,ty+SH*0.055);
     if(W&&solOpen(i)){ const [a,b]=worldStars(i), dn=worldLevelsDone(i); cx.font=font(SH*0.036,800); const txt=`${a}/${b}   ·   ${dn}/7 levels`, tw=cx.measureText(txt).width;
       starPath(cx,p.x-tw/2-SH*0.005,ty+SH*0.112,SH*0.02,SH*0.009); cx.fillStyle="#ff8fda"; cx.fill(); cx.fillStyle="rgba(255,255,255,.8)"; cx.fillText(txt,p.x+SH*0.015,ty+SH*0.112);
@@ -152,12 +152,12 @@ function sol3Init(){ S3.tried=true;
   try{ if(typeof THREE==="undefined") return;
     const el=document.createElement("canvas"); el.id="c3"; el.style.cssText="position:fixed;inset:0;width:100%;height:100%;display:none;pointer-events:none";
     cv.parentNode.insertBefore(el,cv); cv.style.background="transparent";
-    const r=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:false,powerPreference:'high-performance'}); r.setClearColor(0x07071c); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+    const r=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:false,powerPreference:'high-performance'}); r.setClearColor(0x0a1118); r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
     const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,0.1,400);
-    sc.add(new THREE.AmbientLight(0x9a8fd0,0.5)); const sunL=new THREE.PointLight(0xfff0d0,2.3,0,0); sc.add(sunL); const fill=new THREE.DirectionalLight(0xb8c4ff,0.35); cam.add(fill); fill.position.set(0,0,1); sc.add(cam);
+    sc.add(new THREE.AmbientLight(0x9fb0b8,0.34)); const sunL=new THREE.PointLight(0xfff2dc,0.84,0,0); sc.add(sunL); const fill=new THREE.DirectionalLight(0xc3d3d4,0.08); cam.add(fill); fill.position.set(0,0,1); sc.add(cam);
     // Sterne
     const sg=new THREE.BufferGeometry(), N=1400, pos=new Float32Array(N*3); for(let i=0;i<N;i++){ const u=Math.random()*2-1,a=Math.random()*Math.PI*2,rr2=150+Math.random()*60; pos[i*3]=Math.sqrt(1-u*u)*Math.cos(a)*rr2; pos[i*3+1]=u*rr2; pos[i*3+2]=Math.sqrt(1-u*u)*Math.sin(a)*rr2; }
-    sg.setAttribute("position",new THREE.BufferAttribute(pos,3)); sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xddd8ff,size:1.1,sizeAttenuation:false})));
+    sg.setAttribute("position",new THREE.BufferAttribute(pos,3)); sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xf3e8d4,size:1.1,sizeAttenuation:false})));
     // Sonne
     // Sonne: Shader mit Randverdunkelung und wabernder Oberfläche, darum ein weicher Strahlenkranz
     const sunMat=new THREE.ShaderMaterial({uniforms:{t:{value:0}},
@@ -166,22 +166,20 @@ function sol3Init(){ S3.tried=true;
         "float h(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }"+
         "float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }"+
         "void main(){ float mu=clamp(dot(vN,vV),0.0,1.0); vec3 p=vP*1.6; float g=n3(p+vec3(t*0.25))*0.6+n3(p*2.3-vec3(t*0.4))*0.4;"+
-        "vec3 core=vec3(1.0,0.97,0.82), mid=vec3(1.0,0.78,0.32), edge=vec3(0.98,0.42,0.12);"+
-        "vec3 c=mix(edge,mid,smoothstep(0.0,0.55,mu)); c=mix(c,core,smoothstep(0.55,1.0,mu)*0.85); c*=0.9+0.2*g; gl_FragColor=vec4(c,1.0); }"});
+        "vec3 core=vec3(1.0,0.97,0.82), mid=vec3(1.0,0.86,0.58), edge=vec3(1.0,0.74,0.40);"+
+        "mu+=(g-0.5)*0.16; vec3 c=mix(edge,mid,smoothstep(0.36,0.39,mu)); c=mix(c,core,smoothstep(0.74,0.77,mu)); gl_FragColor=vec4(c,1.0); }"});
     const sun=new THREE.Mesh(new THREE.SphereGeometry(3.2,64,48),sunMat); sc.add(sun);
     const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,uniforms:{},
       vertexShader:"varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
-      fragmentShader:"varying vec3 vN; varying vec3 vV; void main(){ float r=clamp(-dot(vN,vV),0.0,1.0); float a=pow(r,2.6)*1.3; gl_FragColor=vec4(vec3(1.0,0.72,0.3)*a,a); }"});
+      fragmentShader:"varying vec3 vN; varying vec3 vV; void main(){ float r=clamp(-dot(vN,vV),0.0,1.0); float a=pow(r,3.0)*0.6; gl_FragColor=vec4(vec3(1.0,0.72,0.3)*a,a); }"});
     const glow=new THREE.Mesh(new THREE.SphereGeometry(3.2*1.9,48,32),glowMat); sc.add(glow);
     // Planeten auf ihren Bahnen
-    const n=solCount(), planets=[];
+    const n=solCount(), planets=[]; /* drei klare Helligkeitsstufen wie bei den gezeichneten Planeten */ const tc=mk(4,1), tg=tc.getContext("2d"); ["#4a4a4a","#8c8c8c","#e6e6e6","#ffffff"].forEach((c,i)=>{ tg.fillStyle=c; tg.fillRect(i,0,1,1); }); const toon=new THREE.CanvasTexture(tc); toon.minFilter=toon.magFilter=THREE.NearestFilter; toon.generateMipmaps=false;
     for(let i=0;i<n;i++){ const th=solTheme(i), rad=th==="ringe"?1.25:th==="wolken"?1.45:th==="nebel"?1.15:th==="soon"?0.75:0.9, orb=8+i*3.2, ang=-0.2-i*0.62;
-      const m=new THREE.MeshStandardMaterial({map:sol3Tex(th),roughness:0.9,metalness:0});
+      const m=new THREE.MeshToonMaterial({map:sol3Tex(th),gradientMap:toon});
       if(th==="glut"){ m.emissiveMap=sol3Lava(); m.emissive=new THREE.Color(0xffffff); m.emissiveIntensity=1.1; }
       const mesh=new THREE.Mesh(new THREE.SphereGeometry(rad,48,32),m); mesh.position.set(Math.cos(ang)*orb,0,Math.sin(ang)*orb); mesh.rotation.z=0.25; sc.add(mesh);
-      if(th==="ringe"){ const ring=new THREE.Mesh(new THREE.RingGeometry(rad*1.35,rad*2.6,96),new THREE.MeshStandardMaterial({color:0xf0dcb0,side:THREE.DoubleSide,transparent:true,opacity:0.75,roughness:1})); ring.rotation.x=Math.PI/2-0.35; mesh.add(ring); }
-      if(th==="nebel"){ const ring=new THREE.Mesh(new THREE.RingGeometry(rad*1.4,rad*2.2,64),new THREE.MeshStandardMaterial({color:0xe7c8ff,side:THREE.DoubleSide,transparent:true,opacity:0.55,roughness:1})); ring.rotation.x=-Math.PI/2+0.45; mesh.add(ring); }
-      if(th==="eis"){ const gl=new THREE.Sprite(sol3Glow("rgba(140,210,255,.35)")); gl.scale.set(rad*3.4,rad*3.4,1); mesh.add(gl); }
+      if(th==="ringe"||th==="nebel"){ const S=SOL_LOOK[th]; for(const [r0,r1,col] of th==="ringe"?[[1.3,1.55,S.d],[1.62,2.05,S.l],[2.12,2.28,S.d]]:[[1.45,1.6,"#a87a54"],[1.72,1.8,"#c79f76"]]){ const ring=new THREE.Mesh(new THREE.RingGeometry(rad*r0,rad*r1,96),new THREE.MeshBasicMaterial({color:new THREE.Color(col),side:THREE.DoubleSide})); ring.rotation.x=Math.PI/2-0.3; mesh.add(ring); } }
       if(th==="glut"){ const gl=new THREE.Sprite(sol3Glow("rgba(255,110,40,.45)")); gl.scale.set(rad*3.4,rad*3.4,1); mesh.add(gl); }
       const ob=new THREE.Mesh(new THREE.RingGeometry(orb-0.02,orb+0.02,160),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.13,side:THREE.DoubleSide})); ob.rotation.x=-Math.PI/2; sc.add(ob);
       planets.push({mesh,rad,orb,ang,th}); }
