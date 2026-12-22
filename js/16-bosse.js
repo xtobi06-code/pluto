@@ -301,25 +301,6 @@ function shipContact(e){ if(P.dead) return; const top=e.y-e.h;
     if(!open&&st0==="wreck"){ e.st="hover"; } prevDS(g,e,T); e.st=st0;
     if(e.panels&&st0!=="wreck"&&st0!=="crash") for(const p of e.panels){ const x=p.dx*T, y=T*0.05; g.fillStyle=p.on?"#7ff3ff":"rgba(80,70,120,.8)"; g.beginPath(); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; g.lineTo(x+Math.cos(a)*T*0.28,y+Math.sin(a)*T*0.2); } g.closePath(); g.fill(); if(p.on){ g.strokeStyle="#ffffff"; g.lineWidth=T*0.03; g.stroke(); } }
     if(st0==="wreck"){ g.fillStyle="rgba(40,30,60,.5)"; for(let i=0;i<5;i++){ const a=tick/20+i; g.beginPath(); g.arc(Math.sin(a*1.3)*T*1.5,-T*2-((tick/60+i*0.4)%2)*T,T*0.2,0,7); g.fill(); } } }; }
-// ---- Solar Slime King: Phase 2 teilt er sich, Phase 3 vier kleine Schleime ----
-{ const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==1) return; b.phaseHp=[4,2]; b.phaseN=null; b.cloneT=0; if(typeof ents!=="undefined") ents=ents.filter(o=>!o.kclone); };
-  const prevBS=bossSplit; bossSplit=function(e,h0,h1){ if(bossW(e)===1) return; return prevBS(e,h0,h1); };
-  const prevKill=killEnemy; killEnemy=function(e,flip){ if(e.kclone){ if(flip&&e.alive&&L.boss&&L.boss.alive&&!L.bossDead){ sparkle(e.x,e.y-0.4,"#ffd45a",4); return; } prevKill(e,flip); if(flip||L.bossDead) return; const b=L.boss; if(b&&b.alive&&!mpIsBossFollower()){ b.binv=0; const st=b.st; hitBoss(b,e.kdmg||1); b.binv=0.3; } return; }
-    if(e.type==="boss"&&bossW(e)===1&&bossPhase(e)>=3&&!flip){ } return prevKill(e,flip); }; }
-function slimeClones(e,n,size,dmg){ for(let i=0;i<n;i++){ const d=i%2?1:-1, m=mkEnemy("glorp",Math.floor(e.x),Math.floor(e.y-1)); m.x=e.x+d*(0.8+i*0.4); m.y=e.y-0.6; m.vx=d*(3+i); m.vy=-9; m.dir=d; m.sun=true; m.kclone=true; m.safeUntil=levelTime+1.1; m.kdmg=dmg; m.spd=size>1?2.4:3.0; m.ksize=size; m.boss_minion=true; if(size>1){ m.w=1.3; m.h=1.45; } else { m.w=0.9; m.h=0.95; } ents.push(m); }
-  sparkle(e.x,e.y-1.2,"#ffd45a",24); trauma=Math.min(1,trauma+0.4); SFX.splash&&SFX.splash(); }
-{ const prevUB=updateBoss; updateBoss=function(e){ if(bossW(e)===1&&e.alive&&e.seen){ const ph=bossPhase(e), alive=ents.filter(o=>o.kclone&&o.alive).length; if(bossPhaseCheck(e)){ e.kscale=ph===2?0.8:0.62; if(e.w0==null){ e.w0=e.w; e.h0=e.h; } e.w=e.w0*e.kscale; e.h=e.h0*e.kscale; if(ph===2) slimeClones(e,1,2,1); if(ph===3) slimeClones(e,3,1,0.5); }
-      e.cloneT=(e.cloneT||0)+TICK; if(ph===2&&alive===0&&e.cloneT>4){ e.cloneT=0; slimeClones(e,1,2,1); } if(ph===3&&alive<2&&e.cloneT>5){ e.cloneT=0; slimeClones(e,2,1,0.5); } }
-    return prevUB(e); }; }
-// ---- Slime King: sichtbare Teilung, Klone als kleine Könige, aufräumen nach dem Sieg ----
-{ const prevKill=killEnemy; killEnemy=function(e,flip){ if(e.kclone&&flip&&e.alive&&L.boss&&L.boss.alive&&!L.bossDead){ sparkle(e.x,e.y-0.4,"#ffd45a",4); return; } return prevKill(e,flip); };
-  const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==1) return; if(b.w0==null){ b.w0=b.w; b.h0=b.h; } b.w=b.w0; b.h=b.h0; b.kscale=1; };
-  const prevDE=drawEnemy; drawEnemy=function(e,sx,sy){ let s=0;
-    if(e.kclone) s=e.ksize>1?0.7:0.45; else if(e.type==="boss"&&bossW(e)===1&&e.kscale&&e.kscale<1) s=e.kscale;
-    if(!s) return prevDE(e,sx,sy);
-    cx.save(); if(e.kclone&&levelTime<(e.safeUntil||0)) cx.globalAlpha=0.45+0.35*Math.sin(levelTime*40); cx.translate(sx,sy); cx.scale(s,s); cx.translate(-sx,-sy);
-    if(e.kclone){ const f={type:"boss",world:1,x:e.x,y:e.y,dir:e.dir,hp:3,maxHp:6,squash:e.squash||0,st:"walk",binv:0,alive:true,rageBase:0,seen:true}; prevDE(f,sx,sy); }
-    else prevDE(e,sx,sy); cx.restore(); }; }
 // ---- Arena-Sperre: hinter dem Spieler schließt sich die Eingangswand bis ganz nach oben ----
 function arenaLockFind(b){ const gy=Math.round(b.sy??b.y); const sol=(x,y)=>SOLID.has(tch(x,y))&&tch(x,y)!=="X";
   for(let c=Math.floor(b.sx??b.x)-1;c>0;c--){ if(sol(c,gy-1)&&sol(c,gy-2)&&sol(c,gy-3)&&(sol(c,gy)||tch(c,gy)==="L")){ let top=gy-1; while(top>0&&sol(c,top-1)) top--; return {x:c,top}; } } return null; }

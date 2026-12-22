@@ -315,7 +315,7 @@ function mpAdvanceEnemies(now){ // alle Geräte rechnen dieselben Gegner auf der
   while(g.et<want&&n<900){ for(const e of ents) if(mpDet(e)&&!e.gone) updateEnt(e); g.et++; n++; }
 }
 // ---- gemeinsamer Boss: der Host rechnet, alle anderen folgen ------
-const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun","throwWind","hidden","warn","rise","spit","rest","dive","hover","beam","laser","drop","down","up","beam2","orbit","gust","bolts","dazed","sub","tent","head","slam","reel","burn","swoop","snuff","zap","spray","howl","lift","crash","wreck"];
+const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun","throwWind","hidden","warn","rise","spit","rest","dive","hover","beam","laser","drop","down","up","beam2","orbit","gust","bolts","dazed","sub","tent","head","slam","reel","burn","swoop","snuff","zap","spray","howl","lift","crash","wreck","kwind","kleap","kstuck","kthrow","kdash"];
 function mpRiseFromHost(){ const r=MP.remotes.get(MP.hostPeer), rl=r&&r.pres.rl; return Array.isArray(rl)?[rl[0]|0,+rl[1]||0]:null; }
 function mpRemoteFeet(){ const a=[]; if(MP.inGame) for(const r of MP.remotes.values()){ const q=r.cur; if(q&&!(q.fl&(2|4))) a.push({x:q.x,y:q.y,ground:!!(q.fl&256)}); } return a; }
 function mpSharedBoss(){ return mpMode()!=="race"; }
