@@ -96,9 +96,9 @@ function movePlat(e){
 function mkPlat(type,x,y){ return {k:"plat",type,x,y,sx:x,sy:y,ox:x,oy:y,w:PLAT_W,dir:type==="h"?1:-1,dx:0,dy:0}; }
 function mkEnemy(type,x,y){ const b=type==="boss";
   if(type==="icicle") return {k:"enemy",type,x:x+0.5,y:y+0.92,w:0.5,h:0.88,vx:0,vy:0,ox:x+0.5,oy:y+0.92,alive:true,squash:0,t:0,st:"hang",dir:-1,hp:1,binv:0};
-  if(type==="fireball") return {k:"enemy",type,x:x+0.5,y:y+1.25,w:0.66,h:0.66,vx:0,vy:0,ox:x+0.5,oy:y+1.25,alive:true,squash:0,t:-(0.3+hash(x,y)*1.8),st:"wait",dir:-1,hp:1,binv:0,hidden:true,base:y+1.25};
+  if(type==="fireball") return {k:"enemy",type,x:x+0.5,y:y+1.25,w:0.66,h:0.66,vx:0,vy:0,ox:x+0.5,oy:y+1.25,alive:true,squash:0,t:-(0.3+hash(x,y)*0.9),st:"wait",dir:-1,hp:1,binv:0,hidden:true,base:y+1.25};
   if(type==="drone") return {k:"enemy",type,x:x+0.5,y:y+0.85,w:0.9,h:0.62,vx:0,vy:0,ox:x+0.5,oy:y+0.85,alive:true,squash:0,t:hash(x,y)*6,dir:-1,hp:1,binv:0};
-  return {k:"enemy",type,x:x+0.5,y:y+1,vx:-1.5,vy:0,w:b?1.8:0.8,h:b?1.6:type==="glorp"?0.72:0.8,ox:x+0.5,oy:y+1,alive:true,squash:0,t:hash(x,y)*3,ground:false,dir:-1,hp:b?3:1,spd:b?1.6:0,binv:0}; }
+  return {k:"enemy",type,x:x+0.5,y:y+1,vx:-1.5,vy:0,w:b?1.8:0.8,h:b?1.6:type==="glorp"?0.72:0.8,ox:x+0.5,oy:y+1,alive:true,squash:0,t:hash(x,y)*1.5,ground:false,dir:-1,hp:b?3:1,spd:b?1.6:0,binv:0}; }
 
 // ---------- Kollision (achsengetrennt) --------------------------
 function overlapSolid(x,y,w,h){ // Box: x=Mitte, y=Füße

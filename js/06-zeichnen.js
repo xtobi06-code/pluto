@@ -99,7 +99,7 @@ function drawUnderside(x,y,sx,sy){ // Unterkante von Decken/Überhängen
   const TH=THEMES[BG.theme||"krater"], cave=BG.theme==="hoehle";
   cx.fillStyle="rgba(10,4,16,.35)"; cx.fillRect(sx,sy+TS*0.82,TS,TS*0.18);
   cx.fillStyle="rgba(14,18,20,.55)";
-  for(let k=0;k<2;k++){ const h=hash(x*3+k,y*7); if(h<(cave?0.45:0.6)) continue; const px=sx+TS*(0.2+k*0.5+hash(x,k)*0.15), len=TS*(0.1+h*(cave?0.3:0.18));
+  for(let k=0;k<2;k++){ const h=hash(x*3+k,y*7); if(!cave||h<0.7) continue; const px=sx+TS*(0.2+k*0.5+hash(x,k)*0.15), len=TS*(0.1+h*(cave?0.3:0.18));
     cx.beginPath(); cx.moveTo(px-TS*0.12,sy+TS*0.98); cx.lineTo(px+TS*0.12,sy+TS*0.98); cx.lineTo(px,sy+TS+len); cx.closePath(); cx.fill(); }
   if(cave&&hash(x,y*3)>0.72){ const px=sx+TS*0.5, py=sy+TS*1.02, tt=performance.now()/1000, a=0.6+0.4*Math.sin(tt*2+x);
     const gl=cx.createRadialGradient(px,py,0,px,py,TS*0.7); gl.addColorStop(0,`rgba(120,230,255,${0.35*a})`); gl.addColorStop(1,"rgba(120,230,255,0)"); cx.fillStyle=gl; cx.fillRect(px-TS*0.7,py-TS*0.7,TS*1.4,TS*1.4);
