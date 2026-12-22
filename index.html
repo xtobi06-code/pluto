@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="pluto-version" content="104">
+<meta name="pluto-version" content="105">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,8 +24,11 @@
   *{-webkit-user-select:none;-webkit-touch-callout:none} input,textarea{-webkit-user-select:text}
   #rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
     background:#101a6a;color:#ffffff;font:600 20px 'Pluto',system-ui,sans-serif;text-align:center;gap:14px;z-index:5}
-  #rot .ph{width:46px;height:78px;border:4px solid #ffffff;border-radius:10px;animation:r 1.6s ease-in-out infinite}
-  @keyframes r{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  /* Handy dreht gegen den Uhrzeigersinn: Kamera nach links, Ladeport (orange) nach rechts. Blendet vor dem Neustart aus, dreht also nie sichtbar zurück */
+  #rot .ph{position:relative;box-sizing:border-box;width:62px;height:116px;margin:14px 0 18px;border:5px solid #fff;border-radius:15px;background:linear-gradient(#3556cc,#182672);transform:rotate(-90deg);animation:r 2.6s cubic-bezier(.6,0,.25,1) infinite}
+  #rot .ph::before{content:"";position:absolute;left:50%;top:6px;width:18px;height:6px;margin-left:-9px;border-radius:3px;background:#fff}
+  #rot .ph::after{content:"";position:absolute;left:50%;bottom:-13px;width:18px;height:7px;margin-left:-9px;border-radius:0 0 4px 4px;background:#ff9230}
+  @keyframes r{0%{transform:rotate(0);opacity:0}10%,28%{transform:rotate(0);opacity:1}62%,90%{transform:rotate(-90deg);opacity:1}100%{transform:rotate(-90deg);opacity:0}}
   @media (orientation:portrait){#rot{display:flex}}
   #ui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,14,56,.74);z-index:4;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
     font:16px/1.45 'Pluto',system-ui,sans-serif;color:#ffffff;touch-action:pan-y;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
