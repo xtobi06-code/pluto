@@ -9,6 +9,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/acc/")) return accountRoute(req, env, url);
+    if (url.pathname === "/levels") { const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
+      const r = await levelStore(env).fetch("https://acc/lvget", { method: "POST", body: JSON.stringify({ v: Number(url.searchParams.get("v")) || 0 }) });
+      return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-store", ...h } }); }
     const m = url.pathname.match(/^\/room\/([a-z0-9][a-z0-9_.-]{0,47})$/);
     if (!m) return new Response("Pluto-Server läuft", { headers: { "content-type": "text/plain; charset=utf-8" } });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket erwartet", { status: 426 });
@@ -66,13 +69,23 @@ async function accountRoute(req, env, url) {
   const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return json({ err: "method" }, 405, h);
-  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout", "delete"].includes(op)) return json({ err: "unknown" }, 404, h);
+  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout", "delete", "level"].includes(op)) return json({ err: "unknown" }, 404, h);
   let body; try { const t = await req.text(); if (t.length > MAX_SAVE + 2000) return json({ err: "too_big" }, 413, h); body = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
   const user = String(body.user || ""); if (!USER_RE.test(user)) return json({ err: "bad_user" }, 400, h);
   const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + user.toLowerCase()));
+  if (op === "level") { // geänderte Level für alle: nur Konten aus EDITORS (SHA-256 von "pluto:"+Name), Anmeldung wird geprüft
+    if (!String(env.EDITORS || "").split(",").includes(await sha("pluto:" + user.toLowerCase()))) return json({ err: "no_editor" }, 403, h);
+    const ok = await stub.fetch("https://acc/check", { method: "POST", body: JSON.stringify({ token: body.token }) }); if (!ok.ok) return new Response(ok.body, { status: ok.status, headers: { "content-type": "application/json", ...h } });
+    if (!/^[1-8]-[1-6F]$/.test(body.id) || (body.level !== null && !levelOk(body.level))) return json({ err: "bad_level" }, 400, h);
+    const l = body.level, r = await levelStore(env).fetch("https://acc/lvset", { method: "POST", body: JSON.stringify({ id: body.id, level: l && { n: l.n, t: l.t, w: l.w, h: l.h, d: l.d } }) });
+    return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } }); }
   const r = await stub.fetch("https://acc/" + op, { method: "POST", body: JSON.stringify({ ...body, user }) });
   return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } });
 }
+const levelStore = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName("lv:levels")); // Konten heißen "u:…", kann also nie kollidieren
+function levelOk(l) { if (!l || typeof l !== "object" || typeof l.n !== "string" || l.n.length > 60 || !/^\w{1,20}$/.test(l.t) || !Number.isInteger(l.w) || !Number.isInteger(l.h) || l.w < 20 || l.w > 400 || l.h < 10 || l.h > 60) return false;
+  if (typeof l.d !== "string" || l.d.length > 30000 || !/^[\x21-\x7e]+$/.test(l.d) || /\d{5}/.test(l.d) || /\d$/.test(l.d)) return false;
+  let n = 0; const c = {}; for (const m of l.d.matchAll(/(\d*)(\D)/g)) { const k = m[1] ? +m[1] : 1; n += k; c[m[2]] = (c[m[2]] || 0) + k; } return n === l.w * l.h && c.S === 1 && c.F === 1; }
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 async function pbkdf2(pass, saltHex) { const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
   const salt = new Uint8Array(saltHex.match(/../g).map(x => parseInt(x, 16)));
@@ -93,6 +106,9 @@ export class PlutoAccount {
   constructor(state) { this.state = state; }
   async fetch(req) {
     const op = new URL(req.url).pathname.slice(1), b = await req.json(), st = this.state.storage;
+    if (op === "lvget") { const v = (await st.get("v")) || 0; if (v && v === b.v) return json({ v, same: true }); const levels = {}; for (const [k, o] of await st.list({ prefix: "l:" })) levels[k.slice(2)] = o; return json({ v, levels }); }
+    if (op === "lvset") { const k = "l:" + b.id, old = (await st.get(k)) || null, hist = (await st.get("h:" + b.id)) || []; hist.unshift({ at: Date.now(), level: old }); await st.put("h:" + b.id, hist.slice(0, 10)); // letzte 10 Fassungen bleiben
+      if (b.level) await st.put(k, b.level); else await st.delete(k); const v = Date.now(); await st.put("v", v); return json({ ok: true, v }); }
     const acc = await st.get("acc");
     if (op === "register") {
       if (acc) return json({ err: "taken" }, 409);
@@ -114,6 +130,7 @@ export class PlutoAccount {
       return json({ ok: true, user: acc.name, token: tok, save });
     }
     const th = await sha(String(b.token || "")); if (!(acc.tokens || []).some(t => same(t, th))) return json({ err: "bad_token" }, 401);
+    if (op === "check") return json({ ok: true });
     if (op === "logout") { acc.tokens = acc.tokens.filter(t => !same(t, th)); await st.put("acc", acc); return json({ ok: true }); }
     if (op === "delete") {
       if (acc.lockUntil > Date.now()) return json({ err: "locked" }, 429);

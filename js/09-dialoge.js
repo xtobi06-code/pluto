@@ -86,7 +86,7 @@ function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"})); UI
   const tog=el("button",{class:DEV?"pri":"",textContent:"Developer mode: "+(DEV?"ON":"OFF"),on:{click:()=>{ setDev(!DEV); showSettings(); }}});
   const snd=el("button",{class:muted?"":"pri",textContent:"Sound: "+(muted?"OFF":"ON"),on:{click:()=>{ setSound(muted); showSettings(); }}});
   const mus=el("button",{class:musicOn?"pri":"",textContent:"Menu music: "+(musicOn?"ON":"OFF"),on:{click:()=>{ setMusic(!musicOn); audioUnlock(); showSettings(); }}});
-  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"bar"},snd,mus), el("h3",{textContent:"Developer"}), el("p",{textContent:"Developer mode unlocks every world, level and skin without changing your saved progress."}), el("div",{class:"bar"},tog),
+  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"bar"},snd,mus), el("h3",{textContent:"Developer"}), el("p",{textContent:"Developer mode unlocks every world, level and skin, plus multiplayer and the level editor. Your saved progress stays the same."}), el("div",{class:"bar"},tog),
     el("div",{class:"bar"}, el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
 function showMPLocked(){ openUI(el("h2",{textContent:"Multiplayer locked"}), el("p",{textContent:"Beat the fortress of World 4 to unlock multiplayer."}), el("div",{class:"bar"}, el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); }
 function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
@@ -181,7 +181,7 @@ function drawMap(dt){
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
     cx.font=font(ph*0.19,600); cx.fillStyle="#cfdcff"; const nS=lvStarCount(id);
     cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();
-    const bw=ph*1.5, bh=ph*0.62; button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); }
+    const bw=ph*1.5, bh=ph*0.62; button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); mapEditBtn(px,py,pw,ph); }
   else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("New level unlocked!",SW/2,SH*0.9); cx.restore(); }
   if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#07071c"; cx.fillRect(0,0,SW,SH); cx.restore(); }
   if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("New world unlocked! ›",SW/2,SH*0.3); cx.restore(); }

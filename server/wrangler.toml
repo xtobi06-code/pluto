@@ -18,3 +18,7 @@ new_sqlite_classes = ["PlutoRoom"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["PlutoAccount"]
+
+# Konten, die Level für alle ändern dürfen: SHA-256 von "pluto:"+Benutzername (klein geschrieben), mit Komma getrennt
+[vars]
+EDITORS = ""

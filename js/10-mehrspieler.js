@@ -27,7 +27,7 @@ function mpLevelName(key){ if(!key) return ""; if(key[0]==="A"){ const a=MP_AREN
 
 // ---- Verbindung über den eigenen Pluto-Server (GitHub Pages) ------
 // Bietet dieselben Funktionen wie die room-Capability von Claude: presence(), peers(), onPeers(), join(), leave().
-const MP_SERVER=(()=>{ try{ const q=new URLSearchParams(location.search).get("server"); if(q&&/^wss?:\/\/[\w.:-]+$/.test(q)) return q; }catch(e){} return "wss://pluto.xtobi06.workers.dev"; })();
+const MP_SERVER=(()=>{ try{ const q=new URLSearchParams(location.search).get("server"); if(q&&/^ws:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)) return q; }catch(e){} return "wss://pluto.xtobi06.workers.dev"; })();
 function mpWsRoom(name){
   const R={my:{},myPeer:null,others:new Map(),arr:Object.freeze([]),handlers:new Set(),ws:null,open:false,closed:false,raf:0,beat:0,tries:0};
   const rebuild=()=>{ const a=[]; if(R.myPeer) a.push(Object.freeze({peer:R.myPeer,sameTab:true,isMe:true,guest:false,presence:R.my}));

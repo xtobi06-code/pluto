@@ -5,13 +5,13 @@ function edBlank(w=120,h=15){
   g[(h-4)*w+6]="S"; g[(h-4)*w+(w-6)]="F";
   return {n:"My level",t:"krater",w,h,d:rleEnc(g.join(""))};
 }
-function edOpen(lv,id){
+function edOpen(lv,id,off){
   const dec=decodeLevel(lv), W=dec.rows[0].length, H=dec.rows.length;
   const grid=new Uint8Array(W*H); for(let y=0;y<H;y++) for(let x=0;x<W;x++) grid[y*W+x]=dec.rows[y].charCodeAt(x);
-  ED={id:id||("L"+Date.now()), name:dec.name, theme:dec.theme, z:0.62, tool:"#", undo:[], redo:[], view:null,
-      stroke:null, msg:"", msgT:0, touches:new Map(), pan:null, mouse:null, L:{W,H,grid,bumps:new Map(),theme:dec.theme}};
+  ED={id:id||("L"+Date.now()), lv:off||null, cat:0, name:dec.name, theme:dec.theme, z:0.62, tool:"#", undo:[], redo:[], view:null,
+      stroke:null, msg:"", msgT:0, touches:new Map(), pan:null, mouse:null, L:{W,H,grid,bumps:new Map(),theme:dec.theme,world:off?parseInt(off)||1:1}};
   ED.x=-1; ED.y=H-edLayout().palTop/(TS*ED.z)+0.4;
-  hideUI(); L=ED.L; ensureBG(ED.theme); state="editor"; edSave();
+  hideUI(); L=ED.L; ensureBG(ED.theme); state="editor"; if(!off) edSave();
 }
 function edResume(){ if(!ED){ toMenu(); return; } hideUI(); paused=false; pointers.clear(); updateMoveFromPointers(); for(const k in keys) keys[k]=false;
   L=ED.L; ensureBG(ED.theme); state="editor"; playOpts={}; }
@@ -41,7 +41,7 @@ function edDrop(wx,wy){ // nächste Standfläche unter (wx,wy)
 function edViewAt(px,py){ const ts=TS*ED.z, wx=ED.x+px/ts, wy=ED.y+py/ts, d=edDrop(wx,wy-0.5); if(d){ d.face=ED.view?ED.view.face:1; if(ED.view&&Math.abs(wx-ED.view.x)>0.3) d.face=wx>ED.view.x?1:-1; ED.view=d; } }
 function edTileAt(px,py){ const ts=TS*ED.z; return [Math.floor(ED.x+px/ts), Math.floor(ED.y+py/ts)]; }
 function edStrokeStart(px,py){ const [x,y]=edTileAt(px,py); const cur=edGet(x,y);
-  ED.stroke={ch:[],last:null,erase:ED.tool==="x"||(cur===ED.tool)}; edPaintCell(x,y); }
+  ED.stroke={ch:[],last:null,erase:ED.tool==="x"||(cur===(ED.tool===ED_X?"x":ED.tool))}; edPaintCell(x,y); }
 function edStrokeMove(px,py){ if(!ED.stroke) return; const [x,y]=edTileAt(px,py); if(ED.stroke.last&&ED.stroke.last[0]===x&&ED.stroke.last[1]===y) return; edPaintCell(x,y); }
 function edStrokeEnd(){ const s=ED.stroke; ED.stroke=null; if(s&&s.ch.length){ ED.undo.push(s.ch); if(ED.undo.length>200) ED.undo.shift(); ED.redo=[]; edSave(); } }
 function edStrokeCancel(){ const s=ED.stroke; ED.stroke=null; if(!s) return; for(let k=s.ch.length-1;k>=0;k--){ const [i,from]=s.ch[k]; ED.L.grid[i]=from.charCodeAt(0); } }
@@ -63,7 +63,7 @@ function edTest(here){
       if(c!==null&&!SOLID.has(c)&&c!=="^"&&b!==null&&(SOLID.has(b)||b==="-")){ spawn={x:col+0.5,y:y+1}; break outer; } } } }
   else if(!edCount("S")){ edMsg("Place a start (astronaut) first – or test with ▶ here"); return; }
   if(here&&!spawn){ edMsg("There’s no ground to start on here"); return; }
-  edSave(); startLevel(decodeLevel(edEncode()),{test:true,spawn});
+  edSave(); startLevel(decodeLevel(edEncode()),{test:true,spawn,lvIdx:ED.lv?LV_BY_ID[ED.lv]:null});
 }
 
 // ---------- Editor-Layout ---------------------------------------
@@ -71,13 +71,14 @@ function edLayout(){
   const m=SAFE*DPR+SH*0.02, my=SAFE_T*DPR+SH*0.02, mb=SAFE_B*0.5*DPR+SH*0.02, top=Math.min(SH*0.13,64*DPR), bs=top*0.82, pal=Math.min(SH*0.17,84*DPR);
   const btns=[]; let x=SW-m-bs;
   const add=(id,w=bs)=>{ btns.push({id,x:x-(w-bs),y:my,w,h:bs}); x-=w+bs*0.18; };
-  add("test",bs*1.5); add("here",bs*1.5); add("export"); add("settings"); add("frame"); add("redo"); add("undo");
+  if(ED&&ED.lv) add("save",bs*1.6); add("test",bs*1.5); add("here",bs*1.5); if(ED&&ED.lv&&/F$/.test(ED.lv)) add("boss",bs*1.5); if(!(ED&&ED.lv)) add("export"); add("settings"); add("frame"); add("redo"); add("undo");
   btns.push({id:"back",x:m,y:my,w:bs,h:bs});
-  const n=TOOLS.length, pw=SW-2*m, gap=pal*0.06, it=Math.min(pal*0.86,Math.max((pw-gap*(n-1))/n,46*DPR));
+  const TL=edTools(), n=TL.length, pw=SW-2*m, gap=pal*0.06, it=Math.min(pal*0.86,Math.max((pw-gap*(n-1))/n,46*DPR));
   const tw=n*it+(n-1)*gap, scroll=tw>pw, maxX=Math.max(0,tw-pw); if(ED) ED.palX=clamp(ED.palX||0,0,maxX);
   const tx0=scroll?m-(ED?ED.palX:0):(SW-tw)/2, py=SH-mb-it;
-  const tools=TOOLS.map((t,i)=>({c:t.c,x:tx0+i*(it+gap),y:py,w:it,h:it}));
-  return {m,top:my+bs+m*0.5,bs,btns,tools,palTop:py-m*0.6,nameX:m+bs*1.3,nameMax:x+bs-m-bs*1.3,scroll,maxX,palL:m,palR:SW-m};
+  const th=SH*0.075, tabW=Math.min(SH*0.26,(pw-gap*3)/4), tabY=py-m*0.5-th; ED_CATS.forEach((q,i)=>btns.push({id:"cat"+i,x:SW/2-(tabW*4+gap*3)/2+i*(tabW+gap),y:tabY,w:tabW,h:th}));
+  const tools=TL.map((t,i)=>({c:t.c,x:tx0+i*(it+gap),y:py,w:it,h:it}));
+  return {m,top:my+bs+m*0.5,bs,btns,tools,palTop:tabY-m*0.4,nameX:m+bs*1.3,nameMax:x+bs-m-bs*1.3,scroll,maxX,palL:m,palR:SW-m};
 }
 function edHit(px,py){ const Lo=edLayout(); const inR=r=>px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h;
   for(const b of Lo.btns) if(inR(b)) return {btn:b.id};
@@ -192,6 +193,7 @@ function drawEditor(dt){
   cx.stroke();
   // Objekte
   for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const c=String.fromCharCode(L2.grid[y*L2.W+x]); if(ENT_CH.has(c)) drawEntIcon(c,(x+0.5-ox)*TS,(y+1-oy)*TS,t); }
+  if(ED.lv||edCount("Z")) edDrawArena(ox,oy,t);
   // Levelrand
   cx.strokeStyle="rgba(255,255,255,.55)"; cx.lineWidth=2/z; cx.setLineDash([8/z,6/z]); cx.strokeRect((0-ox)*TS,(0-oy)*TS,L2.W*TS,L2.H*TS); cx.setLineDash([]);
   // Sichtfeld-Vorschau: was die Spielkamera zeigt, wenn Pluto hier steht
@@ -210,9 +212,9 @@ function drawEditor(dt){
   edIconBtn(B("redo"),s=>{cx.scale(-1,1);cx.beginPath();cx.arc(s*0.02,s*0.04,s*0.18,Math.PI*1.1,Math.PI*0.4,false);cx.stroke();cx.beginPath();cx.moveTo(-s*0.24,-s*0.12);cx.lineTo(-s*0.17,s*0.02);cx.lineTo(-s*0.04,-s*0.07);cx.stroke();});
   edIconBtn(B("frame"),s=>{cx.lineWidth=s*0.06;cx.beginPath();cx.ellipse(0,0,s*0.26,s*0.15,0,0,7);cx.stroke();cx.beginPath();cx.arc(0,0,s*0.08,0,7);cx.fill();},!!ED.view);
   edIconBtn(B("settings"),s=>{cx.lineWidth=s*0.07;cx.beginPath();cx.arc(0,0,s*0.12,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;cx.beginPath();cx.moveTo(Math.cos(a)*s*0.17,Math.sin(a)*s*0.17);cx.lineTo(Math.cos(a)*s*0.25,Math.sin(a)*s*0.25);cx.stroke();}});
-  edIconBtn(B("export"),s=>{cx.beginPath();cx.moveTo(0,s*0.12);cx.lineTo(0,-s*0.2);cx.moveTo(-s*0.11,-s*0.09);cx.lineTo(0,-s*0.2);cx.lineTo(s*0.11,-s*0.09);cx.moveTo(-s*0.2,s*0.02);cx.lineTo(-s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.02);cx.stroke();});
+  if(B("export")) edIconBtn(B("export"),s=>{cx.beginPath();cx.moveTo(0,s*0.12);cx.lineTo(0,-s*0.2);cx.moveTo(-s*0.11,-s*0.09);cx.lineTo(0,-s*0.2);cx.lineTo(s*0.11,-s*0.09);cx.moveTo(-s*0.2,s*0.02);cx.lineTo(-s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.02);cx.stroke();});
   const lbl=(b,txt,pri)=>{ edIconBtn(b,s=>{},pri); cx.save(); cx.fillStyle="#fff"; cx.font=font(b.h*0.36,800); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(txt,b.x+b.w/2,b.y+b.h/2); cx.restore(); };
-  lbl(B("here"),"▶ Here"); lbl(B("test"),"▶ Start",true);
+  lbl(B("here"),"▶ Here"); lbl(B("test"),"▶ Start",!ED.lv); if(B("boss")) lbl(B("boss"),"▶ Boss"); if(B("save")) lbl(B("save"),"Save",!!ED.dirty); ED_CATS.forEach((q,i)=>lbl(B("cat"+i),q[0],(ED.cat||0)===i));
   cx.save(); cx.fillStyle="#fff"; cx.font=font(Lo.bs*0.4,800); cx.textAlign="left"; cx.textBaseline="middle";
   let nm=ED.name; while(nm.length>3&&cx.measureText(nm+" ✎").width>Lo.nameMax) nm=nm.slice(0,-2)+"…";
   cx.fillText(nm+" ✎",Lo.nameX,Lo.m+Lo.bs/2); cx.restore();
