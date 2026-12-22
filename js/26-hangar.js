@@ -6,10 +6,12 @@ let PATH_STOPS=null; function pathStops(){ if(PATH_STOPS) return PATH_STOPS; con
 function hangarNews(){ return starsTotal()[0]>(save.pathSeen||0); }
 const HG_TABS=[["equip","Equip"],["path","Star Path"],["boss","Bosses"],["shop","Shop"]];
 const HG={tab:"equip",slot:"skin",hint:null,hintT:0,cat:"skin",shop:{},ly:0,lv:0,lk:null,lh:null,list:null,dt:0,armed:false,shake:0,flash:0,pos:0,from:0,flyT:0,cam:null,drag:null,vel:0,goto:null,sx:0,pops:[],bg:null};
-function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; hgTab(tab||(hangarNews()?"path":"equip")); }
+function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; HG.ret=[]; hgTab(tab||(hangarNews()?"path":"equip")); }
 function hgTab(t){ if(HG.tab===t) return; HG.tab=t; HG.armed=false; HG.flash=0; HG.hint=null; HG.drag=null; HG.pops=[]; HG.cam=null; HG.vel=0; HG.goto=null;
   if(t==="path"){ const n=starsTotal()[0]; HG.from=HG.pos=HG.sx=Math.min(save.pathSeen||0,n); HG.flyT=0; if(n!==(save.pathSeen||0)){ save.pathSeen=n; persist(); } } }
-function hgBack(){ if(MP.wardBack){ MP.wardBack=false; showMP(); } else toMenu(); }
+/* Von einer Karte in einen anderen Reiter gesprungen: Zurück führt erst wieder dorthin (gleiche Stelle), dann aus dem Hangar */
+function hgJump(){ (HG.ret||(HG.ret=[])).push({tab:HG.tab,slot:HG.slot,lk:HG.lk,ly:HG.ly,cam:HG.cam}); if(HG.ret.length>4) HG.ret.shift(); }
+function hgBack(){ const q=HG.ret&&HG.ret.pop(); if(q){ hgTab(q.tab); HG.slot=q.slot; HG.lk=q.lk; HG.ly=q.ly; HG.lv=0; if(q.tab==="path"){ HG.flyT=1; HG.pos=HG.from=starsTotal()[0]; if(q.cam!=null) HG.cam=HG.sx=q.cam; } return; } if(MP.wardBack){ MP.wardBack=false; showMP(); } else toMenu(); }
 function hgDown(x,y,id){ if(HG.drag) return; const L0=HG.list; if(L0&&L0.max>0&&x>=L0.x&&x<=L0.x+L0.w&&y>=L0.y&&y<=L0.y+L0.h){ HG.drag={id,v0:true,x0:x,y0:y,sy:HG.ly,ly:y,lt:performance.now(),v:0,moved:false,caught:Math.abs(HG.lv)>SH*0.15}; HG.lv=0; return; } HG.drag={id,x0:x,y0:y,cam:HG.cam==null?HG.sx:HG.cam,lx:x,lt:performance.now(),v:0,moved:false,caught:Math.abs(HG.vel||0)>4}; HG.vel=0; if(HG.tab==="path"&&HG.flyT>=1) HG.cam=HG.drag.cam=HG.sx; }
 function hgMove(x,y,id){ const d=HG.drag; if(!d||d.id!==id) return; const now=performance.now(), U=SH*0.0475; if(d.v0){ if(!d.moved&&Math.abs(y-d.y0)>8*DPR){ d.moved=true; d.y0=y; d.ly=y; d.lt=now; } if(!d.moved) return; const m=HG.list?HG.list.max:0, q=SH*0.35; let c=d.sy-(y-d.y0); if(c<0) c=-q*(1-Math.exp(c/(q*2))); else if(c>m) c=m+q*(1-Math.exp((m-c)/(q*2))); const dt=Math.max(1,now-d.lt)/1000; d.v+=(-(y-d.ly)/dt-d.v)*Math.min(1,dt*28); d.ly=y; d.lt=now; HG.ly=c; return; } if(!d.moved&&Math.abs(x-d.x0)>8*DPR){ d.moved=true; d.x0=x; d.lx=x; d.lt=now; } if(!d.moved||HG.tab!=="path"||HG.flyT<1) return;
   const max=starsTotal()[1]; let c=d.cam-(x-d.x0)/U; if(c<0) c=-12*(1-Math.exp(c/24)); else if(c>max) c=max+12*(1-Math.exp((max-c)/24)); /* am Rand gibt der Pfad gummiartig nach */ const dt=Math.max(1,now-d.lt)/1000, v=-(x-d.lx)/U/dt; d.v+=(v-d.v)*Math.min(1,dt*28); d.lx=x; d.lt=now; HG.cam=HG.sx=c; }
@@ -44,7 +46,7 @@ function drawHangar(dt){ titleT+=dt; HG.list=null; HG.dt=dt; const S=SH, m=S*0.0
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:hgBack}); // zuerst, damit Zurück immer gewinnt
   const wallet0=balance(), [sn]=starsTotal(), fs=S*0.048; let rx=SW-m; rx-=hgPrice(wallet0,rx,my+bs/2,fs,"#fff")+S*0.03; rx-=hgText(sn,rx,my+bs/2,fs,"#fff","right",900)+S*0.032; hgStar(rx,my+bs/2,S*0.025); rx-=S*0.05;
   const x0=m+bs+S*0.03, tw=Math.min(S*0.285,(rx-x0)/4), bx=clamp(SW/2-tw*2,x0,Math.max(x0,rx-tw*4)); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,bx,my,tw*4,bs,bs*0.24); cx.fill();
-  HG_TABS.forEach(([id,n],i)=>{ const x=bx+i*tw, on=HG.tab===id; if(on){ plateBtn(cx,x+S*0.008,my+S*0.006,tw-S*0.016,bs-S*0.02,bs*0.2,true,S*0.006); } hgText(n,x+tw/2,my+bs/2,S*0.044,on?"#ffffff":"rgba(225,234,255,.72)","center",900,tw*0.88); uiButtons.push({x,y:my,w:tw,h:bs,act:()=>{ SFX.click(); hgTab(id); }}); });
+  HG_TABS.forEach(([id,n],i)=>{ const x=bx+i*tw, on=HG.tab===id; if(on){ plateBtn(cx,x+S*0.008,my+S*0.006,tw-S*0.016,bs-S*0.02,bs*0.2,true,S*0.006); } hgText(n,x+tw/2,my+bs/2,S*0.044,on?"#ffffff":"rgba(225,234,255,.72)","center",900,tw*0.88); uiButtons.push({x,y:my,w:tw,h:bs,act:()=>{ SFX.click(); HG.ret=[]; hgTab(id); }}); });
   const A={m,top:my+bs+S*0.025,bot:S-S*0.035}; A.h=A.bot-A.top; A.w=SW-2*m;
   if(HG.tab==="equip") hgEquip(A); else if(HG.tab==="path") hgPath(A,dt); else if(HG.tab==="boss") hgBoss(A); else hgShop(A);
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();}); }
@@ -79,8 +81,8 @@ function hgEquip(A){ const S=SH*hgZ(), wx=Math.max(HG.bg.wx,A.m+S*0.46), fy=SH*0
     else if(s.fort) hgText("Beat "+s.fort,x+cw/2,y+ch*0.885,z,"#ffdcb4","center",800,cw*0.92); else if(price){ const w=hgPrice(price,-9999,0,z*1.1); hgPrice(price,x+cw/2+w/2,y+ch*0.885,z*1.1); }
     else { const n=s.stars==="all"?starsTotal()[1]:s.stars; hgStar(x+cw/2-z*0.95,y+ch*0.88,z*0.58); hgText(n,x+cw/2-z*0.1,y+ch*0.885,z*1.1,"#fff","left",900); }
     if(!own) hgText("🔒",x+cw-z*0.95,y+z*1.05,z*1.05,"#fff"); else if(on) hgText("✓",x+cw-z*0.95,y+z*1.05,z*1.4,"#6fe08a","center",900);
-    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ if(own){ if(!on){ save[kind]=s.id; persist(); SFX.coin(); HG.flash=0.5; } return; } SFX.click(); if(s.fort) hgTab("boss"); else if(price){ hgTab("shop"); HG.cat=kind; HG.shop[kind]=C.key(s); } else { hgTab("path"); HG.flyT=1; HG.pos=HG.from=starsTotal()[0]; HG.sx=HG.pos; HG.cam=HG.pos; HG.goto=s.stars==="all"?starsTotal()[1]:s.stars; } }}); }); }); }
-function hgGoEquip(slot,id){ SFX.click(); hgTab("equip"); HG.slot=slot; HG.hint=id; HG.hintT=3; }
+    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ if(own){ if(!on){ save[kind]=s.id; persist(); SFX.coin(); HG.flash=0.5; } return; } SFX.click(); hgJump(); if(s.fort) hgTab("boss"); else if(price){ hgTab("shop"); HG.cat=kind; HG.shop[kind]=C.key(s); } else { hgTab("path"); HG.flyT=1; HG.pos=HG.from=starsTotal()[0]; HG.sx=HG.pos; HG.cam=HG.pos; HG.goto=s.stars==="all"?starsTotal()[1]:s.stars; } }}); }); }); }
+function hgGoEquip(slot,id){ SFX.click(); hgJump(); hgTab("equip"); HG.slot=slot; HG.hint=id; HG.hintT=3; }
 
 /* eine Karte / Vorschau für jede Art: x/y = Mitte, w/h = verfügbarer Platz */
 function hgIcon(kind,s,x,y,w,h,t,o={}){ cx.save(); if(o.a!=null&&kind!=="skin") cx.globalAlpha=o.a;
