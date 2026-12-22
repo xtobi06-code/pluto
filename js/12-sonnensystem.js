@@ -96,7 +96,7 @@ function drawSolar(dt){
   // Pluto schwebt neben dem gewählten Planeten
   if(!SOL.zoom){ const p=solGeom(clamp(Math.round(SOL.pos),0,n-1)), k=p.R*0.55/TS, a=t*0.9;
     cx.save(); cx.translate(p.x+Math.cos(a)*p.R*1.25, p.y-p.R*0.15+Math.sin(a)*p.R*0.35+p.R*0.4); cx.rotate(Math.sin(t*1.3)*0.25); cx.scale(k,k);
-    drawAstronaut(0,0,{skin:curSkin(),face:Math.cos(a+Math.PI/2)>0?1:-1,sqx:1,sqy:1,walk:0,air:true,blink:((t*60)|0)%200<6,boost:0.25+0.2*Math.sin(t*9)}); cx.restore(); }
+    drawAstronaut(0,0,{skin:curSkin(),jet:COSM.jet.cur(),face:Math.cos(a+Math.PI/2)>0?1:-1,sqx:1,sqy:1,walk:0,air:true,blink:((t*60)|0)%200<6,boost:0.25+0.2*Math.sin(t*9)}); cx.restore(); }
   // Kopfzeile
   uiButtons=[]; const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR);
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()});

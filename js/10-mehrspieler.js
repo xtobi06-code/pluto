@@ -153,10 +153,10 @@ function mpRemotePos(r,now){
   return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){
-  const g=MP.game, p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null,sk:curSkin(),gn:curBlaster()};
+  const g=MP.game, p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null,sk:curSkin(),gn:curBlaster(),bu:COSM.buddy.cur(),jt:COSM.jet.cur()};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
-    const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0?128:0)|(P.ground?256:0)|(P.mega>0?512:0);
+    const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0);
     p.s=[Math.round(P.x*100)/100,Math.round(P.y*100)/100,P.face,fl,Math.round(P.walk*100)/100,Math.round(P.vx*10)/10,Math.round(P.vy*10)/10]; p.t=Math.round(performance.now());
     p.sc=L.coins; p.fin=g&&g.fin!=null?Math.round(g.fin*100)/100:null;
     if(mpMode()==="koop"){ p.ks=L.stars.reduce((a,s,i)=>a|(s?1<<i:0),0); p.ck=L.check?Math.round(L.check.x*10)/10:null; }
@@ -365,8 +365,9 @@ function mpDrawRemotes(ox,oy){
     const sx=(q.x-ox)*TS, sy=(q.y-oy)*TS; r.vis=sx>-TS&&sx<SW+TS&&sy>-TS*0.2&&sy<SH+TS*1.2; if(!r.vis) continue;
     const it=c&&c.m==="tag"&&c.it===r.peer&&performance.now()-MP.itSince>2000;
     if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.66,0,sx,sy-TS*0.66,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*1.05,0,7); cx.fill(); }
+    if(r.pres){ drawBuddyWorld(r.pres.bu,r.bud||(r.bud={}),q.x,q.y,q.f,!!(q.fl&2),ox,oy); if(q.fl&128&&r.pres.jt) jetEmit(r.pres.jt,q.x,q.y,q.f,1,r.peer); }
     cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
-    drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),gun:r.pres&&r.pres.gn,mega:!!(q.fl&512),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
+    drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,jet:r.pres&&r.pres.jt,big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),gun:r.pres&&r.pres.gn,mega:!!(q.fl&512),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
     cx.restore();
     if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
     mpNameTag(sx,sy-TS*1.42,r.n,MP_COLORS[r.c||0],it?"IT":null);

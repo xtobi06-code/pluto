@@ -158,11 +158,12 @@ function step(){
   if(tick-P.lastPress<=BUFFER && tick-P.lastGround<=COYOTE){
     P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); DIAG.jAt=performance.now();
   } else if(P.lastPress===tick && !P.ground && P.airJumps>0 && !(P.vy>0 && landsWithin(P.vy*TICK*BUFFER+0.05))){ // Doppelsprung (Rucksack-Düse)
-    P.airJumps--; P.lastPress=-999; P.boost=JET_T; DIAG.jAt=performance.now(); if(P.vy>0) P.vy*=0.25; P.sqT=1.08; SFX.air();
+    P.airJumps--; P.lastPress=-999; P.boost=JET_T; P.jetT=0.42; DIAG.jAt=performance.now(); if(P.vy>0) P.vy*=0.25; P.sqT=1.08; SFX.air();
     if(dir!==0) P.vx=dir*Math.max(Math.abs(P.vx),RUN*mpRunK()*0.75);
   }
   // Schwerkraft
-  if(P.boost>0){ P.boost-=TICK; P.vy=Math.max(-JET_V,P.vy-JET_ACC*TICK); jetPuff(P.x,P.y,2); }
+  if(P.boost>0){ P.boost-=TICK; P.vy=Math.max(-JET_V,P.vy-JET_ACC*TICK); if(COSM.jet.cur()==="std") jetPuff(P.x,P.y,2); }
+  if(P.jetT>0){ P.jetT-=TICK; if(P.ground||P.vy>1||P.dead) P.jetT=0; else jetEmit(COSM.jet.cur(),P.x,P.y,P.face); } /* gekaufte Spuren laufen über den ganzen Aufstieg */
   else { let g=P.vy>0?G_FALL:G_RISE; if(Math.abs(P.vy)<APEX_V) g*=APEX_HANG; if(P.shoes>0) g*=0.6; g=mechGravity(g); P.vy=Math.min(P.vy+g*TICK,mechMaxFall(P.shoes>0?MAX_FALL*0.7:MAX_FALL)); mechAfterGravity(); }
   const wasGround=P.ground, vyBefore=P.vy, feetBefore=P.y;
   moveBody(P,PW,PH,TICK,true);

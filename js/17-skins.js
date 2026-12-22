@@ -15,7 +15,7 @@ const SKINS=[
 ];
 function skinNeed(s){ if(DEV) return 0; if(s.coins) return save.shop&&save.shop["skin-"+s.id]!=null?0:-1; const [n,m]=starsTotal(); if(s.fort) return idDone(s.fort)?0:-1; if(s.stars==="all") return Math.max(0,m-n); if(s.stars) return Math.max(0,s.stars-n); return 0; }
 function skinUnlocked(s){ return skinNeed(s)===0; }
-function skinReqText(s){ if(s.fort) return `Beat the fortress of World ${s.fort[0]}`; const need=skinNeed(s); return s.stars==="all"?`Collect all stars (${need} to go)`:`${s.stars} stars (${need} to go)`; }
+function skinReqText(s){ if(s.coins) return `${s.coins} coins in the shop`; if(s.fort) return `Beat the fortress of World ${s.fort[0]}`; const need=skinNeed(s); return s.stars==="all"?`Collect all stars (${need} to go)`:`${s.stars} stars (${need} to go)`; }
 function curSkin(){ const id=save.skin||"pluto", s=SKINS.find(k=>k.id===id); return s&&skinUnlocked(s)?id:"pluto"; }
 function unlockedSkinIds(){ return SKINS.filter(skinUnlocked).map(s=>s.id); }
 let SKIN_NEW=[]; // im Abschluss-Bildschirm angezeigt
@@ -138,8 +138,7 @@ const SKIN_DRAW={
 function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()/1000; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
   const air=o.air, sw=air?0.5:Math.sin(o.walk*Math.PI)*0.55, still=air?0:Math.max(0,1-Math.abs(sw)/0.3);
   if(o.nova){ const gl=g.createRadialGradient(0,-T*0.6,0,0,-T*0.6,T*0.95); gl.addColorStop(0,`hsla(${(performance.now()/4)%360},100%,70%,.55)`); gl.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,-T*0.6,T*0.95,0,7); g.fill(); }
-  if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud"){ const fl=T*(0.35+0.35*o.boost+Math.random()*0.12), fx=-T*0.22, fy=-T*0.3; const fg=g.createLinearGradient(0,fy,0,fy+fl); fg.addColorStop(0,"#ffffff"); fg.addColorStop(0.3,"#8fe9ff"); fg.addColorStop(0.7,"rgba(255,160,70,.85)"); fg.addColorStop(1,"rgba(255,90,40,0)");
-    g.fillStyle=fg; g.beginPath(); g.moveTo(fx-T*0.08,fy); g.quadraticCurveTo(fx,fy+fl*1.4,fx+T*0.08,fy); g.closePath(); g.fill(); }
+  if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud")drawPlume(g,T,-T*0.22,-T*0.3,o.boost,o.jet);
   SKIN_AIM=!!o.blaster; SKIN_HAND=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=false; const hand=SKIN_HAND; SKIN_HAND=null;
   if(o.blaster){ g.save(); if(hand) g.translate(T*hand[0],T*hand[1]); else g.translate(T*0.26,-T*0.5); drawBlasterGun(g,T*0.2,o.mega,o.gun); g.restore(); }
   if(o.acc&&o.skin){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt

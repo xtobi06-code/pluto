@@ -127,9 +127,7 @@ function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
     if(o.shoes){ g.fillStyle="rgba(200,235,255,.9)"; g.beginPath(); g.ellipse(-T*0.15,T*0.2,T*0.1,T*0.04,-0.5,0,7); g.fill(); } g.restore();};
   leg(-T*0.1, air? -0.5: -sw, "#d6dcef");
   // Jetpack-Flamme
-  if(o.boost>0){ const fl=T*(0.35+0.35*o.boost+Math.random()*0.12); const fx=-T*0.26, fy=-T*0.3;
-    const fg=g.createLinearGradient(0,fy,0,fy+fl); fg.addColorStop(0,"#ffffff"); fg.addColorStop(0.3,"#8fe9ff"); fg.addColorStop(0.7,"rgba(255,160,70,.85)"); fg.addColorStop(1,"rgba(255,90,40,0)");
-    g.fillStyle=fg; g.beginPath(); g.moveTo(fx-T*0.08,fy); g.quadraticCurveTo(fx,fy+fl*1.4,fx+T*0.08,fy); g.closePath(); g.fill(); }
+  if(o.boost>0) drawPlume(g,T,-T*0.26,-T*0.3,o.boost,o.jet);
   // Rucksack
   g.fillStyle="#9aa3c4";rr(g,-T*0.36,-T*0.72,T*0.2,T*0.42,T*0.07);g.fill();g.fillStyle=ACC;g.fillRect(-T*0.34,-T*0.6,T*0.06,T*0.16);
   // Körper
@@ -320,6 +318,7 @@ function drawRocket(e,sx,sy){
   if(MP.inGame&&MP.game&&(MP.game.fin!=null?!MP.game.seat:mpRaceFull())) return drawCapsule(e,sx,sy); // wer einen Platz hat, fliegt mit der Rakete
   const T=TS,g=cx; g.save(); g.translate(sx,sy);
   const w=T*1.0,h=T*2.6;
+  const rk=cosmById("rocket",e.rk||COSM.rocket.cur()); if(rk.draw) rk.draw(g,T); else {
   // Flossen
   g.fillStyle="#ff5d73";[-1,1].forEach(s=>{g.beginPath();g.moveTo(s*w*0.35,-h*0.35);g.lineTo(s*w*0.8,-T*0.05);g.lineTo(s*w*0.35,-T*0.15);g.fill();});
   const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,"#ffffff");gr.addColorStop(1,"#c3c9e6");
@@ -330,6 +329,7 @@ function drawRocket(e,sx,sy){
   g.fillStyle="#2f3b8f";g.beginPath();g.arc(0,-h*0.55,w*0.2,0,7);g.fill();g.strokeStyle="#ffd45a";g.lineWidth=T*0.06;g.stroke();
   g.fillStyle="rgba(255,255,255,.6)";g.beginPath();g.arc(-w*0.06,-h*0.59,w*0.06,0,7);g.fill();
   g.fillStyle="#555b7e";rr(g,-w*0.25,-T*0.16,w*0.5,T*0.16,T*0.04);g.fill();
+  }
   if(L&&L.hasBoss&&!L.bossDead){ g.fillStyle="#ff3355"; g.beginPath(); g.arc(0,-h*1.02,T*0.09,0,7); g.fill(); }
   if(!e.fly){ const f=0.5+0.5*Math.sin(performance.now()/120); g.fillStyle=`rgba(200,220,255,${0.25+f*0.2})`; g.beginPath();g.ellipse(0,T*0.02,w*0.35,T*0.06,0,0,7);g.fill(); }
   else { const fl=T*(0.6+Math.random()*0.4); const fg=g.createLinearGradient(0,0,0,fl);fg.addColorStop(0,"#fff3b0");fg.addColorStop(1,"rgba(255,120,40,0)");
@@ -385,9 +385,10 @@ function drawWorld(alpha){
   // Spieler
   if(!P.hidden){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
+    jetDraw(ox,oy); drawBuddyWorld(COSM.buddy.cur(),BUDDY_ME,ix,iy,P.face,P.dead,ox,oy);
     if(!(P.inv>0&&((tick>>2)&1))){
       if(P.dead){ cx.save();cx.translate(sx,sy-TS*0.5);cx.rotate(deadT*6);cx.translate(-sx,-(sy-TS*0.5)); }
-      drawAstronaut(sx,sy,{skin:curSkin(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,gun:curBlaster(),mega:P.mega>0,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false}); if(P.blaster&&GUN_TIP&&!P.dead) P.tipH=clamp((sy-GUN_TIP[1])/TS,0.4,0.9);
+      drawAstronaut(sx,sy,{skin:curSkin(),jet:COSM.jet.cur(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:P.jetT>0&&COSM.jet.cur()!=="std"?0.35+P.jetT:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,gun:curBlaster(),mega:P.mega>0,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false}); if(P.blaster&&GUN_TIP&&!P.dead) P.tipH=clamp((sy-GUN_TIP[1])/TS,0.4,0.9);
       if(P.dead) cx.restore();
     }
     if(P.shield){ const r=TS*0.86; const gl=cx.createRadialGradient(sx,sy-TS*0.66,r*0.6,sx,sy-TS*0.66,r);
