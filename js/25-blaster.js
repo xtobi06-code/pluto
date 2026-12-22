@@ -26,9 +26,9 @@ const BLASTERS=[
   shot(g,mg,t){ const f=0.2*Math.sin(t*24), c=mg?["rgba(255,120,225,.8)","rgba(255,90,210,0)","#ff7ae0"]:["rgba(255,160,70,.8)","rgba(255,100,40,0)","#ff8a3d"]; bGlow(g,0,0,2,c[0],c[1]); g.beginPath(); g.moveTo(-1.9-f,0); g.quadraticCurveTo(-0.7,-0.8,0.1,-0.75); g.arc(0.1,0,0.75,-Math.PI/2,Math.PI/2); g.quadraticCurveTo(-0.7,0.8,-1.9-f,0); bF(g,c[2]); bE(g,0.05,0,0.62,0.45,0,"#fff6c0"); }},
  {id:"frost",name:"Frost Ray",price:80,
   gun(g,mg){ bGrip(g,"#2b5c8f","#173a63");
-    if(mg) for(const s of [-1,1]){ bP(g,[[-0.1,-0.15+s*0.25],[0.1,-0.15+s*0.72],[1.0,-0.15+s*0.52],[0.4,-0.15+s*0.25]]); bF(g,"#8fe6ff","#2b7fb8",0.06); }
+    if(mg) for(const s of [-1,1]){ bP(g,[[0.05,-0.15+s*0.28],[0.2,-0.15+s*0.5],[0.78,-0.15+s*0.44],[0.42,-0.15+s*0.24]]); bF(g,"#8fe6ff","#2b7fb8",0.06); }
     bP(g,[[-0.95,-0.2],[-0.6,-0.5],[0.25,-0.5],[0.5,-0.32],[0.5,0.02],[0.2,0.18],[-0.7,0.18]]); bF(g,bL(g,-0.5,0.2,"#ffffff","#a9e4ff","#5bb4e8"),"#1f5f96",0.08);
-    for(const [x,h] of [[-0.62,0.35],[-0.32,mg?0.75:0.52],[0,0.35]]){ bP(g,[[x-0.13,-0.46],[x-0.04,-0.46-h],[x+0.13,-0.46]]); bF(g,"#d8f6ff","#3f93c9",0.05); }
+    for(const [x,h] of [[-0.62,0.35],[-0.32,mg?0.62:0.52],[0,0.35]]){ bP(g,[[x-0.13,-0.46],[x-0.04,-0.46-h],[x+0.13,-0.46]]); bF(g,"#d8f6ff","#3f93c9",0.05); }
     bP(g,[[0.42,-0.36],[1.08,-0.15],[0.42,0.06]]); bF(g,"#c9f3ff","#2b7fb8",0.06);
     g.strokeStyle="rgba(255,255,255,.95)"; g.lineWidth=0.07; g.beginPath(); g.moveTo(-0.6,-0.32); g.lineTo(0.15,-0.32); g.stroke(); },
   shot(g,mg,t){ bGlow(g,0,0,2,"rgba(130,225,255,.75)","rgba(130,225,255,0)"); g.rotate(t*4); g.lineCap="round"; for(const [w,c] of [[0.42,"#2b8fd0"],[0.2,"#ffffff"]]){ g.strokeStyle=c; g.lineWidth=w; for(let i=0;i<3;i++){ g.rotate(Math.PI/3); g.beginPath(); g.moveTo(-1,0); g.lineTo(1,0); for(const s of [-1,1]){ g.moveTo(s*0.55,0); g.lineTo(s*0.85,0.35); g.moveTo(s*0.55,0); g.lineTo(s*0.85,-0.35); } g.stroke(); } } }},
@@ -77,10 +77,44 @@ const BLASTERS=[
     g.strokeStyle="#8a90a8"; g.lineWidth=0.08; g.beginPath(); g.arc(-0.12,0.16,0.17,-1.2,2.6); g.stroke(); },
   shot(g,mg,t){ bGlow(g,0,0,1.8,"rgba(255,225,80,.55)","rgba(255,225,80,0)"); g.rotate(t*12); g.beginPath(); g.moveTo(-1.05,-0.35); g.quadraticCurveTo(0,1.35,1.05,-0.35); g.quadraticCurveTo(0,0.45,-1.05,-0.35); g.closePath(); bF(g,"#ffd52e","#7a5208",0.16); bC(g,-1.02,-0.36,0.16,"#5a3a10"); bC(g,1.02,-0.36,0.16,"#5a3a10"); }},
  {id:"void",name:"Void Blaster",price:400,
-  gun(g,mg,t){ bGrip(g,"#5a42a0","#2a1f4d");
-    if(mg) for(const s of [-1,1]){ g.beginPath(); g.moveTo(0.1,-0.15+s*0.3); g.quadraticCurveTo(0.6,-0.15+s*0.95,1.15,-0.15+s*0.42); g.quadraticCurveTo(0.7,-0.15+s*0.55,0.45,-0.15+s*0.22); g.closePath(); bF(g,"#8a62e0","#3a2870",0.07); }
-    bP(g,[[-1.0,-0.42],[-0.45,-0.55],[0.35,-0.42],[0.7,-0.5],[0.52,-0.15],[0.7,0.2],[0.3,0.12],[-0.75,0.18]]); bF(g,bL(g,-0.5,0.2,"#9a78e8","#6a4cc0","#3f2c80"),"#2a1f4d",0.08);
-    g.save(); g.translate(-0.25,-0.17); g.rotate(t*2); for(const [a,c] of [[0,"#ff8af0"],[2.1,"#8ff0ff"],[4.2,"#b07aff"]]){ g.beginPath(); g.arc(0,0,0.25,a,a+1.5); bF(g,null,c,0.09); } g.restore(); bC(g,-0.25,-0.17,0.16,"#05030c");
-    bGlow(g,0.88,-0.15,mg?0.5:0.36,"rgba(200,130,255,.95)","rgba(200,130,255,0)"); bC(g,0.9,-0.15,mg?0.19:0.14,"#05030c","#ffd0ff",0.05); },
-  shot(g,mg,t){ bGlow(g,0,0,2.2,"rgba(170,90,255,.85)","rgba(120,50,220,0)"); g.save(); g.rotate(t*9); for(const [a,c] of [[0,"#ff8af0"],[2.1,"#8ff0ff"],[4.2,"#e0c0ff"]]){ g.beginPath(); g.arc(0,0,1.05,a,a+1.45); bF(g,null,c,0.24); } g.restore(); bC(g,0,0,0.72,"#05030c","#ffd0ff",0.1); }},
+  gun(g,mg,t){ bGrip(g,"#5a42a0","#2a1f4d"); const k=mg?1:0.66, m=-0.15;
+    for(const s of [-1,1]){ const Y=v=>m+s*v*k; bP(g,[[-0.05,m+s*0.2],[0.12,Y(0.62)],[0.3,Y(0.6)],[0.36,Y(0.95)],[0.62,Y(0.78)],[0.9,Y(0.72)],[1.24,Y(0.4)],[0.86,Y(0.5)],[0.66,Y(0.42)],[0.5,m+s*0.18]]); bF(g,"#8a62e0","#3a2870",0.06); }
+    bP(g,[[-1.2,-0.6],[-0.72,-0.46],[-0.92,-0.86],[-0.42,-0.5],[-0.52,-0.92],[0.02,-0.48],[0.62,-0.42],[0.42,-0.15],[0.62,0.12],[0.12,0.14],[-0.1,0.34],[-0.2,0.15],[-0.78,0.15],[-1.12,0.26],[-0.92,-0.1]]); bF(g,bL(g,-0.9,0.25,"#a884f5","#6a4cc0","#3f2c80"),"#2a1f4d",0.07);
+    g.save(); g.translate(-0.25,-0.17); g.rotate(t*2); for(const [a,c] of [[0,"#ff8af0"],[2.1,"#8ff0ff"],[4.2,"#e0c0ff"]]){ g.beginPath(); g.arc(0,0,0.25,a,a+1.5); bF(g,null,c,0.09); } g.restore(); bC(g,-0.25,-0.17,0.16,"#05030c");
+    bGlow(g,0.84,m,mg?0.5:0.36,"rgba(215,150,255,.95)","rgba(200,130,255,0)"); bC(g,0.86,m,mg?0.19:0.14,"#05030c"); bC(g,0.86,m,mg?0.2:0.15,null,"#ffd0ff",0.05); },
+  shot(g,mg,t){ bGlow(g,0,0,2.2,"rgba(170,90,255,.85)","rgba(120,50,220,0)"); g.save(); g.rotate(t*7); bP(g,Array.from({length:16},(_,i)=>{ const a=i*Math.PI/8, q=i%2?0.8:(i%4?1.2:1.6); return [Math.cos(a)*q,Math.sin(a)*q]; })); bF(g,"#a070ff"); g.restore(); g.save(); g.rotate(-t*9); for(const [a,c] of [[0,"#ff8af0"],[2.1,"#8ff0ff"],[4.2,"#ffffff"]]){ g.beginPath(); g.arc(0,0,0.78,a,a+1.45); bF(g,null,c,0.18); } g.restore(); bC(g,0,0,0.66,"#05030c"); }},
 ];
+/* ---------- Münzkonto-Guthaben und Besitz ----------
+   save.coins = alle je eingenommenen Münzen, save.shop = {id: bezahlter Preis}. Guthaben = Einnahmen - Ausgaben, dadurch überlebt ein Kauf auch das Zusammenführen in der Cloud. */
+const blasterById=id=>BLASTERS.find(b=>b.id===id)||BLASTERS[0];
+function balance(){ return Math.max(0,wallet()-Object.values(save.shop||{}).reduce((n,v)=>n+(+v||0),0)); }
+function blasterBought(id){ return id==="std"||!!(save.shop&&save.shop[id]!=null); }
+function blasterOwned(id){ return blasterBought(id)||DEV; }
+function curBlaster(){ const id=save.blaster||"std"; return BLASTERS.some(b=>b.id===id)&&blasterOwned(id)?id:"std"; }
+function buyBlaster(b){ if(blasterBought(b.id)||balance()<b.price) return false; const left=balance()-b.price; wallet(); save.shop=Object.assign({},save.shop,{[b.id]:b.price}); save.blaster=b.id; persist(); return left===balance(); }
+// ---------- Shop ----------
+let SHOP={sel:"std",shake:0,armed:false,flash:0};
+function showShop(){ hideUI(); state="shop"; SHOP={sel:curBlaster(),shake:0,armed:false,flash:0}; }
+function drawShop(dt){ titleT+=dt; ensureBG("krater"); drawBG(titleT*0.6); dim(0.45); uiButtons=[];
+  const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR), t=titleT;
+  if(SHOP.shake>0) SHOP.shake-=dt; if(SHOP.flash>0) SHOP.flash-=dt;
+  uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()}); edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
+  const coins=(n,x,y,s,col)=>{ const tx=String(n); cx.save(); cx.font=font(s,900); cx.textAlign="left"; cx.textBaseline="middle"; const w=cx.measureText(tx).width+s*1.25, x0=x-w; cx.drawImage(SPR.coin[0],x0,y-s*0.55,s*1.05,s*1.05); cx.fillStyle=col||"#fff"; cx.fillText(tx,x0+s*1.25,y+s*0.04); cx.restore(); return w; };
+  cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(SH*0.07,900); cx.fillText("Shop",SW/2,my+bs/2); cx.restore(); coins(balance(),SW-m,my+bs/2,SH*0.06);
+  const gap=SH*0.02, top=my+bs+gap*1.2, H=SH-top-SH*0.03, W=SW-2*m, gw=Math.min(W*0.58,SH*1.25), cw=(gw-2*gap)/3, ch=(H-2*gap)/3, pw=Math.min(W-gw-gap*1.5,SH*0.85), ox=(SW-(gw+gap*1.5+pw))/2, cur=curBlaster();
+  BLASTERS.forEach((b,i)=>{ const x=ox+(i%3)*(cw+gap), y=top+((i/3)|0)*(ch+gap), on=SHOP.sel===b.id, own=blasterOwned(b.id);
+    cx.save(); cx.fillStyle=on?"rgba(255,170,80,.28)":"rgba(255,255,255,.08)"; rr(cx,x,y,cw,ch,ch*0.14); cx.fill(); cx.lineWidth=(on?3:1.5)*DPR; cx.strokeStyle=on?"#ffb35c":"rgba(255,255,255,.25)"; cx.stroke();
+    const k=Math.min(ch*0.27,cw*0.24); cx.save(); cx.translate(x+cw*0.5,y+ch*0.44); cx.scale(k,k); b.gun(cx,false,t); cx.restore();
+    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(Math.min(ch*0.13,cw*0.1),800); cx.fillText(b.name,x+cw/2,y+ch*0.87);
+    if(cur===b.id){ cx.fillStyle="#6fe08a"; cx.font=font(ch*0.17,900); cx.textAlign="right"; cx.fillText("✓",x+cw-ch*0.08,y+ch*0.15); }
+    cx.restore(); if(!own) coins(b.price,x+cw-ch*0.08,y+ch*0.14,ch*0.13,"#ffd45a");
+    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ SHOP.sel=b.id; SHOP.armed=false; SFX.bump(); if(blasterOwned(b.id)&&curBlaster()!==b.id){ save.blaster=b.id; persist(); SFX.coin(); } }}); });
+  // Vorschau rechts: Pluto schießt, abwechselnd normal und Mega
+  const b=blasterById(SHOP.sel), px=ox+gw+gap*1.5, mega=Math.floor(t/2.4)%2===1, ty=T=>top+H*T; cx.save(); cx.fillStyle="rgba(255,255,255,.08)"; rr(cx,px,top,pw,H,SH*0.04); cx.fill(); rr(cx,px,top,pw,H,SH*0.04); cx.clip();
+  cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(Math.min(H*0.085,pw*0.1),900); cx.fillText(b.name,px+pw/2,ty(0.09)); cx.font=font(H*0.05,700); cx.fillStyle=mega?"#ff9ae8":"rgba(230,225,255,.7)"; cx.fillText(mega?"with Mega-Blaster":"Normal",px+pw/2,ty(0.175));
+  const k=Math.min(H*0.36,pw*0.42)/(1.2*TS), T=TS*k, gx=px+pw*0.27, gy=ty(0.68), sy=gy-T*0.62, x0=gx+T*0.95, len=px+pw+T*0.3-x0;
+  const sp=T*1.35, ph=(t*T*3.2)%sp; for(let d=ph;d<len;d+=sp) for(const v of mega?[-0.23,0,0.23]:[0]){ cx.save(); cx.translate(x0+d,sy+d*v+Math.sign(v)*T*0.3); if(v) cx.rotate(Math.atan(v)); cx.scale(T*0.17,T*0.17); cx.globalAlpha=Math.min(1,d/(T*0.2)); b.shot(cx,mega,t); cx.restore(); }
+  cx.save(); cx.translate(gx,gy); cx.scale(k,k); drawAstronaut(0,0,{skin:curSkin(),face:1,sqx:1,sqy:1,walk:0,air:false,blaster:true,mega,gun:b.id,blink:((t*60)|0)%200<6}); cx.restore(); cx.restore();
+  const own=blasterOwned(b.id), can=balance()>=b.price, bx=px+pw/2+(SHOP.shake>0?Math.sin(SHOP.shake*60)*SH*0.01:0), bw=pw*0.86, bh=Math.min(H*0.15,SH*0.12), by=ty(0.88);
+  if(own){ cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(bh*0.42,900); cx.fillStyle="#6fe08a"; cx.fillText(SHOP.flash>0?"Bought! ✓":"Equipped ✓",px+pw/2,by); cx.restore(); }
+  else button(!can?`${b.price-balance()} coins missing`:SHOP.armed?"Tap again to buy":`Buy for ${b.price}`,bx,by,bw,bh,()=>{ if(!can){ SHOP.shake=0.35; SFX.bump(); } else if(!SHOP.armed){ SHOP.armed=true; SFX.bump(); } else { SHOP.armed=false; if(buyBlaster(b)){ SHOP.flash=2; SFX.power(); } } },can); }

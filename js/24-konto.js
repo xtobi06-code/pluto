@@ -8,8 +8,8 @@ async function accReq(op,body){ try{ const r=await fetch(ACC_URL+"/acc/"+op,{met
 function accStore(){ try{ if(ACC) localStorage.setItem(ACC_KEY,JSON.stringify(ACC)); else localStorage.removeItem(ACC_KEY); }catch(e){} }
 function accApply(s){ if(!s||typeof s!=="object"||!s.levels) return; save=s; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(e){} }
 let accTimer=0, accBusy=false, accLast=0;
-async function accSync(){ if(!ACC||accBusy||!accAvailable()) return; accBusy=true; const r=await accReq("sync",{user:ACC.user,token:ACC.token,save}); accBusy=false;
-  if(r.ok){ accApply(r.save); accLast=Date.now(); } else if(r.err==="bad_token"||r.err==="no_user"){ ACC=null; accStore(); } return r; }
+async function accSync(){ if(!ACC||accBusy||!accAvailable()) return; accBusy=true; const sent=JSON.stringify(save), r=await accReq("sync",{user:ACC.user,token:ACC.token,save}); accBusy=false;
+  if(r.ok){ if(JSON.stringify(save)===sent) accApply(r.save); else { clearTimeout(accTimer); accTimer=setTimeout(accSync,1500); } accLast=Date.now(); } else if(r.err==="bad_token"||r.err==="no_user"){ ACC=null; accStore(); } return r; }
 { const prevPersist=persist; persist=function(){ prevPersist(); if(ACC){ clearTimeout(accTimer); accTimer=setTimeout(accSync,2500); } }; }
 setTimeout(()=>{ if(ACC) accSync(); },1200);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&ACC&&Date.now()-accLast>30000) accSync(); });

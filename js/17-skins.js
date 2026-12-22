@@ -141,7 +141,7 @@ function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()
   if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud"){ const fl=T*(0.35+0.35*o.boost+Math.random()*0.12), fx=-T*0.22, fy=-T*0.3; const fg=g.createLinearGradient(0,fy,0,fy+fl); fg.addColorStop(0,"#ffffff"); fg.addColorStop(0.3,"#8fe9ff"); fg.addColorStop(0.7,"rgba(255,160,70,.85)"); fg.addColorStop(1,"rgba(255,90,40,0)");
     g.fillStyle=fg; g.beginPath(); g.moveTo(fx-T*0.08,fy); g.quadraticCurveTo(fx,fy+fl*1.4,fx+T*0.08,fy); g.closePath(); g.fill(); }
   SKIN_AIM=!!o.blaster; SKIN_HAND=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=false; const hand=SKIN_HAND; SKIN_HAND=null;
-  if(o.blaster){ g.save(); if(hand) g.translate(T*hand[0],T*hand[1]); else g.translate(T*0.26,-T*0.5); drawBlasterGun(g,T*0.2,o.mega); g.restore(); }
+  if(o.blaster){ g.save(); if(hand) g.translate(T*hand[0],T*hand[1]); else g.translate(T*0.26,-T*0.5); drawBlasterGun(g,T*0.2,o.mega,o.gun); g.restore(); }
   if(o.acc&&o.skin){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt
   g.restore(); }
 
