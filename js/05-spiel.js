@@ -405,7 +405,7 @@ function updateSpecial(e){
   e.t+=TICK; e.ox=e.x; e.oy=e.y;
   if(e.type==="icicle"){ // Eiszapfen: hängt, wackelt, fällt, zerspringt, wächst nach
     switch(e.st){
-      case "hang": e.x=e.sx; e.y=e.sy; if(Math.abs(P.x-e.x)<3.2&&P.y>e.y-0.2&&P.y<e.y+12){ e.st="shake"; e.t=0; SFX.crack(); } break;
+      case "hang": e.x=e.sx; e.y=e.sy; if(Math.abs(P.x-e.x)<3.2&&P.y>e.y-0.2&&P.y<e.y+12&&(MP.inGame||e.y-0.7>cam.y)){ /* fällt nie, solange er oben aus dem Bild ragt */ e.st="shake"; e.t=0; SFX.crack(); } break;
       case "shake": e.x=e.sx+Math.sin(e.t*70)*0.05; if(e.t>0.35){ e.st="fall"; e.t=0; e.x=e.sx; e.vy=0; } break;
       case "fall": e.vy=Math.min(e.vy+42*TICK,24); e.y+=e.vy*TICK; { const c=tch(Math.floor(e.x),Math.floor(e.y-0.05));
         if(SOLID.has(c)||c==="-"||c==="L"||e.y>L.H+1){ e.st="broken"; e.hidden=true; e.t=0; SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*0.4,y:Math.floor(e.y-0.05)-0.05,vx:(Math.random()-.5)*6,vy:-2-Math.random()*4,t:0,life:0.5,c:i%2?"#e8fbff":"#8fd8ff",r:0.07,g:20}); } } break;
