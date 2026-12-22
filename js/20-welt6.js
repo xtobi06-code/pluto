@@ -37,20 +37,20 @@ Object.assign(THEME_COL,{ringe:["#f4ecd8","#8a7a6a"],ringburg:["#e8e0d0","#5a547
     b.ocx=(b.ax0+b.ax1)/2; b.ocy=gY-4.6; b.orx=(b.ax1-b.ax0)/2-3; b.ory=1.4; b.downY=gY; b.oa=-Math.PI/2; b.x=b.ocx; b.y=b.oy=b.ocy; b.st="orbit"; b.t=0; b.throws=0;
     b.phaseHp=[4,2]; b.shield=0; b.phaseN=null; b.hintStart=false; if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="disc"); };
   const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===6?!!e.discHit:prevVul(e); };
-  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==6) return prevHurt(e); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); e.st="reel"; e.t=0; if(bossPhase(e)>=3) e.shield=3;
+  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==6) return prevHurt(e); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); e.st="reel"; e.t=0; if(bossPhase(e)>=3) e.shield=1;
     for(let i=0;i<14;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1.2,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#ffe08a":"#e8e0ff",r:0.1,g:16}); }; }
 const WARDEN_HINTS=["Stomp a rolling disc to kick it back!","Phase 2: discs must bounce off a wall first!","Phase 3: break his ring shield, then hit him!"];
-function wardenThrow(e,tg,n){ SFX.spit(); for(let i=0;i<n;i++){ const T2=0.9+i*0.3, hx=e.x, hy=e.y-1.0, ax=clamp(tg.x+(i-(n-1)/2)*3+(Math.random()-.5)*2,e.ax0+1.5,e.ax1-1.5);
+function wardenThrow(e,tg,n){ SFX.spit(); for(let i=0;i<n;i++){ const T2=0.9+i*0.3, hx=e.x, hy=e.y-1.0, sd=n>1?(i?1:-1):(e.side=-(e.side||1)), ax=clamp(tg.x+sd*(1.8+Math.random()*1.6),e.ax0+1.5,e.ax1-1.5); /* landet neben dem Spieler, nie genau auf ihm */
     ents.push({k:"disc",st:"fly",x:hx,y:hy,ox:hx,oy:hy,vx:(ax-hx)/T2,vy:((e.downY-0.35-hy)-0.5*28*T2*T2)/T2,t:0,b:0,boss:e}); } }
-function updateWarden(e,tg,face){ const ph=bossPhase(e); if(bossPhaseCheck(e,WARDEN_HINTS)&&ph>=3) e.shield=4;
+function updateWarden(e,tg,face){ const ph=bossPhase(e); if(bossPhaseCheck(e,WARDEN_HINTS)&&ph>=3) e.shield=2;
   const discs=ents.filter(o=>o.k==="disc"&&o.st!=="dead").length;
   switch(e.st){
     case "orbit": { e.oa+=[0,0.45,0.6,0.75][ph]*TICK; const nx=e.ocx+Math.cos(e.oa)*e.orx, ny=e.ocy+Math.sin(e.oa)*e.ory; e.vx=(nx-e.x)/TICK; e.x=nx; e.y=ny; e.dir=face;
-      if(e.t>[0,2.1,1.8,1.6][ph]&&e.seen){ e.t=0; if(discs<[0,3,3,4][ph]){ wardenThrow(e,tg,ph>=3?2:1); e.throws++; }
+      if(e.t>[0,2.6,2.3,2.1][ph]&&e.seen){ e.t=0; if(discs<[0,2,2,3][ph]){ wardenThrow(e,tg,ph>=3?2:1); e.throws++; }
         if(e.throws>=[0,5,4,4][ph]){ e.throws=0; e.st="land"; e.t=0; e.lx=clamp(tg.x,e.ax0+2,e.ax1-2); e.sy0=e.y; e.sx0=e.x; SFX.bossRoar(); } } break; }
     case "land": { const k=Math.min(1,e.t/0.8); e.x=e.sx0+(e.lx-e.sx0)*k; e.y=e.sy0+(e.downY-e.sy0)*k*k; if(k>=1){ e.st="slam"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x,e.y,10);
-        for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.2,y:e.y,dir:d,life:2.2,ox:e.x+d*1.2,oy:e.y}); if(ph>=2) wardenThrow(e,tg,1); } break; }
-    case "slam": e.y=e.downY; if(e.t>0.9){ e.st="rise"; e.t=0; } break;
+        for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.2,y:e.y,dir:d,life:2.2,ox:e.x+d*1.2,oy:e.y}); if(ph>=3&&discs<3) wardenThrow(e,tg,1); } break; }
+    case "slam": e.y=e.downY; if(e.t>1.1){ e.st="rise"; e.t=0; } break;
     case "reel": e.x+=Math.sin(e.t*40)*0.03; if(e.t>0.7){ e.st="orbit"; e.t=0; } break;
     case "rise": { const k=Math.min(1,e.t/1.0), tx=e.ocx+Math.cos(e.oa)*e.orx, ty=e.ocy+Math.sin(e.oa)*e.ory; e.x+=(tx-e.x)*0.08; e.y=e.downY+(ty-e.downY)*(1-(1-k)*(1-k)); if(k>=1){ e.st="orbit"; e.t=0; } break; }
     default: e.st="orbit"; e.t=0;
@@ -60,7 +60,7 @@ function wardenContact(e){ if(P.dead) return; const over=Math.abs(P.x-e.x)<(PW+e
   if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); sparkle(P.x,P.y,"#f0d890",4); return; }
   if(over&&!(P.nova>0)) hurt(); }
 function updateDisc(d){ const e=d.boss; d.t+=TICK; d.ox=d.x; d.oy=d.y; if(!e||!e.alive){ d.gone=true; return; } const ph=bossPhase(e), gY=e.downY;
-  if(d.st==="fly"){ d.vy+=28*TICK; d.x+=d.vx*TICK; d.y+=d.vy*TICK; if(d.y>=gY-0.35){ d.y=gY-0.35; d.st="roll"; d.t=0; d.vx=(P.x<d.x?-1:1)*[0,3.0,3.6,4.2][ph]; SFX.bump(); dust(d.x,gY,4); }
+  if(d.st==="fly"){ d.vy+=28*TICK; d.x+=d.vx*TICK; d.y+=d.vy*TICK; if(d.y>=gY-0.35){ d.y=gY-0.35; d.st="roll"; d.t=0; d.vx=(P.x<d.x?-1:1)*[0,2.5,3.0,3.4][ph]; SFX.bump(); dust(d.x,gY,4); }
     else if(!P.dead&&Math.hypot(P.x-d.x,P.y-0.7-d.y)<0.75&&!(P.nova>0)) { hurt(); d.gone=true; } return; }
   if(d.st==="roll"){ const nx=d.x+d.vx*TICK; if(nx<e.ax0+0.6||nx>e.ax1-0.6||SOLID.has(tch(Math.floor(nx+Math.sign(d.vx)*0.35),Math.floor(d.y)))) d.vx=-d.vx; else d.x=nx;
     if(d.t>9){ d.gone=true; sparkle(d.x,d.y,"#f0d890",5); return; }
@@ -70,14 +70,14 @@ function updateDisc(d){ const e=d.boss; d.t+=TICK; d.ox=d.x; d.oy=d.y; if(!e||!e
       if(ph===2){ const side=P.face||1; ang=Math.atan2(-1.3,side); } else ang=Math.atan2(ty-d.y,tx-d.x);
       d.st="kick"; d.t=0; d.b=0; d.vx=Math.cos(ang)*sp; d.vy=Math.sin(ang)*sp; return; }
     if(dx<0.65&&P.y>d.y-0.4&&P.y-PH<d.y+0.3&&!(P.nova>0)) hurt(); return; }
-  if(d.st==="kick"){ const sp=Math.hypot(d.vx,d.vy), home=ph===2?(d.b>0?2.6:0):3.2;
+  if(d.st==="kick"){ const sp=Math.hypot(d.vx,d.vy), home=ph===2?(d.b>0?3.6:0):4;
     if(home>0){ const want=Math.atan2(e.y-1.0-d.y,e.x-d.x), cur=Math.atan2(d.vy,d.vx); let da=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI; da=clamp(da,-home*TICK,home*TICK); const a=cur+da; d.vx=Math.cos(a)*sp; d.vy=Math.sin(a)*sp; }
     d.x+=d.vx*TICK; d.y+=d.vy*TICK;
     if(d.x<e.ax0+0.6){ d.x=e.ax0+0.6; d.vx=Math.abs(d.vx); d.b++; SFX.bump(); sparkle(d.x,d.y,"#fff",6); }
     if(d.x>e.ax1-0.6){ d.x=e.ax1-0.6; d.vx=-Math.abs(d.vx); d.b++; SFX.bump(); sparkle(d.x,d.y,"#fff",6); }
     if(d.y<gY-12){ d.y=gY-12; d.vy=Math.abs(d.vy); d.b++; } if(d.y>gY-0.4){ d.y=gY-0.4; d.vy=-Math.abs(d.vy); d.b++; }
     if(d.t>3.2||d.b>4){ d.gone=true; sparkle(d.x,d.y,"#f0d890",6); return; }
-    if(e.st!=="reel"&&Math.hypot(e.x-d.x,e.y-1.0-d.y)<1.35){ d.gone=true;
+    if(e.st!=="reel"&&Math.hypot(e.x-d.x,e.y-1.0-d.y)<1.6){ d.gone=true;
       if(ph===2&&d.b===0){ SFX.crack(); sparkle(d.x,d.y,"#ffffff",10); bossHint(e,"Bounce it off a wall first!",2.5); return; }
       if(ph>=3&&e.shield>0){ e.shield--; SFX.shatter(); sparkle(d.x,d.y,"#ffe08a",14); trauma=Math.min(1,trauma+0.2); return; }
       if(mpIsBossFollower()) return; e.discHit=true; e.binv=0; hitBoss(e,1); e.discHit=false; } } }

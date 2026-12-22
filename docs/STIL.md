@@ -13,6 +13,6 @@ Ziel: Es soll aussehen, als hätte jemand jede Farbe und Form für dieses Spiel 
 9. **Weniger Deko.** Jedes Detail gehört zum Ort. Keine schwebenden Funkelsterne ohne Grund.
 
 ## Festungen und Monster
-- Jede Welt hat ein eigenes Festungsbauwerk (`js/36-festungen.js`): eine große, sofort erkennbare Idee (Sonnenscheibe, Kristallfächer, Drachenschädel, Kommandoring, Blitzfänger, goldener Ring, Brillant, Portal). Dieselbe Zeichnung steht auf Karte und Planet.
-- Jede Welt hat ein eigenes Monster (`js/35-gegner-neu.js`) mit klarer Ankündigung vor dem Angriff. Abläufe hängen nur an `e.t` und der Karte, nie am Spieler, sonst laufen sie im Mehrspieler auseinander.
+- Jede Welt hat ein eigenes Festungsbauwerk (`js/34-bosse-neu.js`): eine große, sofort erkennbare Idee (Sonnenscheibe, Kristallfächer, Drachenschädel, Kommandoring, Blitzfänger, goldener Ring, Brillant, Portal). Dieselbe Zeichnung steht auf Karte und Planet.
+- Jede Welt hat ein eigenes Monster (`js/34-bosse-neu.js`) mit klarer Ankündigung vor dem Angriff. Abläufe hängen nur an `e.t` und der Karte, nie am Spieler, sonst laufen sie im Mehrspieler auseinander.
 - Verteilt werden sie mit `tools/monster.py`.

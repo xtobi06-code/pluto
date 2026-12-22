@@ -389,7 +389,7 @@ function updateEnt(e){
     if(!e.alive){ e.squash+=TICK; if(e.flip){ e.vy+=G_RISE*0.7*TICK; e.y+=e.vy*TICK; } if(e.squash>(e.flip?2:0.5)) e.gone=true; break; }
     if(!near&&!MP.inGame) break;
     if(e.type==="boss"){ if(mpIsBossFollower()) mpBossFollow(e); else updateBoss(e); break; }
-    if(MON[e.type]){ e.ox=e.x; e.oy=e.y; updateMon(e); break; } /* 35-gegner-neu.js */
+    if(MON[e.type]){ e.ox=e.x; e.oy=e.y; updateMon(e); break; } /* 34-bosse-neu.js */
     if(e.type==="icicle"||e.type==="fireball"||e.type==="drone"){ updateSpecial(e); break; }
     e.t+=TICK;
     if(e.binv>0) e.binv-=TICK;

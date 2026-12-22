@@ -271,24 +271,24 @@ function updateShip(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.6, hi=e.ax1-2.
   if(bossPhaseCheck(e)&&ph>=3){ e.st="crash"; e.t=0; e.sx0=e.x; SFX.bossRoar(); }
   const hoverY=gY-(ph>=2?3.8:3.4), move=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.5,-s,s); e.x+=e.vx*TICK; };
   switch(e.st){
-    case "hover": move([0,2.2,2.7,2.7][ph]); e.y=hoverY+bob;
-      if(e.t>[0,2.4,2.0,2.0][ph]){ e.t=0; e.st=ph>=2&&(e.atk=((e.atk|0)+1)%3)===0?"beam":"laser"; if(e.st==="beam") SFX2.beam(); } break;
+    case "hover": move([0,2.4,3.2,3.2][ph]); e.y=hoverY+bob;
+      if(e.t>[0,2.2,1.6,1.6][ph]){ e.t=0; e.st=ph>=2&&(e.atk=((e.atk|0)+1)%3)===0?"beam":"laser"; if(e.st==="beam") SFX2.beam(); } break;
     case "laser": move(1); e.y=hoverY+bob;
-      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-3.6,0.4,4.2]:[-3.4,3.4], mis=aimErr(e); for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+mis+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:1.0,fire:0.4});
-        if(ph>=2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<1){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
+      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-4.5,-1.5,1.5,4.5]:[-3.4,3.4], mis=aimErr(e)*0.6; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+mis+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
+        if(ph>=2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
           if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); } }
       if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
     case "beam": e.vx=0; e.y=hoverY+bob;
       if(e.t>2.4&&!e.blast){ e.blast=true; SFX2.laser(); trauma=Math.min(1,trauma+0.3); ents.push({k:"laser",x:e.x,y0:e.y,t:0,warn:0,fire:0.5,wide:1}); }
       if(e.t>3.0){ e.st="hover"; e.t=0; e.blast=false; } break;
-    case "lift": e.vx=0; e.y=hoverY+bob; if(e.t>[0,7,6,6][ph]){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; sparkle(e.x,e.y,"#7ff3ff",10); } break;
+    case "lift": e.vx=0; e.y=hoverY+bob; if(e.t>[0,6,5,5][ph]){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; sparkle(e.x,e.y,"#7ff3ff",10); } break;
     case "crash": { const k=Math.min(1,e.t/1.1); e.y=hoverY+(gY-0.6-hoverY)*k*k; e.x=e.sx0+Math.sin(e.t*20)*0.1*(1-k); if(k>=1){ e.st="wreck"; e.t=0; trauma=1; SFX.slam(); dust(e.x-2,gY,12); dust(e.x+2,gY,12); } break; }
-    case "wreck": { e.y=gY-0.6; const cyc=e.t%4; e.domeOpen=cyc>2.1; if(Math.floor(e.t/2)!==Math.floor((e.t-TICK)/2)){ for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*2.6,y:gY,dir:d,life:2.6,ox:e.x+d*2.6,oy:gY}); SFX.slam(); } break; }
+    case "wreck": { e.y=gY-0.6; const cyc=e.t%3.4; e.domeOpen=cyc>2.0; if(Math.floor(e.t/1.7)!==Math.floor((e.t-TICK)/1.7)){ for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*2.6,y:gY,dir:d,life:2.6,ox:e.x+d*2.6,oy:gY}); SFX.slam(); } break; }
     default: e.st="hover"; e.t=0;
   }
   bossContact(e); }
 function shipContact(e){ if(P.dead) return; const top=e.y-e.h;
-  if(e.st==="beam"&&e.t>0.6&&e.t<2.4&&Math.abs(P.x-e.x)<3.4&&P.y>e.y){ const d=e.x-P.x, ox=P.x; P.x+=Math.sign(d)*Math.min(Math.abs(d),2.3*TICK); if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; }
+  if(e.st==="beam"&&e.t>0.6&&e.t<2.4&&Math.abs(P.x-e.x)<3.4&&P.y>e.y){ const d=e.x-P.x, ox=P.x; P.x+=Math.sign(d)*Math.min(Math.abs(d),2.7*TICK); if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; }
   if(e.st==="lift"&&Math.abs(P.x-e.x)<1.4&&P.y>top-0.3&&P.y<e.gY+0.5){ P.vy=Math.max(P.vy-70*TICK,-8.5); P.airJumps=1; if(tick%3===0) parts.push({x:P.x+(Math.random()-.5),y:P.y,vx:0,vy:-4,t:0,life:0.4,c:"rgba(150,255,220,.8)",r:0.07}); }
   /* oben auf dem Schiff landen */ if(P.vy>0&&Math.abs(P.x-e.x)<e.w/2&&P.y>top-0.1&&P.oy<=top+0.45&&(e.st==="lift"||e.st==="wreck"||e.st==="hover"||e.st==="laser")){
     const dome=Math.abs(P.x-e.x)<1.1&&(e.st==="lift"||(e.st==="wreck"&&e.domeOpen));

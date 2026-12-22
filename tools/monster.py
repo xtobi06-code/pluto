@@ -1,4 +1,4 @@
-"""Verteilt die neuen Monster (js/35-gegner-neu.js) und ein paar bekannte auf die Level.
+"""Verteilt die neuen Monster (js/34-bosse-neu.js) und ein paar bekannte auf die Level.
 Geht immer von einem alten Stand aus (git-Commit), damit ein zweiter Lauf nichts doppelt setzt:
   python3 tools/monster.py 68c47b2
 Regeln: ebene Strecke mit Luft darüber, Abstand zu Start, Fahne, Rakete, Hindernissen und anderen Gegnern."""
