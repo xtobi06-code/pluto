@@ -19,4 +19,6 @@ new_sqlite_classes = ["PlutoRoom"]
 tag = "v2"
 new_sqlite_classes = ["PlutoAccount"]
 
-# Developer Mode: Passwort als GitHub-Secret DEV_PASSWORD (wird beim Ausliefern auf den Server gelegt, steht nie im Code)
+# Developer Mode: nur der Prüfwert des Passworts, nie das Passwort selbst. Ein GitHub-Secret DEV_PASSWORD hat Vorrang.
+[vars]
+DEV_CHECK = "46908fd3103e936d600d76647cd5e480eed54d000432c5e237626bba099e21f7"

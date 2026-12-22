@@ -11,7 +11,7 @@ export default {
     if (url.pathname.startsWith("/acc/")) return accountRoute(req, env, url);
     if (url.pathname.startsWith("/dev/")) return devRoute(req, env, url);
     if (url.pathname === "/levels") { const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
-      const r = await levelStore(env).fetch("https://acc/lvget", { method: "POST", body: JSON.stringify({ v: Number(url.searchParams.get("v")) || 0, lock: !!env.DEV_PASSWORD }) });
+      const r = await levelStore(env).fetch("https://acc/lvget", { method: "POST", body: JSON.stringify({ v: Number(url.searchParams.get("v")) || 0, lock: !!(env.DEV_PASSWORD || env.DEV_CHECK) }) });
       return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-store", ...h } }); }
     const m = url.pathname.match(/^\/room\/([a-z0-9][a-z0-9_.-]{0,47})$/);
     if (!m) return new Response("Pluto-Server läuft", { headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -77,21 +77,24 @@ async function accountRoute(req, env, url) {
   const r = await stub.fetch("https://acc/" + op, { method: "POST", body: JSON.stringify({ ...body, user }) });
   return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } });
 }
-// Developer Mode: das Passwort liegt nur als Secret DEV_PASSWORD beim Server. Wer es kennt, bekommt einen Schlüssel,
+const DEV_SALT = "706c75746f2d646576";
+// Developer Mode: das Passwort steht nie im Code. Im Code (wrangler.toml, DEV_CHECK) liegt nur ein Prüfwert, aus dem es sich
+// nicht zurückrechnen lässt; ein GitHub-Secret DEV_PASSWORD hat Vorrang. Wer es kennt, bekommt einen Schlüssel,
 // der nur von diesem Passwort abhängt (neues Passwort = alle alten Schlüssel ungültig).
 async function devRoute(req, env, url) {
   const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return json({ err: "method" }, 405, h);
-  if (!env.DEV_PASSWORD) return json({ err: "not_set" }, 503, h);
+  if (!env.DEV_PASSWORD && !env.DEV_CHECK) return json({ err: "not_set" }, 503, h);
   let b; try { const t = await req.text(); if (t.length > 40000) return json({ err: "too_big" }, 413, h); b = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
-  const key = await pbkdf2(env.DEV_PASSWORD, "706c75746f2d646576"), ip = await sha("ip:" + (req.headers.get("CF-Connecting-IP") || "?")), store = levelStore(env);
+  const check = env.DEV_PASSWORD ? await sha("k:" + await pbkdf2(env.DEV_PASSWORD, DEV_SALT)) : env.DEV_CHECK, ip = await sha("ip:" + (req.headers.get("CF-Connecting-IP") || "?")), store = levelStore(env);
   const ask = (op, o) => store.fetch("https://acc/" + op, { method: "POST", body: JSON.stringify(o) }), pass = r => new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } });
   if (url.pathname === "/dev/login") {
     const g = await ask("devtry", { ip }); if (!g.ok) return pass(g);
-    if (!same(await sha("p:" + String(b.pass || "")), await sha("p:" + env.DEV_PASSWORD))) { await ask("devfail", { ip }); return json({ err: "wrong_pass" }, 401, h); }
+    let key = "", ok = false; for (const p of new Set([String(b.pass || ""), String(b.pass || "").trim().toLowerCase().replace(/[\s-]+/g, "-")])) if (!ok) { key = await pbkdf2(p.slice(0, 200), DEV_SALT); ok = same(await sha("k:" + key), check); }
+    if (!ok) { await ask("devfail", { ip }); return json({ err: "wrong_pass" }, 401, h); }
     return json({ ok: true, key }, 200, h); }
-  if (!same(await sha("k:" + String(b.key || "")), await sha("k:" + key))) return json({ err: "bad_key" }, 401, h);
+  if (!same(await sha("k:" + String(b.key || "")), check)) return json({ err: "bad_key" }, 401, h);
   if (url.pathname === "/dev/check") return json({ ok: true }, 200, h);
   if (url.pathname !== "/dev/level") return json({ err: "unknown" }, 404, h);
   if (!/^[1-8]-[1-6F]$/.test(b.id) || (b.level !== null && !levelOk(b.level))) return json({ err: "bad_level" }, 400, h);
