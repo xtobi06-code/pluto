@@ -135,7 +135,7 @@ function drawMap(dt){
   updateMap(dt); const D2=m2Has(MAP.w), D3=!D2&&m3Render(dt);
   const W=WORLDS[MAP.w], R=mapNodeR(), t=MAP.t;
   if(D2){ sol3Hide(); m2Draw(dt); }
-  else if(D3){ cx.clearRect(0,0,SW,SH); const gr=cx.createLinearGradient(0,0,0,SH*0.2); gr.addColorStop(0,"rgba(7,7,28,.55)"); gr.addColorStop(1,"rgba(7,7,28,0)"); cx.fillStyle=gr; cx.fillRect(0,0,SW,SH*0.2); m3Overlay(); }
+  else if(D3){ cx.clearRect(0,0,SW,SH); const gr=cx.createLinearGradient(0,0,0,SH*0.2); gr.addColorStop(0,"rgba(8,14,20,.55)"); gr.addColorStop(1,"rgba(8,14,20,0)"); cx.fillStyle=gr; cx.fillRect(0,0,SW,SH*0.2); m3Overlay(); }
   else { sol3Hide(); drawBG(MAP.t*0.25); dim(0.28);
   for(let i=0;i<6;i++){ const c=segCurve(i), done=idDone(W.ids[i])&&idBuilt(W.ids[i+1]); let upto=done?1:0; if(MAP.reveal&&MAP.reveal.seg===i) upto=Math.min(1,MAP.reveal.t);
     for(let k=1;k<24;k++){ const f=k/24, p=bez(c,f), lit=f<=upto;
@@ -172,12 +172,12 @@ function drawMap(dt){
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2);
   { const t=String(balance()), y=my+bs*1.15, s=SH*0.055; cx.fillText(t,SW-m,y); cx.drawImage(SPR.coin[0],SW-m-cx.measureText(t).width-s*1.25,y-s/2,s,s); }
   cx.restore();
-  if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill();
-    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`🔒 Beat the fortress of World ${MAP.w} first`,SW/2,py+ph/2); cx.restore(); }
+  if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(15,24,33,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill();
+    cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`Beat the fortress of World ${MAP.w} first`,SW/2,py+ph/2); cx.restore(); }
   else if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;
-    cx.save(); cx.fillStyle="rgba(15,11,40,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.15)"; cx.lineWidth=1.5*DPR; cx.stroke();
+    cx.save(); cx.fillStyle="rgba(15,24,33,.85)"; rr(cx,px,py,pw,ph,ph*0.3); cx.fill(); cx.strokeStyle="rgba(255,255,255,.15)"; cx.lineWidth=1.5*DPR; cx.stroke();
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
-    cx.font=font(ph*0.19,600); cx.fillStyle="#c9c1ff"; const nS=lvStarCount(id);
+    cx.font=font(ph*0.19,600); cx.fillStyle="#d9c3a4"; const nS=lvStarCount(id);
     cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();
     const bw=ph*1.5, bh=ph*0.62; button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); }
   else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("New level unlocked!",SW/2,SH*0.9); cx.restore(); }

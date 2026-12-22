@@ -127,7 +127,7 @@ function drawShepherd(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, dz=e.st==="
   // Hirtenstab mit Laterne
   const sx=T*0.85*(e.dir>0?1:-1); g.strokeStyle="#8a7ac8"; g.lineWidth=T*0.08; g.beginPath(); g.moveTo(sx,-T*0.1); g.lineTo(sx,-T*2.2); g.arc(sx-T*0.22*(e.dir>0?-1:1),-T*2.2,T*0.22,e.dir>0?Math.PI:0,e.dir>0?Math.PI*2:-Math.PI,e.dir<0); g.stroke();
   const lx=sx+T*0.44*(e.dir>0?1:-1), ly=-T*1.95; g.fillStyle=dz?"#3a3060":ec; g.save(); if(!dz){ g.shadowColor=ec; g.shadowBlur=T*0.5; } g.beginPath(); g.arc(lx,ly,T*0.13,0,7); g.fill(); g.restore();
-  if(dz){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px system-ui`; g.textAlign="center"; g.fillText("!",0,-T*2.6-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left"; } g.globalAlpha=1; }
+  if(dz){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px Pluto,system-ui`; g.textAlign="center"; g.fillText("!",0,-T*2.6-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left"; } g.globalAlpha=1; }
 function drawPlutoHome(x,y,R){ const g=cx; g.save(); const gr=g.createRadialGradient(x-R*0.4,y-R*0.4,R*0.1,x,y,R); gr.addColorStop(0,"#f4e6d8"); gr.addColorStop(0.6,"#c8a890"); gr.addColorStop(1,"#5a4040");
   g.fillStyle=gr; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); g.fillStyle="rgba(255,250,240,.7)"; g.beginPath(); g.moveTo(x-R*0.1,y+R*0.05); g.bezierCurveTo(x+R*0.2,y-R*0.35,x+R*0.75,y-R*0.1,x+R*0.35,y+R*0.45); g.bezierCurveTo(x+R*0.2,y+R*0.6,x-R*0.15,y+R*0.4,x-R*0.1,y+R*0.05); g.fill();
   g.fillStyle="#d8cfc0"; g.beginPath(); g.arc(x-R*1.9,y+R*0.6,R*0.28,0,7); g.fill(); g.restore(); }

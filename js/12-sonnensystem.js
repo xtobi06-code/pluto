@@ -52,7 +52,7 @@ function drawWorldPlanet(x,y,R,theme,t,locked){
   if(theme==="soon"){ g.fillStyle="rgba(255,255,255,.55)"; g.textAlign="center"; g.textBaseline="middle"; g.font=font(R*0.8,900); g.fillText("?",x,y+R*0.04); }
   g.restore(); if(locked&&theme!=="soon") solLockShade(x,y,R);
 }
-function solLockShade(x,y,R){ const g=cx; g.save(); g.fillStyle="rgba(10,8,30,.55)"; g.beginPath(); g.arc(x,y,R*1.01,0,7); g.fill();
+function solLockShade(x,y,R){ const g=cx; g.save(); g.fillStyle="rgba(12,20,28,.55)"; g.beginPath(); g.arc(x,y,R*1.01,0,7); g.fill();
   const s=R*0.3; g.fillStyle="rgba(255,255,255,.85)"; rr(g,x-s*0.7,y-s*0.2,s*1.4,s*1.1,s*0.2); g.fill(); g.strokeStyle="rgba(255,255,255,.85)"; g.lineWidth=s*0.22; g.beginPath(); g.arc(x,y-s*0.25,s*0.45,Math.PI,0); g.stroke(); g.restore(); }
 
 function drawSolar(dt){
@@ -85,7 +85,7 @@ function drawSolar(dt){
     if(SOL.zoom||(D3&&near<0.35)) continue;
     const W=solWorld(i); cx.save(); cx.globalAlpha=D3?clamp((near-0.35)/0.5,0,1):0.35+0.65*near; cx.textAlign="center"; cx.textBaseline="middle";
     const ty=p.y+p.R*1.25+SH*0.025;
-    cx.font=font(SH*0.032,800); cx.fillStyle="#c9c1ff"; cx.fillText(`WELT ${i+1}`,p.x,ty);
+    /* Name enthält die Weltnummer schon */
     cx.font=font(SH*0.055,900); cx.fillStyle="#fff"; cx.fillText(solName(i),p.x,ty+SH*0.055);
     if(W&&solOpen(i)){ const [a,b]=worldStars(i), dn=worldLevelsDone(i); cx.font=font(SH*0.036,800); const txt=`${a}/${b}   ·   ${dn}/7 levels`, tw=cx.measureText(txt).width;
       starPath(cx,p.x-tw/2-SH*0.005,ty+SH*0.112,SH*0.02,SH*0.009); cx.fillStyle="#ff8fda"; cx.fill(); cx.fillStyle="rgba(255,255,255,.8)"; cx.fillText(txt,p.x+SH*0.015,ty+SH*0.112);
@@ -107,7 +107,7 @@ function drawSolar(dt){
   // Punkte für die Anzahl der Welten
   for(let i=0;i<n;i++){ const on=i===SOL.target, dx=SW/2+(i-(n-1)/2)*SH*0.045, dy=SH-SH*0.035-SAFE_B*DPR*0.6; cx.fillStyle=on?"#ffd45a":(i<WORLDS.length?"rgba(255,255,255,.45)":"rgba(255,255,255,.18)"); cx.beginPath(); cx.arc(dx,dy,on?SH*0.013:SH*0.009,0,7); cx.fill(); }
   cx.restore();
-  if(SOL.zoom){ cx.save(); cx.globalAlpha=clamp((SOL.zoom.t-0.55)/0.45,0,1); cx.fillStyle="#07071c"; cx.fillRect(0,0,SW,SH); cx.restore(); }
+  if(SOL.zoom){ cx.save(); cx.globalAlpha=clamp((SOL.zoom.t-0.55)/0.45,0,1); cx.fillStyle="#0c141b"; cx.fillRect(0,0,SW,SH); cx.restore(); }
 }
 
 // Eingabe: Wischen mit Schwung, Tippen wählt bzw. betritt

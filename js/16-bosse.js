@@ -144,7 +144,7 @@ function drawWorm(g,e,T){ const at=tick/60, ph2=ph2Of(e), S=e.surf, toS=(x,y)=>[
   g.fillStyle="#1c0c08"; g.beginPath(); g.moveTo(-T*0.35,hy-T*0.45); g.lineTo(-T*0.75,hy-T*0.95); g.lineTo(-T*0.12,hy-T*0.55); g.closePath(); g.fill(); g.beginPath(); g.moveTo(T*0.05,hy-T*0.55); g.lineTo(-T*0.15,hy-T*1.05); g.lineTo(T*0.3,hy-T*0.55); g.closePath(); g.fill();
   g.strokeStyle=`rgba(255,${ph2?110:170},50,.85)`; g.lineWidth=T*0.05; g.beginPath(); g.moveTo(-T*0.5,hy-T*0.15); g.lineTo(-T*0.2,hy-T*0.3); g.lineTo(0,hy-T*0.2); g.moveTo(T*0.15,hy-T*0.4); g.lineTo(T*0.4,hy-T*0.3); g.stroke();
   g.save(); g.shadowColor=e.decoy?"#5a7aa0":ph2?"#ff5030":"#ffd45a"; g.shadowBlur=e.decoy?0:T*0.4; g.fillStyle=e.decoy?"#6a5a50":ph2?"#ff7a4a":"#ffe36a"; g.beginPath(); g.ellipse(T*0.3,hy-T*0.3,T*0.13,T*(e.st==="rest"?0.05:0.1),0.2,0,7); g.fill(); g.restore();
-  if(e.st==="rest"&&e.t>0.4){ g.fillStyle="#fff"; g.font=`900 ${T*0.35}px system-ui`; g.fillText("z",T*0.6,hy-T*0.9-Math.sin(at*3)*T*0.1); }
+  if(e.st==="rest"&&e.t>0.4){ g.fillStyle="#fff"; g.font=`900 ${T*0.35}px Pluto,system-ui`; g.fillText("z",T*0.6,hy-T*0.9-Math.sin(at*3)*T*0.1); }
   g.restore(); }
 
 // ---- Welt 4: Mutterschiff ----
@@ -197,7 +197,7 @@ function drawShip(g,e,T){ const at=tick/60, ph2=ph2Of(e), gens=ents.some(o=>o.k=
   const cg=g.createRadialGradient(0,hy-T*0.6,0,0,hy-T*0.6,cr*2.2); cg.addColorStop(0,`rgba(255,122,224,${0.7+0.3*pul})`); cg.addColorStop(1,"rgba(255,122,224,0)"); g.fillStyle=cg; g.beginPath(); g.arc(0,hy-T*0.6,cr*2.2,0,7); g.fill();
   g.fillStyle=exposed?"#ffffff":"#ffb6f0"; g.beginPath(); g.arc(0,hy-T*0.6,cr,0,7); g.fill();
   g.fillStyle="#2c1d5a"; g.beginPath(); g.ellipse(T*0.1*(e.vx>0?1:e.vx<0?-1:0),hy-T*0.62,T*0.1,T*0.16,0,0,7); g.fill();
-  if(exposed){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px system-ui`; g.textAlign="center"; g.fillText("!",0,hy-T*1.45-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left"; }
+  if(exposed){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px Pluto,system-ui`; g.textAlign="center"; g.fillText("!",0,hy-T*1.45-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left"; }
   // Schild, solange Generatoren laufen
   if(gens&&!exposed){ g.strokeStyle=`rgba(255,160,240,${0.35+0.2*Math.sin(at*5)})`; g.lineWidth=T*0.07; g.beginPath(); g.ellipse(0,hy-T*0.2,W*1.12,T*1.25,0,0,7); g.stroke();
     g.fillStyle="rgba(255,160,240,.08)"; g.fill(); }

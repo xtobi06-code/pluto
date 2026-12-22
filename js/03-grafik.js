@@ -47,7 +47,7 @@ function buildObjects(){
     g.strokeStyle="rgba(0,0,0,.2)";g.lineWidth=Math.max(1,T*0.04);g.beginPath();g.moveTo(T*.3,T*.5);g.lineTo(T*.7,T*.5);g.stroke();};
   { const bc=(THEMES[BG.theme]&&THEMES[BG.theme].blk)||["#8ea0c8","#56638d","#2d3456"]; SPR.B=blk(bc[0],bc[1],bc[2],rivets); }
   SPR.E=blk("#5d607a","#3d3f55","#26283a",rivets);
-  SPR.Q=blk("#ffd45a","#ff9a2e","#9a4a12",g=>{g.fillStyle="#fff7d6";g.font=`900 ${Math.round(T*0.62)}px system-ui,sans-serif`;
+  SPR.Q=blk("#ffd45a","#ff9a2e","#9a4a12",g=>{g.fillStyle="#fff7d6";g.font=`900 ${Math.round(T*0.62)}px Pluto,system-ui`;
     g.textAlign="center";g.textBaseline="middle";g.fillStyle="rgba(120,50,0,.45)";g.fillText("?",T*0.53,T*0.56);g.fillStyle="#fff7d6";g.fillText("?",T*0.5,T*0.52);});
   // Schwebeplattform
   { const c=mk(T,T*0.5),g=c.getContext("2d");const h=T*0.32;

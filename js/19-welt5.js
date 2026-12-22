@@ -116,7 +116,7 @@ function drawStorm(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, st=e.st, R=T*1
   const iris=g.createRadialGradient(0,ey,0,0,ey,eyeR); iris.addColorStop(0,"#fffbd0"); iris.addColorStop(0.5,ph2?"#ff7ae0":"#ffd45a"); iris.addColorStop(1,ph2?"#8a2a7a":"#c8781a");
   g.fillStyle=iris; g.beginPath(); g.arc(open?0:Math.sin(at)*eyeR*0.2,ey,eyeR*0.72,0,7); g.fill();
   g.fillStyle="#1a0c20"; g.beginPath(); g.ellipse(open?0:Math.sin(at)*eyeR*0.2,ey,eyeR*0.18,eyeR*(open?0.5:0.4),0,0,7); g.fill();
-  if(open){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px system-ui`; g.textAlign="center"; g.fillText("!",0,cy-T*1.4-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left";
+  if(open){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px Pluto,system-ui`; g.textAlign="center"; g.fillText("!",0,cy-T*1.4-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left";
     for(let i=0;i<3;i++){ const a=at*4+i*2.1; g.fillStyle="#ffe36a"; starPath(g,Math.cos(a)*T*0.9,cy-T*0.9+Math.sin(a)*T*0.2,T*0.12,T*0.05); g.fill(); } }
   // Blitze im Sturm
   if(((at*4)|0)%5===0){ g.strokeStyle="rgba(255,250,200,.9)"; g.lineWidth=T*0.05; g.beginPath(); const x0=(hash((at*4)|0,1)-0.5)*R*1.2; g.moveTo(x0,cy-T*0.3); g.lineTo(x0+T*0.2,cy+T*0.1); g.lineTo(x0-T*0.1,cy+T*0.2); g.lineTo(x0+T*0.15,cy+T*0.6); g.stroke(); }  g.globalAlpha=1; }

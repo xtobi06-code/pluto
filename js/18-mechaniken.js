@@ -73,7 +73,7 @@ function drawMechTile(c,x,y,sx,sy,t){ const T=TS;
     cx.fillStyle=gr; cx.fillRect(sx,sy,T,T); cx.strokeStyle="rgba(80,150,200,.8)"; cx.lineWidth=T*0.05; cx.strokeRect(sx+T*0.03,sy+T*0.03,T*0.94,T*0.94);
     cx.fillStyle="rgba(255,255,255,.7)"; cx.fillRect(sx+T*0.15,sy+T*0.12,T*0.1,T*0.5);
     if(n>0){ cx.strokeStyle="rgba(40,100,160,.85)"; cx.lineWidth=T*0.04; cx.beginPath(); cx.moveTo(sx+T*0.5,sy+T*0.1); cx.lineTo(sx+T*0.35,sy+T*0.45); cx.lineTo(sx+T*0.6,sy+T*0.6); if(n>1){ cx.moveTo(sx+T*0.6,sy+T*0.6); cx.lineTo(sx+T*0.45,sy+T*0.9); cx.moveTo(sx+T*0.35,sy+T*0.45); cx.lineTo(sx+T*0.1,sy+T*0.55); } cx.stroke(); }
-    cx.fillStyle="rgba(255,150,80,.9)"; cx.font=`900 ${T*0.28}px system-ui`; cx.textAlign="center"; cx.fillText("❄",sx+T*0.72,sy+T*0.85); cx.textAlign="left"; return true; }
+    cx.fillStyle="rgba(255,150,80,.9)"; cx.font=`900 ${T*0.28}px Pluto,system-ui`; cx.textAlign="center"; cx.fillText("❄",sx+T*0.72,sy+T*0.85); cx.textAlign="left"; return true; }
   if(c==="D"){ const gr=cx.createLinearGradient(0,sy,0,sy+T); gr.addColorStop(0,"#f0c890"); gr.addColorStop(1,"#b07840"); cx.fillStyle=gr; cx.fillRect(sx,sy,T,T*0.8);
     cx.fillStyle="#8a5a30"; cx.fillRect(sx,sy+T*0.8,T,T*0.12); cx.strokeStyle="rgba(110,60,20,.7)"; cx.lineWidth=T*0.04; cx.beginPath(); cx.moveTo(sx+T*0.3,sy); cx.lineTo(sx+T*0.45,sy+T*0.4); cx.lineTo(sx+T*0.3,sy+T*0.8); cx.moveTo(sx+T*0.75,sy+T*0.2); cx.lineTo(sx+T*0.65,sy+T*0.55); cx.stroke();
     cx.fillStyle="rgba(255,240,200,.6)"; cx.fillRect(sx,sy,T,T*0.08); return true; }
@@ -99,7 +99,7 @@ function drawMechEnt(e,sx,sy,t,ox,oy){ const T=TS;
     else if(e.warn){ cx.strokeStyle=`rgba(255,100,180,${0.4+0.4*Math.sin(t*30)})`; cx.lineWidth=T*0.04; cx.setLineDash([T*0.2,T*0.15]); cx.beginPath(); cx.moveTo(sx,y0); cx.lineTo(sx,y1); cx.stroke(); cx.setLineDash([]); } return; }
   if(e.k==="tele"){ const cy=sy-T*0.6, pul=0.5+0.5*Math.sin(t*4+e.id); cx.strokeStyle=`rgba(200,168,255,${0.6+0.3*pul})`; cx.lineWidth=T*0.08; cx.beginPath(); cx.ellipse(sx,cy,T*0.38,T*0.6,0,0,7); cx.stroke();
     const gr=cx.createRadialGradient(sx,cy,0,sx,cy,T*0.5); gr.addColorStop(0,"rgba(255,255,255,.8)"); gr.addColorStop(1,"rgba(160,120,255,.15)"); cx.fillStyle=gr; cx.beginPath(); cx.ellipse(sx,cy,T*0.32,T*0.54,0,0,7); cx.fill();
-    cx.fillStyle="#fff"; cx.font=`900 ${T*0.3}px system-ui`; cx.textAlign="center"; cx.fillText(String.fromCharCode(65+(e.id>>1)),sx,cy+T*0.1); cx.textAlign="left"; return; } }
+    cx.fillStyle="#fff"; cx.font=`900 ${T*0.3}px Pluto,system-ui`; cx.textAlign="center"; cx.fillText(String.fromCharCode(65+(e.id>>1)),sx,cy+T*0.1); cx.textAlign="left"; return; } }
 function drawMechOver(ox,oy,t){ if(!L.rise||L.rise.y>L.H) return; const T=TS, y=(L.rise.y-oy)*T; if(y>SH) return; cx.save(); cx.beginPath(); cx.rect((L.rise.x0-ox)*T,0,(L.rise.x1-L.rise.x0)*T,SH); cx.clip();
   const gr=cx.createLinearGradient(0,y,0,y+T*2); gr.addColorStop(0,"#ffd45a"); gr.addColorStop(0.15,"#ff7a2a"); gr.addColorStop(1,"#a82010"); cx.fillStyle=gr; cx.beginPath(); cx.moveTo(0,SH);
   for(let x=0;x<=SW;x+=T*0.5){ cx.lineTo(x,y+Math.sin(x/T*1.3+t*3)*T*0.12); } cx.lineTo(SW,SH); cx.closePath(); cx.fill();

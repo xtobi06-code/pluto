@@ -15,9 +15,9 @@ function frame(now){
   } else if(state==="editor") drawEditor(dt);
   else if(state==="map") drawMap(dt);
   else if(state==="solar") drawSolar(dt);
-  else if(state==="mp"){ ensureBG("krater"); titleT+=dt; drawBG(titleT*0.6); }
+  else if(state==="mp"){ titleT+=dt; drawMenuBG(titleT); }
   else if(state==="hangar") drawHangar(dt);
-  else if(state==="edlist"){ ensureBG("krater"); titleT+=dt; drawBG(titleT*0.6); }
+  else if(state==="edlist"){ titleT+=dt; drawMenuBG(titleT); }
   else drawTitle(dt);
   if(state!=="solar"&&state!=="map") sol3Hide();
   requestAnimationFrame(frame);
