@@ -77,7 +77,7 @@ function spawnPlayer(p){
   P={x:p.x,y:p.y,vx:0,vy:0,ox:p.x,oy:p.y,face:1,ground:false,lastGround:-99,lastPress:-99,shield:false,inv:0,
      sqx:1,sqy:1,walk:0,dead:false,airJumps:1,airT:0,blink:0,win:false,nova:0,shoes:0,blaster:true,mega:0};
   P.ground=landsWithin(0.05); if(P.ground) P.lastGround=tick;
-  const v=camView(P.x,P.y,1); cam.x=v.x; cam.y=v.y; cam.look=VIEW_W*0.08; cam.px=cam.x; cam.py=cam.y;
+  const v=camView(P.x,P.y,1); cam.x=v.x; cam.y=v.y; cam.look=VIEW_W*0.08; cam.dn=null; cam.dnT=0; cam.px=cam.x; cam.py=cam.y;
 }
 function movePlat(e){ if(e.type==="krak") return;
   e.ox=e.x; e.oy=e.y; const blk=c=>SOLID.has(c)||c==="|";
@@ -487,6 +487,14 @@ function camTargetY(camX,py,px){
 function camView(px,py,face){ // Bildausschnitt im Stand (auch für die Editor-Vorschau)
   const x=clamp(px-VIEW_W*0.42+face*VIEW_W*0.08,0,Math.max(0,L.W-VIEW_W));
   return {x, y:clamp(camTargetY(x,py,px),0,Math.max(0,L.H-VIEW_H))}; }
+/* Blick nach unten: Wo landet man in Laufrichtung (oder beim Fallen)? Die Stelle soll im Bild sein, bevor man springt.
+   Nach oben bleibt dafür nur so viel Platz, dass die nächste erreichbare Stufe noch zu sehen ist. */
+function camDown(F,ty,air){
+  const st=c=>SOLID.has(c)||c==="-"||c==="y"||c==="b", py=Math.round(F.y), c0=Math.floor(F.x), d=F.face<0?-1:1, lim=Math.min(L.H-1,py+11); let need=-1, up=false;
+  for(let i=air?-2:0;i<=8;i++){ const c=c0+d*i; if(c<0||c>=L.W) continue;
+    if(i>0){ if(solidAt(c,py-1)&&solidAt(c,py-2)&&solidAt(c,py-3)&&solidAt(c,py-4)) break; for(let y=py-1;y>=py-5&&y>1;y--) if(st(tch(c,y))&&!SOLID.has(tch(c,y-1))) up=true; }
+    for(let y=py;y<=lim;y++){ const q=tch(c,y); if(st(q)||q==="L"||q==="^"){ if(y>need) need=y; break; } } }
+  if(need<=py) return ty; return Math.max(ty,Math.min(need+0.95-VIEW_H,F.y-PH-(up?2.2:1.1))); }
 function updateCam(){
   cam.px=cam.x; cam.py=cam.y;
   const k=1-Math.exp(-7*TICK);
@@ -496,6 +504,8 @@ function updateCam(){
   // vertikal: neues Ziel nur im Stand; in der Luft bewegt sich die Kamera nur, wenn der Spieler sonst aus dem Bild gerät
   let ty=cam.y, kY=1-Math.exp(-3.5*TICK);
   if(F.ground||F.win) ty=camTargetY(cam.x,F.y,F.x);
+  if(!F.win&&(F.ground||F.vy>3)){ const q=camDown(F,F.ground?ty:cam.y,!F.ground); if(q>(cam.dn??-99)||!(cam.dnT>0)){ cam.dn=q; cam.dnT=36; } }
+  if(cam.dnT>0) cam.dnT--; if(!F.win&&cam.dn!=null&&cam.dn>ty){ ty=cam.dn; kY=1-Math.exp(-(F.ground?5:8)*TICK); }
   const tMin=F.y-VIEW_H+1.4, tMax=F.y-PH-0.35;   // Spieler muss sichtbar bleiben
   ty=clamp(ty,tMin,tMax); if(cam.y<tMin||cam.y>tMax) kY=1-Math.exp(-12*TICK);
   cam.x=lerp(cam.x,tx,k); cam.y=lerp(cam.y,ty,kY);

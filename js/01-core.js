@@ -26,7 +26,7 @@ const RUN = 7.2, ACC_GROUND = RUN/0.08, DEC_GROUND = RUN/0.06, AIR_MULT = 0.65;
 const JET_V = V_JUMP*0.5, JET_ACC = 160, JET_T = 0.11;  // 2. Sprung: Jetpack-Schub
 const COYOTE = 6, BUFFER = 8;                // Ticks
 const CORNER = 0.18;                          // max. seitliches Nudging (Kacheln)
-const VIEW_H = 10;
+const VIEW_H = 11;
 const JUMP_ROOM = 5.3;                         // Kacheln Luft über dem Kopf im Stand                            // sichtbare Kachelhöhe
 const PW = 0.66, PH = 0.92;                   // Spieler-Hitbox
 
