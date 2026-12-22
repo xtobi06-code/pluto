@@ -71,10 +71,10 @@ function updateRod(r){ const e=r.boss; if(!e||!e.alive){ return; } const ph=boss
 function drawRod(r,sx,sy,t){ const T=TS, e=r.boss, ph=e?bossPhase(e):1, top=sy-T*2.7;
   if(ph>=2){ cx.fillStyle="rgba(240,240,255,.9)"; for(const [dx,rr2] of [[-0.45,0.32],[0,0.42],[0.45,0.32]]){ cx.beginPath(); cx.arc(sx+dx*T,sy-T*0.1,rr2*T,0,7); cx.fill(); } }
   cx.fillStyle="#5a5a7a"; rr(cx,sx-T*0.3,sy-T*0.35,T*0.6,T*0.3,T*0.06); cx.fill();
-  const live=ph<3||r.ch>0; cx.strokeStyle=live?"#dfe6e9":"#80878a"; cx.lineWidth=T*0.12; cx.beginPath(); cx.moveTo(sx,sy-T*0.3); cx.lineTo(sx,top); cx.stroke();
+  const live=ph<3||r.ch>0; cx.strokeStyle=live?"#d3d9f5":"#6672a4"; cx.lineWidth=T*0.12; cx.beginPath(); cx.moveTo(sx,sy-T*0.3); cx.lineTo(sx,top); cx.stroke();
   cx.lineWidth=T*0.05; for(let k=0;k<3;k++){ const y=sy-T*(0.8+k*0.55); cx.beginPath(); cx.moveTo(sx-T*0.18,y); cx.lineTo(sx+T*0.18,y); cx.stroke(); }
   const glow=r.fl>0||(ph>=3&&r.ch>0); if(glow){ const gl=cx.createRadialGradient(sx,top,0,sx,top,T*(0.8+r.fl)); gl.addColorStop(0,"rgba(255,250,180,.9)"); gl.addColorStop(1,"rgba(255,250,180,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,top,T*(0.8+r.fl),0,7); cx.fill(); }
-  cx.fillStyle=glow?"#fff6a0":live?"#d1dbdf":"#70777a"; cx.beginPath(); cx.arc(sx,top,T*0.17,0,7); cx.fill();
+  cx.fillStyle=glow?"#fff6a0":live?"#c0c9f0":"#566294"; cx.beginPath(); cx.arc(sx,top,T*0.17,0,7); cx.fill();
   if(ph>=3&&r.ch>0){ cx.strokeStyle="#fff6a0"; cx.lineWidth=T*0.05; cx.beginPath(); cx.arc(sx,top,T*0.32,-Math.PI/2,-Math.PI/2+Math.PI*2*r.ch/5); cx.stroke(); } }
 { const prevUpd=updateMech; updateMech=function(e){ if(e.k==="rod") return updateRod(e); return prevUpd(e); };
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="rod") return drawRod(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }

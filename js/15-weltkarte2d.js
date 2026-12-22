@@ -354,7 +354,7 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
   // Beschriftung
   W.ids.forEach((id,k)=>{ const [x,y]=Wd.nodes[k], sx=x*u-cam; if(sx<-u*3||sx>SW+u*3) return; const built=idBuilt(id), un=slotOpen(MAP.w,k)&&!(MAP.reveal&&MAP.reveal.seg===k-1), fort=k===6;
     const fs=u*0.36, ly=fort?y*u+u*0.55:y*u+u*0.95, label=fort?"Fortress":(built?id:"…"); cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(fs,900);
-    const tw=cx.measureText(label).width+fs*1.0; cx.fillStyle="#1c2b36"; hullPath(cx,sx-tw/2,ly-fs*0.7,tw,fs*1.4,fs*0.3); cx.fill();
+    const tw=cx.measureText(label).width+fs*1.0; cx.fillStyle="#1b2b78"; hullPath(cx,sx-tw/2,ly-fs*0.7,tw,fs*1.4,fs*0.3); cx.fill();
     cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(label,sx,ly+fs*0.04);
     if(!un&&built){ const q=fs*0.55, lx=sx-tw/2-q*1.2; cx.fillStyle="rgba(255,255,255,.9)"; rr(cx,lx-q*0.5,ly-q*0.2,q,q*0.8,q*0.15); cx.fill(); cx.strokeStyle="rgba(255,255,255,.9)"; cx.lineWidth=q*0.16; cx.beginPath(); cx.arc(lx,ly-q*0.22,q*0.32,Math.PI,0); cx.stroke(); }
     if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const qx=sx+(q-(nS-1)/2)*fs*0.9, qy=ly+fs*1.2; starPath(cx,qx,qy,fs*0.36,fs*0.16); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.3)"; cx.fill(); } }

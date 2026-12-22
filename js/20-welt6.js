@@ -22,15 +22,15 @@ Object.assign(THEME_COL,{ringe:["#f4ecd8","#8a7a6a"],ringburg:["#e8e0d0","#5a547
   const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||P.dead) return;
     if(P.ground){ const fy=Math.floor(P.y+0.05); for(const x of [Math.floor(P.x-PW/2+0.1),Math.floor(P.x+PW/2-0.1)]) if(tch(x,fy)==="m"){ P.vy=-28; P.ground=false; P.airJumps=1; P.sqT=0.8; P.bounceT=1.2; SFX.jump(); sparkle(P.x,P.y,"#e8e0ff",8); break; } } };
   const prevTile=drawMechTile; drawMechTile=function(c,x,y,sx,sy,t){ if(c!=="m") return prevTile(c,x,y,sx,sy,t); const T=TS;
-    const gr=cx.createLinearGradient(0,sy,0,sy+T); gr.addColorStop(0,"#d9e3e7"); gr.addColorStop(1,"#8f9da3"); cx.fillStyle=gr; rr(cx,sx+T*0.04,sy+T*0.2,T*0.92,T*0.8,T*0.2); cx.fill();
-    cx.fillStyle="#b6c4ca"; for(const [dx,dy,r] of [[0.3,0.55,0.1],[0.7,0.7,0.08],[0.55,0.4,0.06]]){ cx.beginPath(); cx.arc(sx+dx*T,sy+dy*T,r*T,0,7); cx.fill(); }
+    const gr=cx.createLinearGradient(0,sy,0,sy+T); gr.addColorStop(0,"#c9d2f7"); gr.addColorStop(1,"#707fc2"); cx.fillStyle=gr; rr(cx,sx+T*0.04,sy+T*0.2,T*0.92,T*0.8,T*0.2); cx.fill();
+    cx.fillStyle="#9daae3"; for(const [dx,dy,r] of [[0.3,0.55,0.1],[0.7,0.7,0.08],[0.55,0.4,0.06]]){ cx.beginPath(); cx.arc(sx+dx*T,sy+dy*T,r*T,0,7); cx.fill(); }
     cx.fillStyle="#ff7ae0"; rr(cx,sx+T*0.15,sy+T*0.05,T*0.7,T*0.18,T*0.09); cx.fill(); cx.fillStyle="rgba(255,255,255,.7)"; cx.fillRect(sx+T*0.25,sy+T*0.08,T*0.3,T*0.05); return true; };
   const prevUnder=drawMechUnder; drawMechUnder=function(ox,oy,t){ prevUnder(ox,oy,t); if(!L.orbits) return; cx.strokeStyle="rgba(230,220,255,.18)"; cx.lineWidth=TS*0.05; cx.setLineDash([TS*0.2,TS*0.25]);
     for(const o of L.orbits){ const sx=(o.x-ox)*TS, sy=(o.y-oy)*TS; if(sx<-TS*5||sx>SW+TS*5) continue; cx.beginPath(); cx.arc(sx,sy,o.r*TS,0,7); cx.stroke(); } cx.setLineDash([]); };
 }
 { const prevDP=drawPlatform; drawPlatform=function(sx,sy,w,type,t){ if(type!=="o") return prevDP(sx,sy,w,type,t); const T=TS;
-    const gr=cx.createLinearGradient(0,sy,0,sy+T*0.55); gr.addColorStop(0,"#f4f9fb"); gr.addColorStop(1,"#a1aeb3"); cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx+T*0.1,sy); cx.lineTo(sx+w*T-T*0.1,sy); cx.lineTo(sx+w*T-T*0.4,sy+T*0.5); cx.lineTo(sx+T*0.3,sy+T*0.55); cx.closePath(); cx.fill();
-    cx.strokeStyle="rgba(97,115,123,.7)"; cx.lineWidth=T*0.04; cx.stroke(); cx.fillStyle="rgba(255,255,255,.8)"; cx.fillRect(sx+T*0.3,sy+T*0.06,T*0.8,T*0.06); }; }
+    const gr=cx.createLinearGradient(0,sy,0,sy+T*0.55); gr.addColorStop(0,"#f4f9fb"); gr.addColorStop(1,"#8694ce"); cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx+T*0.1,sy); cx.lineTo(sx+w*T-T*0.1,sy); cx.lineTo(sx+w*T-T*0.4,sy+T*0.5); cx.lineTo(sx+T*0.3,sy+T*0.55); cx.closePath(); cx.fill();
+    cx.strokeStyle="rgba(60,79,160,.7)"; cx.lineWidth=T*0.04; cx.stroke(); cx.fillStyle="rgba(255,255,255,.8)"; cx.fillRect(sx+T*0.3,sy+T*0.06,T*0.8,T*0.06); }; }
 
 // ---- Boss: Ring Warden ----
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==6) return; b.w=1.8; b.h=2.0; const gY=b.sy??b.y; b.ax0=null; golemArena(b,Math.floor(gY-2));

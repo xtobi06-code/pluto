@@ -7,7 +7,7 @@ function goFull(){ const d=document.documentElement; try{ if(!document.fullscree
 let titleT=0;
 let drawTitle; /* 29-grafik-neu.js */
 function fmtT(t){ if(t==null) return "–"; const m=Math.floor(t/60), s=t-m*60; return `${m}:${s.toFixed(1).padStart(4,"0")}`; }
-function dim(a=0.55){cx.fillStyle=`rgba(8,14,20,${a})`;cx.fillRect(0,0,SW,SH);}
+function dim(a=0.55){cx.fillStyle=`rgba(12,14,56,${a})`;cx.fillRect(0,0,SW,SH);}
 function drawPause(){ dim(); uiButtons=[]; cx.save();cx.textAlign="center";cx.fillStyle="#fff";cx.font=font(SH*0.1,900);cx.fillText("Pause",SW/2,SH*0.25);cx.restore();
   const bw=SH*0.55,bh=SH*0.12;
   button("Resume",SW/2,SH*0.45,bw,bh,()=>{paused=false;},true);
@@ -22,7 +22,7 @@ function drawComplete(){
   const fin=L.name&&/^8-F/.test(L.name); cx.fillStyle="#fff";cx.font=font(SH*0.1,900);cx.fillText(fin?"To be continued …":"Level complete!",SW/2,SH*0.18); 
   for(let i=0;i<L.starTotal;i++){ const x=SW/2+(i-(L.starTotal-1)/2)*SH*0.17, y=SH*0.36, on=L.stars[i]; const r=SH*0.07*(i===1?1.2:1);
     starPath(cx,x,y,r,r*0.45);cx.fillStyle=on?"#ff8fda":"rgba(255,255,255,.12)";cx.fill();cx.lineWidth=3*DPR;cx.strokeStyle=on?"#fff":"rgba(255,255,255,.3)";cx.stroke(); }
-  cx.font=font(SH*0.05,700);cx.fillStyle="#f3e3c8";
+  cx.font=font(SH*0.05,700);cx.fillStyle="#fff6e0";
   cx.fillText(`Coins ${L.coins}/${L.coinsTotal}${playOpts.idx>=0?`   ·   Balance ${balance()}`:""}   ·   Time ${fmtT(levelTime)}`,SW/2,SH*0.52);
   cx.restore();
   if(SKIN_NEW.length){ const s=SKINS.find(k=>k.id===SKIN_NEW[0]), w=SH*0.62, h=SH*0.13, x=SW/2-w/2, y=SH*0.565; cx.save(); cx.fillStyle="rgba(255,170,80,.22)"; rr(cx,x,y,w,h,h*0.3); cx.fill(); cx.strokeStyle="#ffb35c"; cx.lineWidth=2*DPR; cx.stroke();
