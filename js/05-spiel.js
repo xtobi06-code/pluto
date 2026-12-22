@@ -277,7 +277,7 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2
   bossContact(e); }
 function updateBoss(e){ // Kampf je Welt: 1 in 34, 2 hier, 3/4 in 16, 5–8 in 19–22
   e.t+=TICK; if(e.binv>0) e.binv-=TICK; const tg=MP.inGame?mpBossTarget(e):{x:P.x,y:P.y,d:Math.abs(P.x-e.x)}; const mh=e.maxHp||3, rage=Math.min(2,(e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp))*3/mh)), face=tg.x<e.x?-1:1;
-  if(!e.seen&&tg.d<VIEW_W*0.55){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
+  if(!e.seen&&tg.d<VIEW_W*0.55){ e.seen=true; SFX.bossIntro(); trauma=0.4; }
   if(MP.inGame&&!e.seen){ if(bossW(e)<3){ e.vx=0; e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL); moveBody(e,e.w,e.h,TICK,false); } return; }
   if(bossW(e)===2){ updateGolem(e,tg,face); return; }
   if(bossW(e)===3){ updateWorm(e,tg,face); return; }
@@ -456,7 +456,7 @@ function updateWin(){
       if(r.y>r.y1-2.5) for(const s of [-1,1]) if(Math.random()<0.8) parts.push({x:r.x+s*(0.1+Math.random()*0.35),y:r.y1-0.12,vx:s*(2+Math.random()*5.5),vy:-0.2-Math.random()*1.1,t:0,life:0.7+Math.random()*0.5,c:Math.random()<0.5?"rgba(235,240,255,.75)":"rgba(196,206,240,.7)",r:0.2+Math.random()*0.2}); }
     if(winT>W.go){ r.fly+=TICK; r.vy=(r.vy||0)-TICK*(7+r.fly*24); r.y+=r.vy*TICK;
       if(r.y<r.y1-2.6) for(let i=0;i<2;i++) parts.push({x:r.x+(Math.random()-.5)*0.4,y:r.y+0.5+Math.random()*0.4,vx:(Math.random()-.5)*1.6,vy:1.5+Math.random()*2,t:0,life:0.65,c:Math.random()<.45?"#ffc861":"rgba(225,232,255,.7)",r:0.2}); } }
-  if(winT>(L.fort&&!MP.inGame?4.6:3.2)&&state==="play"&&!playOpts.mp){ state="complete"; }
+  if(winT>3.2&&state==="play"&&!playOpts.mp){ state="complete"; }
   updateCam();
 }
 

@@ -330,7 +330,7 @@ function mpBossFollow(e){
       const st=BOSS_ST[bo[4]|0]||"walk"; if(st!==e.st){ if(st==="jump") SFX.jump(); if(e.st==="jump"&&st==="land"){ SFX.slam(); trauma=Math.min(1,trauma+0.5); dust(e.x-0.8,e.y,6); dust(e.x+0.8,e.y,6); } if(st==="land"&&e.st==="spitWind") SFX.spit(); if(st==="chargeWind") SFX.bossRoar(); if(st==="stun"&&e.st==="charge") golemCrash(e,{x:P.x,y:P.y}); if(e.st==="charge"&&st==="chargeWind"&&bossW(e)===2) golemCrash(e,{x:P.x,y:P.y},true); if(e.st==="throwWind"&&st!=="throwWind") golemThrow(e); if(e.st==="jump"&&st==="land"&&bossW(e)===2) golemIcicles(e,P.x,2); }
       const nhp=+bo[5]; if(nhp<e.hp-0.01) bossSplit(e,e.hp,nhp); if(nhp<e.hp-0.01&&(e.binv||0)<0.3){ SFX.stomp(); sparkle(e.x,e.y-1,BOSS_SPK[(bossW(e)||1)-1],nhp<e.hp-0.5?16:5); if(nhp<e.hp-0.5) trauma=Math.min(1,trauma+0.3); }
       if(bo[8]) e.binv=Math.max(e.binv||0,0.5);
-      if(st!==e.st) e.t=0; bossExtraApply(e,+bo[10]); e.st=st; e.hp=nhp; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossRoar(); trauma=0.4; }
+      if(st!==e.st) e.t=0; bossExtraApply(e,+bo[10]); e.st=st; e.hp=nhp; e.dir=bo[6]<0?-1:1; e.squash=+bo[7]||0; e.bflash=bo[8]?0.15:0; if(bo[9]&&!e.seen){ e.seen=true; SFX.bossIntro(); trauma=0.4; }
       e.tx=+bo[0]; e.ty=+bo[1]; e.tvx=+bo[2]; e.tvy=+bo[3];
       // Geschosse vom Host übernehmen
       if(Array.isArray(r.pres.bp)){ ents=ents.filter(o=>o.k!=="goo"&&o.k!=="wave"&&o.k!=="laser"&&o.k!=="boulder"&&!o.temp);

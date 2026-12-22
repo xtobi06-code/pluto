@@ -206,7 +206,7 @@ function bossPhaseHp(e){ return e.phaseHp||[(e.maxHp||3)/2]; }
 function bossPhase(e){ let p=1; for(const h of bossPhaseHp(e)) if(e.hp<=h+1e-6) p++; return p; }
 function bossHint(e,txt,dur=4){ /* Hinweistexte bewusst aus */ }
 function bossPhaseCheck(e,hints){ const p=bossPhase(e); if(e.seen&&!e.hintStart&&hints&&hints[0]){ e.hintStart=true; bossHint(e,hints[0],5); }
-  if(e.phaseN==null) e.phaseN=p; if(p!==e.phaseN){ e.phaseN=p; trauma=Math.min(1,trauma+0.5); SFX.bossRoar(); if(hints&&hints[p-1]) bossHint(e,hints[p-1],4.5); e.phaseFlash=1; return true; }
+  if(e.phaseN==null) e.phaseN=p; if(p!==e.phaseN){ e.phaseN=p; trauma=Math.min(1,trauma+0.5); SFX.bossPhase(); if(hints&&hints[p-1]) bossHint(e,hints[p-1],4.5); e.phaseFlash=1; return true; }
   if(e.hintT>0) e.hintT-=TICK; if(e.phaseFlash>0) e.phaseFlash-=TICK*1.5; return false; }
 // ---- Frost Golem: nur herabstürzende Eiszapfen verletzen ihn ----
 // Phase 1: Golem gegen Wand/Säule krachen lassen, dann den Eiszapfen darüber abschießen.
