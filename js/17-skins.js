@@ -26,7 +26,15 @@ function skinLegs(g,T,sw,air,col,foot,len=0.3,w=0.2){
   return { back:()=>leg(-T*0.1,air?-0.5:-sw,shade(col,-0.18)), front:()=>leg(T*0.1,air?0.35:sw,col) }; }
 function shade(hex,k){ const n=parseInt(hex.slice(1),16); let r=n>>16, gg=(n>>8)&255, b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
   return "#"+((1<<24)|(f(r)<<16)|(f(gg)<<8)|f(b)).toString(16).slice(1); }
-let SKIN_SHOES=false, SKIN_AIM=false, SKIN_HAND=null;
+let SKIN_SHOES=false, SKIN_AIM=false, SKIN_HAND=null, SKIN_ARM=null;
+/* Zielhaltung: der Arm zeigt leicht nach unten, damit die Faust am Griff sitzt und der Lauf darüber liegt */
+const AIM_ROT=-Math.PI/2+0.33, AIM_LEN=0.115;
+/* Hand vor dem Blaster: Unterarm und Faust noch einmal über die Waffe zeichnen, dazu Finger um den Griff und am Abzug */
+/* Handfarbe der kantigen Figuren (0 = Tentakel, Klaue oder Greifer: keine Finger zeichnen) */
+const GRIP_COL={yeti:"#3a5c96",golem:"#6a5258",mecha:"#3a4568",quasar:"#46527e",eclipse:"#4a4054",king:"#dc9a34",valkyrie:"#c3cde8",ringknight:"#3a2e4a",storm:"#8a7ec4",diver:0,pirate:0,venom:0};
+function skinGrip(g,T,h,arm,id){ const x=h[0]*T, y=h[1]*T; g.save(); g.beginPath(); g.rect(x-T*0.15,y-T*0.4,T,T*0.8); g.clip(); arm.draw(); g.restore();
+  g.save(); g.lineCap="round"; const c=GRIP_COL[id]??arm.hand; if(c===0){ g.restore(); return; } if(c){ g.strokeStyle=shade(c,-0.12); g.lineWidth=T*0.05; g.beginPath(); g.moveTo(x+T*0.035,y-T*0.045); g.lineTo(x+T*0.105,y-T*0.05); g.stroke(); }
+  g.strokeStyle=c?shade(c,-0.38):"rgba(8,6,24,.45)"; g.lineWidth=T*0.014; for(const d of [-0.012,0.024]){ g.beginPath(); g.moveTo(x+T*0.012,y+T*d); g.lineTo(x+T*0.062,y+T*(d-0.004)); g.stroke(); } g.restore(); }
 function skinArm(g,T,sw,air,still,col,hand,ox=0.02,oy=-0.6,len=0.28){ g.save(); const ax=SKIN_AIM?ox:ox-0.03*still; g.translate(T*ax,T*oy); const rot=SKIN_AIM?(-Math.PI/2+0.12+sw*0.06):air?-2.3:(-sw*0.9+0.5*still); g.rotate(rot); if(SKIN_AIM) SKIN_HAND=[ax-Math.sin(rot)*len,oy+Math.cos(rot)*len]; g.fillStyle=col; rr(g,-T*0.07,0,T*0.14,T*len,T*0.07); g.fill();
   g.fillStyle=hand; g.beginPath(); g.arc(0,T*len,T*0.075,0,7); g.fill(); g.restore(); }
 function skinEyes(g,T,x,y,r,blink,c="#1c1240"){ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,r*0.75,r*(blink?0.15:1),0,0,7); g.ellipse(x+r*2.6,y,r*0.75,r*(blink?0.15:1),0,0,7); g.fill();
@@ -54,8 +62,8 @@ const SKIN_DRAW={
 function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()/1000; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
   const air=o.air, sw=air?0.5:Math.sin(o.walk*Math.PI)*0.55, still=air?0:1; /* fester Versatz: früher sprang der Arm bei jedem Schritt kurz in die Stehhaltung */
   if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud")drawPlume(g,T,-T*0.22,-T*0.3,o.boost,o.jet);
-  SKIN_AIM=!!o.blaster; SKIN_SHOES=!!o.shoes; SKIN_HAND=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=SKIN_SHOES=false; const hand=SKIN_HAND; SKIN_HAND=null;
-  if(o.blaster){ g.save(); if(hand) g.translate(T*hand[0],T*hand[1]); else g.translate(T*0.26,-T*0.5); drawBlasterGun(g,T*0.2,o.mega,o.gun); g.restore(); }
+  SKIN_AIM=!!o.blaster; SKIN_SHOES=!!o.shoes; SKIN_HAND=SKIN_ARM=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=SKIN_SHOES=false; const hand=SKIN_HAND, arm=SKIN_ARM; SKIN_HAND=SKIN_ARM=null;
+  if(o.blaster){ g.save(); if(hand) g.translate(T*hand[0],T*(hand[1]-0.085)); else g.translate(T*0.26,-T*0.5); drawBlasterGun(g,T*0.2,o.mega,o.gun); g.restore(); if(hand&&arm) skinGrip(g,T,hand,arm,o.skin); }
   if(o.acc&&o.skin!=="pluto"){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt
   g.restore(); }
 

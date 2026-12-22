@@ -44,7 +44,8 @@ const nLn=(g,c,w,q)=>{ g.strokeStyle=c; g.lineWidth=w; g.lineCap=g.lineJoin="rou
 /* Beine mit eigener Form: fernes zuerst (d=1), nahes darüber (d=0); Ursprung = Hüfte, Sohle bei len */
 const nLegs=(g,p,fn,len=0.3,off=0.1)=>{ for(const [x,a,d] of [[off,p.air?-0.5:-p.sw,1],[-off,p.air?0.35:p.sw,0]]){ g.save(); g.translate(x,-len*0.93); g.rotate(a); fn(d); if(SKIN_SHOES){ g.fillStyle="#4f8fe0"; rr(g,-0.13,len-0.05,0.32,0.05,0.02); g.fill(); sOval(g,-0.15,len-0.08,0.1,0.04,"rgba(210,238,255,.95)",-0.5); } g.restore(); } };
 /* Arm mit eigener Form, gleiche Bewegung wie skinArm */
-const nArm=(g,p,fn,ox=-0.09,oy=-0.6,len=0.28)=>{ const L=SKIN_AIM?len+0.1:len, ax=ox-(SKIN_AIM?0:0.03*p.still), rot=SKIN_AIM?-Math.PI/2+0.12+p.sw*0.06:p.air?1.05:-p.sw*0.9+0.18*p.still; if(SKIN_AIM) SKIN_HAND=[ax-Math.sin(rot)*L,oy+Math.cos(rot)*L]; g.save(); g.translate(ax,oy); g.rotate(rot); fn(L); g.restore(); };
+const nArm=(g,p,fn,ox=-0.09,oy=-0.6,len=0.28)=>{ const aim=SKIN_AIM, L=aim?len+AIM_LEN:len, ax=ox-(aim?0:0.03*p.still), rot=aim?AIM_ROT+p.sw*0.06:p.air?1.05:-p.sw*0.9+0.18*p.still, one=(k)=>{ g.save(); if(k) g.scale(k,k); g.translate(ax,oy); g.rotate(rot); fn(L); g.restore(); };
+  if(aim){ SKIN_HAND=[ax-Math.sin(rot)*L,oy+Math.cos(rot)*L]; SKIN_ARM={draw:()=>one(TS),hand:null}; } one(0); };
 
 /* ferner Arm: vor dem Rumpf zeichnen (liegt dahinter), schwingt gegengleich */
 const nFar=(g,p,fn,ox=0.24,oy=-0.6,len=0.28)=>{ g.save(); g.translate(ox,oy); g.rotate(p.air?-0.75:p.sw*0.8-0.12*p.still); fn(len); g.restore(); };
