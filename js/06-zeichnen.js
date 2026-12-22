@@ -2,10 +2,10 @@
 function drawTile(c,x,y,sx,sy,t){
   if(drawMechTile(c,x,y,sx,sy,t)) return;
   if(c==="#"){ const top=(y>0&&tch(x,y-1)!=="#"&&tch(x,y-1)!=="I")?1:0, Lf=tch(x-1,y)!=="#"?2:0, R=tch(x+1,y)!=="#"?4:0;
-    cx.drawImage(SPR["g"+(top|Lf|R)+"_"+((hash(x,y)*3)|0)],sx,sy);
-    if(!top){ let d=1; while(d<4&&tch(x,y-d-1)==="#") d++; cx.fillStyle=`rgba(25,10,35,${0.13*d})`; cx.fillRect(sx,sy,TS,TS); }
+    cx.drawImage(SPR["g"+(top|Lf|R)+"_"+((hash(x,y)*GV)|0)],sx,sy);
+    if(!top){ let d=1; while(d<4&&tch(x,y-d-1)==="#") d++; cx.fillStyle=`rgba(14,20,26,${0.1*d})`; cx.fillRect(sx,sy,TS,TS); }
     const below=tch(x,y+1); if(y+1<L.H&&!SOLID.has(below)&&below!=="L") drawUnderside(x,y,sx,sy); }
-  else if(c==="B") cx.drawImage(SPR.B,sx,sy);
+  else if(c==="B") cx.drawImage(y>0&&tch(x,y-1)==="B"?SPR["BW"+((hash(x,y)*3)|0)]:SPR.B,sx,sy);
   else if(c==="E") cx.drawImage(SPR.E,sx,sy);
   else if(c==="?"||ITEM_OF[c]){ cx.drawImage(SPR.Q,sx,sy); const a=0.18+0.12*Math.sin(t*4+x); cx.fillStyle=`rgba(255,255,255,${a})`; cx.fillRect(sx+TS*0.1,sy+TS*0.1,TS*0.8,TS*0.12); }
   else if(c==="-") cx.drawImage(SPR.plat,sx,sy+Math.round(Math.sin(t*2+x*0.5)*TS*0.03));
@@ -68,7 +68,7 @@ function drawPlatform(sx,sy,w,type,t){ // sx,sy = linke obere Ecke
   for(let i=0;i<w;i++) cx.drawImage(SPR.plat,Math.round(sx+i*TS),Math.round(sy));
   const f=0.6+0.4*Math.sin(t*12); cx.fillStyle=`rgba(255,${type==="h"?190:150},90,${0.55*f})`;
   for(const k of [0.5,w-0.5]){ cx.beginPath(); cx.ellipse(sx+k*TS,sy+TS*0.42,TS*0.1,TS*(0.12+0.06*f),0,0,7); cx.fill(); }
-  cx.fillStyle="rgba(40,40,90,.8)"; cx.beginPath(); const mx=sx+w*TS/2, my=sy+TS*0.16;
+  cx.fillStyle="rgba(54,69,76,.8)"; cx.beginPath(); const mx=sx+w*TS/2, my=sy+TS*0.16;
   if(type==="h"){ cx.moveTo(mx-TS*0.45,my); cx.lineTo(mx-TS*0.3,my-TS*0.07); cx.lineTo(mx-TS*0.3,my+TS*0.07); cx.moveTo(mx+TS*0.45,my); cx.lineTo(mx+TS*0.3,my-TS*0.07); cx.lineTo(mx+TS*0.3,my+TS*0.07); }
   else { cx.moveTo(mx,my-TS*0.1); cx.lineTo(mx-TS*0.09,my); cx.lineTo(mx+TS*0.09,my); cx.moveTo(mx,my+TS*0.1); cx.lineTo(mx-TS*0.09,my+TS*0.01); cx.lineTo(mx+TS*0.09,my+TS*0.01); }
   cx.fill(); }
@@ -98,7 +98,7 @@ function drawItem(type,x,y,t){ // Mittelpunkt x,y
 function drawUnderside(x,y,sx,sy){ // Unterkante von Decken/Überhängen
   const TH=THEMES[BG.theme||"krater"], cave=BG.theme==="hoehle";
   cx.fillStyle="rgba(10,4,16,.35)"; cx.fillRect(sx,sy+TS*0.82,TS,TS*0.18);
-  cx.fillStyle="rgba(20,10,24,.55)";
+  cx.fillStyle="rgba(14,18,20,.55)";
   for(let k=0;k<2;k++){ const h=hash(x*3+k,y*7); if(h<(cave?0.45:0.6)) continue; const px=sx+TS*(0.2+k*0.5+hash(x,k)*0.15), len=TS*(0.1+h*(cave?0.3:0.18));
     cx.beginPath(); cx.moveTo(px-TS*0.12,sy+TS*0.98); cx.lineTo(px+TS*0.12,sy+TS*0.98); cx.lineTo(px,sy+TS+len); cx.closePath(); cx.fill(); }
   if(cave&&hash(x,y*3)>0.72){ const px=sx+TS*0.5, py=sy+TS*1.02, tt=performance.now()/1000, a=0.6+0.4*Math.sin(tt*2+x);

@@ -59,7 +59,7 @@ function drawSolar(dt){
   updateSolar(dt); const t=SOL.t, n=solCount(), D3=sol3Render(dt);
   if(D3) cx.clearRect(0,0,SW,SH);
   else { cx.drawImage(BG.sky,0,0,SW,SH); const cam=SOL.pos*solSpacing()*0.25+t*SH*0.01; // nur Himmel, Nebel und Sterne – keine Berge
-    for(const [img,f] of [[BG.neb,0.3],[BG.s1,0.6],[BG.s2,1]]){ const w=img.width; let o=-((cam*f)%w); if(o>0) o-=w; for(let x=o;x<SW;x+=w) cx.drawImage(img,Math.round(x),0); } }
+    for(const [img,f] of [[BG.s1,0.6]]){ const w=img.width; let o=-((cam*f)%w); if(o>0) o-=w; for(let x=o;x<SW;x+=w) cx.drawImage(img,Math.round(x),0); } }
   if(!D3){
   // Sonne links, Bahnen als Kreisbögen um sie
   const sx=-SW*0.05-SOL.pos*solSpacing()*0.15, sy=SH*0.45;

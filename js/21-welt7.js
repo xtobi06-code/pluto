@@ -9,7 +9,7 @@ THEMES.eisriese={name:"Ice Giant",sky:["#010410","#0a1a40","#1a5a8a"],h1:["#2a5a
 THEMES.diamantburg={name:"Diamond Keep",fort:true,sky:["#02020a","#0a1030","#1a2a5a"],h1:["#22306a","#0c1230","#8aa8ff"],h2:["#18245a","#080c20","#5a78d8"],neb:["rgba(120,200,255,.12)","rgba(200,160,255,.10)","rgba(255,255,255,.05)"],
   hills:"blocks",back:"neptune",gBody:["#4a5a8a","#323e6a"],gCrust:["#e8f4ff","#a8c8ff"],gEdge:"rgba(180,230,255,.95)",blk:["#e0f0ff","#7aa0e0","#1a2a5a"]};
 Object.assign(ENEMY_PAL,{eisriese:ENEMY_PAL.eis,diamantburg:ENEMY_PAL.eis});
-Object.assign(THEME_COL,{eisriese:["#c8f0ff","#2a6aa0"],diamantburg:["#e0f0ff","#3a4a8a"]});
+Object.assign(THEME_COL,{eisriese:["#c8f0ff","#2a6aa0"],diamantburg:["#e0f0ff","#516973"]});
 
 { const prevDecode=mechDecode;
   mechDecode=function(ch,x,y){

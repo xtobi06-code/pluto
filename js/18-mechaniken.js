@@ -79,12 +79,12 @@ function drawMechTile(c,x,y,sx,sy,t){ const T=TS;
     cx.fillStyle="rgba(255,240,200,.6)"; cx.fillRect(sx,sy,T,T*0.08); return true; }
   if(c==="O"){ cx.fillStyle="rgba(200,235,255,.8)"; cx.fillRect(sx,sy,T,T*0.35); cx.strokeStyle="rgba(120,180,230,.9)"; cx.lineWidth=T*0.04; cx.strokeRect(sx,sy,T,T*0.35);
     cx.strokeStyle="rgba(255,255,255,.8)"; cx.beginPath(); cx.moveTo(sx+T*0.1,sy+T*0.1); cx.lineTo(sx+T*0.4,sy+T*0.25); cx.lineTo(sx+T*0.8,sy+T*0.08); cx.stroke(); return true; }
-  if(c===">"||c==="<"){ cx.fillStyle="#3a3a5a"; rr(cx,sx,sy,T,T*0.7,T*0.15); cx.fill(); cx.fillStyle="#6a6a8a"; cx.fillRect(sx,sy,T,T*0.12);
+  if(c===">"||c==="<"){ cx.fillStyle="#434d51"; rr(cx,sx,sy,T,T*0.7,T*0.15); cx.fill(); cx.fillStyle="#737d81"; cx.fillRect(sx,sy,T,T*0.12);
     const d=c===">"?1:-1; cx.fillStyle="#ffd45a"; for(let i=0;i<2;i++){ const ax=sx+T*(0.3+i*0.45); cx.beginPath(); cx.moveTo(ax-d*T*0.12,sy+T*0.22); cx.lineTo(ax+d*T*0.12,sy+T*0.37); cx.lineTo(ax-d*T*0.12,sy+T*0.52); cx.closePath(); cx.fill(); } return true; }
   return false; }
 function drawMechUnder(ox,oy,t){ if(!L.zone) return; const T=TS;
   for(const k in L.zone){ const [x,y]=k.split(",").map(Number), sx=(x-ox)*T, sy=(y-oy)*T; if(sx<-T||sx>SW||sy<-T||sy>SH) continue; const z=L.zone[k];
-    if(z==="l"){ cx.fillStyle="rgba(150,120,255,.10)"; cx.fillRect(sx,sy,T,T); if(hash(x,y)<0.3){ cx.fillStyle="rgba(220,200,255,.7)"; cx.beginPath(); cx.arc(sx+T*hash(y,x),sy+T*((t*0.2+hash(x,y))%1),T*0.04,0,7); cx.fill(); } }
+    if(z==="l"){ cx.fillStyle="rgba(159,199,216,.10)"; cx.fillRect(sx,sy,T,T); if(hash(x,y)<0.3){ cx.fillStyle="rgba(216,232,239,.7)"; cx.beginPath(); cx.arc(sx+T*hash(y,x),sy+T*((t*0.2+hash(x,y))%1),T*0.04,0,7); cx.fill(); } }
     else if(z==="h"){ cx.fillStyle="rgba(120,255,220,.12)"; cx.fillRect(sx,sy,T,T); cx.strokeStyle="rgba(160,255,230,.5)"; cx.lineWidth=T*0.04; const yy=sy+T*(1-((t*1.5+hash(x,y))%1)); cx.beginPath(); cx.moveTo(sx+T*0.3,yy); cx.lineTo(sx+T*0.5,yy-T*0.2); cx.lineTo(sx+T*0.7,yy); cx.stroke(); }
     else { const d=z==="a"?1:-1; cx.strokeStyle="rgba(255,255,255,.25)"; cx.lineWidth=T*0.03; const xx=sx+T*(((t*2*d+hash(x,y))%1+1)%1); cx.beginPath(); cx.moveTo(xx,sy+T*0.4); cx.lineTo(xx+d*T*0.35,sy+T*0.4); cx.stroke(); } } }
 function drawMechEnt(e,sx,sy,t,ox,oy){ const T=TS;
@@ -94,7 +94,7 @@ function drawMechEnt(e,sx,sy,t,ox,oy){ const T=TS;
     if(e.warn){ cx.fillStyle=`rgba(255,180,60,${0.4+0.4*Math.sin(t*30)})`; cx.beginPath(); cx.ellipse(sx,gy,T*0.4,T*0.12,0,0,7); cx.fill(); }
     if(e.on){ const h=e.h*T, gr=cx.createLinearGradient(0,gy-h,0,gy); gr.addColorStop(0,"rgba(255,220,100,0)"); gr.addColorStop(0.3,"rgba(255,170,60,.8)"); gr.addColorStop(1,"rgba(255,110,30,.95)"); cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-T*0.3,gy); cx.quadraticCurveTo(sx-T*0.45,gy-h*0.6,sx,gy-h); cx.quadraticCurveTo(sx+T*0.45,gy-h*0.6,sx+T*0.3,gy); cx.fill(); } return; }
   if(e.k==="firebar"){ for(let i=0;i<=e.n;i++){ const bx=sx+Math.cos(e.a||0)*i*0.5*T, by=sy+Math.sin(e.a||0)*i*0.5*T, r=T*(i?0.22:0.18); const gr=cx.createRadialGradient(bx,by,0,bx,by,r*1.6); gr.addColorStop(0,"#fff3b0"); gr.addColorStop(0.5,"#ff9a2a"); gr.addColorStop(1,"rgba(255,80,30,0)"); cx.fillStyle=gr; cx.beginPath(); cx.arc(bx,by,r*1.6,0,7); cx.fill(); } return; }
-  if(e.k==="gate"){ const y0=(e.y0-oy)*T, y1=(e.y1-oy)*T; cx.fillStyle="#4a4070"; rr(cx,sx-T*0.3,y0-T*0.3,T*0.6,T*0.3,T*0.08); cx.fill();
+  if(e.k==="gate"){ const y0=(e.y0-oy)*T, y1=(e.y1-oy)*T; cx.fillStyle="#4e5c62"; rr(cx,sx-T*0.3,y0-T*0.3,T*0.6,T*0.3,T*0.08); cx.fill();
     if(e.on){ const gr=cx.createLinearGradient(sx-T*0.25,0,sx+T*0.25,0); gr.addColorStop(0,"rgba(255,80,160,0)"); gr.addColorStop(0.5,"rgba(255,140,220,.95)"); gr.addColorStop(1,"rgba(255,80,160,0)"); cx.fillStyle=gr; cx.fillRect(sx-T*0.25,y0,T*0.5,y1-y0); }
     else if(e.warn){ cx.strokeStyle=`rgba(255,100,180,${0.4+0.4*Math.sin(t*30)})`; cx.lineWidth=T*0.04; cx.setLineDash([T*0.2,T*0.15]); cx.beginPath(); cx.moveTo(sx,y0); cx.lineTo(sx,y1); cx.stroke(); cx.setLineDash([]); } return; }
   if(e.k==="tele"){ const cy=sy-T*0.6, pul=0.5+0.5*Math.sin(t*4+e.id); cx.strokeStyle=`rgba(200,168,255,${0.6+0.3*pul})`; cx.lineWidth=T*0.08; cx.beginPath(); cx.ellipse(sx,cy,T*0.38,T*0.6,0,0,7); cx.stroke();
@@ -106,7 +106,7 @@ function drawMechOver(ox,oy,t){ if(!L.rise||L.rise.y>L.H) return; const T=TS, y=
   cx.fillStyle="rgba(255,240,180,.6)"; for(let i=0;i<8;i++){ const x=((i*137+t*40)%SW); cx.beginPath(); cx.arc(x,y+T*0.3+Math.sin(t*2+i)*T*0.1,T*0.06,0,7); cx.fill(); } cx.restore(); }
 /* Gegnerfarben der Festungs-Themes passen zur jeweiligen Welt */
 Object.assign(ENEMY_PAL,{sonnenburg:ENEMY_PAL.krater,eispalast:ENEMY_PAL.eis,vulkanfeste:ENEMY_PAL.glut,sternenstation:ENEMY_PAL.nebel});
-Object.assign(THEME_COL,{sonnenburg:["#ffd8a0","#b0602a"],eispalast:["#e4f6ff","#3f86c4"],vulkanfeste:["#ffb070","#a82a1a"],sternenstation:["#d8d0ff","#5a46a0"]});
+Object.assign(THEME_COL,{sonnenburg:["#ffd8a0","#b0602a"],eispalast:["#e4f6ff","#3f86c4"],vulkanfeste:["#ffb070","#a82a1a"],sternenstation:["#deebf1","#607b86"]});
 
 let SBEAM_IMG=null; function sbeamImg(T){ const w=Math.max(8,Math.round(T*1.2)); if(SBEAM_IMG&&SBEAM_IMG.w===w) return SBEAM_IMG;
   const mk=fade=>{ const c=document.createElement("canvas"); c.width=w; c.height=128; const g=c.getContext("2d");

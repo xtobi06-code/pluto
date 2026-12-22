@@ -8,7 +8,7 @@ THEMES.wolken={name:"Gas Giant",sky:["#1a0c08","#6a2e18","#d88a4a"],h1:["#c8784a
 THEMES.sturmburg={name:"Storm Citadel",fort:true,sky:["#0a0610","#2a1a3a","#5a3a6a"],h1:["#4a3a5a","#20182c","#b8a0d8"],h2:["#3a2a4a","#140c1c","#8a70b0"],neb:["rgba(200,180,255,.12)","rgba(255,220,120,.08)","rgba(140,120,255,.10)"],
   hills:"blocks",back:"moons",gBody:["#6a5a7a","#4a3c5a"],gCrust:["#e8e0ff","#b0a0d8"],gEdge:"rgba(255,240,150,.95)",blk:["#c8bce8","#7a6aa0","#2a2040"]};
 Object.assign(ENEMY_PAL,{wolken:ENEMY_PAL.nebel,sturmburg:ENEMY_PAL.nebel});
-Object.assign(THEME_COL,{wolken:["#ffe0b8","#b0602a"],sturmburg:["#e8e0ff","#6a5aa0"]});
+Object.assign(THEME_COL,{wolken:["#ffe0b8","#b0602a"],sturmburg:["#e9f2f6","#6e838c"]});
 
 // ---- Mechaniken ----
 { const prevDecode=mechDecode;
@@ -71,10 +71,10 @@ function updateRod(r){ const e=r.boss; if(!e||!e.alive){ return; } const ph=boss
 function drawRod(r,sx,sy,t){ const T=TS, e=r.boss, ph=e?bossPhase(e):1, top=sy-T*2.7;
   if(ph>=2){ cx.fillStyle="rgba(240,240,255,.9)"; for(const [dx,rr2] of [[-0.45,0.32],[0,0.42],[0.45,0.32]]){ cx.beginPath(); cx.arc(sx+dx*T,sy-T*0.1,rr2*T,0,7); cx.fill(); } }
   cx.fillStyle="#5a5a7a"; rr(cx,sx-T*0.3,sy-T*0.35,T*0.6,T*0.3,T*0.06); cx.fill();
-  const live=ph<3||r.ch>0; cx.strokeStyle=live?"#d8d8f0":"#7a7a90"; cx.lineWidth=T*0.12; cx.beginPath(); cx.moveTo(sx,sy-T*0.3); cx.lineTo(sx,top); cx.stroke();
+  const live=ph<3||r.ch>0; cx.strokeStyle=live?"#dfe6e9":"#80878a"; cx.lineWidth=T*0.12; cx.beginPath(); cx.moveTo(sx,sy-T*0.3); cx.lineTo(sx,top); cx.stroke();
   cx.lineWidth=T*0.05; for(let k=0;k<3;k++){ const y=sy-T*(0.8+k*0.55); cx.beginPath(); cx.moveTo(sx-T*0.18,y); cx.lineTo(sx+T*0.18,y); cx.stroke(); }
   const glow=r.fl>0||(ph>=3&&r.ch>0); if(glow){ const gl=cx.createRadialGradient(sx,top,0,sx,top,T*(0.8+r.fl)); gl.addColorStop(0,"rgba(255,250,180,.9)"); gl.addColorStop(1,"rgba(255,250,180,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,top,T*(0.8+r.fl),0,7); cx.fill(); }
-  cx.fillStyle=glow?"#fff6a0":live?"#c8c8e8":"#6a6a80"; cx.beginPath(); cx.arc(sx,top,T*0.17,0,7); cx.fill();
+  cx.fillStyle=glow?"#fff6a0":live?"#d1dbdf":"#70777a"; cx.beginPath(); cx.arc(sx,top,T*0.17,0,7); cx.fill();
   if(ph>=3&&r.ch>0){ cx.strokeStyle="#fff6a0"; cx.lineWidth=T*0.05; cx.beginPath(); cx.arc(sx,top,T*0.32,-Math.PI/2,-Math.PI/2+Math.PI*2*r.ch/5); cx.stroke(); } }
 { const prevUpd=updateMech; updateMech=function(e){ if(e.k==="rod") return updateRod(e); return prevUpd(e); };
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="rod") return drawRod(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
