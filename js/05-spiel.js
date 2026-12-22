@@ -77,6 +77,7 @@ function spawnPlayer(p){
   P={x:p.x,y:p.y,vx:0,vy:0,ox:p.x,oy:p.y,face:1,ground:false,lastGround:-99,lastPress:-99,shield:false,inv:0,
      sqx:1,sqy:1,walk:0,dead:false,airJumps:1,airT:0,blink:0,win:false,nova:0,shoes:0,blaster:true,mega:0};
   P.ground=landsWithin(0.05); if(P.ground) P.lastGround=tick;
+  P.wait=!(typeof MP!=="undefined"&&MP.inGame); /* bis zur ersten Eingabe warten die Gegner, und nichts kann verletzen */
   const v=camView(P.x,P.y,1); cam.x=v.x; cam.y=v.y; cam.look=VIEW_W*0.08; cam.dn=null; cam.dnT=0; cam.px=cam.x; cam.py=cam.y;
 }
 function movePlat(e){ if(e.type==="krak") return;
@@ -139,6 +140,7 @@ function step(){
   if(freeze>0){ freeze--; P.ox=P.x; P.oy=P.y; cam.px=cam.x; cam.py=cam.y; for(const e of ents){ if(e.ox!==undefined){ e.ox=e.x; e.oy=e.y; } } return; }
   levelTime+=TICK; if(typeof MP!=="undefined"&&MP.inGame&&MP.game&&MP.game.t0!=null){ const tg=(performance.now()-MP.game.t0)/1000, d=tg-levelTime; levelTime=Math.abs(d)>0.25?tg:levelTime+d*0.1; }
   const inp=readInput();
+  if(P.wait&&(inp.left||inp.right||inp.jumpHeld||input.jumpEdge||input.fireEdge)) P.wait=false; if(P.wait&&P.inv>0) P.inv+=TICK;
   if(input.jumpEdge){ P.lastPress=tick; input.jumpEdge=false; }
   if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>0.95) overStart(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
   if(P.win){ updateWin(); updateParts(); return; }
@@ -191,7 +193,7 @@ function step(){
     for(let ty=ty0;ty<=ty1;ty++)for(let tx=x0;tx<=x1;tx++) if(tch(tx,ty)==="L" && P.y>ty+0.4) die(false,true); }
   if(P.y>L.H+1.5) die(true);
   // Entities
-  for(const e of ents){ if(MP.inGame&&mpDet(e)) continue; updateEnt(e); }
+  for(const e of ents){ if(MP.inGame&&mpDet(e)) continue; if(P.wait&&e.k==="enemy"&&e.type!=="boss"&&!P.dead){ e.ox=e.x; e.oy=e.y; continue; } updateEnt(e); }
   { let n=0; for(const e of ents) if(!e.gone) ents[n++]=e; ents.length=n; }
   updateParts();
   // Kamera
@@ -298,7 +300,7 @@ function bossContact(e){
     else if(!(P.nova>0)&&!(bossW(e)===2&&e.st==="stun")) hurt(); }
 }
 function hurt(){
-  if(P.inv>0||P.dead||P.win||P.nova>0) return;
+  if(P.inv>0||P.dead||P.win||P.nova>0||P.wait) return;
   if(P.shield){ P.shield=false; P.inv=1.6; SFX.hurt(); trauma=Math.min(1,trauma+0.25); sparkle(P.x,P.y-0.5,"#8fe9ff",14); return; }
   die(false);
 }
