@@ -56,7 +56,7 @@ function drawSolar(dt){ updateSolar(dt); /* gerade gelandet: nicht noch einmal d
   const sx=SW*0.5+(-1.12-pos)*sp*0.92, sR0=S*0.46; if(sx>-sR0*2.4) solSun(sx,S*0.5,sR0,t);
   /* Flugbahn */ cx.save(); for(let i=Math.floor((pos-2.4)*9);i<=(pos+2.4)*9;i++){ const s=i/9; if(s<-0.72||s>n-1) continue; const x=SW*0.5+(s-pos)*sp, y=solPathY(s), open=s<=0||solOpen(Math.ceil(s-0.001)); cx.fillStyle=open?"rgba(255,226,170,.85)":"rgba(200,212,214,.28)"; cx.beginPath(); cx.arc(x,y,S*(open?0.0052:0.0042),0,7); cx.fill(); } cx.restore();
   /* treibende Brocken */ for(let i=0;i<9;i++){ const f=0.35+0.3*hash(i,3), span=SW*1.7, x=(((hash(i,1)*span-pos*sp*f+t*S*0.006*(1+i%3))%span)+span)%span-SW*0.3, y=S*(i%2?0.08+0.16*hash(i,5):0.68+0.2*hash(i,5)), k=0.22+0.42*hash(i,7), im=B.rock[i%3]; cx.save(); cx.globalAlpha=0.75; cx.translate(x,y); cx.rotate(t*0.12*(i%2?1:-1)+i); cx.scale(k,k); cx.drawImage(im,-im.width/2,-im.height/2); cx.restore(); }
-  solLife(t,pos,sp);
+  solLife(t);
   /* Planeten */ SOL.hits=[]; const order=[...Array(n).keys()].sort((a,b)=>Math.abs(b-pos)-Math.abs(a-pos));
   for(const i of order){ const p=solGeom(i); if(p.x<-p.R*2.6||p.x>SW+p.R*2.6) continue; const th=solTheme(i), lock=!solOpen(i)&&i<WORLDS.length, a=solArt(th==="soon"?"kuiper":th,lock||th==="soon"), sh=SOL.shake>0&&i===SOL.target?Math.sin(SOL.shake*60)*S*0.012:0, y=p.y+Math.sin(t*1.3+i*1.7)*S*0.006; let R=p.R; if(SOL.zoom&&SOL.zoom.i===i) R*=1+z*z*7; const w=R*a.k; const moon=front=>{ if(z===0) solMoons(th,p.x,y,R,t,lock,front); }; moon(false);
     cx.save(); cx.translate(p.x+sh,y); cx.rotate(Math.sin(t*0.5+i)*0.02); cx.drawImage(a.c,-w,-w,w*2,w*2); cx.restore(); moon(true);

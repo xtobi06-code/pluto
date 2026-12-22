@@ -350,8 +350,6 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
     cx.fillStyle=P.flag; cx.beginPath(); cx.moveTo(fx,fy-u*0.9); for(let j=0;j<=6;j++){ const q=j/6; cx.lineTo(fx+q*u*0.6,fy-u*0.9+Math.sin(t*5+q*4+fx0)*u*0.06*q); } for(let j=6;j>=0;j--){ const q=j/6; cx.lineTo(fx+q*u*0.6,fy-u*0.55+Math.sin(t*5+q*4+fx0)*u*0.06*q); } cx.closePath(); cx.fill(); }
   // Lichter der Raumstation
   for(const [lx,ly] of C.lights){ if(((t*2+lx*0.01)%1)<0.5){ cx.fillStyle=P.flag; cx.beginPath(); cx.arc(lx-cam,ly,u*0.08,0,7); cx.fill(); } }
-  // Antennen-Licht
-  if(Math.sin(t*3)>0.3){ cx.fillStyle="#ff6a6a"; cx.beginPath(); cx.arc((2.6-2.1-0.235)*u-cam,Wd.groundY*u-u*1.935,u*0.07,0,7); cx.fill(); }
   // Beschriftung
   W.ids.forEach((id,k)=>{ const [x,y]=Wd.nodes[k], sx=x*u-cam; if(sx<-u*3||sx>SW+u*3) return; const built=idBuilt(id), un=slotOpen(MAP.w,k)&&!(MAP.reveal&&MAP.reveal.seg===k-1), fort=k===6;
     const fs=u*0.36, ly=fort?y*u+u*0.55:y*u+u*0.95, label=fort?"Fortress":(built?id:"…"); cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(fs,900);
