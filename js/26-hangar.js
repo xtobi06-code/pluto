@@ -1,18 +1,19 @@
 // ---------- Hangar: Ausrüsten, Star Path, Boss-Skins, Shop ----------
 /* Freigeschaltet wird auf Star Path / Bosses / Shop, angezogen nur unter Equip. */
-const PATH_COINS=[[5,30],[15,40],[28,50],[42,60],[60,70],[80,80],[100,80],[110,90],[120,90],[130,100],[140,110],[150,120],[160,130]];
+const PATH_COINS=[[5,30],[18,40],[43,50],[80,60],[120,70],[140,80],[160,90]];
 function pathCoins(){ const n=starsTotal()[0]; return PATH_COINS.reduce((s,[k,v])=>s+(n>=k?v:0),0); }
-function pathStops(){ const m=starsTotal()[1]; return PATH_COINS.map(([n,c])=>({n,c})).concat(SKINS.filter(s=>s.stars).map(s=>({n:s.stars==="all"?m:s.stars,s}))).sort((a,b)=>a.n-b.n); }
+let PATH_STOPS=null; function pathStops(){ if(PATH_STOPS) return PATH_STOPS; const m=starsTotal()[1], out=PATH_COINS.map(([n,c])=>({n,c})); for(const k in COSM) for(const s of COSM[k].list()) if(s.stars) out.push({n:s.stars==="all"?m:s.stars,s,kind:k}); return PATH_STOPS=out.sort((a,b)=>a.n-b.n); }
 function hangarNews(){ return starsTotal()[0]>(save.pathSeen||0); }
 const HG_TABS=[["equip","Equip"],["path","Star Path"],["boss","Bosses"],["shop","Shop"]];
-const HG={tab:"equip",slot:"skin",hint:null,hintT:0,cat:"skin",shop:{},armed:false,shake:0,flash:0,pos:0,from:0,flyT:0,cam:null,drag:null,sx:0,pops:[],bg:null};
+const HG={tab:"equip",slot:"skin",hint:null,hintT:0,cat:"skin",shop:{},armed:false,shake:0,flash:0,pos:0,from:0,flyT:0,cam:null,drag:null,vel:0,goto:null,sx:0,pops:[],bg:null};
 function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; hgTab(tab||(hangarNews()?"path":"equip")); }
-function hgTab(t){ if(HG.tab===t) return; HG.tab=t; HG.armed=false; HG.flash=0; HG.hint=null; HG.drag=null; HG.pops=[]; HG.cam=null;
-  if(t==="path"){ const n=starsTotal()[0]; HG.from=HG.pos=Math.min(save.pathSeen||0,n); HG.flyT=0; if(n!==(save.pathSeen||0)){ save.pathSeen=n; persist(); } } }
+function hgTab(t){ if(HG.tab===t) return; HG.tab=t; HG.armed=false; HG.flash=0; HG.hint=null; HG.drag=null; HG.pops=[]; HG.cam=null; HG.vel=0; HG.goto=null;
+  if(t==="path"){ const n=starsTotal()[0]; HG.from=HG.pos=HG.sx=Math.min(save.pathSeen||0,n); HG.flyT=0; if(n!==(save.pathSeen||0)){ save.pathSeen=n; persist(); } } }
 function hgBack(){ if(MP.wardBack){ MP.wardBack=false; showMP(); } else toMenu(); }
-function hgDown(x,y,id){ if(HG.drag) return; HG.drag={id,x0:x,y0:y,cam:HG.cam,moved:false}; }
-function hgMove(x,y,id){ const d=HG.drag; if(!d||d.id!==id) return; if(Math.abs(x-d.x0)>10*DPR) d.moved=true; if(d.moved&&HG.tab==="path"&&HG.flyT>=1){ if(d.cam==null) d.cam=HG.pos; HG.cam=clamp(d.cam-(x-d.x0)/(SH*0.0475),0,starsTotal()[1]); } }
-function hgUp(x,y,id){ const d=HG.drag; if(!d||d.id!==id) return; HG.drag=null; if(!d.moved) uiTap(x,y); }
+function hgDown(x,y,id){ if(HG.drag) return; HG.drag={id,x0:x,y0:y,cam:HG.cam==null?HG.sx:HG.cam,lx:x,lt:performance.now(),v:0,moved:false,caught:Math.abs(HG.vel||0)>4}; HG.vel=0; if(HG.tab==="path"&&HG.flyT>=1) HG.cam=HG.drag.cam=HG.sx; }
+function hgMove(x,y,id){ const d=HG.drag; if(!d||d.id!==id) return; const now=performance.now(), U=SH*0.0475; if(!d.moved&&Math.abs(x-d.x0)>8*DPR){ d.moved=true; d.x0=x; d.lx=x; d.lt=now; } if(!d.moved||HG.tab!=="path"||HG.flyT<1) return;
+  const max=starsTotal()[1]; let c=d.cam-(x-d.x0)/U; if(c<0) c=-12*(1-Math.exp(c/24)); else if(c>max) c=max+12*(1-Math.exp((max-c)/24)); /* am Rand gibt der Pfad gummiartig nach */ const dt=Math.max(1,now-d.lt)/1000, v=-(x-d.lx)/U/dt; d.v+=(v-d.v)*Math.min(1,dt*28); d.lx=x; d.lt=now; HG.cam=HG.sx=c; }
+function hgUp(x,y,id){ const d=HG.drag; if(!d||d.id!==id) return; HG.drag=null; if(d.moved){ HG.vel=performance.now()-d.lt>90?0:clamp(d.v,-160,160); return; } if(!d.caught) uiTap(x,y); }
 
 // ---- Hilfen ----
 function hgText(s,x,y,z,c,al="center",w=800,max=0){ cx.save(); cx.font=font(z,w); cx.textAlign=al; cx.textBaseline="middle"; if(max){ const q=cx.measureText(s).width; if(q>max) cx.font=font(z*max/q,w); } cx.fillStyle=c; cx.fillText(s,x,y); const q=cx.measureText(s).width; cx.restore(); return q; }
@@ -60,7 +61,7 @@ function hgEquip(A){ const S=SH*hgZ(), wx=Math.max(HG.bg.wx,A.m+S*0.46), fy=SH*0
     else if(s.fort) hgText("Beat "+s.fort,x+cw/2,y+ch*0.885,z,"#ffdcb4","center",800,cw*0.92); else if(price){ const w=hgPrice(price,-9999,0,z*1.1); hgPrice(price,x+cw/2+w/2,y+ch*0.885,z*1.1); }
     else { const n=s.stars==="all"?starsTotal()[1]:s.stars; hgStar(x+cw/2-z*0.95,y+ch*0.88,z*0.58); hgText(n,x+cw/2-z*0.1,y+ch*0.885,z*1.1,"#fff","left",900); }
     if(!own) hgText("🔒",x+cw-z*0.95,y+z*1.05,z*1.05,"#fff"); else if(on) hgText("✓",x+cw-z*0.95,y+z*1.05,z*1.4,"#6fe08a","center",900);
-    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ if(own){ if(!on){ save[kind]=s.id; persist(); SFX.coin(); HG.flash=0.5; } return; } SFX.bump(); if(s.fort) hgTab("boss"); else if(price){ hgTab("shop"); HG.cat=kind; HG.shop[kind]=C.key(s); } else { hgTab("path"); HG.flyT=1; HG.pos=HG.from=starsTotal()[0]; HG.cam=s.stars==="all"?starsTotal()[1]:s.stars; } }}); }); }
+    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ if(own){ if(!on){ save[kind]=s.id; persist(); SFX.coin(); HG.flash=0.5; } return; } SFX.bump(); if(s.fort) hgTab("boss"); else if(price){ hgTab("shop"); HG.cat=kind; HG.shop[kind]=C.key(s); } else { hgTab("path"); HG.flyT=1; HG.pos=HG.from=starsTotal()[0]; HG.sx=HG.pos; HG.cam=HG.pos; HG.goto=s.stars==="all"?starsTotal()[1]:s.stars; } }}); }); }
 function hgGoEquip(slot,id){ SFX.bump(); hgTab("equip"); HG.slot=slot; HG.hint=id; HG.hintT=3; }
 
 /* eine Karte / Vorschau für jede Art: x/y = Mitte, w/h = verfügbarer Platz */
@@ -75,8 +76,9 @@ function hgRocket(id,x,y,h,fly){ const k=h/(2.7*TS), lv=L, mg=MP.inGame; L=null;
 // ---- Star Path ----
 const HG_PLANET=[["#ffd9a0","#c8743a"],["#a8e8ff","#3a7ac8"],["#ffb0c8","#b03a78"],["#c8f0a0","#4a9a4a"],["#d8c0ff","#6a4ac0"],["#fff0b0","#d09a2a"]];
 function hgPath(A,dt){ const S=SH, [n,max]=starsTotal(), t=titleT, U=S*0.0475, stops=pathStops();
-  if(HG.flyT<1){ const d=n-HG.from; HG.flyT=d<=0?1:Math.min(1,HG.flyT+dt/clamp(0.8+d*0.09,1,4)); const e=HG.flyT, k=e*e*(3-2*e), old=HG.pos; HG.pos=HG.from+d*k; for(const s of stops) if(old<s.n&&HG.pos>=s.n-0.001){ HG.pops.push({n:s.n,t:0,x:s.s?"New skin!":"+"+s.c}); s.s?SFX.star():SFX.coin(); } }
-  const want=HG.cam==null?HG.pos:HG.cam; HG.sx=HG.sx==null||Math.abs(HG.sx-want)>40?want:HG.sx+(want-HG.sx)*Math.min(1,dt*9);
+  if(HG.flyT<1){ const d=n-HG.from; HG.flyT=d<=0?1:Math.min(1,HG.flyT+dt/clamp(0.8+d*0.09,1,4)); const e=HG.flyT, k=e*e*(3-2*e), old=HG.pos; HG.pos=HG.from+d*k; for(const s of stops) if(old<s.n&&HG.pos>=s.n-0.001){ HG.pops.push({n:s.n,t:0,x:s.s?`New ${COSM[s.kind].label.toLowerCase()}!`:"+"+s.c}); s.s?SFX.star():SFX.coin(); } }
+  if(HG.cam!=null&&!HG.drag){ if(HG.vel){ HG.cam+=HG.vel*dt; HG.vel*=Math.exp(-dt*2.6); if(Math.abs(HG.vel)<0.4) HG.vel=0; } const e=clamp(HG.cam,0,max); if(e!==HG.cam){ HG.vel*=Math.exp(-dt*14); HG.cam+=(e-HG.cam)*(1-Math.exp(-dt*11)); if(Math.abs(e-HG.cam)<0.02&&!HG.vel) HG.cam=e; } }
+  const want=HG.cam==null?HG.pos:HG.cam; if(HG.goto!=null){ HG.sx+=(HG.goto-HG.sx)*(1-Math.exp(-dt*6)); HG.cam=HG.sx; if(Math.abs(HG.goto-HG.sx)<0.05||HG.drag) HG.goto=null; } else HG.sx=HG.cam!=null||HG.sx==null?want:HG.sx+(want-HG.sx)*(1-Math.exp(-dt*7));
   const cam=HG.sx, X=s=>SW*0.42+(s-cam)*U, Y=s=>A.top+A.h*0.64+Math.sin(s*0.21)*S*0.07+Math.sin(s*0.083+1)*S*0.02, a=Math.max(0,cam-SW*0.46/U), b=Math.min(max,cam+SW*0.64/U);
   /* Flugbahn aus Sternenstaub statt Straße */ const done=Math.min(b,HG.pos);
   if(done>a){ cx.save(); cx.lineCap=cx.lineJoin="round"; for(const [w,al] of [[0.05,0.07],[0.026,0.14],[0.007,0.6]]){ cx.beginPath(); for(let s=a;s<=done+0.01;s+=0.5) cx.lineTo(X(s),Y(s)); cx.strokeStyle=`rgba(255,216,120,${al})`; cx.lineWidth=S*w; cx.stroke(); } cx.restore(); }
@@ -84,13 +86,13 @@ function hgPath(A,dt){ const S=SH, [n,max]=starsTotal(), t=titleT, U=S*0.0475, s
   /* Stationen als kleine Planeten */ stops.forEach((q,i)=>{ const x=X(q.n), y=Y(q.n); if(x<-S*0.25||x>SW+S*0.25) return; const got=HG.pos>=q.n-0.001, r=S*(q.s?0.042:0.027), c=HG_PLANET[i%HG_PLANET.length], g=cx.createRadialGradient(x-r*0.4,y-r*0.45,0,x,y,r*1.1); g.addColorStop(0,got?c[0]:"#7a70a8"); g.addColorStop(1,got?c[1]:"#352c60");
     if(got){ const h=cx.createRadialGradient(x,y,r*0.6,x,y,r*2.2); h.addColorStop(0,"rgba(255,214,120,.38)"); h.addColorStop(1,"rgba(255,214,120,0)"); cx.fillStyle=h; cx.beginPath(); cx.arc(x,y,r*2.2,0,7); cx.fill(); } cx.fillStyle=g; cx.beginPath(); cx.arc(x,y,r,0,7); cx.fill(); cx.fillStyle="rgba(0,0,0,.14)"; for(const [u,v,w] of [[0.35,-0.3,0.2],[-0.35,0.3,0.26],[0.3,0.42,0.14]]){ cx.beginPath(); cx.arc(x+u*r,y+v*r,w*r,0,7); cx.fill(); }
     const ly=y+r+S*0.036; hgStar(x-S*0.024,ly,S*0.017); hgText(q.n,x,ly+S*0.002,S*0.034,got?"#ffe9a8":"#fff","left",900);
-    if(q.s){ const w=S*0.23, h=S*0.27, yy=y-r-S*0.022-h; hgCard(x-w/2,yy,w,h,got); hgSkin(q.s.id,x,yy+h*0.77,h*0.62,{a:got?1:0.35}); hgText(q.s.name,x,yy+h*0.89,S*0.033,"#fff","center",900,w*0.9); hgText(got?"✓":"🔒",x+w*0.37,yy+h*0.12,S*(got?0.042:0.032),got?"#6fe08a":"#fff","center",900); uiButtons.push({x:x-w/2,y:yy,w,h:h+r*2,act:()=>{ if(skinUnlocked(q.s)) hgGoEquip("skin",q.s.id); else SFX.bump(); }}); }
+    if(q.s){ const w=S*0.23, h=S*0.27, yy=y-r-S*0.022-h; hgCard(x-w/2,yy,w,h,got); hgIcon(q.kind,q.s,x,yy+h*0.46,w,h*0.62,t+i,{a:got?1:0.35}); { const lb=COSM[q.kind].label; if(q.kind!=="skin") hgText(lb,x-w*0.42,yy+h*0.11,S*0.026,"rgba(230,225,255,.75)","left",800); } hgText(q.s.name,x,yy+h*0.89,S*0.033,"#fff","center",900,w*0.9); hgText(got?"✓":"🔒",x+w*0.37,yy+h*0.12,S*(got?0.042:0.032),got?"#6fe08a":"#fff","center",900); uiButtons.push({x:x-w/2,y:yy,w,h:h+r*2,act:()=>{ if(COSM[q.kind].own(q.s)) hgGoEquip(q.kind,q.s.id); else SFX.bump(); }}); }
     else { const yy=y-r-S*0.036; cx.save(); if(got) cx.globalAlpha=0.6; const w=hgPrice("+"+q.c,-9999,0,S*0.038); hgPrice("+"+q.c,x+w/2,yy,S*0.038); cx.restore(); } });
   hgShip(X(HG.pos),Y(HG.pos)-S*0.004+Math.sin(t*2.2)*S*0.004,Math.atan2(Y(HG.pos+1)-Y(HG.pos-1),2*U),S*0.052,HG.flyT<1);
   for(const p of HG.pops) p.t+=dt; HG.pops=HG.pops.filter(p=>p.t<1.5); for(const p of HG.pops){ cx.save(); cx.globalAlpha=clamp((1.5-p.t)*2,0,1); hgText(p.x,X(p.n),Y(p.n)-S*0.17-p.t*S*0.08,S*0.055,"#ffe27a","center",900); cx.restore(); }
   const nx=stops.filter(q=>q.n>n), c=nx.find(q=>!q.s), s=nx.find(q=>q.s), left=q=>`${q.n-n} star${q.n-n===1?"":"s"}`; const msg=!nx.length?"All stars collected – legendary!":[s&&[s.n,`${s.s.name} in ${left(s)}`],c&&[c.n,`+${c.c} coins in ${left(c)}`]].filter(Boolean).sort((p,q)=>p[0]-q[0]).map(q=>q[1]).join("  ·  ");
   cx.save(); cx.font=font(S*0.037,800); const w=cx.measureText(msg).width+S*0.08; cx.restore(); cx.fillStyle="rgba(10,8,34,.72)"; rr(cx,SW/2-w/2,A.bot-S*0.07,w,S*0.07,S*0.035); cx.fill(); hgText(msg,SW/2,A.bot-S*0.034,S*0.037,"#ffe9a8");
-  if(HG.cam!=null&&Math.abs(HG.cam-n)>12) { const bs=S*0.1, d=HG.cam>n?-1:1, bx=d<0?A.m:SW-A.m-bs, by=A.bot-bs; edIconBtn({x:bx,y:by,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); uiButtons.push({x:bx,y:by,w:bs,h:bs,act:()=>{ HG.cam=null; SFX.bump(); }}); } }
+  if(HG.cam!=null&&Math.abs(HG.cam-n)>12) { const bs=S*0.1, d=HG.cam>n?-1:1, bx=d<0?A.m:SW-A.m-bs, by=A.bot-bs; edIconBtn({x:bx,y:by,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); uiButtons.push({x:bx,y:by,w:bs,h:bs,act:()=>{ HG.goto=n; HG.vel=0; SFX.bump(); }}); } }
 function hgShip(x,y,rot,R,fly){ const rk=cosmById("rocket",COSM.rocket.cur()), fl=1+(fly?0.5:0)+Math.sin(titleT*30)*0.08; cx.save(); cx.translate(x-R*1.6,y); cx.rotate(rot);
   const f=cx.createLinearGradient(-R*(1.5+2.1*fl),0,-R*1.5,0); f.addColorStop(0,"rgba(255,90,40,0)"); f.addColorStop(0.6,"#ff8a3d"); f.addColorStop(1,"#fff2b0"); cx.fillStyle=f; cx.beginPath(); cx.moveTo(-R*1.45,-R*0.42); cx.quadraticCurveTo(-R*2.5,-R*0.5,-R*(1.5+2.1*fl),0); cx.quadraticCurveTo(-R*2.5,R*0.5,-R*1.45,R*0.42); cx.fill();
   cx.save(); cx.beginPath(); cx.rect(-R*2.2,-R*4,R*4.4,R*3.7); cx.clip(); hgSkin(curSkin(),-R*0.1,R*1.1,R*2.75); cx.restore();

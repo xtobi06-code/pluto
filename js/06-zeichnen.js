@@ -116,45 +116,7 @@ function drawLava(x,y,sx,sy,t){
 function W2S(x,y,ox,oy){return [(x-ox)*TS,(y-oy)*TS];}
 
 function drawAstronaut(x,y,o){ // x,y in Screen-Pixeln (Füße Mitte)
-  if(o.skin&&o.skin!=="pluto"&&SKIN_DRAW[o.skin]) return drawSkin(x,y,o);
-  const T=TS, g=cx, ACC=o.acc||"#ff8a3d", S=o.big?1.15:1; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
-  const walk=o.walk, air=o.air, sw=air?0.5:Math.sin(walk*Math.PI)*0.55;
-  const legY=-T*0.28;
-  // Beine
-  if(o.nova){ const gl=g.createRadialGradient(0,-T*0.6,0,0,-T*0.6,T*0.95); gl.addColorStop(0,`hsla(${(performance.now()/4)%360},100%,70%,.55)`); gl.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,-T*0.6,T*0.95,0,7); g.fill(); }
-  const leg=(off,ang,col)=>{g.save();g.translate(off,legY);g.rotate(ang);g.fillStyle=col;rr(g,-T*0.1,0,T*0.2,T*0.3,T*0.08);g.fill();
-    g.fillStyle=o.shoes?"#4f8fe0":ACC;rr(g,-T*0.12,T*0.2,T*0.26,T*0.1,T*0.05);g.fill();
-    if(o.shoes){ g.fillStyle="rgba(200,235,255,.9)"; g.beginPath(); g.ellipse(-T*0.15,T*0.2,T*0.1,T*0.04,-0.5,0,7); g.fill(); } g.restore();};
-  leg(-T*0.1, air? -0.5: -sw, "#d6dcef");
-  // Jetpack-Flamme
-  if(o.boost>0) drawPlume(g,T,-T*0.26,-T*0.3,o.boost,o.jet);
-  // Rucksack
-  g.fillStyle="#9aa3c4";rr(g,-T*0.36,-T*0.72,T*0.2,T*0.42,T*0.07);g.fill();g.fillStyle=ACC;g.fillRect(-T*0.34,-T*0.6,T*0.06,T*0.16);
-  // Körper
-  const bg=g.createLinearGradient(0,-T*0.7,0,-T*0.2);bg.addColorStop(0,"#ffffff");bg.addColorStop(1,"#cfd6ee");
-  g.fillStyle=bg;rr(g,-T*0.22,-T*0.66,T*0.44,T*0.42,T*0.14);g.fill();
-  g.fillStyle="#5ac8ff";rr(g,-T*0.05,-T*0.52,T*0.17,T*0.1,T*0.03);g.fill(); // Brustpanel
-  g.fillStyle="#ff5d73";g.beginPath();g.arc(T*0.03,-T*0.36,T*0.03,0,7);g.fill();
-  leg(T*0.1, air? 0.35: sw, "#eef1fb");
-  // Arm
-  const still=air?0:Math.max(0,1-Math.abs(sw)/0.3); // im Stand: Arm seitlich am Körper statt vor dem Bauch
-  g.save();g.translate(T*(o.blaster?0.1:0.02-0.03*still),-T*(o.blaster?0.56:0.6));g.rotate(o.blaster?(-Math.PI/2+0.3+sw*0.06):air?-2.3:(-sw*0.9+0.5*still)); /* im Stand hängt die Hand seitlich an der Hüfte */ g.fillStyle="#eef1fb";rr(g,-T*0.07,0,T*0.14,T*0.28,T*0.07);g.fill();
-  g.fillStyle=ACC;g.beginPath();g.arc(0,T*0.28,T*0.075,0,7);g.fill();
-  g.restore(); if(o.blaster){ const rot=-Math.PI/2+0.3+sw*0.06, ax=0.1, hx=ax-Math.sin(rot)*0.28, hy=-0.56+Math.cos(rot)*0.28; g.save(); g.translate(T*hx,T*hy); drawBlasterGun(g,T*0.2,o.mega,o.gun); g.restore(); }
-  // Helm
-  const hy=-T*0.86, hr=T*0.31;
-  g.fillStyle="#ffffff";g.beginPath();g.arc(0,hy,hr,0,7);g.fill();g.strokeStyle="#b9c1dd";g.lineWidth=T*0.035;g.stroke();
-  // Antenne
-  g.strokeStyle="#b9c1dd";g.lineWidth=T*0.03;g.beginPath();g.moveTo(-T*0.12,hy-hr*0.85);g.lineTo(-T*0.18,hy-hr*1.35);g.stroke();
-  g.fillStyle=o.acc||"#ff5d73";g.beginPath();g.arc(-T*0.18,hy-hr*1.38,T*0.045,0,7);g.fill();
-  // Visier
-  const vg=g.createLinearGradient(0,hy-hr*0.6,0,hy+hr*0.6);vg.addColorStop(0,"#2f3b8f");vg.addColorStop(1,"#141a45");
-  g.fillStyle=vg;rr(g,-hr*0.35,hy-hr*0.55,hr*1.12,hr*1.0,hr*0.45);g.fill();
-  // Augen
-  const blink=o.blink?0.15:1;
-  g.fillStyle="#bff3ff";g.beginPath();g.ellipse(hr*0.12,hy-hr*0.05,hr*0.1,hr*0.17*blink,0,0,7);g.ellipse(hr*0.48,hy-hr*0.05,hr*0.1,hr*0.17*blink,0,0,7);g.fill();
-  g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.ellipse(-hr*0.05,hy-hr*0.32,hr*0.16,hr*0.08,-0.5,0,7);g.fill();
-  g.restore();
+  return drawSkin(x,y,o.skin&&SKIN_DRAW[o.skin]?o:Object.assign({},o,{skin:"pluto"})); /* Pluto selbst: SKIN_DRAW.pluto in 28-skins-neu.js */
 }
 // Gegnerfarben je Welt/Thema: [oben, unten, Kontur, Akzent]
 const BOSS_PAL=[ // [oben je Wut], [unten je Wut], Kontur
