@@ -357,7 +357,7 @@ function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.
     const tw=cx.measureText(label).width+fs*1.0; cx.fillStyle="#1b2b78"; hullPath(cx,sx-tw/2,ly-fs*0.7,tw,fs*1.4,fs*0.3); cx.fill();
     cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(label,sx,ly+fs*0.04);
     if(!un&&built){ const q=fs*0.55, lx=sx-tw/2-q*1.2; cx.fillStyle="rgba(255,255,255,.9)"; rr(cx,lx-q*0.5,ly-q*0.2,q,q*0.8,q*0.15); cx.fill(); cx.strokeStyle="rgba(255,255,255,.9)"; cx.lineWidth=q*0.16; cx.beginPath(); cx.arc(lx,ly-q*0.22,q*0.32,Math.PI,0); cx.stroke(); }
-    if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const qx=sx+(q-(nS-1)/2)*fs*0.9, qy=ly+fs*1.2; starPath(cx,qx,qy,fs*0.36,fs*0.16); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.3)"; cx.fill(); } }
+    if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const qx=sx+(q-(nS-1)/2)*fs*0.9, qy=ly+fs*1.2; icComet(cx,qx,qy,fs*0.5,!!st[q],"rgba(255,255,255,.38)"); } }
     cx.restore(); });
   // Pluto
   if(worldOpen(MAP.w)){ const tr=MAP.travel; let px,py; let hs=-1; if(tr){ [px,py,hs]=m2HopPt(Wd,tr.seg,clamp(tr.t,0,1)); } else [px,py]=Wd.nodes[MAP.cur];

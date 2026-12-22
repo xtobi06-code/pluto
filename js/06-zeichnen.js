@@ -76,7 +76,7 @@ function drawBlasterGun(g,r,mg,id){ /* Ursprung = Griff; Aussehen in 25-blaster.
 let GUN_TIP=null; /* Mündung des zuletzt gezeichneten Blasters in Bildschirm-Pixeln */
 function drawItem(type,x,y,t){ // Mittelpunkt x,y
   const r=TS*0.3, g=cx; g.save(); g.translate(x,y);
-  const glow=(c)=>{ const gl=g.createRadialGradient(0,0,0,0,0,r*1.9); gl.addColorStop(0,c); gl.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,0,r*1.9,0,7); g.fill(); };
+  const glow=(c)=>{ const gl=g.createRadialGradient(0,0,0,0,0,r*1.9); gl.addColorStop(0,c); gl.addColorStop(1,c.replace(/[\d.]+\)$/,"0)")); g.fillStyle=gl; g.beginPath(); g.arc(0,0,r*1.9,0,7); g.fill(); };
   if(type==="shield"){ glow("rgba(110,220,255,.7)");
     const bub=g.createRadialGradient(0,0,r*0.2,0,0,r*1.05); bub.addColorStop(0,"rgba(120,230,255,.08)"); bub.addColorStop(0.75,"rgba(120,230,255,.28)"); bub.addColorStop(1,"rgba(230,252,255,.95)");
     g.fillStyle=bub; g.beginPath(); g.arc(0,0,r*1.05,0,7); g.fill();
@@ -85,13 +85,13 @@ function drawItem(type,x,y,t){ // Mittelpunkt x,y
     g.restore();
     g.beginPath(); g.moveTo(0,-r*0.55); g.lineTo(r*0.42,-r*0.38); g.quadraticCurveTo(r*0.42,r*0.2,0,r*0.58); g.quadraticCurveTo(-r*0.42,r*0.2,-r*0.42,-r*0.38); g.closePath();
     const cr=g.createLinearGradient(0,-r*0.55,0,r*0.58); cr.addColorStop(0,"#ffffff"); cr.addColorStop(1,"#5fd2ff"); g.fillStyle=cr; g.fill(); g.lineWidth=r*0.08; g.strokeStyle="#1d6fa8"; g.stroke();
-    starPath(g,0,-r*0.02,r*0.22,r*0.1); g.fillStyle="#1d6fa8"; g.fill();
+    g.fillStyle="#1d6fa8"; g.beginPath(); g.arc(0,-r*0.02,r*0.13,0,7); g.fill();
     g.fillStyle="rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(-r*0.45,-r*0.5,r*0.18,r*0.09,-0.7,0,7); g.fill();
     for(let k=0;k<3;k++){ const a=t*2.4+k*2.094; g.fillStyle="#e8fbff"; starPath(g,Math.cos(a)*r*1.25,Math.sin(a)*r*0.5,r*0.14,r*0.05,4,a); g.fill(); } }
   else if(type==="blaster"||type==="mega"){ const mg=type==="mega"; glow(mg?`hsla(${300+Math.sin(t*5)*30},100%,70%,.85)`:"rgba(255,170,80,.7)"); g.rotate(-0.15);
     g.scale(r*1.05,r*1.05); g.translate(0,-0.12); blasterById(curBlaster()).gun(g,mg,t); }
-  else if(type==="nova"){ glow(`hsla(${(t*200)%360},100%,70%,.8)`); g.rotate(Math.sin(t*4)*0.2); starPath(g,0,0,r*0.95,r*0.42); const gr=g.createLinearGradient(0,-r,0,r); gr.addColorStop(0,"#fffbd0"); gr.addColorStop(1,"#ffc43a"); g.fillStyle=gr; g.fill();
-    g.fillStyle="#3a2400"; g.beginPath(); g.ellipse(-r*0.18,-r*0.05,r*0.07,r*0.13,0,0,7); g.ellipse(r*0.18,-r*0.05,r*0.07,r*0.13,0,0,7); g.fill(); }
+  else if(type==="nova"){ glow(`hsla(${(t*200)%360},100%,70%,.8)`); /* explodierende Sonne: Strahlenkranz, Stoßwelle, heller Kern */ for(let k=0;k<2;k++){ g.save(); g.rotate(t*(k?-0.9:0.6)); g.fillStyle=k?"#fff0a0":"#ff7ac8"; for(let i=0;i<8;i++){ g.rotate(Math.PI/4); const l=r*(k?0.86:1.15)*(0.88+0.12*Math.sin(t*9+i*2)); g.beginPath(); g.moveTo(-r*0.1,-r*0.3); g.lineTo(0,-l); g.lineTo(r*0.1,-r*0.3); g.fill(); } g.restore(); }
+    const gr=g.createRadialGradient(-r*0.12,-r*0.12,0,0,0,r*0.5); gr.addColorStop(0,"#ffffff"); gr.addColorStop(0.5,"#fff2a0"); gr.addColorStop(1,"#ff9a3a"); g.fillStyle=gr; g.beginPath(); g.arc(0,0,r*0.48,0,7); g.fill(); g.strokeStyle="rgba(140,240,255,.95)"; g.lineWidth=r*0.09; g.beginPath(); g.ellipse(0,0,r*(0.85+0.12*Math.sin(t*5)),r*0.26,-0.4,0,7); g.stroke(); }
   else if(type==="shoes"){ glow("rgba(140,200,255,.75)"); g.fillStyle="#4f8fe0"; g.beginPath(); g.moveTo(-r*0.6,-r*0.6); g.lineTo(-r*0.1,-r*0.6); g.lineTo(-r*0.1,0); g.lineTo(r*0.75,r*0.05); g.quadraticCurveTo(r*0.9,r*0.5,r*0.5,r*0.5); g.lineTo(-r*0.6,r*0.5); g.closePath(); g.fill();
     g.fillStyle="#dff1ff"; g.fillRect(-r*0.6,r*0.32,r*1.3,r*0.18); g.fillStyle="#fff"; g.beginPath(); g.ellipse(-r*0.75,-r*0.25,r*0.35,r*0.14,-0.5,0,7); g.ellipse(-r*0.78,-r*0.02,r*0.3,r*0.12,-0.2,0,7); g.fill(); }
   g.restore(); }
@@ -254,7 +254,7 @@ function drawWorld(alpha){
     const ix=e.ox!==undefined?lerp(e.ox,e.x,alpha):e.x, iy=e.oy!==undefined?lerp(e.oy,e.y,alpha):e.y;
     const sx=(ix-ox)*TS, sy=(iy-oy)*TS; if(sx<-TS*3||sx>SW+TS*3) continue;
     if(e.k==="coin"){ if(e.taken) continue; const f=((t*10+e.x)|0)%8; cx.drawImage(SPR.coin[f],sx-TS/2,sy-TS/2); }
-    else if(e.k==="star"){ const b=Math.sin(t*3+e.x)*TS*0.08; cx.save();cx.translate(sx,sy+b);cx.rotate(Math.sin(t*2)*0.15);cx.drawImage(SPR.star,-TS*0.8,-TS*0.8);cx.restore(); }
+    else if(e.k==="star"){ const b=Math.sin(t*3+e.x)*TS*0.08; cx.save();cx.translate(sx,sy+b);cx.rotate(Math.sin(t*2)*0.1);cx.drawImage(SPR.star,-TS*0.8,-TS*0.8);cx.restore(); }
     else if(e.k==="enemy"){ if(!e.hidden) drawEnemy(e,sx,sy); }
     else if(e.k==="plat") drawPlatform(sx,sy,e.w,e.type,performance.now()/1000);
     else if(e.k==="check") drawFlag(e,sx,sy,t);
@@ -317,8 +317,7 @@ function drawHUD(){
   cx.font=font(s*0.72);cx.textBaseline="middle";cx.textAlign="left";
   cx.fillStyle="rgba(0,0,0,.35)";cx.fillText(L.coins,m+s*1.1+2*DPR,my+s*0.5+2*DPR);cx.fillStyle="#fff";cx.fillText(L.coins,m+s*1.1,my+s*0.5);
   // Sterne
-  for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; starPath(cx,x,y,s*0.42,s*0.19);
-    cx.fillStyle=L.stars[i]?"#ff8fda":"rgba(255,255,255,.18)";cx.fill();cx.lineWidth=2*DPR;cx.strokeStyle=L.stars[i]?"#fff":"rgba(255,255,255,.35)";cx.stroke(); }
+  for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; icComet(cx,x,y,s*0.46,!!L.stars[i],"rgba(255,255,255,.3)"); }
   // Leben
   if(L.lives!=null) for(let i=0;i<3;i++) heartPath(cx,m+s*0.45+i*s*0.85,my+s*1.55,s*0.34,i<L.lives);
   if(L.lives===0&&P.dead){ cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.09,900); cx.fillStyle="rgba(0,0,0,.45)"; cx.fillText("Out of lives!",SW/2+3*DPR,SH*0.34+3*DPR); cx.fillStyle="#fff"; cx.fillText("Out of lives!",SW/2,SH*0.34); cx.restore(); }

@@ -300,7 +300,7 @@ function m3Overlay(){ const S=M3.S, W=WORLDS[MAP.w], t=MAP.t;
     cx.fillStyle="rgba(12,9,34,.72)"; rr(cx,s.x-tw/2,ly-fs*0.68,tw,fs*1.36,fs*0.5); cx.fill();
     cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(label,s.x,ly+fs*0.04);
     if(!un&&built){ const q=fs*0.55, lx=s.x-tw/2-q*1.1; cx.fillStyle="rgba(255,255,255,.85)"; rr(cx,lx-q*0.5,ly-q*0.2,q,q*0.8,q*0.15); cx.fill(); cx.strokeStyle="rgba(255,255,255,.85)"; cx.lineWidth=q*0.16; cx.beginPath(); cx.arc(lx,ly-q*0.22,q*0.32,Math.PI,0); cx.stroke(); }
-    if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=s.x+(q-(nS-1)/2)*fs*0.85, sy=ly+fs*1.15; starPath(cx,sx,sy,fs*0.34,fs*0.15); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.25)"; cx.fill(); } }
+    if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=s.x+(q-(nS-1)/2)*fs*0.85, sy=ly+fs*1.15; icComet(cx,sx,sy,fs*0.38,!!st[q]); } }
     if(!built){ cx.fillStyle="rgba(255,255,255,.6)"; cx.font=font(fs*0.7,700); cx.fillText("soon",s.x,ly+fs*1.15); }
     cx.restore(); });
   if(!worldOpen(MAP.w)) return; // in gesperrten Welten steht Pluto noch nicht

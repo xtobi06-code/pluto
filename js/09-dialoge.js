@@ -154,7 +154,7 @@ function drawMap(dt){
     cx.fillStyle="rgba(0,0,0,.45)"; cx.fillText(built?id:"…",p.x+1.5*DPR,ly+1.5*DPR); cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(built?id:"…",p.x,ly);
     if(!un&&built&&!fort){ cx.fillStyle="rgba(255,255,255,.75)"; rr(cx,p.x-r*0.2,p.y-r*1.45,r*0.4,r*0.3,r*0.05); cx.fill(); cx.strokeStyle="rgba(255,255,255,.75)"; cx.lineWidth=r*0.07; cx.beginPath(); cx.arc(p.x,p.y-r*1.47,r*0.13,Math.PI,0); cx.stroke(); }
     if(!built){ cx.fillStyle="rgba(255,255,255,.5)"; cx.font=font(r*0.3,700); cx.fillText("soon",p.x,p.y+r*1.35); }
-    if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=p.x+(q-(nS-1)/2)*r*0.55, sy=p.y+r*(fort?1.85:1.38); starPath(cx,sx,sy,r*0.22,r*0.1); cx.fillStyle=st[q]?"#ff8fda":"rgba(255,255,255,.18)"; cx.fill(); } }
+    if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=p.x+(q-(nS-1)/2)*r*0.55, sy=p.y+r*(fort?1.85:1.38); icComet(cx,sx,sy,r*0.24,!!st[q]); } }
   });
   { let p; const tr=MAP.travel; if(tr) p=bez(segCurve(tr.seg),clamp(tr.t,0,1)); else p=mapPt(NODE_POS[MAP.cur]);
     const bob=tr?Math.abs(Math.sin(MAP.walk*1.2))*R*0.12:Math.sin(t*2)*R*0.05; const k=R*1.3/TS;
@@ -168,7 +168,7 @@ function drawMap(dt){
   const tw=cx.measureText(W.name).width/2+bs*0.9;
   const arrow=(d,on)=>{ const b={x:SW/2+d*tw-bs*0.4,y:my+bs*0.1,w:bs*0.8,h:bs*0.8}; if(!on) cx.globalAlpha=0.25; edIconBtn(b,q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); cx.globalAlpha=1; if(on) uiButtons.push({...b,act:()=>mapWorld(d)}); };
 
-  const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; starPath(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.03,SH*0.013); cx.fillStyle="#ff8fda"; cx.fill();
+  const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; icComet(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.034);
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2);
   { const t=String(balance()), y=my+bs*1.15, s=SH*0.055; cx.fillText(t,SW-m,y); cx.drawImage(SPR.coin[0],SW-m-cx.measureText(t).width-s*1.25,y-s/2,s,s); }
   cx.restore();
@@ -178,7 +178,7 @@ function drawMap(dt){
     cx.save(); cx.fillStyle="rgba(20,32,92,.85)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill(); 
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
     cx.font=font(ph*0.19,600); cx.fillStyle="#cfdcff"; const nS=lvStarCount(id);
-    cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();
+    cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Comets ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();
     const bw=ph*1.5, bh=ph*0.62; button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); }
   else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("New level unlocked!",SW/2,SH*0.9); cx.restore(); }
   if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#07071c"; cx.fillRect(0,0,SW,SH); cx.restore(); }
@@ -188,3 +188,8 @@ function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.
   if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; }
   if(m3Active()&&M3.S){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m3NodeScreen(k), d=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(d<Math.max(s.R*1.6,SH*0.09)&&d<bd){ bd=d; best=k; } } if(best>=0) mapSelect(best); return; }
   const R=mapNodeR(); NODE_POS.forEach((n,k)=>{ const p=mapPt(n); if(Math.hypot(x-p.x,y-p.y)<R*1.5) mapSelect(k); }); }
+/* Neue Version? Beim Start und beim Zurückkehren nachsehen, nur in Menüs neu laden (nie mitten im Spiel). */
+const VERSION=+((document.querySelector('meta[name="pluto-version"]')||{}).content||0);
+async function updateCheck(){ try{ if(!/github\.io$|^127\.|^localhost$/.test(location.hostname)||!["title","solar","map","hangar"].includes(state)) return; const t=await (await fetch("index.html?t="+Date.now(),{cache:"no-store"})).text(), m=/pluto-version" content="(\d+)/.exec(t); if(!m||+m[1]<=VERSION||!["title","solar","map","hangar"].includes(state)||(typeof MP!=="undefined"&&(MP.inGame||MP.room))) return; if(sessionStorage.getItem("pluto_upd")===m[1]) return; sessionStorage.setItem("pluto_upd",m[1]); persist(); location.replace(location.pathname+"?v="+m[1]); }catch(e){} }
+setTimeout(updateCheck,1500); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(updateCheck,400); });
+{ const prev=showSettings; showSettings=function(){ const r=prev.apply(this,arguments); if(VERSION&&UI.firstElementChild) UI.firstElementChild.append(el("p",{style:"opacity:.5;font-size:12px;margin:.6em 0 0",textContent:"Version "+VERSION})); return r; }; }

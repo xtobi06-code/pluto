@@ -16,3 +16,7 @@ Ziel: Es soll aussehen, als hätte jemand jede Farbe und Form für dieses Spiel 
 - Jede Welt hat ein eigenes Festungsbauwerk (`js/34-bosse-neu.js`): eine große, sofort erkennbare Idee (Sonnenscheibe, Kristallfächer, Drachenschädel, Kommandoring, Blitzfänger, goldener Ring, Brillant, Portal). Dieselbe Zeichnung steht auf Karte und Planet.
 - Jede Welt hat ein eigenes Monster (`js/34-bosse-neu.js`) mit klarer Ankündigung vor dem Angriff. Abläufe hängen nur an `e.t` und der Karte, nie am Spieler, sonst laufen sie im Mehrspieler auseinander.
 - Verteilt werden sie mit `tools/monster.py`.
+
+## Eigenständigkeit (für eine spätere Veröffentlichung)
+- Keine Motive, die an bekannte Spiele erinnern: keine ?-Blöcke, keine Sterne mit Gesicht. Stattdessen Versorgungskapseln (Ringplanet im Fenster) und Kometen (`icComet` in 01-core.js), Münzen mit Ringplanet, Supernova als explodierende Sonne.
+- Neue Figuren vor dem Einbau kurz prüfen: Erkennt jemand darin eine fremde Figur, wird sie geändert.

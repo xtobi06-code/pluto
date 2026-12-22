@@ -23,7 +23,7 @@ function edGet(x,y){ const L2=ED.L; if(x<0||y<0||x>=L2.W||y>=L2.H) return null; 
 function edCount(c){ let n=0; const cc=c.charCodeAt(0); for(const v of ED.L.grid) if(v===cc) n++; return n; }
 function edSet(x,y,c){ // ändert eine Zelle und merkt es sich im aktuellen Strich
   const L2=ED.L; if(x<0||y<0||x>=L2.W||y>=L2.H) return; const i=y*L2.W+x, from=String.fromCharCode(L2.grid[i]); if(from===c) return;
-  if(c==="*"&&edCount("*")>=3){ edMsg("Max. 3 stars per level"); return; }
+  if(c==="*"&&edCount("*")>=3){ edMsg("Max. 3 comets per level"); return; }
   if(c==="S"||c==="F"){ const cc=c.charCodeAt(0); for(let j=0;j<L2.grid.length;j++) if(L2.grid[j]===cc&&j!==i){ edRec(j,c,"."); L2.grid[j]=46; } }
   edRec(i,from,c); L2.grid[i]=c.charCodeAt(0);
 }

@@ -4,7 +4,7 @@ const PATH_COINS=[[5,30],[18,40],[43,50],[80,60],[120,70],[140,80],[160,90]];
 function pathCoins(){ const n=starsTotal()[0]; return PATH_COINS.reduce((s,[k,v])=>s+(n>=k?v:0),0); }
 let PATH_STOPS=null; function pathStops(){ if(PATH_STOPS) return PATH_STOPS; const m=starsTotal()[1], out=PATH_COINS.map(([n,c])=>({n,c})); for(const k in COSM) for(const s of COSM[k].list()) if(s.stars) out.push({n:s.stars==="all"?m:s.stars,s,kind:k}); return PATH_STOPS=out.sort((a,b)=>a.n-b.n); }
 function hangarNews(){ return starsTotal()[0]>(save.pathSeen||0); }
-const HG_TABS=[["equip","Equip"],["path","Star Path"],["boss","Bosses"],["shop","Shop"]];
+const HG_TABS=[["equip","Equip"],["path","Comet Path"],["boss","Bosses"],["shop","Shop"]];
 const HG={tab:"equip",slot:"skin",hint:null,hintT:0,cat:"skin",shop:{},ly:0,lv:0,lk:null,lh:null,list:null,dt:0,armed:false,shake:0,flash:0,pos:0,from:0,flyT:0,cam:null,drag:null,vel:0,goto:null,sx:0,pops:[],bg:null};
 function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; hgTab(tab||(hangarNews()?"path":"equip")); }
 function hgTab(t){ if(HG.tab===t) return; HG.tab=t; HG.armed=false; HG.flash=0; HG.hint=null; HG.drag=null; HG.pops=[]; HG.cam=null; HG.vel=0; HG.goto=null;
@@ -24,7 +24,7 @@ function hgList(key,x,y,w,h,total,dt,fn){ if(HG.lk!==key){ HG.lk=key; HG.ly=0; H
 function hgText(s,x,y,z,c,al="center",w=800,max=0){ if(s==="🔒"){ icLock(cx,x,y,z*0.95,"#cfdcff"); return z; } if(s==="✓"){ icCheck(cx,x,y,z*0.62,c); return z; } cx.save(); cx.font=font(z,w); cx.textAlign=al; cx.textBaseline="middle"; if(max){ const q=cx.measureText(s).width; if(q>max) cx.font=font(z*max/q,w); } cx.fillStyle=c; cx.fillText(s,x,y); const q=cx.measureText(s).width; cx.restore(); return q; }
 function hgCard(x,y,w,h,on,r=SH*0.03){ r*=0.55; cx.fillStyle=on?"rgba(255,150,60,.34)":"rgba(24,38,106,.72)"; rr(cx,x,y,w,h,r); cx.fill(); cx.lineWidth=(on?3:1.5)*DPR; cx.strokeStyle=on?"#ff8a2a":"rgba(150,180,255,.35)"; cx.stroke(); }
 function hgSkin(id,x,y,h,o){ const k=h/(1.2*TS); cx.save(); cx.translate(x,y); cx.scale(k,k); if(o&&o.a) cx.globalAlpha=o.a; drawAstronaut(0,0,Object.assign({skin:id,face:1,sqx:1,sqy:1,walk:0,air:false},o)); cx.restore(); }
-function hgStar(x,y,r){ starPath(cx,x,y,r,r*0.46); cx.fillStyle="#ff8fda"; cx.fill(); }
+function hgStar(x,y,r){ icComet(cx,x,y,r*1.12); }
 function hgPrice(n,x,y,s,col){ cx.save(); cx.font=font(s,900); const w=cx.measureText(String(n)).width+s*1.2; cx.restore(); cx.drawImage(SPR.coin[0],x-w,y-s*0.52,s*1.02,s*1.02); hgText(n,x,y+s*0.03,s,col||"#ffd45a","right",900); return w; }
 
 function drawHangar(dt){ titleT+=dt; HG.list=null; HG.dt=dt; const S=SH, m=S*0.04+SAFE*DPR, my=S*0.04+SAFE_T*DPR, bs=Math.min(S*0.11,64*DPR); uiButtons=[]; if(HG.shake>0) HG.shake-=dt; if(HG.flash>0) HG.flash-=dt; if(HG.hintT>0) HG.hintT-=dt;
@@ -96,7 +96,7 @@ function hgPath(A,dt){ const S=SH, [n,max]=starsTotal(), t=titleT, U=S*0.0475, s
     else { const yy=y-r-S*0.036; cx.save(); if(got) cx.globalAlpha=0.6; const w=hgPrice("+"+q.c,-9999,0,S*0.038); hgPrice("+"+q.c,x+w/2,yy,S*0.038); cx.restore(); } });
   { /* Rumpfmitte liegt auf der Bahn, Bug und Heck ebenfalls: Richtung aus der Sehne */ const R=S*0.052, sc=HG.pos-R*1.6/U, d=R*1.5/U; let a0=0, k=d; for(let i=0;i<3;i++){ a0=Math.atan2(Y(sc+k)-Y(sc-k),2*k*U); k=d*Math.cos(a0); } hgShip(X(sc),(Y(sc+k)+Y(sc-k)+2*Y(sc))/4-R*0.1*Math.cos(a0),a0,R,HG.flyT<1); }
   for(const p of HG.pops) p.t+=dt; HG.pops=HG.pops.filter(p=>p.t<1.5); for(const p of HG.pops){ cx.save(); cx.globalAlpha=clamp((1.5-p.t)*2,0,1); hgText(p.x,X(p.n),Y(p.n)-S*0.17-p.t*S*0.08,S*0.055,"#ffe27a","center",900); cx.restore(); }
-  const nx=stops.filter(q=>q.n>n), c=nx.find(q=>!q.s), s=nx.find(q=>q.s), left=q=>`${q.n-n} star${q.n-n===1?"":"s"}`; const msg=!nx.length?"All stars collected – legendary!":[s&&[s.n,`${s.s.name} in ${left(s)}`],c&&[c.n,`+${c.c} coins in ${left(c)}`]].filter(Boolean).sort((p,q)=>p[0]-q[0]).map(q=>q[1]).join("  ·  ");
+  const nx=stops.filter(q=>q.n>n), c=nx.find(q=>!q.s), s=nx.find(q=>q.s), left=q=>`${q.n-n} comet${q.n-n===1?"":"s"}`; const msg=!nx.length?"All comets collected – legendary!":[s&&[s.n,`${s.s.name} in ${left(s)}`],c&&[c.n,`+${c.c} coins in ${left(c)}`]].filter(Boolean).sort((p,q)=>p[0]-q[0]).map(q=>q[1]).join("  ·  ");
   cx.save(); cx.font=font(S*0.037,800); const w=cx.measureText(msg).width+S*0.08; cx.restore(); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,SW/2-w/2,A.bot-S*0.07,w,S*0.07,S*0.016); cx.fill(); hgText(msg,SW/2,A.bot-S*0.034,S*0.037,"#ffe9a8");
   if(HG.cam!=null&&Math.abs(HG.cam-n)>12) { const bs=S*0.1, d=HG.cam>n?-1:1, bx=d<0?A.m:SW-A.m-bs, by=A.bot-bs; edIconBtn({x:bx,y:by,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); uiButtons.push({x:bx,y:by,w:bs,h:bs,act:()=>{ HG.goto=n; HG.vel=0; SFX.bump(); }}); } }
 function hgShip(x,y,rot,R,fly){ const rk=cosmById("rocket",COSM.rocket.cur()), fl=1+(fly?0.5:0)+Math.sin(titleT*30)*0.08; cx.save(); cx.translate(x,y); cx.rotate(rot);
