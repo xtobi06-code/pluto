@@ -98,7 +98,7 @@ function updateWorm(e,tg,face){ const ph=bossPhase(e), ph2=ph>=2, S=e.surf, open
   const aimX=clamp(tg.x,lx0,lx1);
   switch(e.st){
     case "hidden": e.bx+=clamp(aimX-e.bx,-7*TICK,7*TICK); e.x=e.bx; e.y=S+2.5;
-      if(e.t>[0,1.2,1.0,0.8][ph]&&e.seen){ e.st="warn"; e.t=0; // abwechselnd links/rechts vom Spieler, nie zweimal an derselben Stelle
+      if(e.t>[0,1.7,1.4,1.1][ph]&&e.seen){ e.st="warn"; e.t=0; // abwechselnd links/rechts vom Spieler, nie zweimal an derselben Stelle
         e.side=-(e.side||1); let x=aimX+e.side*(2.4+Math.random()*3); if(x<lx0||x>lx1) x=aimX-e.side*(2.4+Math.random()*3);
         if(ph2&&Math.random()<0.3) x=aimX; if(e.lastX!=null&&Math.abs(x-e.lastX)<1.5) x+=e.side*2; e.bx=e.lastX=clamp(x,lx0,lx1); e.x=e.bx; SFX2.bubble(); } break;
     case "warn": if(tick%3===0) parts.push({x:e.bx+(Math.random()-.5)*1.2,y:S,vx:(Math.random()-.5)*2,vy:-2-Math.random()*3,t:0,life:0.45,c:Math.random()<0.5?"#ffd45a":"#ff6a2a",r:0.1,g:12});
@@ -107,10 +107,7 @@ function updateWorm(e,tg,face){ const ph=bossPhase(e), ph2=ph>=2, S=e.surf, open
     case "spit": e.dir=face; e.x=e.bx+clamp((tg.x-e.bx)*0.25,-1.2,1.2)+Math.sin(e.t*5)*0.08; e.mouthOpen=e.t<openDur&&!e.spat;
       if(e.t>openDur&&!e.spat){ e.spat=true; const n=ph>=3?4:3, mis=aimErr(e); SFX.spit(); for(let i=0;i<n;i++){ const tx=tg.x+mis+(i-(n-1)/2)*1.8, T2=0.85+0.12*i, hx=e.x+face*0.5, hy=e.y-0.6;
           ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
-      if(e.t>openDur+0.55){ e.spat=false; e.mouthOpen=false; if(ph>=3&&!e.second){ e.second=true; e.t=0; e.bx=clamp(e.bx+clamp(tg.x-e.bx,-2.5,2.5),lx0,lx1); } else { e.second=false; e.st="rest"; e.t=0; } } break;
-    case "rest": { const k=ease(e.t/0.5), top=S-3.8, low=S-0.55; if(e.t<0.05) e.restX=e.bx+clamp(tg.x-e.bx,-2.4,2.4)*0.85; // Kopf zum Spieler hin über der Lava ablegen
-      const dur=[0,1.2,0.9,0.7][ph], sh=e.t>dur-0.5?Math.sin(e.t*40)*0.08:0; e.y=top+(low-top)*k+Math.sin(e.t*2)*0.05; e.x=e.bx+(e.restX-e.bx)*k+sh;
-      if(e.t>dur){ e.st="dive"; e.t=0; } break; }
+      if(e.t>openDur+0.55){ e.spat=false; e.mouthOpen=false; if(ph>=3&&!e.second){ e.second=true; e.t=0; e.bx=clamp(e.bx+clamp(tg.x-e.bx,-2.5,2.5),lx0,lx1); } else { e.second=false; e.st="dive"; e.t=0; } } break;
     case "dive": { e.mouthOpen=false; e.decoyMade=false; e.y+=5*TICK; if(e.y>S+2.5){ e.st="hidden"; e.t=0; SFX.splash();
         if(ph>=3) for(let i=0;i<2;i++){ const gx=clamp(tg.x+(i?2.9:-2.9),lx0,lx1); ents.push({k:"goo",x:gx,y:S,vx:0,vy:-15,ox:gx,oy:S}); } } break; }
     default: e.st="hidden"; e.t=0;
@@ -239,8 +236,8 @@ function drawGice(c,sx,sy,t){ const T=TS, ay=(c.sy-(L?0:0)); const k=c.st==="gro
   cx.fillStyle="rgba(255,255,255,.8)"; cx.fillRect(-T*0.12*k,T*0.08,T*0.06,T*0.5*k); cx.restore(); }
 { const prevUpd=updateMech; updateMech=function(e){ if(e.k==="gice") return updateGice(e); return prevUpd(e); };
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="gice") return drawGice(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
-{ const prevDG=drawGolem; drawGolem=function(g,e,T){ prevDG(g,e,T); if(bossPhase(e)>=2&&e.st==="stun"&&e.t<0.8){ const a=1-e.t/0.8; g.save(); g.globalAlpha=0.5+0.5*a; g.fillStyle="#dff6ff"; g.strokeStyle="#5ab0e8"; g.lineWidth=T*0.05;
-    g.beginPath(); g.ellipse(0,-T*2.45,T*1.0,T*0.22,0,0,7); g.fill(); g.stroke(); g.restore(); } }; }
+{ const prevDG=drawGolem; drawGolem=function(g,e,T){ prevDG(g,e,T); if(bossPhase(e)>=2&&e.st==="stun"&&e.t<0.8){ /* Eisdach über dem Kopf, bis es zerspringt */ const k=Math.min(1,e.t/0.12), q=e.t>0.6?(e.t-0.6)/0.2:0, P2=(f,...v)=>wPoly(g,f,v.map(x=>x*T)); g.save(); g.translate(0,-T*(2.36+q*0.3)); g.scale(k,k); g.globalAlpha=1-q; sHalo(g,0,0,T*1.3,"150,230,255",0.45);
+      P2("#5aa8f6",-1.15,0.2,-0.7,-0.28,0,-0.55,0.7,-0.28,1.15,0.2,0.6,0.08,-0.6,0.08); P2("#ffffff",-1.15,0.2,-0.7,-0.28,-0.35,-0.02); P2("#d8f4ff",-0.7,-0.28,0,-0.55,-0.35,-0.02); P2("#a8dcff",0,-0.55,0.35,-0.02,-0.35,-0.02); P2("#7cc0ff",0,-0.55,0.7,-0.28,0.35,-0.02); P2("#3f7fe2",0.7,-0.28,1.15,0.2,0.35,-0.02); for(const [x,l] of [[-0.85,0.3],[-0.4,0.22],[0.1,0.3],[0.55,0.2],[0.9,0.26]]) P2("#c8ecff",x-0.09,0.06,x,0.06+l,x+0.09,0.06); g.restore(); } }; }
 
 // ---- Magma Worm: Schaden nur durch Schüsse ins offene Maul ----
 { const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===3&&e.mouthOpen&&shot){ e.binv=0; const r=prevHB(e,1,false); e.mouthOpen=false; return r; } return prevHB(e,dmg,shot); };
@@ -274,7 +271,7 @@ function updateShip(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.6, hi=e.ax1-2.
     case "hover": move([0,2.4,3.2,3.2][ph]); e.y=hoverY+bob;
       if(e.t>[0,2.2,1.6,1.6][ph]){ e.t=0; e.st=ph>=2&&(e.atk=((e.atk|0)+1)%3)===0?"beam":"laser"; if(e.st==="beam") SFX2.beam(); } break;
     case "laser": move(1); e.y=hoverY+bob;
-      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-4.5,-1.5,1.5,4.5]:[-3.4,3.4], mis=aimErr(e)*0.6; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+mis+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
+      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-4.5,-1.5,1.5,4.5]:(e.vol=(e.vol|0)+1)%2?[-3.4,3.4]:[0] /* jede zweite Salve zielt auf dich: Stehenbleiben ist nicht sicher */, mis=aimErr(e)*0.6; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+mis+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
         if(ph>=2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
           if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); } }
       if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
@@ -299,7 +296,7 @@ function shipContact(e){ if(P.dead) return; const top=e.y-e.h;
     if(st0==="lift"){ const len=T*(e.gY-e.y+1), gr=g.createLinearGradient(0,0,0,len); gr.addColorStop(0,"rgba(150,255,220,.5)"); gr.addColorStop(1,"rgba(150,255,220,.05)"); g.fillStyle=gr; g.fillRect(-T*1.4,0,T*2.8,len);
       g.strokeStyle="rgba(200,255,240,.5)"; g.lineWidth=T*0.04; for(let i=0;i<4;i++){ const yy=len-((tick/60*2.5+i/4)%1)*len; g.beginPath(); g.moveTo(-T*1.2,yy); g.lineTo(0,yy-T*0.4); g.lineTo(T*1.2,yy); g.stroke(); } }
     if(!open&&st0==="wreck"){ e.st="hover"; } prevDS(g,e,T); e.st=st0;
-    if(e.panels&&st0!=="wreck"&&st0!=="crash") for(const p of e.panels){ const x=p.dx*T, y=T*0.05; g.fillStyle=p.on?"#7ff3ff":"rgba(80,70,120,.8)"; g.beginPath(); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; g.lineTo(x+Math.cos(a)*T*0.28,y+Math.sin(a)*T*0.2); } g.closePath(); g.fill(); if(p.on){ g.strokeStyle="#ffffff"; g.lineWidth=T*0.03; g.stroke(); } }
+    if(e.panels&&st0!=="wreck"&&st0!=="crash") for(const p of e.panels){ const x=p.dx*T, y=T*0.05, yh=-T*(0.75-0.36*Math.sqrt(Math.max(0,1-Math.pow(p.dx/2.3,2)))); /* Halterung am Rumpf */ g.fillStyle=sL(g,x-T*0.2,0,x+T*0.2,0,"#a48cf4","#5a3cc0","#2c1a78"); g.beginPath(); g.moveTo(x-T*0.24,yh); g.lineTo(x+T*0.24,yh); g.lineTo(x+T*0.16,y); g.lineTo(x-T*0.16,y); g.fill(); g.beginPath(); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; g.lineTo(x+Math.cos(a)*T*0.37,y+Math.sin(a)*T*0.28); } g.closePath(); g.fill(); g.fillStyle=p.on?"#7ff3ff":"rgba(80,70,120,.8)"; g.beginPath(); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; g.lineTo(x+Math.cos(a)*T*0.28,y+Math.sin(a)*T*0.2); } g.closePath(); g.fill(); if(p.on){ g.strokeStyle="#ffffff"; g.lineWidth=T*0.03; g.stroke(); } }
     if(st0==="wreck"){ g.fillStyle="rgba(40,30,60,.5)"; for(let i=0;i<5;i++){ const a=tick/20+i; g.beginPath(); g.arc(Math.sin(a*1.3)*T*1.5,-T*2-((tick/60+i*0.4)%2)*T,T*0.2,0,7); g.fill(); } } }; }
 // ---- Arena-Sperre: hinter dem Spieler schließt sich die Eingangswand bis ganz nach oben ----
 function arenaLockFind(b){ const gy=Math.round(b.sy??b.y); const sol=(x,y)=>SOLID.has(tch(x,y))&&tch(x,y)!=="X";

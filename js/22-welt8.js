@@ -53,25 +53,27 @@ let darkCv=null, darkCx=null;
     hole(px,py-0.7,LIGHT_P*(1+0.03*Math.sin(t*5)));
     for(const e of ents){ switch(e.k){
       case "lantern": if(e.off) break; hole(e.x,e.y-0.85,e.on?LIGHT_C*(1+0.08*(e.flash||0)):(e.cd>0?0.7:1.4),e.on?1:(e.cd>0?0.35:0.7)); break;
+      case "shard": hole(e.x,e.y,3.0,0.95); break;
       case "coin": case "star": hole(e.x,e.y,0.8,0.5); break;
       case "rocket": hole(e.x,e.y-1,2.2,0.8); break;
       case "check": hole(e.x,e.y-1,1.4,0.6); break;
       case "shot": case "goo": case "ember": hole(e.x,e.y,1.1,0.8); break;
       case "item": hole(e.x,e.y,1,0.7); break;
-      case "enemy": if(e.alive!==false&&!e.hidden) hole(e.x,e.y-(e.h||0.8)/2,e.type==="boss"?2.6:e.type==="bat"?1.5:0.9,e.type==="boss"?0.75:e.type==="bat"?0.8:0.45); break; } }
+      case "enemy": if(e.st==="eclipse"&&e.type==="boss"){ hole(e.x+0.3*(e.dir<0?-1:1),e.y-4.6,2.6,0.8); break; } if(e.alive!==false&&!e.hidden) hole(e.x,e.y-(e.h||0.8)/2,e.type==="boss"?2.6:e.type==="bat"?1.5:0.9,e.type==="boss"?0.75:e.type==="bat"?0.8:0.45); break; } }
     if(MP.inGame) for(const q of MP.remotes.values()) if(q.vis&&isFinite(q.x)) hole(q.x,q.y-0.7,LIGHT_P*0.8,0.8);
     cx.drawImage(darkCv,0,0,SW,SH);
     { const X=(px-ox)*T, Y=(py-0.7-oy)*T, R=LIGHT_P*T; const g=cx.createRadialGradient(X,Y,R*0.55,X,Y,R); g.addColorStop(0,"rgba(150,220,255,0)"); g.addColorStop(0.8,"rgba(150,220,255,.07)"); g.addColorStop(1,"rgba(150,220,255,0)"); cx.fillStyle=g; cx.beginPath(); cx.arc(X,Y,R,0,7); cx.fill(); } }; }
 function renderAlpha(){ return typeof RALPHA==="number"?RALPHA:1; }
 
 // ---- Boss: Void Shepherd ----
+// Finale: statt zu sterben verschluckt er alles Licht (eclipse, siehe 34-bosse-neu.js); vier Lichtsplitter einsammeln.
 // Licht verbrennt ihn: Kristall entzünden, während er in dessen Schein ist. Phase 2: er löscht Kristalle und schickt Schatten. Phase 3: völlige Dunkelheit, ein wandernder Kristall.
 const SHEP_HINTS=["Light a crystal while he's in its glow!","Phase 2: he snuffs crystals and sends shadows!","Phase 3: total darkness – follow the wandering crystal!"];
 const SHEP_BURN=6.5;
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==8) return; b.w=1.8; b.h=2.3; const gY=b.sy??b.y; b.ax0=null; golemArena(b,Math.floor(gY-2));
     b.downY=gY; b.hy=gY-5.8; b.mid=(b.ax0+b.ax1)/2; b.half=(b.ax1-b.ax0)/2-2.5; b.x=b.mid; b.y=b.hy; b.tx=b.mid; b.st="hover"; b.t=0; b.swT=0; b.orbT=0; b.snT=0; b.wiT=0;
     b.phaseHp=[4,2]; b.phaseN=null; b.hintStart=false;
-    if(typeof ents!=="undefined"){ ents=ents.filter(o=>!(o.k==="lantern"&&o.wander)&&!(o.type==="drone"&&o.boss)); if(L.lanterns) L.lanterns=L.lanterns.filter(o=>!o.wander);
+    if(typeof ents!=="undefined"){ b.shGot=-1; b.shIdx=-1; ents=ents.filter(o=>o.k!=="shard"&&!(o.k==="lantern"&&o.wander)&&!(o.type==="drone"&&o.boss)); if(L.lanterns) L.lanterns=L.lanterns.filter(o=>!o.wander);
       for(const l of L.lanterns||[]) if(l.x>b.ax0&&l.x<b.ax1){ l.arena=true; l.off=false; l.on=false; l.cd=0; l.flare=0; l.burned=false; }
       const th=THEMES[(playOpts&&playOpts.src&&playOpts.src.theme)||BG.theme]; L.dark=th&&th.dark||0; } };
   const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===8?!!e.lightHit:prevVul(e); };
@@ -89,15 +91,16 @@ function updateShepherd(e,tg,face){ const ph=bossPhase(e), at=levelTime, gY=e.do
   if(bossPhaseCheck(e,SHEP_HINTS)){ if(ph===2){ e.wiT=0; } if(ph===3){ L.dark=0.97; for(const l of L.lanterns||[]) if(l.arena){ l.off=true; l.on=false; sparkle(l.x,l.y-0.8,"#6a5aa0",10); }
       const w={k:"lantern",arena:true,wander:true,x:e.mid,y:gY,dir:1,on:false,cd:2,flare:0}; ents.push(w); (L.lanterns||(L.lanterns=[])).push(w); } }
   // Licht verbrennt ihn
-  if(e.st!=="burn"&&e.binv<=0&&!mpIsBossFollower()) for(const l of L.lanterns||[]) if(l.arena&&!l.off&&l.flare>0&&!l.burned&&shepherdLightDist(l,e)<SHEP_BURN){ l.burned=true; e.lightHit=true; hitBoss(e,1); e.lightHit=false; break; }
+  if(e.st!=="eclipse"&&e.st!=="burn"&&e.binv<=0&&!mpIsBossFollower()) for(const l of L.lanterns||[]) if(l.arena&&!l.off&&l.flare>0&&!l.burned&&shepherdLightDist(l,e)<SHEP_BURN){ l.burned=true; e.lightHit=true; hitBoss(e,1); e.lightHit=false; break; }
   const lit=(L.lanterns||[]).find(l=>l.arena&&!l.off&&l.flare>0&&shepherdLightDist(l,e)<SHEP_BURN+2.5);
+  /* wer lange am selben Fleck steht, wird beim nächsten Sturzflug genau getroffen */ if(Math.abs(tg.x-(e.cX??1e9))>1.2){ e.cX=tg.x; e.cT=0; } else e.cT+=TICK;
   e.orbT+=TICK; e.swT+=TICK; e.snT+=TICK; e.wiT+=TICK;
   switch(e.st){
     case "hover": { if(e.t>3||Math.abs(e.x-e.tx)<0.3){ e.t=0; e.tx=e.mid+(Math.random()*2-1)*e.half; }
       if(lit) e.tx=clamp(e.x+(e.x<lit.x?-8:8),e.mid-e.half,e.mid+e.half);
       const sp=[0,2.0,2.6,3.2][ph]; e.vx=clamp((e.tx-e.x)*1.5,-sp,sp); e.x+=e.vx*TICK; e.y=e.hy+Math.sin(at*2.2)*0.35; e.dir=face;
-      if(e.orbT>[0,1.9,1.5,1.2][ph]&&e.seen){ e.orbT=0; SFX.spit(); const n=ph; for(let i=0;i<n;i++){ const T2=0.95+i*0.2, hx=e.x, hy=e.y-1.2, ax=tg.x+(i-(n-1)/2)*1.8; ents.push({k:"goo",x:hx,y:hy,vx:(ax-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
-      if(e.swT>[0,7,6,5][ph]&&e.seen){ e.swT=0; e.st="swoop"; e.t=0; e.sx0=e.x; e.sx1=clamp(tg.x+(tg.x>e.x?4:-4),e.mid-e.half-1,e.mid+e.half+1); SFX.bossRoar(); }
+      if(e.orbT>[0,1.9,1.5,1.2][ph]&&e.seen){ e.orbT=0; SFX.spit(); const n=ph; for(let i=0;i<n;i++){ const T2=0.95+i*0.2, hx=e.x, hy=e.y-1.2, ax=tg.x+(n===2?i*2.2*(e.gs=i?e.gs:-(e.gs||1)):(i-(n-1)/2)*1.8); /* eine Kugel zielt immer auf dich */ ents.push({k:"goo",x:hx,y:hy,vx:(ax-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
+      if(e.swT>[0,7,6,5][ph]&&e.seen){ e.swT=0; e.st="swoop"; e.t=0; e.sx0=e.x; e.sx1=e.cT>4?2*tg.x-e.x:clamp(tg.x+(tg.x>e.x?4:-4),e.mid-e.half-1,e.mid+e.half+1); if(e.sx1<e.ax0+1||e.sx1>e.ax1-1) e.sx1=clamp(e.sx1,e.ax0+1,e.ax1-1); SFX.bossRoar(); }
       if(ph>=2&&e.snT>8&&e.seen){ e.snT=0; const c=(L.lanterns||[]).filter(l=>l.arena&&!l.off&&!l.wander&&l.flare<=0&&l.cd<=0).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
         if(c){ c.cd=6; e.st="snuff"; e.t=0; e.snL=c; } }
       if(ph>=2&&e.wiT>10&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ e.wiT=0; const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-1)); d.sx=d.x; d.sy=d.y; d.boss=true; d.shadow=true;
@@ -107,10 +110,11 @@ function updateShepherd(e,tg,face){ const ph=bossPhase(e), at=levelTime, gY=e.do
     case "snuff": { e.x+=Math.sin(e.t*30)*0.02; if(e.t>0.5&&e.snL){ const l=e.snL; e.snL=null; for(let i=0;i<12;i++) parts.push({x:l.x,y:l.y-0.85,vx:(Math.random()-.5)*4,vy:-Math.random()*3,t:0,life:0.8,c:"#3a2a70",r:0.12}); SFX.crack(); }
       if(e.t>0.9){ e.st="hover"; e.t=0; } break; }
     case "burn": e.x+=Math.sin(e.t*50)*0.03; if(e.t>1.2){ e.st="hover"; e.t=0; e.tx=e.x+(Math.random()<0.5?-6:6); } break;
+    case "eclipse": eclipseUpdate(e,tg); break;
     default: e.st="hover"; e.t=0;
   }
   bossContact(e); }
-function shepherdContact(e){ if(P.dead) return; const over=Math.abs(P.x-e.x)<(PW+e.w)/2-0.1&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.05;
+function shepherdContact(e){ if(e.st==="eclipse"){ eclipseContact(e); return; } if(P.dead) return; const over=Math.abs(P.x-e.x)<(PW+e.w)/2-0.1&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.05;
   if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); sparkle(P.x,P.y,"#6a5aa0",4); return; }
   if(over&&!(P.nova>0)) hurt(); }
 function drawShepherd(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, dz=e.st==="burn", bl=e.st==="swoop"||e.st==="snuff"; if(dz) g.globalAlpha=0.6+0.4*Math.sin(at*40);

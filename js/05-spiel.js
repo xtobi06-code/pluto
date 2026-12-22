@@ -79,7 +79,7 @@ function spawnPlayer(p){
   P.ground=landsWithin(0.05); if(P.ground) P.lastGround=tick;
   const v=camView(P.x,P.y,1); cam.x=v.x; cam.y=v.y; cam.look=VIEW_W*0.08; cam.px=cam.x; cam.py=cam.y;
 }
-function movePlat(e){
+function movePlat(e){ if(e.type==="krak") return;
   e.ox=e.x; e.oy=e.y; const blk=c=>SOLID.has(c)||c==="|";
   if(e.type==="s"){ const on=P.plat===e&&P.ground&&!P.dead, lim=e.sy+2.4; let ny=on?Math.min(lim,e.y+(e.y<e.sy+0.15?0.5:1.0)*TICK):Math.max(e.sy,e.y-1.3*TICK);
     if(on&&tick%6===0) parts.push({x:e.x+Math.random()*e.w,y:Math.min(e.y+0.4,e.sy+1.05),vx:(Math.random()-.5)*1.5,vy:-1.5-Math.random()*2,t:0,life:0.5,c:Math.random()<0.5?"#ffb347":"#ff6a2a",r:0.07,g:6});
@@ -310,7 +310,7 @@ function respawn(){
   const sp=mpRespawnPoint()||L.check||L.start;
   // lebende Gegner zurücksetzen
   if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(MON[e.type]){ e.vx=0; e.cyc=0; e.shot=undefined; e.under=e.hard=e.on=e.up=e.swoop=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
-  ents=ents.filter(e=>e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="ember"&&e.k!=="wave"&&e.k!=="boulder"&&e.k!=="laser"&&e.k!=="dia"&&!e.sun&&!e.temp);
+  ents=ents.filter(e=>e.type!=="krak"&&e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="ember"&&e.k!=="wave"&&e.k!=="boulder"&&e.k!=="laser"&&e.k!=="dia"&&!e.sun&&!e.temp);
   if(L.boss&&L.boss.alive&&!MP.inGame){ const b=L.boss; b.hp=b.maxHp||3; b.st="walk"; b.t=0; b.binv=0; b.seen=false; b.vx=0; b.stunDmg=0; b.x=b.ox=b.sx??b.x; b.y=b.oy=b.sy??b.y; bossSetup(b); arenaReset(); }
   for(const e of ents) if(e.k==="plat"){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.dir=e.type==="h"?1:-1; e.dx=e.dy=0; }
   spawnPlayer(sp); P.inv=1.0;

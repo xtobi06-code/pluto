@@ -256,7 +256,7 @@ function drawWorld(alpha){
     if(e.k==="coin"){ if(e.taken) continue; const f=((t*10+e.x)|0)%8; cx.drawImage(SPR.coin[f],sx-TS/2,sy-TS/2); }
     else if(e.k==="star"){ const b=Math.sin(t*3+e.x)*TS*0.08; cx.save();cx.translate(sx,sy+b);cx.rotate(Math.sin(t*2)*0.1);cx.drawImage(SPR.star,-TS*0.8,-TS*0.8);cx.restore(); }
     else if(e.k==="enemy"){ if(!e.hidden) drawEnemy(e,sx,sy); }
-    else if(e.k==="plat") drawPlatform(sx,sy,e.w,e.type,performance.now()/1000);
+    else if(e.k==="plat"){ if(e.type!=="krak") drawPlatform(sx,sy,e.w,e.type,performance.now()/1000); }
     else if(e.k==="check") drawFlag(e,sx,sy,t);
     else if(e.k==="rocket") drawRocket(e,sx,sy);
     else if(e.k==="door") drawDoor(e,sx,sy,t);

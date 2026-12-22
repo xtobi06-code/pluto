@@ -50,9 +50,9 @@ function updateWarden(e,tg,face){ const ph=bossPhase(e); if(bossPhaseCheck(e,WAR
         if(e.throws>=[0,5,4,4][ph]){ e.throws=0; e.st="land"; e.t=0; e.lx=clamp(tg.x,e.ax0+2,e.ax1-2); e.sy0=e.y; e.sx0=e.x; SFX.bossRoar(); } } break; }
     case "land": { const k=Math.min(1,e.t/0.8); e.x=e.sx0+(e.lx-e.sx0)*k; e.y=e.sy0+(e.downY-e.sy0)*k*k; if(k>=1){ e.st="slam"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x,e.y,10);
         for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.2,y:e.y,dir:d,life:2.2,ox:e.x+d*1.2,oy:e.y}); if(ph>=3&&discs<3) wardenThrow(e,tg,1); } break; }
-    case "slam": e.y=e.downY; if(e.t>1.1){ e.st="rise"; e.t=0; } break;
+    case "slam": e.y=e.downY; if(e.t>1.3){ e.st="rise"; e.t=0; } break;
     case "reel": e.x+=Math.sin(e.t*40)*0.03; if(e.t>0.7){ e.st="orbit"; e.t=0; } break;
-    case "rise": { const k=Math.min(1,e.t/1.0), tx=e.ocx+Math.cos(e.oa)*e.orx, ty=e.ocy+Math.sin(e.oa)*e.ory; e.x+=(tx-e.x)*0.08; e.y=e.downY+(ty-e.downY)*(1-(1-k)*(1-k)); if(k>=1){ e.st="orbit"; e.t=0; } break; }
+    case "rise": { const k=Math.min(1,e.t/2.0), tx=e.ocx+Math.cos(e.oa)*e.orx, ty=e.ocy+Math.sin(e.oa)*e.ory; e.x+=(tx-e.x)*(0.01+0.07*k*k); e.y=e.downY+(ty-e.downY)*k*k*(3-2*k); if(k>=1){ e.st="orbit"; e.t=0; } break; }
     default: e.st="orbit"; e.t=0;
   }
   bossContact(e); }

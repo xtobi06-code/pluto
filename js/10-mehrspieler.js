@@ -162,7 +162,7 @@ function mpBuildPresence(){
     if(mpMode()==="koop"){ p.ks=L.stars.reduce((a,s,i)=>a|(s?1<<i:0),0); p.ck=L.check?Math.round(L.check.x*10)/10:null; }
     p.bd=L.bossDead?1:0; if(MP.ek.length) p.ek=MP.ek.slice(-80); if(MP.bk&&MP.bk.length) p.bk=MP.bk.slice(); if(MP.ic&&MP.ic.length) p.ic=MP.ic.slice(); if(MP.bh[0]) p.bh=MP.bh.slice(); if(MP.gh[0]) p.gh=MP.gh.slice();
     if(MP.host&&L.rise&&mpMode()==="koop") p.rl=[L.rise.on?1:0,Math.round(L.rise.y*100)/100];
-    if(MP.host){ const r2=v=>Math.round(v*100)/100, pl=ents.filter(o=>o.k==="plat").slice(0,40); if(pl.length) p.pl=pl.map(o=>[r2(o.x),r2(o.y),o.dir<0?-1:1]); }
+    if(MP.host){ const r2=v=>Math.round(v*100)/100, pl=ents.filter(o=>o.k==="plat"&&o.type!=="krak").slice(0,40); if(pl.length) p.pl=pl.map(o=>[r2(o.x),r2(o.y),o.dir<0?-1:1]); }
     if(MP.host&&mpSharedBoss()&&L.boss&&L.boss.alive){ const b=L.boss, r2=v=>Math.round(v*100)/100;
       p.bo=[r2(b.x),r2(b.y),r2(b.vx||0),r2(b.vy||0),Math.max(0,BOSS_ST.indexOf(b.st)),r2(b.hp),b.dir<0?-1:1,r2(b.squash||0),b.binv>0.2?1:0,b.seen?1:0,r2(bossExtra(b))];
       const IC=["shake","fall","broken"];
@@ -315,7 +315,7 @@ function mpAdvanceEnemies(now){ // alle Geräte rechnen dieselben Gegner auf der
   while(g.et<want&&n<900){ for(const e of ents) if(mpDet(e)&&!e.gone) updateEnt(e); g.et++; n++; }
 }
 // ---- gemeinsamer Boss: der Host rechnet, alle anderen folgen ------
-const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun","throwWind","hidden","warn","rise","spit","rest","dive","hover","beam","laser","drop","down","up","beam2","orbit","gust","bolts","dazed","sub","tent","head","slam","reel","burn","swoop","snuff","zap","spray","howl","lift","crash","wreck","kwind","kleap","kstuck","kthrow","kdash"];
+const BOSS_ST=["walk","jumpWind","jump","spitWind","land","hurt","chargeWind","charge","stun","throwWind","hidden","warn","rise","spit","rest","dive","hover","beam","laser","drop","down","up","beam2","orbit","gust","bolts","dazed","sub","tent","head","slam","reel","burn","swoop","snuff","zap","spray","howl","lift","crash","wreck","kwind","kleap","kstuck","kthrow","kdash","held","eclipse"];
 function mpRiseFromHost(){ const r=MP.remotes.get(MP.hostPeer), rl=r&&r.pres.rl; return Array.isArray(rl)?[rl[0]|0,+rl[1]||0]:null; }
 function mpRemoteFeet(){ const a=[]; if(MP.inGame) for(const r of MP.remotes.values()){ const q=r.cur; if(q&&!(q.fl&(2|4))) a.push({x:q.x,y:q.y,ground:!!(q.fl&256)}); } return a; }
 function mpSharedBoss(){ return mpMode()!=="race"; }
@@ -497,7 +497,7 @@ function mpShowResults(){
 }
 // ---- Bewegliche Plattformen: Mitspieler übernehmen die Positionen des Hosts (weich nachgeführt) ----
 { const prevPre=mechPre; mechPre=function(){ prevPre(); if(!MP.inGame||MP.host||!L) return; const r=MP.remotes.get(MP.hostPeer), pl=r&&r.pres&&r.pres.pl;
-    const plats=ents.filter(o=>o.k==="plat"); if(Array.isArray(pl)&&pl!==MP.lastPl){ MP.lastPl=pl;
+    const plats=ents.filter(o=>o.k==="plat"&&o.type!=="krak"); if(Array.isArray(pl)&&pl!==MP.lastPl){ MP.lastPl=pl;
       for(let i=0;i<Math.min(pl.length,plats.length);i++){ const q=pl[i], o=plats[i]; if(!Array.isArray(q)) continue; const hx=+q[0], hy=+q[1]; if(!isFinite(hx)||!isFinite(hy)) continue;
         if(o.type==="s") continue; if(o.type==="o"){ const ha=Math.atan2(hy-o.cy,hx+o.w/2-o.cx), la=o.a0+levelTime*o.spd; let d=((ha-la)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI; o.a0+=d*0.5; continue; }
         const ex=hx-o.x, ey=hy-o.y; if(Math.abs(ex)>3||Math.abs(ey)>3){ o.x+=ex; o.y+=ey; o.mcx=0; o.mcy=0; } else { o.mcx=ex; o.mcy=ey; } o.dir=q[2]<0?-1:1; } }

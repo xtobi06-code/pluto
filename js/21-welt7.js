@@ -59,16 +59,16 @@ function updateDias(){ if(!L.dias) return; for(const d of L.dias){ d.t+=TICK; if
     return prevEnt(e,sx,sy,t,ox,oy); }; }
 
 // ---- Boss: Diamond Kraken ----
-// Schaden nur, wenn ein Tentakel in eine Diamantspitze schlägt: davor stellen, im letzten Moment ausweichen.
+// Ein Tentakel, der in eine Diamantspitze schlägt, bleibt stecken: Der Kopf taucht auf, man läuft über den Arm und springt ihm auf den Kopf (höchstens zwei Treffer).
 // Phase 2: mehr Tentakel, Spitzen wandern nach jedem Treffer. Phase 3: schnellere Schläge, ein Tentakel fegt quer.
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==7) return; b.w=1.9; b.h=1.5; b.surf=Math.round(b.sy??b.y); const r=b.surf; let a=Math.floor(b.x), c=a;
-    while(a>0&&L.zone&&L.zone[(a-1)+","+r]==="t") a--; while(c<L.W-1&&L.zone&&L.zone[(c+1)+","+r]==="t") c++; b.lx0=a; b.lx1=c+1; b.bx=b.x; b.y=b.surf+2.5; b.st="sub"; b.t=0; b.volley=0; b.phaseHp=[4,2]; b.phaseN=null; b.tents=[];
-    if(typeof ents==="undefined") return; ents=ents.filter(o=>o.k!=="dspike"); golemArena(b,Math.floor(r-3));
+    while(a>0&&L.zone&&L.zone[(a-1)+","+r]==="t") a--; while(c<L.W-1&&L.zone&&L.zone[(c+1)+","+r]==="t") c++; b.lx0=a; b.lx1=c+1; b.bx=b.x; b.y=b.surf+2.5; b.st="sub"; b.t=0; b.volley=0; b.phaseHp=[4,2]; b.phaseN=null; b.tents=[]; b.hitN=0; b.spk=-1; b.squash=0;
+    if(typeof ents==="undefined") return; ents=ents.filter(o=>o.k!=="dspike"&&o.type!=="krak"); golemArena(b,Math.floor(r-3));
     /* Spitzen auf festen Standflächen: linkes Ufer, Trittsteine, rechtes Ufer */ const spots=[]; for(let x=b.ax0+1;x<b.ax1-1;x++){ const t=tch(x,r-1), u=tch(x,r); if(SOLID.has(u)&&t==="."&&!SOLID.has(tch(x,r-2))) spots.push(x); else if(SOLID.has(t)&&tch(x,r-2)===".") spots.push(x+0.001); }
     const cand=[]; for(const x of spots){ if(!cand.length||Math.abs(x-cand[cand.length-1])>3.5) cand.push(x); } const stones=cand.filter(x=>x%1>0), shore=cand.filter(x=>x%1===0); const pick=stones.length&&shore.length?[shore[0],...stones,shore[shore.length-1]]:cand;
     for(const x of pick){ const top=SOLID.has(tch(Math.floor(x),r-1))?r-1:r; ents.push({k:"dspike",x:Math.floor(x)+0.5,y:top,st:"up",t:0,boss:b}); } };
-  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===7?!!e.spikeHit:prevVul(e); };
-  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==7) return prevHurt(e); trauma=Math.min(1,trauma+0.5); SFX.bossHurt(); e.st="howl"; e.t=0; e.y=e.surf+2.5;
+  const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===7?e.st==="held":prevVul(e); };
+  const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==7) return prevHurt(e); trauma=Math.min(1,trauma+0.5); SFX.bossHurt(); e.squash=1; e.hitN=(e.hitN||0)+1; if(e.hitN>=2) krakenFree(e,"howl");
     for(let i=0;i<14;i++) parts.push({x:e.bx+(Math.random()-.5)*2,y:e.surf-1,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#dff8ff":"#8ad8ff",r:0.1,g:16}); }; }
 function updateDspike(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive) return; if(d.st==="broken"&&d.t>[0,6,8,10][bossPhase(e)]){ d.st="up"; d.t=0; sparkle(d.x,d.y-0.6,"#dff8ff",8); } }
 function drawDspike(d,sx,sy,t){ const T=TS; if(d.st==="broken"){ cx.fillStyle="rgba(200,240,255,.5)"; for(const dx of [-0.25,0.05,0.3]){ cx.beginPath(); cx.moveTo(sx+dx*T-T*0.1,sy); cx.lineTo(sx+dx*T,sy-T*0.25); cx.lineTo(sx+dx*T+T*0.1,sy); cx.fill(); } return; }
@@ -83,7 +83,8 @@ function krakenVolley(e,tg,ph){ SFX.splash(); const offs=ph>=2?[-3.6,-1.2,1.2,3.
 function updateKraken(e,tg,face){ const ph=bossPhase(e), S=e.surf, lx0=e.lx0+1.2, lx1=e.lx1-1.2; bossPhaseCheck(e);
   /* Tentakel-Einschläge in Diamantspitzen */ for(const b of e.tents){ if(!b.done&&b.t>=b.warn){ b.done=true; for(const d of ents) if(d.k==="dspike"&&d.st==="up"&&Math.abs(d.x-b.x)<0.75){ d.st="broken"; d.t=0; SFX.shatter(); trauma=Math.min(1,trauma+0.3);
           for(let i=0;i<16;i++) parts.push({x:d.x+(Math.random()-.5),y:d.y-0.8,vx:(Math.random()-.5)*8,vy:-3-Math.random()*5,t:0,life:0.7,c:i%2?"#ffffff":"#7fd8ff",r:0.09,g:18});
-          if(!mpIsBossFollower()&&e.st!=="howl"){ e.spikeHit=true; e.binv=0; hitBoss(e,1); e.spikeHit=false; } } } }
+          if(!mpIsBossFollower()&&e.st!=="howl"&&e.st!=="held"){ e.spk=krakenSpikes().indexOf(d); d.st="hold"; e.st="held"; e.t=0; e.hitN=0; e.fired=false; e.volley=0; e.bx=e.x=krakenHeadX(e,d); SFX.bossRoar(); } } } }
+  if(e.st==="held"){ for(const b of e.tents) if(b.t<b.warn) b.gone=true; }
   e.tents=e.tents.filter(b=>!b.done&&!b.gone);
   switch(e.st){
     case "sub": e.y=S+2.5; e.bx+=clamp(clamp(tg.x,lx0,lx1)-e.bx,-6*TICK,6*TICK); e.x=e.bx; if(e.t>[0,1.0,0.75,0.55][ph]&&e.seen){ e.st="tent"; e.t=0; } break;
@@ -92,12 +93,27 @@ function updateKraken(e,tg,face){ const ph=bossPhase(e), S=e.surf, lx0=e.lx0+1.2
     case "head": { const k=Math.min(1,e.t/0.5); e.y=S+2.5-(3.0)*k; if(k>=1){ e.st="spray"; e.t=0; SFX.bossRoar(); } break; }
     case "spray": e.y=S-0.5+Math.sin(e.t*2)*0.05; if(e.t>0.3&&!e.sprayed){ e.sprayed=true; SFX.spit(); const n=ph+1; for(let i=0;i<n;i++){ const T2=0.9+i*0.2, hx=e.x, hy=e.y-1.0, ax=tg.x+(i-(n-1)/2)*2; ents.push({k:"goo",x:hx,y:hy,vx:(ax-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
       if(e.t>1.2){ e.sprayed=false; e.st="dive"; e.t=0; } break;
-    case "howl": { const k=e.t<0.4?e.t/0.4:e.t<1.2?1:Math.max(0,1-(e.t-1.2)/0.5); e.y=S+2.5-3.0*k; e.x=e.bx; if(e.t>1.7){ e.st="sub"; e.t=0; } break; }
+    case "held": { const k=Math.min(1,e.t/0.45); e.y=S+2.5-3.0*(1-(1-k)*(1-k)); e.x=e.bx; if(e.t>[0,5.2,4.6,4.0][ph]) krakenFree(e,"dive"); break; }
+    case "howl": { const k=e.t<0.5?1:Math.max(0,1-(e.t-0.5)/0.5); e.y=S+2.5-3.0*k; e.x=e.bx; if(e.t>1.1){ e.st="sub"; e.t=0; } break; }
     case "dive": e.y+=5*TICK; if(e.y>S+2.5){ e.st="sub"; e.t=0; SFX.splash(); } break;
     default: e.st="sub"; e.t=0;
   }
   e.vx=0; e.vy=0; bossContact(e); }
-function krakenContact(e){ if(P.dead||e.st==="sub"||e.st==="tent") return;
+const krakenSpikes=()=>ents.filter(o=>o.k==="dspike");
+/* Kopf taucht im See auf, gut drei Felder neben der Spitze, nicht in einem Trittstein */
+function krakenHeadX(e,d){ const lo=e.lx0+1.2, hi=e.lx1-1.2, mid=(lo+hi)/2, free=x=>{ for(let c=Math.floor(x-1.1);c<=Math.floor(x+1.1);c++) if(solidAt(c,e.surf-1)) return false; return true; };
+  for(let k=3.4;k<9;k+=0.4) for(const s of d.x<mid?[1,-1]:[-1,1]){ const x=d.x+s*k; if(x>=lo&&x<=hi&&free(x)) return x; } return clamp(d.x,lo,hi); }
+function krakenFree(e,st){ const d=krakenSpikes()[e.spk]; if(d&&d.st==="hold"){ d.st="broken"; d.t=0; SFX.shatter(); } e.spk=-1; e.st=st; e.t=0; }
+const KR_UP=1.1; /* Höhe des Arms über dem Wasser */
+/* begehbarer Arm: unsichtbare Plattform, die jeder Mitspieler aus Spitze und Kopf selbst ableitet */
+function krakenBridge(e){ const has=ents.find(o=>o.type==="krak"), d=e.st==="held"&&e.t>0.08?krakenSpikes()[e.spk]:null; if(!d){ if(has){ if(P.plat===has) P.plat=null; has.gone=true; ents=ents.filter(o=>o!==has); } if(e.st!=="held") for(const q of krakenSpikes()) if(q.st==="hold"){ q.st="broken"; q.t=0; } return; }
+  if(d.st==="up") d.st="hold"; /* wer daneben steht, wird vom Arm angehoben (vom Ufer nur beim Auftauchen) */ { const y=e.surf-KR_UP, a=Math.min(d.x,e.bx), b=Math.max(d.x,e.bx); if(!P.dead&&P.vy>=0&&P.x>a-0.6&&P.x<b+0.6&&P.y>y+0.01&&P.y<y+(has?0.5:1.25)){ P.y=P.oy=y; P.vy=0; } } if(has) return; const a=Math.min(d.x,e.bx), b=Math.max(d.x,e.bx), y=e.surf-KR_UP; ents.push({k:"plat",type:"krak",x:a-0.2,y,ox:a-0.2,oy:y,sx:a-0.2,sy:y,w:b-a+0.4,dir:1,dx:0,dy:0}); }
+{ const pX=bossExtra; bossExtra=function(b){ return bossW(b)===7&&b.st==="held"?(b.bx||b.x)+1000*(b.spk+1):pX(b); };
+  const pA=bossExtraApply; bossExtraApply=function(b,v){ if(bossW(b)===7&&v>=1000){ b.spk=Math.floor(v/1000)-1; b.bx=v%1000; return; } return pA(b,v); };
+  const pH=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===7&&shot&&!e.remoteDeath&&e.hp>0.01){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#c8a8ff",4); e.binv=0.05; } return; } return pH(e,dmg,shot); }; }
+function krakenContact(e){ if(e.squash>0) e.squash=Math.max(0,e.squash-TICK*3); krakenBridge(e); if(P.dead||e.st==="sub"||e.st==="tent") return;
+  if(e.st==="held"){ if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; if(e.binv<=0) hitBoss(e,1); } return; }
+  if(e.st==="howl") return;
   if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); return; }
   if(!(P.nova>0)&&Math.abs(P.x-e.x)<(PW+e.w)/2-0.15&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.1) hurt(); }
 function drawKraken(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, rest=e.st==="howl"; if(e.st==="sub"||e.st==="tent"){ g.fillStyle="rgba(200,255,255,.25)"; g.beginPath(); g.ellipse((e.bx-e.x)*T,(e.surf-e.y)*T,T*1.2,T*0.18,0,0,7); g.fill(); return; }
