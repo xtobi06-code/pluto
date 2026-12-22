@@ -148,4 +148,4 @@ function hgShop(A){ const S=SH, t=titleT, kind=HG.cat, items=kind==="pack"?[]:hg
   hgText(it.name,mid,ty(0.09),Math.min(H*0.085,pw*0.1),"#fff","center",900,pw*0.9); { const q=RAR[rarity(kind,it.s)]; hgText(q[0],mid,ty(0.165),H*0.05,q[1],"center",900); } cx.restore();
   const own=hgOwned(it), can=balance()>=it.price, bx=mid+(HG.shake>0?Math.sin(HG.shake*60)*S*0.01:0), bw=pw*0.86, bh=Math.min(H*0.15,S*0.12), by=ty(0.88), worn=COSM[kind].cur()===it.id;
   if(own&&worn) hgText("Equipped ✓",mid,by,bh*0.42,"#6fe08a","center",900); else if(own) button(HG.flash>0?"Bought! Go equip":"Equip in Hangar",bx,by,bw,bh,()=>hgGoEquip(kind,it.id),HG.flash>0);
-  else button(!can?`${it.price-balance()} coins missing`:HG.armed?"Tap again to buy":`Buy for ${it.price}`,bx,by,bw,bh,()=>{ if(!can){ HG.shake=0.35; SFX.bump(); } else if(!HG.armed){ HG.armed=true; SFX.click(); } else { HG.armed=false; if(hgBuy(it)){ HG.flash=4; SFX.power(); } } },can); }
+  else buyBtn(it.price,bx,by,bw,bh,()=>buyAsk(it.name,it.price,()=>hgBuy(it))); }

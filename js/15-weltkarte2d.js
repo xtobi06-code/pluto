@@ -330,10 +330,11 @@ function m2HopPt(Wd,i,f){ const P=k=>{ if(k<=0) return Wd.nodes[i]; if(k>=4) ret
   return [a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*s-Math.sin(s*Math.PI)*0.85, s]; }
 function m2SegPt(Wd,i,f){ const a=Wd.nodes[i], b=Wd.nodes[i+1]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f-Math.sin(f*Math.PI)*1.6]; }
 function m2Draw(dt){ const C=m2Get(MAP.w), u=C.u, Wd=C.Wd, P=Wd.P, W=WORLDS[MAP.w], t=MAP.t;
-  if(!M3.drag){ if(MAP.travel||M3.follow) M3.camF+=(m3PlutoF()-M3.camF)*Math.min(1,dt*3.5); else M3.camF+=(M3.camTarget-M3.camF)*Math.min(1,dt*5); }
+  if(!M3.drag||!M3.drag.moved){ if(MAP.travel||M3.follow) M3.camF+=(m3PlutoF()-M3.camF)*Math.min(1,dt*3.5); else M3.camF+=(M3.camTarget-M3.camF)*Math.min(1,dt*5); }
   const cam=m2Cam(C)*u;
   cx.drawImage(C.L.sky[0],0,0);
   for(const k of ["far","mid","mesa","plain","path"]){ const [c,f]=C.L[k]; cx.drawImage(c,-Math.round(cam*f),0); }
+  m2BaseLive(cam,u,Wd,t);
   // Trittplatten (schwebend, bauen sich beim Freischalten auf)
   for(let i=0;i<6;i++){ const done=idDone(W.ids[i])&&idBuilt(W.ids[i+1]); let v=done?1:0; if(MAP.reveal&&MAP.reveal.seg===i) v=clamp(MAP.reveal.t,0,1); if(v<=0) continue;
     for(let k=1;k<=3;k++){ const e=clamp(v*3-(k-1),0,1); if(e<=0) continue; const [px,py]=m2SegPt(Wd,i,k/4), img=C.plat[(i+k)%3], s=e<1?e*e*(3-2*e):1, bob=Math.sin(t*1.4+i*2+k)*u*0.07;
