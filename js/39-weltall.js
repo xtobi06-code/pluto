@@ -50,9 +50,9 @@ mapDown=function(x,y,id){ pD(x,y,id); const d=M3.drag; if(d&&m2Active()&&M2.cach
   const at=(C,c)=>{ const v=SW/C.u; return m2InvX(C.Wd,clamp(c,0,Math.max(0,C.Wd.worldW-v))+v*0.42); };
   mapMove=function(x,y,id){ const d=M3.drag; if(!d||d.id!==id) return; if(!d.m2||!M2.cache) return pM(x,y,id); const n=performance.now(); if(!d.moved){ if(Math.abs(x-d.x0)<=8*DPR) return; d.moved=true; d.x1=x; d.cam=m2Cam(M2.cache); d.lx=x; d.lt=n; d.v=0; }
     const dt=Math.max(1,n-d.lt); d.v=d.v*0.5+(-(x-d.lx)/dt)*0.5; d.lx=x; d.lt=n; if(!MAP.travel) M3.camF=at(M2.cache,d.cam-(x-d.x1)/M2.cache.u); };
-  mapUp=function(x,y,id){ const d=M3.drag; if(!d||d.id!==id||d.cam==null||!M2.cache||!d.moved) return pU(x,y,id); M3.drag=null; if(MAP.travel){ return; } if(performance.now()-d.lt>90) d.v=0;
-    const dx=x-d.x0, k=MAP.cur+(dx<0?1:-1); /* kurzer Wisch auf dem Weg: Pluto geht ein Level weiter; sonst frei umsehen */ if(M3.follow&&Math.abs(dx)>SW*0.05&&Math.abs(dx)<SW*0.4&&k>=0&&k<=6&&slotOpen(MAP.w,k)){ mapSelect(k); return; }
-    const C=M2.cache, c=d.cam-(x-d.x1)/C.u+d.v*320/C.u; M3.follow=false; M3.camTarget=at(C,c); if(worldOpen(MAP.w)&&Math.abs(M3.camTarget-MAP.cur)<0.6) M3.follow=true; }; }
+  mapUp=function(x,y,id){ const d=M3.drag; if(!d||d.id!==id||d.cam==null||!M2.cache||!d.moved) return pU(x,y,id); M3.drag=null; if(MAP.travel) return; if(performance.now()-d.lt>90) d.v=0;
+    /* Wischen schiebt überall nur die Karte, gelaufen wird mit einem Tipp auf ein Level */
+    const C=M2.cache, c=d.cam-(x-d.x1)/C.u+d.v*320/C.u; M3.follow=false; M3.camTarget=at(C,c); }; }
 
 /* Mehrfach auf das Ziel tippen: unterwegs passiert nichts, und kurz nach der Ankunft startet das Level nicht aus Versehen */
 { const pS=mapSelect, pU=updateMap; mapSelect=function(k){ if(k===MAP.sel&&(MAP.travel||performance.now()-(MAP.arr||0)<500)) return; return pS(k); }; updateMap=function(dt){ const tr=MAP.travel; pU(dt); if(tr&&!MAP.travel) MAP.arr=performance.now(); }; }
