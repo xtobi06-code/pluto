@@ -83,11 +83,10 @@ function setDev(v){ DEV=!!v; try{ localStorage.setItem("pluto_dev",DEV?"1":"0");
 const MP_SHOWN=/[?&]mp=1\b/.test(location.search);
 function mpUnlocked(){ return DEV||idDone("4-F"); }
 function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"})); UI.dataset.dismiss="1"; if(!UI.dataset.dl){ UI.dataset.dl="1"; UI.addEventListener("pointerdown",ev=>{ if(ev.target===UI&&UI.dataset.dismiss==="1") hideUI(); }); }
-  const tog=el("button",{class:DEV?"pri":"",textContent:"Developer mode: "+(DEV?"ON":"OFF"),on:{click:()=>{ if(DEV){ setDev(false); showSettings(); } else devAsk(showSettings); }}});
+  const tog=el("button",{class:DEV?"pri":"ghost",style:"font-size:12px;padding:6px 12px;min-height:0",textContent:"Dev",on:{click:()=>{ if(DEV){ setDev(false); showSettings(); } else devAsk(showSettings); }}});
   const snd=el("button",{class:muted?"":"pri",textContent:"Sound: "+(muted?"OFF":"ON"),on:{click:()=>{ setSound(muted); showSettings(); }}});
   const mus=el("button",{class:musicOn?"pri":"",textContent:"Menu music: "+(musicOn?"ON":"OFF"),on:{click:()=>{ setMusic(!musicOn); audioUnlock(); showSettings(); }}});
-  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"bar"},snd,mus), el("h3",{textContent:"Developer"}), el("p",{textContent:"Developer mode unlocks every world, level and skin, plus multiplayer and the level editor. Your saved progress stays the same."}), el("div",{class:"bar"},tog),
-    el("div",{class:"bar"}, el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
+  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"bar"},snd,mus), el("div",{class:"bar",style:"justify-content:space-between;margin-top:16px"}, tog, el("button",{class:"warn",textContent:"Close",on:{click:()=>hideUI()}}))); }
 function showMPLocked(){ openUI(el("h2",{textContent:"Multiplayer locked"}), el("p",{textContent:"Beat the fortress of World 4 to unlock multiplayer."}), el("div",{class:"bar"}, el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); }
 function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
 function slotOpen(w,k){ const id=WORLDS[w].ids[k]; if(!idBuilt(id)||!worldOpen(w)) return false; return DEV||k===0||idDone(WORLDS[w].ids[k-1]); }
