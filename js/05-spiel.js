@@ -163,8 +163,8 @@ function step(){
   }
   // Schwerkraft
   if(P.boost>0){ P.boost-=TICK; P.vy=Math.max(-JET_V,P.vy-JET_ACC*TICK); if(COSM.jet.cur()==="std") jetPuff(P.x,P.y,2); }
-  if(P.jetT>0){ P.jetT-=TICK; if(P.ground||P.vy>1||P.dead) P.jetT=0; else jetEmit(COSM.jet.cur(),P.x,P.y,P.face); } /* gekaufte Spuren laufen über den ganzen Aufstieg */
   else { let g=P.vy>0?G_FALL:G_RISE; if(Math.abs(P.vy)<APEX_V) g*=APEX_HANG; if(P.shoes>0) g*=0.6; g=mechGravity(g); P.vy=Math.min(P.vy+g*TICK,mechMaxFall(P.shoes>0?MAX_FALL*0.7:MAX_FALL)); mechAfterGravity(); }
+  if(P.jetT>0){ P.jetT-=TICK; if(P.ground||P.vy>1||P.dead) P.jetT=0; else jetEmit(COSM.jet.cur(),P.x,P.y,P.face); } /* gekaufte Spuren laufen über den ganzen Aufstieg */
   const wasGround=P.ground, vyBefore=P.vy, feetBefore=P.y;
   moveBody(P,PW,PH,TICK,true);
   if(!P.ground){ P.plat=null; if(P.vy>=0) for(const e of ents){ if(e.k!=="plat") continue;
