@@ -23,10 +23,10 @@ function hgList(key,x,y,w,h,total,dt,fn){ if(HG.lk!==key){ HG.lk=key; HG.ly=0; H
 // ---- Seltenheit: gilt für alles im Hangar; was hier fehlt, ist Common ----
 const RAR=[["Common","#a9bbe8"],["Rare","#4fb4ff"],["Epic","#c77dff"],["Legendary","#ffc23d"]];
 const RAR_OF={
- skin:{1:"sun yeti pirate storm ringknight diver dragon cloud phantom gold fox samurai",2:"golem voidwalker mecha venom phoenix",3:"valkyrie king wyrm eclipse"},
- blaster:{1:"retro storm saturn banana",2:"void photon breath",3:"eclipse"},
- buddy:{1:"pup bunny ufo",2:"guardian serpent",3:"raven"},
- rocket:{1:"ice saucer banana",2:"gold seraph stardrake",3:"eclipse"},
+ skin:{1:"sun yeti pirate storm ringknight diver dragon cloud phantom gold fox samurai",2:"golem voidwalker mecha venom phoenix",3:"valkyrie king quasar eclipse"},
+ blaster:{1:"retro storm saturn banana",2:"void photon",3:"quasar eclipse"},
+ buddy:{1:"pup bunny ufo",2:"guardian serpent",3:"quasar raven"},
+ rocket:{1:"ice saucer banana",2:"gold seraph",3:"quasar eclipse"},
  jet:{1:"frost rainbow",2:"void"}};
 const RAR_MAP={}; for(const k in RAR_OF) for(const n in RAR_OF[k]) for(const id of RAR_OF[k][n].split(" ")) RAR_MAP[k+"-"+id]=+n;
 const rarity=(kind,s)=>RAR_MAP[kind+"-"+s.id]||0;
