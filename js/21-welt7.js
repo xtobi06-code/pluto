@@ -149,7 +149,7 @@ M2_WORLDS.push({ P:M2_P7, worldW:54, groundY:7.5, seed:120, nodes:M2_NODES,
   build(u){ return m2BuildGround(this,u); } });
 
 SKINS.splice(7,0,{id:"diver",name:"Mini Kraken",fort:"7-F"});
-SKIN_DRAW.diver=function(g,T,o,p){ /* kleiner Kraken */ const at=p.at||0, w=p.air?1.6:1+Math.abs(p.sw)*0.8;
+SKIN_DRAW.diver=function(g,T,o,p){ /* kleiner Kraken */ const at=p.at||0, w=p.air?1.6:1+(p.sw*p.sw*1.8)*0.8;
   const leg=(x,i,c)=>{ const s=Math.sin(at*4+i*1.7)*T*0.035*w+p.sw*T*0.12*(i%2?1:-1), y=p.air?-T*0.02:0; g.strokeStyle=c; g.lineCap=g.lineJoin="round"; g.lineWidth=T*0.115; g.beginPath(); g.moveTo(x*0.8,-T*0.36); g.quadraticCurveTo(x*1.15+s,-T*0.16,x*1.25+s,-T*0.06+y); g.lineTo(x*1.25+s+T*0.07,-T*0.06+y); g.stroke(); g.lineCap="butt"; };
   [-0.2,0.1].forEach((x,i)=>leg(x*T,i,"#4a3aa0")); [-0.07,0.22].forEach((x,i)=>leg(x*T,i+2,"#7a68e0"));
   /* Kopf und Mantel in einem: hohe, leicht nach hinten geneigte Kuppel mit Flossen */

@@ -157,7 +157,7 @@ M2_WORLDS.push({ P:M2_P8, worldW:54, groundY:7.5, seed:140, nodes:M2_NODES,
   build(u){ return m2BuildGround(this,u); } });
 
 SKINS.splice(8,0,{id:"voidwalker",name:"Void Walker",fort:"8-F"});
-SKIN_DRAW.voidwalker=function(g,T,o,p){ /* Kapuzenmantel mit Akkretionsring */ const at=p.at||0, sw=p.air?0.16:Math.abs(p.sw)*0.06, wv=i=>Math.sin(at*4+i*1.3)*T*0.02, hy=-T*0.86;
+SKIN_DRAW.voidwalker=function(g,T,o,p){ /* Kapuzenmantel mit Akkretionsring */ const at=p.at||0, sw=p.air?0.16:(p.sw*p.sw*1.8)*0.06, wv=i=>Math.sin(at*4+i*1.3)*T*0.02, hy=-T*0.86;
   /* Ring hinter dem Kopf */ const gl=g.createRadialGradient(0,hy,T*0.2,0,hy,T*0.56); gl.addColorStop(0,"rgba(150,100,255,.5)"); gl.addColorStop(1,"rgba(150,100,255,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,hy,T*0.56,0,7); g.fill();
   g.lineCap="round"; for(const [a,c] of [[0,"#ff8af0"],[2.1,"#8ff0ff"],[4.2,"#b89aff"]]){ g.strokeStyle=c; g.lineWidth=T*0.035; g.beginPath(); g.arc(-T*0.02,hy,T*0.43,a+at*1.4,a+at*1.4+1.5); g.stroke(); } g.lineCap="butt";
   /* Füße */ g.fillStyle="#8ff0ff"; for(const s of [-1,1]){ rr(g,s*T*0.1-T*0.09+(p.air?0:s*p.sw*T*0.14),-T*0.09,T*0.18,T*0.09,T*0.04); g.fill(); }

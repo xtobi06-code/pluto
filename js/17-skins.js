@@ -52,7 +52,7 @@ const SKIN_DRAW={
 };
 // Gemeinsamer Rahmen: Lage, Blickrichtung, Jetpack-Flamme, Supernova-Schimmer, Blaster
 function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()/1000; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
-  const air=o.air, sw=air?0.5:Math.sin(o.walk*Math.PI)*0.55, still=air?0:Math.max(0,1-Math.abs(sw)/0.3);
+  const air=o.air, sw=air?0.5:Math.sin(o.walk*Math.PI)*0.55, still=air?0:1; /* fester Versatz: früher sprang der Arm bei jedem Schritt kurz in die Stehhaltung */
   if(o.nova){ const gl=g.createRadialGradient(0,-T*0.6,0,0,-T*0.6,T*0.95); gl.addColorStop(0,`hsla(${(performance.now()/4)%360},100%,70%,.55)`); gl.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,-T*0.6,T*0.95,0,7); g.fill(); }
   if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud")drawPlume(g,T,-T*0.22,-T*0.3,o.boost,o.jet);
   SKIN_AIM=!!o.blaster; SKIN_SHOES=!!o.shoes; SKIN_HAND=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=SKIN_SHOES=false; const hand=SKIN_HAND; SKIN_HAND=null;

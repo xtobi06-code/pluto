@@ -177,7 +177,7 @@ function step(){
   P.airT=P.ground?0:P.airT+TICK;
   if(P.ground){ P.airJumps=1; P.boost=0; }
   if(P.hitHead) P.boost=0;
-  P.walk+= P.ground? Math.abs(P.vx)*TICK*1.6 : 0;
+  P.walk+= P.ground? Math.abs(P.vx)*TICK*1.6 : 0; if(P.ground&&Math.abs(P.vx)<0.3) P.walk+=(Math.round(P.walk)-P.walk)*0.2; /* im Stehen Beine schließen */
   P.sqT=lerp(P.sqT??1,1,0.16); P.sqy=lerp(P.sqy,P.sqT,0.35); P.sqx=1+(1-P.sqy)*0.75;
   if(P.inv>0) P.inv-=TICK; if(P.fireCd>0) P.fireCd-=TICK;
   if(P.nova>0){ P.nova-=TICK; if(tick%3===0) parts.push({x:P.x+(Math.random()-.5)*0.6,y:P.y-Math.random()*0.9,vx:0,vy:-1,t:0,life:0.4,c:`hsl(${(tick*12)%360},100%,70%)`,r:0.08,star:true}); }
