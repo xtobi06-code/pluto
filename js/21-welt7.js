@@ -159,4 +159,4 @@ SKIN_DRAW.diver=function(g,T,o,p){ /* kleiner Kraken */ const at=p.at||0, w=p.ai
   { const x=T*0.06, y=-T*1.03, s=T*0.095; g.fillStyle="#dff8ff"; g.beginPath(); g.moveTo(x,y-s); g.lineTo(x+s*0.72,y-s*0.1); g.lineTo(x,y+s); g.lineTo(x-s*0.72,y-s*0.1); g.closePath(); g.fill(); g.fillStyle="#8fdcff"; g.beginPath(); g.moveTo(x,y-s); g.lineTo(x+s*0.72,y-s*0.1); g.lineTo(x,y+s); g.closePath(); g.fill(); }
   for(const x of [-0.02,0.2]){ g.fillStyle="#fff"; g.beginPath(); g.ellipse(x*T,-T*0.72,T*0.095,T*(p.blink?0.015:0.115),0,0,7); g.fill(); if(!p.blink){ g.fillStyle="#ffc93a"; g.beginPath(); g.arc((x+0.02)*T,-T*0.715,T*0.066,0,7); g.fill(); g.fillStyle="#1a0a3a"; g.beginPath(); g.arc((x+0.025)*T,-T*0.715,T*0.036,0,7); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.arc((x+0.045)*T,-T*0.745,T*0.017,0,7); g.fill(); } }
   g.strokeStyle="#33246e"; g.lineWidth=T*0.022; g.lineCap="round"; g.beginPath(); g.arc(T*0.1,-T*0.56,T*0.045,0.35,2.8); g.stroke(); g.lineCap="butt";
-  skinArm(g,T,p.sw,p.air,p.still,"#8f7df0","#c9bcff",p.air?-0.1:0.02,p.air&&!SKIN_AIM?-0.4:-0.5,p.air&&!SKIN_AIM?0.2:0.28); };
+  skinArm(g,T,p.sw,p.air,p.still,"#8f7df0","#c9bcff",0.02,-0.5,0.28); };

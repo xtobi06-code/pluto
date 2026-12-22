@@ -22,4 +22,4 @@ Ziel: Es soll aussehen, als hätte jemand jede Farbe und Form für dieses Spiel 
 - Neue Figuren vor dem Einbau kurz prüfen: Erkennt jemand darin eine fremde Figur, wird sie geändert.
 
 ## Halb gedrehte Figuren
-Alle Skins schauen halb nach rechts. Der sichtbare Arm sitzt an der zugewandten Schulter (links der Mitte, x etwa -0,1), Embleme, Knöpfe und Gürtelschnalle liegen rechts der Mitte (x etwa +0,09). Eine abgewandte Schulter steht vorn, halb hinter der Brust. Nichts Festes (Schild, Schwert) ragt lose hinten heraus.
+Alle Skins schauen halb nach rechts. Der sichtbare Arm sitzt an der zugewandten Schulter (links der Mitte, x etwa -0,1), Embleme, Knöpfe und Gürtelschnalle liegen rechts der Mitte (x etwa +0,09). Eine abgewandte Schulter steht vorn, halb hinter der Brust. Nichts Festes (Schild, Schwert) ragt lose hinten heraus. Das nahe Bein ist das linke und liegt vorn, das ferne ist dunkler und dahinter. Beine liegen immer unter dem Körper, im Sprung schwingt der Arm nach hinten (nie vors Gesicht).

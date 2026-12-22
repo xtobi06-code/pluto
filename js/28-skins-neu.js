@@ -8,11 +8,12 @@ const sHalo=(g,x,y,r,rgb,al)=>{ const q=g.createRadialGradient(x,y,0,x,y,r); q.a
 const sHex=c=>/^#[0-9a-f]{6}$/i.test(c);
 /* Beine und Arme: gemeinsame Bausteine, daher bekommen alle Skins Tiefe */
 skinLegs=function(g,T,sw,air,col,foot,len=0.3,w=0.2){
-  if(SKIN_SHOES) foot="#4f8fe0"; /* Antigrav Boots sieht man jetzt bei jedem Skin */ const leg=(off,ang,c,d)=>{ g.save(); g.translate(off,-T*len*0.93); g.rotate(ang); g.fillStyle=sHex(c)?sL(g,-T*w/2,0,T*w/2,T*len*0.6,shade(c,0.22),c,shade(c,-0.2)):c; rr(g,-T*w/2,0,T*w,T*len,T*0.08); g.fill();
+  if(SKIN_SHOES) foot="#4f8fe0"; /* Antigrav Boots sieht man jetzt bei jedem Skin */ const leg=(off,ang,c,d)=>{ g.save(); g.translate(off,-T*len*0.93); g.rotate(ang); g.fillStyle=sHex(c)?sL(g,-T*w/2,0,T*w/2,T*len*0.6,shade(c,0.22),c,shade(c,-0.2)):c; rr(g,-T*w/2,-T*0.1,T*w,T*(len+0.1),T*0.08); g.fill();
     g.fillStyle=sHex(foot)?sL(g,0,T*(len-0.11),0,T*len,shade(foot,d?0:0.28),shade(foot,d?-0.3:-0.12)):foot; rr(g,-T*(w/2+0.02),T*(len-0.11),T*(w+0.085),T*0.11,T*0.052); g.fill(); if(SKIN_SHOES) sOval(g,-T*(w/2+0.05),T*(len-0.08),T*0.1,T*0.04,"rgba(210,238,255,.95)",-0.5); g.restore(); };
-  return { back:()=>leg(-T*0.1,air?-0.5:-sw,sHex(col)?shade(col,-0.2):col,true), front:()=>leg(T*0.1,air?0.35:sw,col,false) }; };
+  /* Nahes Bein links und vorn, fernes rechts und dahinter. Beide liegen unter dem Körper, damit oben keine Kante zu sehen ist */
+  return { back(){ leg(T*0.1,air?-0.5:-sw,sHex(col)?shade(col,-0.2):col,true); leg(-T*0.1,air?0.35:sw,col,false); }, front(){} }; };
 /* Figuren sind halb nach rechts gedreht: der sichtbare Arm sitzt an der zugewandten Schulter (links der Mitte), Brust und Schnalle liegen rechts der Mitte */
-skinArm=function(g,T,sw,air,still,col,hand,ox=0.02,oy=-0.6,len=0.28){ g.save(); if(SKIN_AIM) len+=0.1; const ax=ox-0.1-(SKIN_AIM?0:0.03*still); g.translate(T*ax,T*oy); const rot=SKIN_AIM?(-Math.PI/2+0.12+sw*0.06):air?-2.3:(-sw*0.9+0.18*still); g.rotate(rot); if(SKIN_AIM) SKIN_HAND=[ax-Math.sin(rot)*len,oy+Math.cos(rot)*len];
+skinArm=function(g,T,sw,air,still,col,hand,ox=0.02,oy=-0.6,len=0.28){ g.save(); if(SKIN_AIM) len+=0.1; const ax=ox-0.1-(SKIN_AIM?0:0.03*still); g.translate(T*ax,T*oy); const rot=SKIN_AIM?(-Math.PI/2+0.12+sw*0.06):air?1.05:(-sw*0.9+0.18*still); g.rotate(rot); if(SKIN_AIM) SKIN_HAND=[ax-Math.sin(rot)*len,oy+Math.cos(rot)*len];
   g.fillStyle=sHex(col)?sL(g,-T*0.07,0,T*0.07,T*len*0.5,shade(col,0.22),col,shade(col,-0.16)):col; rr(g,-T*0.07,0,T*0.14,T*len,T*0.07); g.fill(); const h=T*0.078; g.fillStyle=sHex(hand)?sR(g,0,T*len,h,shade(hand,0.35),hand,shade(hand,-0.15)):hand; g.beginPath(); g.arc(0,T*len,h,0,7); g.fill(); g.restore(); };
 const sBody=(g,T,x,y,w,h,r,...c)=>{ g.fillStyle=sL(g,x*T,y*T,(x+w*0.75)*T,(y+h)*T,...c); rr(g,x*T,y*T,w*T,h*T,r*T); g.fill(); };
 /* große, lebendige Augen wie beim Mini Kraken */
