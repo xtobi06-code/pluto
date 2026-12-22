@@ -109,7 +109,7 @@ def l66():
     L.put(212, G-1, 'F')
     return enc("6-6  Cassini Gap", "ringe", L)
 
-# 6-F Ring Fortress – Schacht mit Kreiseln, Trampolin-Galerie, Arena mit dem Ring Warden
+# 6-F Saturn Spire – Schacht mit Kreiseln, Trampolin-Galerie, Arena mit dem Ring Warden
 def l6f():
     W, H, G = 214, 22, 19
     L = Lv(W, H); L.ground(0, W-1, G); L.put(3, G-1, 'S'); L.box(8, 120, 0, 1, 'B')
@@ -125,7 +125,7 @@ def l6f():
     L.box(ax, ax, G-3, G-1, 'B'); L.box(ax+50, W-1, 0, G-1, 'B')
     L.put(ax+12, G-7, 'r'); L.put(ax+38, G-7, 'r'); L.put(ax+25, G-9, '*'); L.row(ax+24, ax+26, G-7, '-')   # Stern 3 zwischen den Kreiseln
     L.put(ax+25, G-1, 'Z'); L.put(ax+47, G-1, 'F')
-    return enc("6-F  Ring Fortress", "ringburg", L)
+    return enc("6-F  Saturn Spire", "ringburg", L)
 
 if __name__ == "__main__":
     out = []

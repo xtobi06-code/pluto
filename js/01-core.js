@@ -58,10 +58,7 @@ const SAVE_KEY="pluto_save_v1";
 let save={levels:{}};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.levels)save=s;}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
-/* Komet: Sammelstück je Level (3 Stück) und Zeichen für den Fortschritt. Kopf links unten, Schweif nach rechts oben; r = halbe Größe */
-function icComet(g,x,y,r,on=true,off="rgba(255,255,255,.22)"){ g.save(); g.translate(x-r*0.08,y+r*0.08); const lin=(a,b)=>{ const q=g.createLinearGradient(-r*0.3,r*0.3,r*0.95,-r*0.95); q.addColorStop(0,a); q.addColorStop(1,b); return q; };
-  const tail=(w,l,c,a=0)=>{ g.save(); g.rotate(-Math.PI/4+a); g.fillStyle=c; g.beginPath(); g.moveTo(-r*0.42,-w*r); g.quadraticCurveTo(r*0.5*l,-w*r*0.95,r*1.5*l,-w*r*0.1); g.quadraticCurveTo(r*0.75*l,w*r*0.2,r*0.95*l,w*r*0.62); g.quadraticCurveTo(r*0.3*l,w*r*0.7,-r*0.42,w*r); g.closePath(); g.fill(); g.restore(); };
-  if(!on){ /* eine einzige Fläche, sonst sieht man die Naht */ g.beginPath(); g.arc(-r*0.3,r*0.3,r*0.5,0,7); g.closePath(); g.rotate(-Math.PI/4); g.moveTo(-r*0.42,-r*0.48); g.quadraticCurveTo(r*0.5,-r*0.45,r*1.5,-r*0.05); g.quadraticCurveTo(r*0.75,r*0.1,r*0.95,r*0.3); g.quadraticCurveTo(r*0.3,r*0.34,-r*0.42,r*0.48); g.closePath(); g.fillStyle=off; g.fill("nonzero"); g.restore(); return; }
-  tail(0.52,1,lin("#ff5fa8","#8a3fe8")); tail(0.34,0.78,lin("#ffb84a","#ff6a8a"),0.03); tail(0.16,0.56,lin("#fff6c8","#ffc060"),0.02);
-  const q=g.createRadialGradient(-r*0.46,r*0.12,r*0.05,-r*0.3,r*0.3,r*0.56); q.addColorStop(0,"#ffffff"); q.addColorStop(0.45,"#c8f6ff"); q.addColorStop(1,"#38b4f0"); g.fillStyle=q; g.beginPath(); g.arc(-r*0.3,r*0.3,r*0.52,0,7); g.fill();
-  g.fillStyle="rgba(24,110,190,.4)"; for(const [a,b,k] of [[-0.12,0.45,0.1],[-0.42,0.52,0.07],[-0.16,0.12,0.06]]){ g.beginPath(); g.arc(a*r,b*r,k*r,0,7); g.fill(); } g.fillStyle="rgba(255,255,255,.95)"; g.beginPath(); g.ellipse(-r*0.48,r*0.08,r*0.14,r*0.08,-0.7,0,7); g.fill(); g.restore(); }
+/* Stern: Sammelstück je Level (3 Stück) und Zeichen für den Fortschritt. Bewusst ohne Gesicht. r = Radius */
+function icStar(g,x,y,r,on=true,off="rgba(255,255,255,.22)"){ g.save(); g.lineJoin="round"; const s=(o,R,f,w)=>{ starPath(g,x+o,y+o*1.4,R,R*0.52); g.fillStyle=g.strokeStyle=f; g.lineWidth=w; g.fill(); g.stroke(); };
+  if(!on){ starPath(g,x,y,r,r*0.5); g.fillStyle=off; g.fill(); g.restore(); return; }
+  const w=r*0.2, R=r*0.86; s(r*0.07,R,"#b5447f",w); s(0,R,"#ff93c4",w); /* helle Facetten zur Mitte hin */ g.lineJoin="miter"; for(let i=0;i<5;i++){ const a=-Math.PI/2+i*Math.PI*0.4, p=(k,q)=>[x+Math.cos(a+q)*R*k,y+Math.sin(a+q)*R*k], A=p(1,0), B=p(0.52,-Math.PI/5); g.fillStyle=i===0||i===4?"#ffd4e8":i===3?"#ffc0dc":"#ffb0d2"; g.beginPath(); g.moveTo(x,y); g.lineTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.closePath(); g.fill(); } g.restore(); }

@@ -21,7 +21,7 @@ function drawComplete(){
   dim(0.65); uiButtons=[]; cx.save();cx.textAlign="center";cx.textBaseline="middle";
   const fin=L.name&&/^8-F/.test(L.name); cx.fillStyle="#fff";cx.font=font(SH*0.1,900);cx.fillText(fin?"To be continued …":"Level complete!",SW/2,SH*0.18); 
   for(let i=0;i<L.starTotal;i++){ const x=SW/2+(i-(L.starTotal-1)/2)*SH*0.17, y=SH*0.36, on=L.stars[i]; const r=SH*0.07*(i===1?1.2:1);
-    icComet(cx,x,y,r,!!on,"rgba(255,255,255,.2)"); }
+    icStar(cx,x,y,r,!!on,"rgba(255,255,255,.2)"); }
   cx.font=font(SH*0.05,700);cx.fillStyle="#fff6e0";
   cx.fillText(`Coins ${L.coins}/${L.coinsTotal}${playOpts.idx>=0?`   ·   Balance ${balance()}`:""}   ·   Time ${fmtT(levelTime)}`,SW/2,SH*0.52);
   cx.restore();
@@ -39,9 +39,9 @@ function drawComplete(){
 //  LEVEL-EDITOR
 // ================================================================
 const TOOLS=[
-  {c:"x",n:"Eraser"},{c:"#",n:"Ground"},{c:"B",n:"Block"},{c:"?",n:"Supply pod (coin)"},{c:"P",n:"Supply pod (shield)"},
-  {c:"-",n:"Floating platform"},{c:"^",n:"Spikes"},{c:"v",n:"Ceiling spikes"},{c:"o",n:"Coin"},{c:"*",n:"Comet (max. 3)"},{c:"g",n:"Glorp"},
-  {c:"K",n:"Supply pod (Blaster)"},{c:"N",n:"Supply pod (Supernova)"},{c:"U",n:"Supply pod (antigrav boots)"},
+  {c:"x",n:"Eraser"},{c:"#",n:"Ground"},{c:"B",n:"Block"},{c:"?",n:"Item block (coin)"},{c:"P",n:"Item block (shield)"},
+  {c:"-",n:"Floating platform"},{c:"^",n:"Spikes"},{c:"v",n:"Ceiling spikes"},{c:"o",n:"Coin"},{c:"*",n:"Star (max. 3)"},{c:"g",n:"Glorp"},
+  {c:"K",n:"Item block (Blaster)"},{c:"N",n:"Item block (Supernova)"},{c:"U",n:"Item block (antigrav boots)"},
   {c:"s",n:"Spiky (don’t stomp!)"},{c:"Z",n:"Boss (rocket only after)"},
   {c:"I",n:"Ice (slippery)"},{c:"L",n:"Lava"},{c:"M",n:"Platform ↔"},{c:"V",n:"Platform ↕"},{c:"|",n:"Platform turn marker"},
   {c:"j",n:"Hopper"},{c:"i",n:"Icicle (on ceiling)"},{c:"f",n:"Lava jumper (in lava)"},{c:"u",n:"Drone"},{c:"$",n:"Drill Mole"},{c:"%",n:"Frost Ram"},{c:"&",n:"Lava Toad"},{c:"+",n:"Blinker"},{c:"=",n:"Storm Puff"},{c:"~",n:"Moonling"},{c:"@",n:"Shard Crab"},{c:"!",n:"Night Swooper"},{c:"T",n:"Teleport door (at the edge)"},{c:"C",n:"Checkpoint"},{c:"F",n:"Rocket (goal)"},{c:"S",n:"Start"}];

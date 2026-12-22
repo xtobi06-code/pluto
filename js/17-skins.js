@@ -13,7 +13,7 @@ const SKINS=[
 ];
 function skinNeed(s){ if(DEV) return 0; if(s.coins) return save.shop&&save.shop["skin-"+s.id]!=null?0:-1; const [n,m]=starsTotal(); if(s.fort) return idDone(s.fort)?0:-1; if(s.stars==="all") return Math.max(0,m-n); if(s.stars) return Math.max(0,s.stars-n); return 0; }
 function skinUnlocked(s){ return skinNeed(s)===0; }
-function skinReqText(s){ if(s.coins) return `${s.coins} coins in the shop`; if(s.fort) return `Beat the fortress of World ${s.fort[0]}`; const need=skinNeed(s); return s.stars==="all"?`Collect all comets (${need} to go)`:`${s.stars} comets (${need} to go)`; }
+function skinReqText(s){ if(s.coins) return `${s.coins} coins in the shop`; if(s.fort) return `Beat the fortress of World ${s.fort[0]}`; const need=skinNeed(s); return s.stars==="all"?`Collect all stars (${need} to go)`:`${s.stars} stars (${need} to go)`; }
 function curSkin(){ const id=save.skin||"pluto", s=SKINS.find(k=>k.id===id); return s&&skinUnlocked(s)?id:"pluto"; }
 function unlockedSkinIds(){ return SKINS.filter(skinUnlocked).map(s=>s.id); }
 let SKIN_NEW=[]; // im Abschluss-Bildschirm angezeigt

@@ -88,7 +88,7 @@ function drawSolar(dt){
     { /* Platte, damit der Name auch vor Ringen lesbar bleibt */ cx.font=font(SH*0.055,900); const pw=Math.max(cx.measureText(solName(i)).width,SH*0.5)+SH*0.07, ph=W&&solOpen(i)&&worldDone(i)?SH*0.175:SH*0.13; cx.fillStyle="rgba(16,26,82,.82)"; hullPath(cx,p.x-pw/2,ty+SH*0.015,pw,ph,SH*0.022); cx.fill(); }
     cx.font=font(SH*0.055,900); cx.fillStyle="#fff"; cx.fillText(solName(i),p.x,ty+SH*0.055);
     if(W&&solOpen(i)){ const [a,b]=worldStars(i), dn=worldLevelsDone(i); cx.font=font(SH*0.036,800); const txt=`${a}/${b}   ·   ${dn}/7 levels`, tw=cx.measureText(txt).width;
-      icComet(cx,p.x-tw/2-SH*0.005,ty+SH*0.112,SH*0.022); cx.fillStyle="rgba(255,255,255,.8)"; cx.fillText(txt,p.x+SH*0.015,ty+SH*0.112);
+      icStar(cx,p.x-tw/2-SH*0.005,ty+SH*0.112,SH*0.022); cx.fillStyle="rgba(255,255,255,.8)"; cx.fillText(txt,p.x+SH*0.015,ty+SH*0.112);
       if(worldDone(i)){ cx.fillStyle="#8fffc4"; cx.font=font(SH*0.03,800); cx.fillText("✓ Fortress beaten",p.x,ty+SH*0.158); } }
     else if(W){ cx.font=font(SH*0.034,700); cx.fillStyle="rgba(255,255,255,.6)"; cx.fillText(`Beat the fortress of World ${i}`,p.x,ty+SH*0.112); }
     else { cx.font=font(SH*0.034,700); cx.fillStyle="rgba(255,255,255,.6)"; cx.fillText("Coming soon",p.x,ty+SH*0.112); }
@@ -102,7 +102,7 @@ function drawSolar(dt){
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()});
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
   cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText("Solar system",SW/2,my+bs/2);
-  const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; icComet(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.034);
+  const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; icStar(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.034);
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2);
   // Punkte für die Anzahl der Welten
   for(let i=0;i<n;i++){ const on=i===SOL.target, dx=SW/2+(i-(n-1)/2)*SH*0.045, dy=SH-SH*0.035-SAFE_B*DPR*0.6; cx.fillStyle=on?"#ffd45a":(i<WORLDS.length?"rgba(255,255,255,.45)":"rgba(255,255,255,.18)"); cx.beginPath(); cx.arc(dx,dy,on?SH*0.013:SH*0.009,0,7); cx.fill(); }

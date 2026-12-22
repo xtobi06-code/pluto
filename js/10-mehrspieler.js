@@ -4,7 +4,7 @@
 const MP_COLORS=["#ff8a3d","#4fa8ff","#5ee07a","#ff6fd0","#ffd23f","#a77bff","#ff5050","#3ee0d0"];
 const MP_COLOR_N=["Orange","Blue","Green","Pink","Yellow","Purple","Red","Teal"];
 const MP_MODES={
-  koop:{n:"Co-op",ic:"🤝",s:"Reach the goal together",d:"Play through the level together. Comets and checkpoints count for everyone; whoever dies respawns at a teammate. Jumping on heads gives extra height.",arena:false,en:1},
+  koop:{n:"Co-op",ic:"🤝",s:"Reach the goal together",d:"Play through the level together. Stars and checkpoints count for everyone; whoever dies respawns at a teammate. Jumping on heads gives extra height.",arena:false,en:1},
   race:{n:"Race",ic:"🏁",s:"The rocket is one seat short",d:"Everyone starts at once. The rocket has one seat fewer than there are players – whoever is too late has to take the escape pod.",arena:false,en:1},
   tag:{n:"Tag",ic:"🏃",s:"Don’t be “it”",d:"Whoever is “it” glows red, is a bit faster and has to touch the others. Doors at the edges take you to the other side: just run into the wall. Whoever was “it” the shortest wins.",arena:true,en:0,time:150}};
 const MP_ARENAS=window.PLUTO_DATA.arenas;

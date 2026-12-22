@@ -88,7 +88,7 @@ def f2():
     return enc("2-F  Ice Palace", "eispalast", L)
 
 # ------------------------------------------------------------------
-# 3-F  Lava Fortress – Idee: Flucht vor steigender Lava nach oben, Geysire, Feuerstäbe; danach Lavasee
+# 3-F  Magma Forge – Idee: Flucht vor steigender Lava nach oben, Geysire, Feuerstäbe; danach Lavasee
 # ------------------------------------------------------------------
 def f3():
     W, H = 150, 52
@@ -117,7 +117,7 @@ def f3():
     for x, y in [(ax+6, G2-1), (ax+13, G2-3), (ax+21, G2-1), (ax+29, G2-3), (ax+37, G2-1)]: L.put(x, y, 'Q')
     L.put(ax+30, G2-7, '*')                                                  # Stern 3
     L.put(ax+24, G2-1, 'Z'); L.put(ax+46, G2-1, 'F'); L.put(ax-3, G2-1, 'C')
-    return enc("3-F  Lava Fortress", "vulkanfeste", L)
+    return enc("3-F  Magma Forge", "vulkanfeste", L)
 
 # ------------------------------------------------------------------
 # 4-F  Star Station – Idee: Schwerkraft-Aufzüge, Niedrig-G-Räume, Förderbänder, Laserschranken, Teleporter

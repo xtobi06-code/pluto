@@ -5,7 +5,7 @@ WORLDS.push({name:"World 6 · Ring World", theme:"ringe", ids:["6-1","6-2","6-3"
 SOL_SOON.length=0; SOL_SOON.push({name:"Ice Giant",theme:"soon"});
 THEMES.ringe={name:"Ring World",sky:["#05040c","#1a1630","#4a3a5a"],h1:["#6a5a7a","#2a2238","#e8d8b0"],h2:["#4a3e5c","#1a1428","#c8b890"],neb:["rgba(255,230,180,.10)","rgba(160,150,255,.10)","rgba(255,200,160,.08)"],
   hills:"round",back:"saturn",gBody:["#a89a88","#847666"],gCrust:["#f4ecd8","#d8ccb0"],gEdge:"rgba(255,248,230,.95)",blk:["#e8e0d0","#a89880","#5a4a3a"]};
-THEMES.ringburg={name:"Ring Fortress",fort:true,sky:["#04040a","#141428","#2e2a48"],h1:["#3a3858","#1a1830","#c8c0e8"],h2:["#2a2848","#10101e","#8a84b8"],neb:["rgba(255,230,180,.08)","rgba(140,160,255,.10)","rgba(255,255,255,.05)"],
+THEMES.ringburg={name:"Saturn Spire",fort:true,sky:["#04040a","#141428","#2e2a48"],h1:["#3a3858","#1a1830","#c8c0e8"],h2:["#2a2848","#10101e","#8a84b8"],neb:["rgba(255,230,180,.08)","rgba(140,160,255,.10)","rgba(255,255,255,.05)"],
   hills:"blocks",back:"none",gBody:["#6a6680","#4a465e"],gCrust:["#f0ead8","#c8c0a8"],gEdge:"rgba(255,240,200,.95)",blk:["#d8d0c0","#8a8270","#3a3428"]};
 Object.assign(ENEMY_PAL,{ringe:ENEMY_PAL.krater,ringburg:ENEMY_PAL.festung});
 Object.assign(THEME_COL,{ringe:["#f4ecd8","#8a7a6a"],ringburg:["#e8e0d0","#5a5470"]});

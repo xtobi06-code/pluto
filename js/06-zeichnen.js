@@ -317,7 +317,7 @@ function drawHUD(){
   cx.font=font(s*0.72);cx.textBaseline="middle";cx.textAlign="left";
   cx.fillStyle="rgba(0,0,0,.35)";cx.fillText(L.coins,m+s*1.1+2*DPR,my+s*0.5+2*DPR);cx.fillStyle="#fff";cx.fillText(L.coins,m+s*1.1,my+s*0.5);
   // Sterne
-  for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; icComet(cx,x,y,s*0.46,!!L.stars[i],"rgba(255,255,255,.3)"); }
+  for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; icStar(cx,x,y,s*0.46,!!L.stars[i],"rgba(255,255,255,.3)"); }
   // Leben
   if(L.lives!=null) for(let i=0;i<3;i++) heartPath(cx,m+s*0.45+i*s*0.85,my+s*1.55,s*0.34,i<L.lives);
   if(L.lives===0&&P.dead){ cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.09,900); cx.fillStyle="rgba(0,0,0,.45)"; cx.fillText("Out of lives!",SW/2+3*DPR,SH*0.34+3*DPR); cx.fillStyle="#fff"; cx.fillText("Out of lives!",SW/2,SH*0.34); cx.restore(); }
