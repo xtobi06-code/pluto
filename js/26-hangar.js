@@ -25,7 +25,7 @@ function hgText(s,x,y,z,c,al="center",w=800,max=0){ if(s==="🔒"){ icLock(cx,x,
 function hgCard(x,y,w,h,on,r=SH*0.03){ r*=0.55; cx.fillStyle=on?"rgba(255,150,60,.34)":"rgba(24,38,106,.72)"; rr(cx,x,y,w,h,r); cx.fill(); cx.lineWidth=(on?3:1.5)*DPR; cx.strokeStyle=on?"#ff8a2a":"rgba(150,180,255,.35)"; cx.stroke(); }
 function hgSkin(id,x,y,h,o){ const k=h/(1.2*TS); cx.save(); cx.translate(x,y); cx.scale(k,k); if(o&&o.a) cx.globalAlpha=o.a; drawAstronaut(0,0,Object.assign({skin:id,face:1,sqx:1,sqy:1,walk:0,air:false},o)); cx.restore(); }
 function hgStar(x,y,r){ icStar(cx,x,y,r*1.12); }
-function hgPrice(n,x,y,s,col){ cx.save(); cx.font=font(s,900); const w=cx.measureText(String(n)).width+s*1.2; cx.restore(); cx.drawImage(SPR.coin[0],x-w,y-s*0.52,s*1.02,s*1.02); hgText(n,x,y+s*0.03,s,col||"#ffd45a","right",900); return w; }
+function hgPrice(n,x,y,s,col){ cx.save(); cx.font=font(s,900); const w=cx.measureText(String(n)).width+s*1.2; cx.restore(); cx.drawImage(SPR.coin[0],x-w+s*0.5-s*0.78,y-s*0.78,s*1.56,s*1.56); hgText(n,x,y+s*0.03,s,col||"#ffd45a","right",900); return w; }
 
 function drawHangar(dt){ titleT+=dt; HG.list=null; HG.dt=dt; const S=SH, m=S*0.04+SAFE*DPR, my=S*0.04+SAFE_T*DPR, bs=Math.min(S*0.11,64*DPR); uiButtons=[]; if(HG.shake>0) HG.shake-=dt; if(HG.flash>0) HG.flash-=dt; if(HG.hintT>0) HG.hintT-=dt;
   if(HG.tab==="equip") hgRoom(); else drawMenuBG(titleT);

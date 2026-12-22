@@ -18,5 +18,5 @@ Ziel: Es soll aussehen, als hätte jemand jede Farbe und Form für dieses Spiel 
 - Verteilt werden sie mit `tools/monster.py`.
 
 ## Eigenständigkeit (für eine spätere Veröffentlichung)
-- Keine Motive, die an bekannte Spiele erinnern: keine ?-Blöcke, keine Sterne mit Gesicht. Itemblöcke bleiben schlichte Goldplatten, aber mit Ringplanet; Sterne facettiert (`icStar` in 01-core.js), Münzen mit Ringplanet, Supernova als explodierende Sonne.
+- Keine Motive, die an bekannte Spiele erinnern: keine ?-Blöcke, keine Sterne mit Gesicht. Itemblöcke sind schlichte grüne Platten mit zwei Pfeilen nach oben (nie gold, das gehört den Münzen); Sterne facettiert (`icStar` in 01-core.js), Münzen mit Ringplanet, Supernova als explodierende Sonne.
 - Neue Figuren vor dem Einbau kurz prüfen: Erkennt jemand darin eine fremde Figur, wird sie geändert.

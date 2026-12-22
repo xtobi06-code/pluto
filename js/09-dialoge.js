@@ -170,7 +170,7 @@ function drawMap(dt){
 
   const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; icStar(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.034);
   cx.fillStyle="#fff"; cx.fillText(`${sn}/${sm}`,SW-m,my+bs/2);
-  { const t=String(balance()), y=my+bs*1.15, s=SH*0.055; cx.fillText(t,SW-m,y); cx.drawImage(SPR.coin[0],SW-m-cx.measureText(t).width-s*1.25,y-s/2,s,s); }
+  { const t=String(balance()), y=my+bs*1.15, s=SH*0.108 /* Münze füllt nur 62 % ihrer Kachel: so ist sie sichtbar so groß wie der Stern darüber */; cx.fillText(t,SW-m,y); cx.drawImage(SPR.coin[0],SW-m-cx.measureText(t).width-SH*0.05-s/2,y-s/2,s,s); }
   cx.restore();
   if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(20,32,92,.85)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill();
     cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`Beat the fortress of World ${MAP.w} first`,SW/2,py+ph/2); cx.restore(); }
