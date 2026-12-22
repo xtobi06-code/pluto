@@ -99,8 +99,8 @@ function updateShepherd(e,tg,face){ const ph=bossPhase(e), at=levelTime, gY=e.do
     case "hover": { if(e.t>3||Math.abs(e.x-e.tx)<0.3){ e.t=0; e.tx=e.mid+(Math.random()*2-1)*e.half; }
       if(lit) e.tx=clamp(e.x+(e.x<lit.x?-8:8),e.mid-e.half,e.mid+e.half);
       const sp=[0,2.0,2.6,3.2][ph]; e.vx=clamp((e.tx-e.x)*1.5,-sp,sp); e.x+=e.vx*TICK; e.y=e.hy+Math.sin(at*2.2)*0.35; e.dir=face;
-      if(e.orbT>[0,1.9,1.5,1.2][ph]&&e.seen){ e.orbT=0; SFX.spit(); const n=ph; for(let i=0;i<n;i++){ const T2=0.95+i*0.2, hx=e.x, hy=e.y-1.2, ax=tg.x+(n===2?i*2.2*(e.gs=i?e.gs:-(e.gs||1)):(i-(n-1)/2)*1.8); /* eine Kugel zielt immer auf dich */ ents.push({k:"goo",x:hx,y:hy,vx:(ax-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
-      if(e.swT>[0,7,6,5][ph]&&e.seen){ e.swT=0; e.st="swoop"; e.t=0; e.sx0=e.x; e.sx1=e.cT>4?2*tg.x-e.x:clamp(tg.x+(tg.x>e.x?4:-4),e.mid-e.half-1,e.mid+e.half+1); if(e.sx1<e.ax0+1||e.sx1>e.ax1-1) e.sx1=clamp(e.sx1,e.ax0+1,e.ax1-1); SFX.bossRoar(); }
+      if(e.orbT>[0,1.7,1.3,1.0][ph]&&e.seen){ e.orbT=0; SFX.spit(); const n=ph; for(let i=0;i<n;i++){ const T2=0.95+i*0.2, hx=e.x, hy=e.y-1.2, ax=tg.x+(n===2?i*2.2*(e.gs=i?e.gs:-(e.gs||1)):(i-(n-1)/2)*1.8); /* eine Kugel zielt immer auf dich */ ents.push({k:"goo",x:hx,y:hy,vx:(ax-hx)/T2,vy:((tg.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
+      if(e.swT>[0,6,5,4.2][ph]&&e.seen){ e.swT=0; e.st="swoop"; e.t=0; e.sx0=e.x; e.sx1=e.cT>4?2*tg.x-e.x:clamp(tg.x+(tg.x>e.x?4:-4),e.mid-e.half-1,e.mid+e.half+1); if(e.sx1<e.ax0+1||e.sx1>e.ax1-1) e.sx1=clamp(e.sx1,e.ax0+1,e.ax1-1); SFX.bossRoar(); }
       if(ph>=2&&e.snT>8&&e.seen){ e.snT=0; const c=(L.lanterns||[]).filter(l=>l.arena&&!l.off&&!l.wander&&l.flare<=0&&l.cd<=0).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
         if(c){ c.cd=6; e.st="snuff"; e.t=0; e.snL=c; } }
       if(ph>=2&&e.wiT>10&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ e.wiT=0; const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-1)); d.sx=d.x; d.sy=d.y; d.boss=true; d.shadow=true;

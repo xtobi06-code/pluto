@@ -79,12 +79,14 @@ function idBuilt(id){ return LV_BY_ID[id]!==undefined; }
 function worldDone(w){ return idDone(WORLDS[w].ids[6]); }
 let DEV=false; try{ DEV=localStorage.getItem("pluto_dev")==="1"; }catch(e){}
 function setDev(v){ DEV=!!v; try{ localStorage.setItem("pluto_dev",DEV?"1":"0"); }catch(e){} }
+/* Mehrspieler ist vorerst ausgeblendet (Code und Server bleiben). Zum Testen: ?mp=1 an die Adresse hängen */
+const MP_SHOWN=/[?&]mp=1\b/.test(location.search);
 function mpUnlocked(){ return DEV||idDone("4-F"); }
 function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"})); UI.dataset.dismiss="1"; if(!UI.dataset.dl){ UI.dataset.dl="1"; UI.addEventListener("pointerdown",ev=>{ if(ev.target===UI&&UI.dataset.dismiss==="1") hideUI(); }); }
   const tog=el("button",{class:DEV?"pri":"",textContent:"Developer mode: "+(DEV?"ON":"OFF"),on:{click:()=>{ setDev(!DEV); showSettings(); }}});
   const snd=el("button",{class:muted?"":"pri",textContent:"Sound: "+(muted?"OFF":"ON"),on:{click:()=>{ setSound(muted); showSettings(); }}});
   const mus=el("button",{class:musicOn?"pri":"",textContent:"Menu music: "+(musicOn?"ON":"OFF"),on:{click:()=>{ setMusic(!musicOn); audioUnlock(); showSettings(); }}});
-  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"bar"},snd,mus), el("h3",{textContent:"Developer"}), el("p",{textContent:"Developer mode unlocks every world, level, skin and multiplayer without changing your saved progress."}), el("div",{class:"bar"},tog),
+  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"bar"},snd,mus), el("h3",{textContent:"Developer"}), el("p",{textContent:"Developer mode unlocks every world, level and skin without changing your saved progress."}), el("div",{class:"bar"},tog),
     el("div",{class:"bar"}, el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
 function showMPLocked(){ openUI(el("h2",{textContent:"Multiplayer locked"}), el("p",{textContent:"Beat the fortress of World 4 to unlock multiplayer."}), el("div",{class:"bar"}, el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); }
 function worldOpen(w){ return DEV||w===0||worldDone(w-1); }

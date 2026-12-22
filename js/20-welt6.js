@@ -46,10 +46,10 @@ function updateWarden(e,tg,face){ const ph=bossPhase(e); if(bossPhaseCheck(e,WAR
   const discs=ents.filter(o=>o.k==="disc"&&o.st!=="dead").length;
   switch(e.st){
     case "orbit": { e.oa+=[0,0.45,0.6,0.75][ph]*TICK; const nx=e.ocx+Math.cos(e.oa)*e.orx, ny=e.ocy+Math.sin(e.oa)*e.ory; e.vx=(nx-e.x)/TICK; e.x=nx; e.y=ny; e.dir=face;
-      if(e.t>[0,2.6,2.3,2.1][ph]&&e.seen){ e.t=0; if(discs<[0,2,2,3][ph]){ wardenThrow(e,tg,ph>=3?2:1); e.throws++; }
+      if(e.t>[0,2.6,2.3,2.2][ph]&&e.seen){ e.t=0; if(discs<2){ wardenThrow(e,tg,1); e.throws++; }
         if(e.throws>=[0,5,4,4][ph]){ e.throws=0; e.st="land"; e.t=0; e.lx=clamp(tg.x,e.ax0+2,e.ax1-2); e.sy0=e.y; e.sx0=e.x; SFX.bossRoar(); } } break; }
     case "land": { const k=Math.min(1,e.t/0.8); e.x=e.sx0+(e.lx-e.sx0)*k; e.y=e.sy0+(e.downY-e.sy0)*k*k; if(k>=1){ e.st="slam"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x,e.y,10);
-        for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.2,y:e.y,dir:d,life:2.2,ox:e.x+d*1.2,oy:e.y}); if(ph>=3&&discs<3) wardenThrow(e,tg,1); } break; }
+        for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.2,y:e.y,dir:d,life:2.2,ox:e.x+d*1.2,oy:e.y}); } break; }
     case "slam": e.y=e.downY; if(e.t>1.3){ e.st="rise"; e.t=0; } break;
     case "reel": e.x+=Math.sin(e.t*40)*0.03; if(e.t>0.7){ e.st="orbit"; e.t=0; } break;
     case "rise": { const k=Math.min(1,e.t/2.0), tx=e.ocx+Math.cos(e.oa)*e.orx, ty=e.ocy+Math.sin(e.oa)*e.ory; e.x+=(tx-e.x)*(0.01+0.07*k*k); e.y=e.downY+(ty-e.downY)*k*k*(3-2*k); if(k>=1){ e.st="orbit"; e.t=0; } break; }
@@ -60,7 +60,7 @@ function wardenContact(e){ if(P.dead) return; const over=Math.abs(P.x-e.x)<(PW+e
   if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); sparkle(P.x,P.y,"#f0d890",4); return; }
   if(over&&!(P.nova>0)) hurt(); }
 function updateDisc(d){ const e=d.boss; d.t+=TICK; d.ox=d.x; d.oy=d.y; if(!e||!e.alive){ d.gone=true; return; } const ph=bossPhase(e), gY=e.downY;
-  if(d.st==="fly"){ d.vy+=28*TICK; d.x+=d.vx*TICK; d.y+=d.vy*TICK; if(d.y>=gY-0.35){ d.y=gY-0.35; d.st="roll"; d.t=0; d.vx=(P.x<d.x?-1:1)*[0,2.5,3.0,3.4][ph]; SFX.bump(); dust(d.x,gY,4); }
+  if(d.st==="fly"){ d.vy+=28*TICK; d.x+=d.vx*TICK; d.y+=d.vy*TICK; if(d.y>=gY-0.35){ d.y=gY-0.35; d.st="roll"; d.t=0; d.vx=(P.x<d.x?-1:1)*[0,2.5,3.0,3.2][ph]; SFX.bump(); dust(d.x,gY,4); }
     else if(!P.dead&&Math.hypot(P.x-d.x,P.y-0.7-d.y)<0.75&&!(P.nova>0)) { hurt(); d.gone=true; } return; }
   if(d.st==="roll"){ const nx=d.x+d.vx*TICK; if(nx<e.ax0+0.6||nx>e.ax1-0.6||SOLID.has(tch(Math.floor(nx+Math.sign(d.vx)*0.35),Math.floor(d.y)))) d.vx=-d.vx; else d.x=nx;
     if(d.t>9){ d.gone=true; sparkle(d.x,d.y,"#f0d890",5); return; }
