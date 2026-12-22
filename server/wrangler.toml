@@ -19,6 +19,4 @@ new_sqlite_classes = ["PlutoRoom"]
 tag = "v2"
 new_sqlite_classes = ["PlutoAccount"]
 
-# Konten, die Level für alle ändern dürfen: SHA-256 von "pluto:"+Benutzername (klein geschrieben), mit Komma getrennt
-[vars]
-EDITORS = ""
+# Developer Mode: Passwort als GitHub-Secret DEV_PASSWORD (wird beim Ausliefern auf den Server gelegt, steht nie im Code)

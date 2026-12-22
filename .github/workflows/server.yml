@@ -14,3 +14,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: server
+      - name: Passwort für den Developer Mode setzen
+        env:
+          DEV_PASSWORD: ${{ secrets.DEV_PASSWORD }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: server
+        run: |
+          if [ -z "$DEV_PASSWORD" ]; then echo "DEV_PASSWORD ist nicht gesetzt, Speichern im Editor bleibt aus."; exit 0; fi
+          printf '%s' "$DEV_PASSWORD" | npx --yes wrangler secret put DEV_PASSWORD

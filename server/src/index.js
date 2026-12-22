@@ -9,8 +9,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/acc/")) return accountRoute(req, env, url);
+    if (url.pathname.startsWith("/dev/")) return devRoute(req, env, url);
     if (url.pathname === "/levels") { const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
-      const r = await levelStore(env).fetch("https://acc/lvget", { method: "POST", body: JSON.stringify({ v: Number(url.searchParams.get("v")) || 0 }) });
+      const r = await levelStore(env).fetch("https://acc/lvget", { method: "POST", body: JSON.stringify({ v: Number(url.searchParams.get("v")) || 0, lock: !!env.DEV_PASSWORD }) });
       return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-store", ...h } }); }
     const m = url.pathname.match(/^\/room\/([a-z0-9][a-z0-9_.-]{0,47})$/);
     if (!m) return new Response("Pluto-Server läuft", { headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -69,18 +70,32 @@ async function accountRoute(req, env, url) {
   const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return json({ err: "method" }, 405, h);
-  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout", "delete", "level"].includes(op)) return json({ err: "unknown" }, 404, h);
+  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout", "delete"].includes(op)) return json({ err: "unknown" }, 404, h);
   let body; try { const t = await req.text(); if (t.length > MAX_SAVE + 2000) return json({ err: "too_big" }, 413, h); body = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
   const user = String(body.user || ""); if (!USER_RE.test(user)) return json({ err: "bad_user" }, 400, h);
   const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + user.toLowerCase()));
-  if (op === "level") { // geänderte Level für alle: nur Konten aus EDITORS (SHA-256 von "pluto:"+Name), Anmeldung wird geprüft
-    if (!String(env.EDITORS || "").split(",").includes(await sha("pluto:" + user.toLowerCase()))) return json({ err: "no_editor" }, 403, h);
-    const ok = await stub.fetch("https://acc/check", { method: "POST", body: JSON.stringify({ token: body.token }) }); if (!ok.ok) return new Response(ok.body, { status: ok.status, headers: { "content-type": "application/json", ...h } });
-    if (!/^[1-8]-[1-6F]$/.test(body.id) || (body.level !== null && !levelOk(body.level))) return json({ err: "bad_level" }, 400, h);
-    const l = body.level, r = await levelStore(env).fetch("https://acc/lvset", { method: "POST", body: JSON.stringify({ id: body.id, level: l && { n: l.n, t: l.t, w: l.w, h: l.h, d: l.d } }) });
-    return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } }); }
   const r = await stub.fetch("https://acc/" + op, { method: "POST", body: JSON.stringify({ ...body, user }) });
   return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } });
+}
+// Developer Mode: das Passwort liegt nur als Secret DEV_PASSWORD beim Server. Wer es kennt, bekommt einen Schlüssel,
+// der nur von diesem Passwort abhängt (neues Passwort = alle alten Schlüssel ungültig).
+async function devRoute(req, env, url) {
+  const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  if (req.method !== "POST") return json({ err: "method" }, 405, h);
+  if (!env.DEV_PASSWORD) return json({ err: "not_set" }, 503, h);
+  let b; try { const t = await req.text(); if (t.length > 40000) return json({ err: "too_big" }, 413, h); b = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
+  const key = await pbkdf2(env.DEV_PASSWORD, "706c75746f2d646576"), ip = await sha("ip:" + (req.headers.get("CF-Connecting-IP") || "?")), store = levelStore(env);
+  const ask = (op, o) => store.fetch("https://acc/" + op, { method: "POST", body: JSON.stringify(o) }), pass = r => new Response(r.body, { status: r.status, headers: { "content-type": "application/json", ...h } });
+  if (url.pathname === "/dev/login") {
+    const g = await ask("devtry", { ip }); if (!g.ok) return pass(g);
+    if (!same(await sha("p:" + String(b.pass || "")), await sha("p:" + env.DEV_PASSWORD))) { await ask("devfail", { ip }); return json({ err: "wrong_pass" }, 401, h); }
+    return json({ ok: true, key }, 200, h); }
+  if (!same(await sha("k:" + String(b.key || "")), await sha("k:" + key))) return json({ err: "bad_key" }, 401, h);
+  if (url.pathname === "/dev/check") return json({ ok: true }, 200, h);
+  if (url.pathname !== "/dev/level") return json({ err: "unknown" }, 404, h);
+  if (!/^[1-8]-[1-6F]$/.test(b.id) || (b.level !== null && !levelOk(b.level))) return json({ err: "bad_level" }, 400, h);
+  const l = b.level; return pass(await ask("lvset", { id: b.id, level: l && { n: l.n, t: l.t, w: l.w, h: l.h, d: l.d } }));
 }
 const levelStore = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName("lv:levels")); // Konten heißen "u:…", kann also nie kollidieren
 function levelOk(l) { if (!l || typeof l !== "object" || typeof l.n !== "string" || l.n.length > 60 || !/^\w{1,20}$/.test(l.t) || !Number.isInteger(l.w) || !Number.isInteger(l.h) || l.w < 20 || l.w > 400 || l.h < 10 || l.h > 60) return false;
@@ -106,7 +121,9 @@ export class PlutoAccount {
   constructor(state) { this.state = state; }
   async fetch(req) {
     const op = new URL(req.url).pathname.slice(1), b = await req.json(), st = this.state.storage;
-    if (op === "lvget") { const v = (await st.get("v")) || 0; if (v && v === b.v) return json({ v, same: true }); const levels = {}; for (const [k, o] of await st.list({ prefix: "l:" })) levels[k.slice(2)] = o; return json({ v, levels }); }
+    if (op === "lvget") { const v = (await st.get("v")) || 0; if (v && v === b.v) return json({ v, same: true, lock: b.lock }); const levels = {}; for (const [k, o] of await st.list({ prefix: "l:" })) levels[k.slice(2)] = o; return json({ v, levels, lock: b.lock }); }
+    if (op === "devtry" || op === "devfail") { const k = "f:" + b.ip, f = (await st.get(k)) || { n: 0, until: 0 }; if (op === "devtry") return f.until > Date.now() ? json({ err: "locked" }, 429) : json({ ok: true });
+      f.n++; if (f.n >= 6) { f.n = 0; f.until = Date.now() + 15 * 60000; } await st.put(k, f); return json({ ok: true }); }
     if (op === "lvset") { const k = "l:" + b.id, old = (await st.get(k)) || null, hist = (await st.get("h:" + b.id)) || []; hist.unshift({ at: Date.now(), level: old }); await st.put("h:" + b.id, hist.slice(0, 10)); // letzte 10 Fassungen bleiben
       if (b.level) await st.put(k, b.level); else await st.delete(k); const v = Date.now(); await st.put("v", v); return json({ ok: true, v }); }
     const acc = await st.get("acc");
@@ -130,7 +147,6 @@ export class PlutoAccount {
       return json({ ok: true, user: acc.name, token: tok, save });
     }
     const th = await sha(String(b.token || "")); if (!(acc.tokens || []).some(t => same(t, th))) return json({ err: "bad_token" }, 401);
-    if (op === "check") return json({ ok: true });
     if (op === "logout") { acc.tokens = acc.tokens.filter(t => !same(t, th)); await st.put("acc", acc); return json({ ok: true }); }
     if (op === "delete") {
       if (acc.lockUntil > Date.now()) return json({ err: "locked" }, 429);
