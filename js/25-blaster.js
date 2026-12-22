@@ -112,9 +112,10 @@ function drawShop(dt){ titleT+=dt; ensureBG("krater"); drawBG(titleT*0.6); dim(0
   // Vorschau rechts: Pluto schießt, abwechselnd normal und Mega
   const b=blasterById(SHOP.sel), px=ox+gw+gap*1.5, mega=Math.floor(t/2.4)%2===1, ty=T=>top+H*T; cx.save(); cx.fillStyle="rgba(255,255,255,.08)"; rr(cx,px,top,pw,H,SH*0.04); cx.fill(); rr(cx,px,top,pw,H,SH*0.04); cx.clip();
   cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(Math.min(H*0.085,pw*0.1),900); cx.fillText(b.name,px+pw/2,ty(0.09)); cx.font=font(H*0.05,700); cx.fillStyle=mega?"#ff9ae8":"rgba(230,225,255,.7)"; cx.fillText(mega?"with Mega-Blaster":"Normal",px+pw/2,ty(0.175));
-  const k=Math.min(H*0.36,pw*0.42)/(1.2*TS), T=TS*k, gx=px+pw*0.27, gy=ty(0.68), sy=gy-T*0.62, x0=gx+T*0.95, len=px+pw+T*0.3-x0;
-  const sp=T*1.35, ph=(t*T*3.2)%sp; for(let d=ph;d<len;d+=sp) for(const v of mega?[-0.23,0,0.23]:[0]){ cx.save(); cx.translate(x0+d,sy+d*v+Math.sign(v)*T*0.3); if(v) cx.rotate(Math.atan(v)); cx.scale(T*0.17,T*0.17); cx.globalAlpha=Math.min(1,d/(T*0.2)); b.shot(cx,mega,t); cx.restore(); }
-  cx.save(); cx.translate(gx,gy); cx.scale(k,k); drawAstronaut(0,0,{skin:curSkin(),face:1,sqx:1,sqy:1,walk:0,air:false,blaster:true,mega,gun:b.id,blink:((t*60)|0)%200<6}); cx.restore(); cx.restore();
+  const k=Math.min(H*0.36,pw*0.42)/(1.2*TS), T=TS*k, gx=px+pw*0.27, gy=ty(0.68);
+  cx.save(); cx.translate(gx,gy); cx.scale(k,k); drawAstronaut(0,0,{skin:curSkin(),face:1,sqx:1,sqy:1,walk:0,air:false,blaster:true,mega,gun:b.id,blink:((t*60)|0)%200<6}); cx.restore();
+  { const tip=GUN_TIP||[gx+T*0.7,gy-T*0.53], x0=tip[0]+T*0.12, sy=tip[1], len=px+pw+T*0.3-x0, sp=T*1.35, ph=(t*T*3.2)%sp; for(let d=ph;d<len;d+=sp) for(const v of mega?[-0.23,0,0.23]:[0]){ cx.save(); cx.translate(x0+d,sy+d*v+Math.sign(v)*T*0.3); if(v) cx.rotate(Math.atan(v)); cx.scale(T*0.17,T*0.17); cx.globalAlpha=Math.min(1,d/(T*0.2)); b.shot(cx,mega,t); cx.restore(); } }
+  cx.restore();
   const own=blasterOwned(b.id), can=balance()>=b.price, bx=px+pw/2+(SHOP.shake>0?Math.sin(SHOP.shake*60)*SH*0.01:0), bw=pw*0.86, bh=Math.min(H*0.15,SH*0.12), by=ty(0.88);
   if(own){ cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(bh*0.42,900); cx.fillStyle="#6fe08a"; cx.fillText(SHOP.flash>0?"Bought! ✓":"Equipped ✓",px+pw/2,by); cx.restore(); }
   else button(!can?`${b.price-balance()} coins missing`:SHOP.armed?"Tap again to buy":`Buy for ${b.price}`,bx,by,bw,bh,()=>{ if(!can){ SHOP.shake=0.35; SFX.bump(); } else if(!SHOP.armed){ SHOP.armed=true; SFX.bump(); } else { SHOP.armed=false; if(buyBlaster(b)){ SHOP.flash=2; SFX.power(); } } },can); }

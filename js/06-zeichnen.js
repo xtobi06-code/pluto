@@ -72,7 +72,8 @@ function drawPlatform(sx,sy,w,type,t){ // sx,sy = linke obere Ecke
   if(type==="h"){ cx.moveTo(mx-TS*0.45,my); cx.lineTo(mx-TS*0.3,my-TS*0.07); cx.lineTo(mx-TS*0.3,my+TS*0.07); cx.moveTo(mx+TS*0.45,my); cx.lineTo(mx+TS*0.3,my-TS*0.07); cx.lineTo(mx+TS*0.3,my+TS*0.07); }
   else { cx.moveTo(mx,my-TS*0.1); cx.lineTo(mx-TS*0.09,my); cx.lineTo(mx+TS*0.09,my); cx.moveTo(mx,my+TS*0.1); cx.lineTo(mx-TS*0.09,my+TS*0.01); cx.lineTo(mx+TS*0.09,my+TS*0.01); }
   cx.fill(); }
-function drawBlasterGun(g,r,mg,id){ /* Ursprung = Griff; Aussehen in 25-blaster.js */ g.save(); g.translate(r*0.55,-r*0.08); g.scale(r*1.15,r*1.15); blasterById(id).gun(g,mg,performance.now()/1000); g.restore(); }
+function drawBlasterGun(g,r,mg,id){ /* Ursprung = Griff; Aussehen in 25-blaster.js */ g.save(); g.translate(r*0.55,-r*0.08); g.scale(r*1.15,r*1.15); blasterById(id).gun(g,mg,performance.now()/1000); { const m=g.getTransform(); GUN_TIP=[m.a-0.15*m.c+m.e,m.b-0.15*m.d+m.f]; } g.restore(); }
+let GUN_TIP=null; /* Mündung des zuletzt gezeichneten Blasters in Bildschirm-Pixeln */
 function drawItem(type,x,y,t){ // Mittelpunkt x,y
   const r=TS*0.3, g=cx; g.save(); g.translate(x,y);
   const glow=(c)=>{ const gl=g.createRadialGradient(0,0,0,0,0,r*1.9); gl.addColorStop(0,c); gl.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gl; g.beginPath(); g.arc(0,0,r*1.9,0,7); g.fill(); };
@@ -377,7 +378,7 @@ function drawWorld(alpha){
     else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
       cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-w,sy); cx.quadraticCurveTo(sx-e.dir*w*0.2,sy-h*1.3,sx+w,sy); cx.closePath(); cx.fill(); }
     else if(e.k==="item"){ const sc=1.3*(e.emerge>0?0.45+0.55*(1-e.emerge/0.5):1); cx.save(); cx.translate(sx,sy-TS*0.4); cx.scale(sc,sc); drawItem(e.type,0,0,t); cx.restore(); }
-    else if(e.k==="shot"){ const r=TS*0.17; cx.save(); cx.translate(sx,sy-r); cx.scale(e.vx<0?-r:r,r); if(e.vy) cx.rotate(Math.atan2(e.vy,Math.abs(e.vx)||1)); blasterById(e.gun).shot(cx,!!e.pierce,performance.now()/1000); cx.restore(); }
+    else if(e.k==="shot"){ const r=TS*0.17; cx.save(); cx.translate(sx,sy-r-(e.mo||0)*TS); cx.scale(e.vx<0?-r:r,r); if(e.vy) cx.rotate(Math.atan2(e.vy,Math.abs(e.vx)||1)); blasterById(e.gun).shot(cx,!!e.pierce,performance.now()/1000); cx.restore(); }
   }
   // Münz-Pops aus Blöcken
   for(const p of pops){ const f=((t*20)|0)%8; cx.globalAlpha=1-p.t/0.55; cx.drawImage(SPR.coin[f],(p.x-ox)*TS-TS/2,(p.y-oy)*TS-TS/2); cx.globalAlpha=1; }
@@ -386,7 +387,7 @@ function drawWorld(alpha){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
     if(!(P.inv>0&&((tick>>2)&1))){
       if(P.dead){ cx.save();cx.translate(sx,sy-TS*0.5);cx.rotate(deadT*6);cx.translate(-sx,-(sy-TS*0.5)); }
-      drawAstronaut(sx,sy,{skin:curSkin(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,gun:curBlaster(),mega:P.mega>0,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false});
+      drawAstronaut(sx,sy,{skin:curSkin(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,gun:curBlaster(),mega:P.mega>0,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?(P.nova>2||(tick>>2)&1):false}); if(P.blaster&&GUN_TIP&&!P.dead) P.tipH=clamp((sy-GUN_TIP[1])/TS,0.4,0.9);
       if(P.dead) cx.restore();
     }
     if(P.shield){ const r=TS*0.86; const gl=cx.createRadialGradient(sx,sy-TS*0.66,r*0.6,sx,sy-TS*0.66,r);
