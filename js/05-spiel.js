@@ -140,7 +140,7 @@ function step(){
   levelTime+=TICK; if(typeof MP!=="undefined"&&MP.inGame&&MP.game&&MP.game.t0!=null){ const tg=(performance.now()-MP.game.t0)/1000, d=tg-levelTime; levelTime=Math.abs(d)>0.25?tg:levelTime+d*0.1; }
   const inp=readInput();
   if(input.jumpEdge){ P.lastPress=tick; input.jumpEdge=false; }
-  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>2.6) restartLevel(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
+  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>0.95) overStart(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
   if(P.win){ updateWin(); updateParts(); return; }
   P.ox=P.x; P.oy=P.y; mechPre();
   for(const e of ents) if(e.k==="plat") movePlat(e);
@@ -506,6 +506,8 @@ function updateCam(){
   if(F.ground||F.win) ty=camTargetY(cam.x,F.y,F.x);
   if(!F.win&&(F.ground||F.vy>3)){ const q=camDown(F,F.ground?ty:cam.y,!F.ground); if(q>(cam.dn??-99)||!(cam.dnT>0)){ cam.dn=q; cam.dnT=36; } }
   if(cam.dnT>0) cam.dnT--; if(!F.win&&cam.dn!=null&&cam.dn>ty){ ty=cam.dn; kY=1-Math.exp(-(F.ground?5:8)*TICK); }
+  /* hängende Eiszapfen über dem Weg gehören ins Bild, sonst fallen sie aus dem Nichts */
+  for(const e of ents) if(e.type==="icicle"&&e.sy!=null&&!e.temp){ const d=(e.x-F.x)*(F.face||1), h=F.y-e.sy; if(d>-3&&d<8&&h>0&&h<9.2) ty=Math.min(ty,e.sy-1.35); }
   const tMin=F.y-VIEW_H+1.4, tMax=F.y-PH-0.35;   // Spieler muss sichtbar bleiben
   ty=clamp(ty,tMin,tMax); if(cam.y<tMin||cam.y>tMax) kY=1-Math.exp(-12*TICK);
   cam.x=lerp(cam.x,tx,k); cam.y=lerp(cam.y,ty,kY);

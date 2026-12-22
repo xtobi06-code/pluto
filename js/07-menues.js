@@ -17,6 +17,25 @@ function drawPause(){ dim(); uiButtons=[]; cx.save(); { const w=SH*0.74, h=SH*0.
   else if(playOpts.idx>=0) button("World map",SW/2,SH*0.75,bw,bh,()=>{paused=false;goMap();});
   else button(playOpts.custom?"Level list":"Menu",SW/2,SH*0.75,bw,bh,()=>{paused=false; playOpts.custom?showEdList():toMenu();});
 }
+/* Alle Leben weg: Blende schließt sich um Pluto, er treibt benommen durchs All, die Herzen zerbrechen, dann Auswahl. Danach geht die Blende wieder auf. */
+let OVER={t:0,x:0,y:0,n:0}, IRIS=null;
+function overStart(){ OVER={t:0,n:0,x:clamp((P.x-cam.x)*TS,SW*0.12,SW*0.88),y:clamp((P.y-0.5-cam.y)*TS,SH*0.2,SH*0.8)}; pointers.clear(); updateMoveFromPointers(); state="over"; uiButtons=[]; }
+function overAgain(){ restartLevel(); IRIS={t:0}; }
+function irisDraw(x,y,r){ cx.fillStyle="#0a1040"; cx.beginPath(); cx.rect(0,0,SW,SH); if(r>0.5){ cx.moveTo(x+r,y); cx.arc(x,y,r,0,Math.PI*2,true); } cx.fill(); if(r>0.5){ cx.strokeStyle="#ff9a3c"; cx.lineWidth=SH*0.012; cx.beginPath(); cx.arc(x,y,r,0,7); cx.stroke(); } }
+function drawIrisIn(dt){ if(!IRIS) return; IRIS.t+=Math.min(dt,0.04); const u=IRIS.t/0.6; if(u>=1){ IRIS=null; return; } irisDraw((P.x-cam.x)*TS,(P.y-0.5-cam.y)*TS,Math.hypot(SW,SH)*u*u); }
+function heartHalf(x,y,r,side,k){ cx.save(); cx.translate(x+side*k*r*1.1,y-Math.sin(Math.min(1,k*1.6)*Math.PI)*r*0.7+k*k*r*4.5); cx.rotate(side*k*0.6); cx.globalAlpha*=clamp(1.3-k*1.7,0,1); cx.beginPath(); cx.moveTo(0,-r*1.6); for(const [a,b] of [[0.16,-0.6],[-0.14,-0.15],[0.18,0.3],[0,1.3]]) cx.lineTo(a*r,b*r); cx.lineTo(side*r*2,r*1.3); cx.lineTo(side*r*2,-r*1.6); cx.closePath(); cx.clip(); heartPath(cx,0,0,r,true); cx.restore(); }
+function drawOver(dt){ const o=OVER, S=SH, t=o.t+=Math.min(dt,0.05); uiButtons=[]; const at=(k,f)=>{ if(o.n<=k&&t>=f.at){ o.n=k+1; f.s(); } };
+  if(t<0.6){ const u=t/0.6; irisDraw(o.x,o.y,Math.hypot(SW,SH)*Math.pow(1-u,2.2)); if(u<0.75) return; cx.globalAlpha=(u-0.75)*4; }
+  const q=t-0.45; cx.fillStyle=sL(cx,0,0,0,S,"#0a1040","#1a2268","#3a2a80"); cx.fillRect(0,0,SW,S);
+  for(let i=0;i<70;i++){ const z=0.3+hash(i,3)*0.7, x=((hash(i,1)*SW*1.1-q*S*0.03*z)%(SW*1.1)+SW*1.1)%(SW*1.1), y=hash(i,2)*S; cx.fillStyle=`rgba(255,255,255,${(0.25+0.55*z*(0.7+0.3*Math.sin(t*2+i))).toFixed(2)})`; cx.beginPath(); cx.arc(x,y,S*0.0042*z,0,7); cx.fill(); }
+  /* ferner Ringplanet */ { const x=SW*0.1-q*S*0.006, y=S*0.86, r=S*0.2; cx.save(); cx.translate(x,y); cx.rotate(-0.3); const ring=(a,b)=>{ cx.strokeStyle="#ffc46a"; cx.lineWidth=r*0.13; cx.beginPath(); cx.ellipse(0,0,r*1.65,r*0.42,0,a,b); cx.stroke(); }; ring(Math.PI,Math.PI*2); cx.fillStyle="#ff9a3c"; cx.beginPath(); cx.arc(0,0,r,0,7); cx.fill(); cx.save(); cx.clip(); cx.fillStyle="#e8722a"; cx.beginPath(); cx.arc(r*0.45,r*0.4,r*1.05,0,7); cx.fill(); cx.restore(); ring(0,Math.PI); cx.restore(); }
+  /* Pluto treibt */ const e=1-Math.pow(1-clamp(q/1.5,0,1),3), px=lerp(o.x,SW*0.27,e), py=lerp(o.y,S*0.5,e)+Math.sin(t*1.3)*S*0.02, h=S*(0.2+0.14*e), rot=-0.35+Math.sin(t*0.7)*0.28+(1-e)*-4;
+  sHalo(cx,px,py,h*1.1,"140,170,255",0.28); cx.save(); cx.translate(px,py); cx.rotate(rot); hgSkin(curSkin(),0,h*0.45,h,{air:true,blink:true}); 
+  for(let i=0;i<4;i++){ const a=t*2.6+i*Math.PI/2, bx=Math.cos(a)*h*0.42, by=-h*0.6+Math.sin(a)*h*0.11; cx.globalAlpha=0.65+0.35*Math.sin(a); cx.fillStyle="#ffd84a"; starPath(cx,bx,by,h*0.075*(1+0.25*Math.sin(a)),h*0.034); cx.fill(); } cx.restore(); cx.globalAlpha=1;
+  /* Herzen zerbrechen nacheinander */ const cxm=SW*0.66, pop=(a,d=0.4)=>{ const u=clamp((t-a)/d,0,1); return u<=0?0:1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2); };
+  for(let i=0;i<3;i++){ const x=cxm+(i-1)*S*0.15, y=S*0.2, r=S*0.052, a=0.95+i*0.22, k=(t-a)/0.8; heartPath(cx,x,y,r,false); if(t>a-0.1) at(i,{at:a,s:()=>SFX.crack()}); if(k<0){ const j=t>a-0.2?Math.sin(t*70)*r*0.08:0; heartPath(cx,x+j,y,r,true); } else if(k<1.1){ heartHalf(x,y,r,-1,k); heartHalf(x,y,r,1,k); } }
+  { const k=pop(1.5), nm=(L.name||"").trim(); if(k>0){ cx.save(); cx.translate(cxm,S*0.4); cx.scale(k,k); hgText("Out of lives!",0,0,S*0.115,"#ffffff","center",900,SW*0.56); if(nm) hgText(nm,0,S*0.09,S*0.045,"rgba(214,226,255,.8)","center",700,SW*0.5); cx.restore(); } }
+  { const u=clamp((t-1.8)/0.35,0,1); if(u>0){ const d=(1-u)*(1-u)*S*0.25, bw=S*0.56, bh=S*0.13; cx.globalAlpha=u; button("Try again",cxm,S*0.64+d,bw,bh,()=>overAgain(),true); if(playOpts.idx>=0) button("World map",cxm,S*0.8+d,bw,bh,()=>goMap()); else button(playOpts.custom?"Level list":"Menu",cxm,S*0.8+d,bw,bh,()=>playOpts.custom?showEdList():toMenu()); cx.globalAlpha=1; } } }
 /* Abschlussbild: Pluto jubelt links, rechts springen die Sterne nacheinander hinein, Münzen zählen hoch */
 function drawComplete(){
   const S=SH, now=performance.now(), F=L.fin||(L.fin={t0:now,n:0}), t=(now-F.t0)/1000, fin=L.name&&/^8-F/.test(L.name), pop=(a,d=0.42)=>{ const u=clamp((t-a)/d,0,1); return u<=0?0:1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2); };

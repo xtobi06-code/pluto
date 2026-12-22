@@ -6,11 +6,12 @@ function frame(now){
   if(rawMs>25&&state==="play"&&!paused){ DIAG.long++; if(now-DIAG.tAt<rawMs+40) DIAG.longT++; if(now-DIAG.jAt<rawMs+40) DIAG.longJ++; else if(now-DIAG.tAt<rawMs+40) DIAG.longM++; }
   const portrait=innerHeight>innerWidth; if(portrait&&state==="play"&&!paused){ paused=true; pointers.clear(); updateMoveFromPointers(); }
   mpTick(dt);
-  if(state==="play"||state==="complete"){
+  if(state==="play"||state==="complete"||state==="over"){
     if(state==="play"&&(!paused||MP.inGame)&&!portrait&&mpCanStep()){ acc+=dt; while(acc>=TICK){ step(); acc-=TICK; } banner=Math.max(0,banner-dt); }
     else acc=0;
     drawWorld(state==="play"&&(!paused||MP.inGame)&&mpCanStep()?acc/TICK:1);
-    if(state==="play"){ drawHUD(); if(paused) drawPause(); }
+    if(state==="play"){ drawHUD(); if(paused) drawPause(); drawIrisIn(dt); }
+    else if(state==="over") drawOver(dt);
     else drawComplete();
   } else if(state==="editor") drawEditor(dt);
   else if(state==="map") drawMap(dt);
