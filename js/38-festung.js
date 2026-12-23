@@ -16,24 +16,27 @@ function fortCamX(x,px){ const f=L&&L.fort; if(!f) return x; const z=fortZone(px
 { const p=camView; camView=function(px,py,face){ const v=p(px,py,face), x=fortCamX(v.x,px); if(x!==v.x){ v.x=x; v.y=clamp(camTargetY(x,py,px),0,Math.max(0,L.H-VIEW_H)); } return v; }; const u=updateCam; updateCam=function(){ u(); cam.x=fortCamX(cam.x,(MP.spec||P).x); }; }
 
 // ---- Durch die Tore gehen ----
-function fortGo(out){ const f=L.fort, y=out?f.ry:Math.round(f.ex.y); P.x=P.ox=out?f.r0+4.5:f.h0+HG_X; let yy=out?y:Math.round(L.boss?(L.boss.sy??L.boss.y):y); while(yy>1&&solidAt(Math.floor(P.x),yy-1)) yy--; while(yy<L.H-1&&!solidAt(Math.floor(P.x),yy)) yy++; P.y=P.oy=yy; if(!out){ f.iy=yy; f.back=1; fortLock(); } P.vx=P.vy=0; P.face=1; P.plat=null; P.ground=true; P.hidden=false; P.sqx=P.sqy=1; P.inv=out?Math.max(P.inv,0.7):0;
+function fortGo(out){ const f=L.fort, y=out?f.ry:Math.round(f.ex.y); P.x=P.ox=out?f.r0+4.5:f.h0+HG_X; let yy=out?y:Math.round(L.boss?(L.boss.sy??L.boss.y):y); while(yy>1&&solidAt(Math.floor(P.x),yy-1)) yy--; while(yy<L.H-1&&!solidAt(Math.floor(P.x),yy)) yy++; P.y=P.oy=yy; if(!out){ f.iy=yy; f.back=1; f.fall=0; fortLock(); } P.vx=P.vy=0; P.face=1; P.plat=null; P.ground=true; P.hidden=false; P.sqx=P.sqy=1; P.inv=out?Math.max(P.inv,0.7):0;
   const v=camView(P.x,P.y,1); cam.x=cam.px=v.x; cam.y=cam.py=v.y; cam.look=VIEW_W*0.08; cam.dn=null; cam.dnT=0; ents=ents.filter(e=>e.k!=="shot"); }
 const HG_X=2.4; /* Tor im Saal: so weit neben der linken Wand */
 /* Die Saalwand ist von Anfang an zu, das Tor dahinter fällt sichtbar herunter */
 function fortLock(){ const b=L.boss, k=L.lock; if(!b||!b.alive||L.bossDead||k.on) return; k.on=true; k.cells=[]; for(let y=0;y<k.top;y++) if(tch(k.x,y)==="."){ setTile(k.x,y,"B"); k.cells.push([k.x,y]); } }
 { const p=arenaUnlock; arenaUnlock=function(){ if(L&&L.fort&&L.bossDead&&!MP.inGame) return; /* nach dem Sieg geht es nur durch den Ausgang weiter */ return p(); }; }
-function fortSlam(){ const f=L.fort; SFX.gateSlam(); trauma=Math.min(1,trauma+0.35); for(let i=0;i<16;i++) parts.push({x:f.h0+HG_X+(Math.random()-.5)*2.2,y:f.iy-0.05,vx:(Math.random()-.5)*5,vy:-Math.random()*1.6,t:0,life:0.55,c:i%2?"#ffffff":HALL[BG.theme].t,r:0.08}); }
-function fortGate(e){ if(!e.out&&!MP.inGame&&!window.__direkt&&e.open<0.35) return; const f=L.fort; if(!f||P.dead||P.win||FTR) return; if(e.out&&!L.bossDead) return; if(!e.out&&MP.inGame) return; if(Math.abs(P.x-e.x)>0.55||!P.ground||Math.abs(P.y-e.y)>0.3) return;
+/* ein Schritt des Zufallens */ function fortFall(f){ if(!f.back) return; if(!f.fall){ f.fall=0; SFX.gateSlam(); } f.fall+=TICK; const w=clamp(f.fall/SLAM_T,0,1); f.back=1-w*w*(1.6-0.6*w); if(w>=1){ f.back=0; f.fall=0; fortSlam(); } }
+function fortSlam(){ const f=L.fort; trauma=Math.min(1,trauma+0.3); for(let i=0;i<16;i++) parts.push({x:f.h0+HG_X+(Math.random()-.5)*2.2,y:f.iy-0.05,vx:(Math.random()-.5)*5,vy:-Math.random()*1.6,t:0,life:0.55,c:i%2?"#ffffff":HALL[BG.theme].t,r:0.08}); }
+function fortGate(e){ if(!e.out&&!MP.inGame&&!window.__direkt&&e.open<0.3) return; const f=L.fort; if(!f||P.dead||P.win||FTR) return; if(e.out&&!L.bossDead) return; if(!e.out&&MP.inGame) return; if(Math.abs(P.x-e.x)>0.55||!P.ground||Math.abs(P.y-e.y)>0.3) return;
   if(MP.inGame||window.__direkt){ fortGo(e.out); return; } FTR={t:0,e,x0:P.x,done:false}; P.vx=0; SFX.gateIn(); }
 SFX.gateIn=()=>{ tone(190,0.35,"triangle",95,0.09); noiseBurst(0.35,500,160,0.08); }; SFX.gateUp=()=>{ for(let i=0;i<5;i++) tone(150+i*14,0.05,"square",0,0.03,i*0.1); noiseBurst(0.55,420,90,0.07); }; SFX.gateOpen=()=>{ noiseBurst(0.9,260,120,0.16); tone(70,0.8,"sine",110,0.14); tone(523,0.18,"triangle",0,0.07,0.75); tone(784,0.35,"triangle",0,0.07,0.9); };
-const FT_IN=0.62, FT_END=1.25, FT_FALL=1.3, FT_SLAM=1.52, FT_HALL=1.62; /* hinein: Blende auf, zwei Schritte vor, Tor fällt zu */
+const FT_IN=0.62, FT_END=1.25, FT_FALL=1.15, FT_HALL=1.5; /* hinein: Blende auf, zwei Schritte vor, hinter Pluto geht das Tor langsam zu (SLAM_T), während er schon laufen kann */
 { const p=step; step=function(){ if(!L||!L.fort) return p(); const f=L.fort;
     if(FTR){ tick++; const q=FTR; q.t+=TICK; q.e.open=Math.min(1,q.e.open+TICK*2.6); P.ox=P.x; P.oy=P.y; cam.px=cam.x; cam.py=cam.y; input.jumpEdge=input.fireEdge=false;
       if(!q.done){ const u=clamp(q.t/0.42,0,1); P.x=lerp(q.x0,q.e.x,Math.min(1,u*1.6)); P.walk+=TICK*9; P.sqx=P.sqy=1-0.2*u; if(q.t>=FT_IN){ q.done=true; fortGo(q.e.out); } }
-      else if(!q.e.out&&f.back!=null){ const u=clamp((q.t-0.85)/0.4,0,1); P.x=f.h0+HG_X+1.15*u; if(u>0&&u<1) P.walk+=TICK*7; const w=clamp((q.t-FT_FALL)/(FT_SLAM-FT_FALL),0,1); f.back=1-w*w; if(w>=1&&!q.slam){ q.slam=true; fortSlam(); } }
-      if(q.t>=(q.e.out?FT_END:FT_HALL)){ if(!q.e.out){ P.ox=P.x; } FTR=null; } updateParts(); return; }
+      else if(!q.e.out&&f.back!=null){ const u=clamp((q.t-0.85)/0.4,0,1); P.x=f.h0+HG_X+1.15*u; if(u>0&&u<1) P.walk+=TICK*7; if(q.t>=FT_FALL) fortFall(f); }
+      if(q.t>=(q.e.out?FT_END:FT_HALL)){ if(!q.e.out){ P.ox=P.x; f.hold=true; } FTR=null; } updateParts(); return; }
     p(); if(!L||L.fort!==f||state!=="play") return; if(!P.dead&&!P.win&&!MP.inGame){ if(fortZone(P.x)==="out"&&P.x>f.h0-0.5){ P.x=f.h0-0.5; if(P.vx>0) P.vx=0; } if(P.x>f.h1&&P.x<f.r0+0.4){ P.x=f.r0+0.4; if(P.vx<0) P.vx=0; } }
-    if(!MP.inGame&&!P.dead){ const e=f.in, go=fortZone(P.x)==="out"&&Math.abs(P.x-e.x)<6.5&&Math.abs(P.y-e.y)<9; if(go&&e.open===0) SFX.gateUp(); e.open=clamp(e.open+(go?1.7:-1.7)*TICK,0,1); }
+    /* wer noch die Laufrichtung vom Eintreten hält, bleibt stehen, bis das Tor zu ist: sonst liefe man blind weiter, in Festung 3 in die Lava */ if(f.hold){ const m=readInput(); if(!(m.left||m.right)||!f.back||P.dead||fortZone(P.x)!=="hall") f.hold=false; else { P.x=P.ox; P.vx=0; } }
+    if(f.back&&fortZone(P.x)==="hall") fortFall(f);
+    if(!MP.inGame&&!P.dead){ const e=f.in, go=fortZone(P.x)==="out"&&Math.abs(P.x-e.x)<6.5&&Math.abs(P.y-e.y)<9; if(go&&e.open===0) SFX.gateUp(); e.open=clamp(e.open+(go?1.25:-1.25)*TICK,0,1); }
     if(!MP.inGame&&fortZone(P.x)==="hall"&&P.x<f.h0+1.36){ P.x=f.h0+1.36; if(P.vx<0) P.vx=0; }
     for(const e of [f.in,f.ex]){ if(e.out&&L.bossDead&&e.open<1){ if(!e.open){ SFX.gateOpen(); trauma=Math.max(trauma,0.3); } e.open=Math.min(1,e.open+TICK*0.9); } if(!e.out||e.open>=1) fortGate(e); } }; }
 { const p=respawn; respawn=function(){ const r=p.apply(this,arguments); FTR=null; return r; }; }
