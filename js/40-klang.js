@@ -69,6 +69,10 @@ const spark=(n,len,vol,fall=1)=>{ for(let i=0;i<n;i++){ const q=Math.pow(Math.ra
 SFX2.zap=()=>{ spark(22,0.3,0.12,0.6); for(const [f,v] of [[100,0.07],[200,0.03],[300,0.014]]) syn(f,0.32,{vol:v,at:0.02,hold:0.14}); };
 /* Gegner springt durch den Raum: kein Blitz, sondern ein weiches Zusammenziehen und Auftauchen */
 SFX2.port=()=>{ for(const [f,d] of [[220,0],[277,0.03],[330,0.06]]) syn(f,0.24,{to:f*1.5,vol:0.017,at:0.09,delay:d,vib:0.02,vf:11}); syn(110,0.2,{to:82,vol:0.04,at:0.012}); };
+/* Wiederkehrende Hindernisse: nur in Hörweite, weiter weg leiser, und nie mehrere gleichzeitig übereinander.  k = Lautstärke 0..1 */
+SFX2.gate=k=>{ syn(740,0.3,{to:247,vol:0.034*k,type:"triangle",at:0.01,lp:1200,lpTo:420}); syn(370,0.3,{to:123,vol:0.045*k,at:0.01}); syn(123,1.3,{vol:0.045*k,at:0.08,hold:0.95,vib:0.012,vf:13}); syn(247,1.3,{vol:0.014*k,type:"triangle",at:0.08,hold:0.95,lp:600}); };
+SFX2.geyser=k=>{ hiss(0.8,{vol:0.05*k,lp:500,mid:1300,lpTo:350,at:0.08,hold:0.2}); hiss(0.8,{vol:0.26*k,lp:300,lpTo:120,at:0.04,hold:0.25,brown:true}); };
+const HZ_LAST={}; function hazardSnd(e,kind){ const d=Math.hypot(e.x-P.x,((e.y0??e.y)-P.y)*0.5); if(d>13||P.dead||state!=="play") return; const n=performance.now(), k=clamp(1.15-d/13,0.15,1); if(n-(HZ_LAST[kind]||0)<180) return; HZ_LAST[kind]=n; SFX2[kind](k); }
 // ---- Pluto und Spielwelt ----
 SFX.hurt=()=>{ syn(262,0.2,{to:165,vol:0.1,type:"triangle",at:0.01,lp:750,lpTo:350}); syn(131,0.18,{to:98,vol:0.08,at:0.01}); };
 SFX.crack=()=>{ for(const [d,v] of [[0,0.07],[0.038,0.045]]) hiss(0.045,{vol:v,lp:1100,lpTo:420,at:0.003,delay:d}); hiss(0.08,{vol:0.13,lp:420,lpTo:180,at:0.004,brown:true}); };
