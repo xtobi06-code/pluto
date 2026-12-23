@@ -29,7 +29,6 @@ const GATE_UP={
 const SLAM_T=0.8;
 const GATE_SLAM={
  /* wie das Aufgehen (Kette und Schleifen), nur länger, dann der Aufprall der Steinplatte */ metal(){ hiss(SLAM_T,{vol:0.1,lp:300,lpTo:240,at:0.1,hold:0.5,brown:true}); for(let i=0;i<8;i++){ const t=0.03+i*0.096; clank(250+(i%2)*38,t,0.02,0.07,1500); hiss(0.045,{vol:0.045,lp:1500,lpTo:600,at:0.004,delay:t}); } hiss(0.55,{vol:0.5,lp:260,lpTo:70,at:0.012,delay:SLAM_T,brown:true}); syn(58,0.4,{vol:0.14,at:0.012,delay:SLAM_T}); },
- /* ohne Kette: schweres Gitter gleitet in der Führung herunter und sitzt dumpf auf */ metal2(){ hiss(SLAM_T+0.03,{vol:0.2,lp:260,mid:380,lpTo:200,at:0.2,hold:0.35,brown:true,trem:12}); hiss(SLAM_T,{vol:0.012,lp:1300,lpTo:900,hp:500,at:0.25,hold:0.3}); hiss(0.6,{vol:0.6,lp:220,lpTo:60,at:0.012,delay:SLAM_T,brown:true}); syn(52,0.45,{vol:0.18,at:0.012,delay:SLAM_T}); for(const [f,v] of [[131,0.03],[193,0.018],[274,0.01]]) syn(f,0.7,{vol:v,at:0.004,delay:SLAM_T,lp:500}); },
  ice(){ hiss(SLAM_T,{vol:0.028,lp:1300,mid:1900,lpTo:900,hp:450,at:0.2,hold:0.3,trem:16}); hiss(SLAM_T,{vol:0.08,lp:240,at:0.2,hold:0.35,brown:true}); hiss(0.34,{vol:0.3,lp:340,lpTo:110,at:0.01,delay:SLAM_T,brown:true}); for(let i=0;i<4;i++) hiss(0.035,{vol:0.022,lp:2300,lpTo:1100,at:0.003,delay:SLAM_T+0.03+i*0.05}); },
  stone(){ hiss(SLAM_T+0.05,{vol:0.2,lp:240,mid:320,lpTo:180,at:0.22,hold:0.35,brown:true,trem:7}); hiss(0.55,{vol:0.5,lp:260,lpTo:70,at:0.012,delay:SLAM_T,brown:true}); syn(58,0.4,{vol:0.14,at:0.012,delay:SLAM_T}); },
  tech(){ syn(165,SLAM_T,{to:110,vol:0.045,type:"triangle",at:0.15,hold:0.4,lp:480}); hiss(SLAM_T,{vol:0.07,lp:280,at:0.15,hold:0.4,brown:true}); hiss(0.2,{vol:0.22,lp:420,lpTo:140,at:0.008,delay:SLAM_T,brown:true}); clank(147,SLAM_T,0.02,0.16,900); hiss(0.4,{vol:0.02,lp:1400,lpTo:500,hp:300,at:0.09,delay:SLAM_T+0.06}); },
@@ -55,11 +54,8 @@ const BOSS_CALL=[null,
 SFX.bossRoar=w=>(BOSS_CALL[w||(L&&L.world)||1]||BOSS_CALL[1])();
 /* Auftritt: dunkle Musik aus tiefen Streichern, die langsam anschwillt. Mehrere leicht verstimmte Stimmen je Ton klingen wie ein Ensemble */
 const strings=(f,d,vol,delay,at,lp=420,to=0)=>{ for(const q of [0.996,1,1.005]) syn(f*q,d,{to:to&&to*q,vol:vol/2.2,type:"triangle",at,hold:Math.max(0,d*0.3),delay,lp,lpTo:lp*0.6,vib:0.003,vf:4.6+q}); };
-const INTRO_VAR=[null,
- /* ein Klang, der wächst: Grundton mit kleiner Sekunde und Tritonus */ ()=>{ strings(73.4,3.4,0.13,0,1.5,300); strings(77.8,3.2,0.1,0.25,1.5,320); strings(104,2.9,0.06,0.6,1.3,420); strings(147,2.7,0.035,0.8,1.2,520); hiss(3.2,{vol:0.22,lp:90,mid:170,lpTo:60,at:1.5,hold:0.4,brown:true}); },
- /* zwei Schritte abwärts, der zweite bleibt drohend stehen */ ()=>{ strings(98,1.35,0.11,0,0.35,360); strings(147,1.3,0.05,0,0.4,480); strings(92.5,2.5,0.13,1.05,0.5,340); strings(131,2.4,0.06,1.05,0.55,460); strings(46.2,2.5,0.12,1.05,0.4,200); hiss(2.3,{vol:0.24,lp:90,mid:160,lpTo:60,at:0.7,delay:1.0,hold:0.3,brown:true}); },
- /* nur Bässe, ganz langsam, wie etwas Großes, das näher kommt */ ()=>{ strings(55,3.5,0.18,0,1.7,220); strings(58.3,3.3,0.13,0.4,1.6,240); strings(82.4,3.0,0.06,0.9,1.4,300); syn(36.7,3.3,{vol:0.16,at:1.7,hold:0.6}); }];
-SFX.bossIntro=v=>INTRO_VAR[v||1]();
+/* vier Schritte abwärts, der letzte fällt tiefer und bleibt drohend stehen */
+SFX.bossIntro=()=>{ [[98,0,1.2,0.11],[92.5,0.85,1.2,0.115],[87.3,1.7,1.25,0.12],[69.3,2.55,2.7,0.14]].forEach(([f,t,d,v],i)=>{ strings(f,d,v,t,i<3?0.32:0.45,350); strings(f*1.5,d,v*0.42,t,i<3?0.36:0.5,470); strings(f/2,d,v*(i<3?0.5:0.95),t,0.35,200); }); };
 /* neue Phase: nur ein leises, tiefes Anschwellen */
 SFX.bossPhase=()=>{ syn(110,0.6,{to:131,vol:0.075,at:0.22}); syn(165,0.55,{to:196,vol:0.03,at:0.24}); hiss(0.5,{vol:0.08,lp:260,at:0.2,brown:true}); };
 /* Treffer: weicher, runder Schlag */
@@ -72,15 +68,11 @@ SFX2.laser=()=>{ syn(740,0.34,{to:185,vol:0.05,type:"triangle",at:0.01,lp:1300,l
 const spark=(n,len,vol,fall=1)=>{ for(let i=0;i<n;i++){ const q=Math.pow(Math.random(),1.5)*len; tick1(1300+Math.random()*2300,0.003+Math.random()*0.007,vol*(0.4+0.6*Math.random())*(1-fall*q/len*0.7),q,1.1); } };
 SFX2.zap=()=>{ spark(22,0.3,0.12,0.6); for(const [f,v] of [[100,0.07],[200,0.03],[300,0.014]]) syn(f,0.32,{vol:v,at:0.02,hold:0.14}); };
 /* Gegner springt durch den Raum: kein Blitz, sondern ein weiches Zusammenziehen und Auftauchen */
-const PORT_VAR=[null,
- ()=>{ syn(392,0.13,{to:165,vol:0.05,at:0.02}); syn(165,0.2,{to:440,vol:0.055,at:0.07,delay:0.11}); hiss(0.3,{vol:0.022,lp:500,mid:1300,lpTo:400,at:0.12}); },
- ()=>{ for(const [f,d] of [[220,0],[277,0.03],[330,0.06]]) syn(f,0.26,{to:f*1.5,vol:0.03,at:0.09,delay:d,vib:0.02,vf:11}); syn(110,0.22,{to:82,vol:0.07,at:0.01}); }];
-SFX2.port=v=>PORT_VAR[v||1]();
+SFX2.port=()=>{ for(const [f,d] of [[220,0],[277,0.03],[330,0.06]]) syn(f,0.24,{to:f*1.5,vol:0.017,at:0.09,delay:d,vib:0.02,vf:11}); syn(110,0.2,{to:82,vol:0.04,at:0.012}); };
 // ---- Pluto und Spielwelt ----
 SFX.hurt=()=>{ syn(262,0.2,{to:165,vol:0.1,type:"triangle",at:0.01,lp:750,lpTo:350}); syn(131,0.18,{to:98,vol:0.08,at:0.01}); };
 SFX.crack=()=>{ for(const [d,v] of [[0,0.07],[0.038,0.045]]) hiss(0.045,{vol:v,lp:1100,lpTo:420,at:0.003,delay:d}); hiss(0.08,{vol:0.13,lp:420,lpTo:180,at:0.004,brown:true}); };
 SFX.shatter=()=>{ hiss(0.1,{vol:0.035,lp:2000,lpTo:900,at:0.003}); for(let i=0;i<5;i++) syn(900+Math.random()*900,0.13,{vol:0.012,at:0.004,delay:0.01+i*0.024}); };
 /* Knopf: Glasperle auf Holz, ganz kurz (unter 0,1 s): winziger Kontakt, ein Hauch Glas, darunter Holz */
 const bead=(f,wood,k=1)=>{ tick1(1700*k,0.004,0.06,0,1.4); syn(f*2,0.05,{vol:0.016,at:0.0014}); syn(f,0.07,{vol:0.055,at:0.0016}); syn(wood,0.07,{vol:0.09,at:0.002}); };
-const CLICK_VAR=[null, ()=>bead(440,165), ()=>bead(330,147,0.8), ()=>{ bead(262,131,0.65); syn(196,0.08,{vol:0.05,at:0.002}); }, ()=>{ bead(330,147,0.8); syn(440,0.06,{vol:0.03,at:0.002,delay:0.045}); }];
-SFX.click=v=>CLICK_VAR[+v||2]();
+SFX.click=()=>bead(330,147,0.8);
