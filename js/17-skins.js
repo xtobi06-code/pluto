@@ -61,8 +61,8 @@ const SKIN_DRAW={
 // Gemeinsamer Rahmen: Lage, Blickrichtung, Jetpack-Flamme, Supernova-Schimmer, Blaster
 function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()/1000; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
   const air=o.air, sw=air?0.5:Math.sin(o.walk*Math.PI)*0.55, still=air?0:1; /* fester Versatz: früher sprang der Arm bei jedem Schritt kurz in die Stehhaltung */
-  if(o.boost>0&&o.skin!=="dragon"&&o.skin!=="phantom"&&o.skin!=="cloud")drawPlume(g,T,-T*0.22,-T*0.3,o.boost,o.jet);
-  SKIN_AIM=!!o.blaster; SKIN_SHOES=!!o.shoes; SKIN_HAND=SKIN_ARM=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=SKIN_SHOES=false; const hand=SKIN_HAND, arm=SKIN_ARM; SKIN_HAND=SKIN_ARM=null;
+  const bk=o.jet&&o.skin!=="pirate"?backOf(o.skin):null; if(o.boost>0) o.skin==="pirate"?drawPlume(g,T,0,-T*0.08,o.boost,o.jet):drawPlume(g,T,T*(bk||BACK._)[0],T*((bk||BACK._)[1]+0.23*(bk||BACK._)[2]),o.boost,o.jet); if(bk&&!bk[3]) drawBackPack(g,T,bk[0],bk[1],bk[2],o.jet);
+  SKIN_AIM=!!o.blaster; SKIN_SHOES=!!o.shoes; SKIN_HAND=SKIN_ARM=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=SKIN_SHOES=false; if(bk&&bk[3]) drawBackPack(g,T,bk[0],bk[1],bk[2],o.jet); const hand=SKIN_HAND, arm=SKIN_ARM; SKIN_HAND=SKIN_ARM=null;
   if(o.blaster){ g.save(); if(hand) g.translate(T*hand[0],T*(hand[1]-0.085)); else g.translate(T*0.26,-T*0.5); drawBlasterGun(g,T*0.2,o.mega,o.gun); g.restore(); if(hand&&arm) skinGrip(g,T,hand,arm,o.skin); }
   if(o.acc&&o.skin!=="pluto"){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt
   g.restore(); }
