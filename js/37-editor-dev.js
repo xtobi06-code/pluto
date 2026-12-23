@@ -50,7 +50,22 @@ const ED_ZONE={a:["#8fe0ff",0],e:["#8fe0ff",2],w:["#5fd0e8",9],l:["#c79bff",8],h
 // ---- Öffnen, Entwurf, Speichern ----
 const draftAll=()=>{ try{ return JSON.parse(localStorage.getItem(DRAFT_KEY))||{}; }catch(e){ return {}; } };
 function draftSet(id,o){ const d=draftAll(); if(o) d[id]=o; else delete d[id]; try{ localStorage.setItem(DRAFT_KEY,JSON.stringify(d)); return true; }catch(e){ return false; } }
-function edOpenLevel(id){ const i=LV_BY_ID[id]; if(i==null) return; const d=draftAll()[id], had=d&&lvOk(d); edOpen(had?d:lvPick(LEVELS[i]),"lv-"+id,id); if(had) edMsg("Your unsaved draft – tap Save to publish it"); }
+/* Was unterscheidet zwei Fassungen?  ch = einzelne Felder (für Rückgängig), txt = in Worten */
+function edDiff(a,b){ const txt=[], ch=[]; if(a.n!==b.n) txt.push("Name: “"+a.n+"” → “"+b.n+"”"); if(a.t!==b.t) txt.push("Background: "+THEMES[a.t].name+" → "+THEMES[b.t].name);
+  if(a.w!==b.w||a.h!==b.h){ txt.push("Size: "+a.w+" × "+a.h+" → "+b.w+" × "+b.h); return {txt,ch:null}; }
+  const p=rleDec(a.d), q=rleDec(b.d), pos={}, n={}; for(let i=0;i<p.length;i++) if(p[i]!==q[i]){ ch.push([i,p[i],q[i]]); (n[p[i]]=n[p[i]]||[0,0])[1]++; (n[q[i]]=n[q[i]]||[0,0])[0]++; }
+  const nm=c=>c==="S"?"Pluto’s start":c==="F"?"Rocket":c==="x"?"Storm updraft":(TOOLS.find(t=>t.c===c)||{n:c}).n;
+  for(const c in n){ if(c===".") continue; const [add,rem]=n[c]; if(add===1&&rem===1){ const i=p.indexOf(c), k=q.indexOf(c), one=p.lastIndexOf(c)===i&&q.lastIndexOf(c)===k; if(one){ const dx=k%a.w-i%a.w, dy=Math.floor(k/a.w)-Math.floor(i/a.w), bl=v=>Math.abs(v)+(Math.abs(v)===1?" block ":" blocks "); txt.push(nm(c)+" moved "+[dx?bl(dx)+(dx>0?"right":"left"):"",dy?bl(dy)+(dy>0?"down":"up"):""].filter(Boolean).join(", ")); continue; } }
+    txt.push(nm(c)+": "+[add?add+" added":"",rem?rem+" removed":""].filter(Boolean).join(", ")); }
+  return {txt,ch}; }
+const edDiffList=d=>{ const t=d.txt.slice(0,5); if(d.txt.length>5) t.push("… and "+(d.txt.length-5)+" more"); return t.map(x=>el("p",{class:"muted",style:"margin:4px 0",textContent:"• "+x})); };
+/* Offener Entwurf: erst zeigen, was anders ist, dann weitermachen oder verwerfen. Rückgängig nimmt den ganzen alten Entwurf als einen Schritt zurück */
+function edOpenLevel(id,quiet){ const i=LV_BY_ID[id]; if(i==null) return; const cur=lvPick(LEVELS[i]), dr=draftAll()[id], had=dr&&lvOk(dr), d=had?edDiff(cur,lvPick(dr)):null; if(d&&!d.txt.length){ draftSet(id,null); return edOpenLevel(id,quiet); }
+  edOpen(had?dr:cur,"lv-"+id,id); if(!had) return; ED.dirty=true; if(d.ch&&d.ch.length){ ED.undo.push(d.ch); const c=d.ch.find(q=>q[2]!==".")||d.ch[0]; ED.x=c[0]%dr.w-SW/(TS*ED.z)/2; edClampView(); } if(quiet) return;
+  openUI(el("h2",{textContent:"Unsaved changes in "+id}),el("p",{textContent:"You changed this level earlier without saving it:"}),...edDiffList(d),el("div",{class:"bar end"},el("button",{class:"warn",textContent:"Discard changes",on:{click:()=>{ draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Back to the saved level"); }}}),el("button",{class:"pri",textContent:"Keep editing",on:{click:()=>hideUI()}}))); }
+/* Verlassen mit Änderungen: abbrechen, verwerfen, behalten oder speichern */
+function edLeave(){ edSave(); const out=()=>{ hideUI(); ED=null; goMap(); }; if(!ED.dirty) return out(); const id=ED.lv, d=edDiff(lvPick(LEVELS[LV_BY_ID[id]]),lvPick(edEncode()));
+  openUI(el("h2",{textContent:"Save your changes?"}),...edDiffList(d),el("div",{class:"bar end"},el("button",{class:"ghost",textContent:"Cancel",on:{click:()=>hideUI()}}),el("button",{class:"warn",textContent:"Discard",on:{click:()=>{ draftSet(id,null); out(); }}}),el("button",{class:"ghost",textContent:"Keep as draft",on:{click:out}}),el("button",{class:"pri",textContent:"Save for everyone",on:{click:()=>{ hideUI(); edSaveTap(true); }}}))); }
 const edWorld=()=>ED&&ED.lv?parseInt(ED.lv)||1:1;
 { const p=edSave; edSave=function(){ if(!ED.lv) return p(); const o=lvPick(edEncode()), cur=lvPick(LEVELS[LV_BY_ID[ED.lv]]); ED.dirty=JSON.stringify(o)!==JSON.stringify(cur); if(!draftSet(ED.lv,ED.dirty?o:null)) edMsg("Can’t keep the draft (browser storage full or blocked)"); }; }
 /* Boss, Tor und Kampfraum so ausmessen, wie es das Spiel beim Start tut */
@@ -64,20 +79,20 @@ function edChecks(){ const hard=[], soft=[], fort=/F$/.test(ED.lv||""); if(!edCo
 async function edPublish(reset){ const id=ED.lv, o=reset?null:lvPick(edEncode()); edMsg("Saving …"); ED.msgT=20; const r=await devReq("level",{key:DEVKEY,id,level:o}); if(r.err==="bad_key"||r.err==="wrong_pass") devStore("");
   if(!r.ok){ openUI(el("h2",{textContent:"Not saved"}),el("p",{textContent:(DEV_ERR[r.err]||"Something went wrong.")+" Your draft stays on this device."}),el("div",{class:"bar end"},el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); if(ED) ED.msgT=0; return; }
   const j={v:r.v,levels:{...LIVE.levels}}; if(o) j.levels[id]=o; else delete j.levels[id]; liveApply(j); try{ localStorage.setItem(LIVE_KEY,JSON.stringify(j)); }catch(e){} draftSet(id,null);
-  if(ED&&ED.lv===id){ if(reset) edOpenLevel(id); else edSave(); edMsg(reset?"Original restored for everyone ✓":"Saved for everyone ✓"); } }
-function edSaveTap(){ edSave(); if(!ED.dirty){ edMsg("Nothing changed"); return; } const c=edChecks(), back=el("button",{class:"ghost",textContent:"Back",on:{click:()=>hideUI()}});
+  if(ED&&ED.lv===id){ if(!reset&&ED.leave){ ED=null; goMap(); return; } if(reset) edOpenLevel(id); else edSave(); edMsg(reset?"Original restored for everyone ✓":"Saved for everyone ✓"); } }
+function edSaveTap(leave){ edSave(); ED.leave=leave===true; if(!ED.dirty){ edMsg("Nothing changed"); return; } const c=edChecks(), back=el("button",{class:"ghost",textContent:"Back",on:{click:()=>hideUI()}});
   if(c.hard.length){ openUI(el("h2",{textContent:"Can’t save yet"}),...c.hard.map(t=>el("p",{textContent:t})),el("div",{class:"bar end"},el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); return; }
   if(!accAvailable()){ openUI(el("h2",{textContent:"Can’t save here"}),el("p",{textContent:"Saving for everyone works at xtobi06-code.github.io/pluto. Your draft stays on this device."}),el("div",{class:"bar end"},back)); return; }
-  if(!DEVKEY){ devAsk(q=>{ hideUI(); if(!q) edSaveTap(); },true); return; }
+  if(!DEVKEY){ devAsk(q=>{ hideUI(); if(!q) edSaveTap(leave); },true); return; }
   if(c.soft.length){ openUI(el("h2",{textContent:"Save anyway?"}),...c.soft.map(t=>el("p",{textContent:t})),el("div",{class:"bar end"},back,el("button",{class:"pri",textContent:"Save for everyone",on:{click:()=>{ hideUI(); edPublish(); }}}))); return; }
   edPublish(); }
 function edTestBoss(){ const a=edArena(); if(!a){ edMsg("Place a boss first"); return; } const S=c=>c!==null&&(SOLID.has(c)||c==="H"||c==="J"||c==="k"||c==="n"), free=c=>c!==null&&!S(c)&&c!=="^"&&c!=="L"; let sp=null; for(const [lo,hi] of [[a.b.y-1,a.b.y+1],[a.b.y-9,a.b.y+1]]) for(let x=a.x0+1;x<a.x1-1&&!sp;x++) for(let y=hi;y>lo;y--) if(free(edGet(x,y-1))&&free(edGet(x,y-2))&&(S(edGet(x,y))||edGet(x,y)==="-")){ sp={x:x+0.5,y}; break; }
   if(!sp){ edMsg("No ground to stand on in the boss room"); return; } edSave(); startLevel(decodeLevel(edEncode()),{test:true,spawn:sp,lvIdx:LV_BY_ID[ED.lv]}); }
-{ const p=edAction; edAction=function(id){ if(/^cat\d/.test(id)){ ED.cat=+id[3]; ED.palX=0; return; } if(id==="save") return edSaveTap(); if(id==="boss") return edTestBoss(); if(id==="back"&&ED.lv){ edSave(); ED=null; goMap(); return; } return p(id); }; }
+{ const p=edAction; edAction=function(id){ if(/^cat\d/.test(id)){ ED.cat=+id[3]; ED.palX=0; return; } if(id==="save") return edSaveTap(); if(id==="boss") return edTestBoss(); if(id==="back"&&ED.lv) return edLeave(); return p(id); }; }
 { const p=edSet; edSet=function(x,y,c){ if(c===ED_X) c="x"; if(c==="Z"||c==="("){ const L2=ED.L, cc=c.charCodeAt(0), i=y*L2.W+x; if(x>=0&&y>=0&&x<L2.W&&y<L2.H) for(let j=0;j<L2.grid.length;j++) if(L2.grid[j]===cc&&j!==i){ edRec(j,c,"."); L2.grid[j]=46; } } return p(x,y,c); }; }
 { const p=edResize; edResize=function(w,h){ p(w,h); ED.L.world=edWorld(); }; }
 { const p=showEdSettings; showEdSettings=function(){ p(); if(!ED.lv) return; const box=UI.querySelector(".box"), two=(txt,fn)=>{ let a=false; const b=el("button",{class:"ghost",textContent:txt,on:{click:()=>{ if(!a){ a=true; b.textContent="Sure?"; b.className="warn"; return; } hideUI(); fn(); }}}); return b; };
-    box.append(el("label",{textContent:"This level"}),el("div",{class:"bar"},two("Discard draft",()=>{ const id=ED.lv; draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Draft discarded"); }),LIVE.levels[ED.lv]&&DEVKEY&&accAvailable()?two("Restore original for everyone",()=>edPublish(true)):null,el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>showEdExport()}}))); }; }
+    box.append(el("label",{textContent:"This level"}),el("div",{class:"bar"},two("Discard changes",()=>{ const id=ED.lv; draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Back to the saved level"); }),LIVE.levels[ED.lv]&&DEVKEY&&accAvailable()?two("Restore original for everyone",()=>edPublish(true)):null,el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>showEdExport()}}))); }; }
 
 // ---- Vorschau von Tor und Kampfraum im Editor ----
 function edDrawArena(ox,oy,t){ if((ED.arT=(ED.arT||0)-1)<=0){ ED.arT=12; ED.ar=edArena(); } const a=ED.ar; if(!a) return; const T=TS, gy=a.b.y; cx.save(); cx.fillStyle="rgba(255,150,60,.10)"; cx.fillRect((a.x0-ox)*T,(-oy)*T,(a.x1-a.x0)*T,gy*T); cx.strokeStyle="rgba(255,170,90,.8)"; cx.lineWidth=T*0.06; cx.setLineDash([T*0.3,T*0.2]); cx.strokeRect((a.x0-ox)*T,-oy*T,(a.x1-a.x0)*T,gy*T); cx.setLineDash([]);

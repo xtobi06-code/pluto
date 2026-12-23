@@ -104,7 +104,7 @@ function edTouch(e){
   for(const t of e.changedTouches){ const id=t.identifier, x=t.clientX*DPR, y=t.clientY*DPR;
     if(e.type==="touchstart"){
       if(ED.touches.size===0){ const h=edHit(x,y);
-        if(h){ if(h.pal){ ED.palDrag={id,x0:x,p0:ED.palX||0,moved:false,tool:h.tool}; } else if(h.btn){ edAction(h.btn); uiClick(); }; ED.uiTouch=id; continue; } }
+        if(h){ if(h.pal){ ED.palDrag={id,x0:x,p0:ED.palX||0,moved:false,tool:h.tool}; } else if(h.btn){ edAction(h.btn); uiClick(); if(!ED) return; }; ED.uiTouch=id; continue; } }
       if(ED.uiTouch!=null&&ED.touches.size===0&&id===ED.uiTouch) continue;
       ED.touches.set(id,{x,y});
       if(ED.touches.size===1&&!ED.pan){ if(ED.view) edViewAt(x,y); else edStrokeStart(x,y); }
