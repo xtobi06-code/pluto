@@ -51,7 +51,7 @@ const ROCKET_SND={
  eclipse:q=>{ thrust(q,{vol:0.46,lo:140,hi:800,sub:40,subTo:66,subVol:0.28}); for(const f of [147,220,294]) syn(f,2.1*q,{to:f*0.94,vol:0.045,type:"triangle",at:0.5*q,hold:0.5*q,lp:600}); }};
 const rocketSnd=(id,q)=>(ROCKET_SND[id]||ROCKET_SND.std)(q);
 SFX.launch=()=>rocketSnd(COSM.rocket.cur(),1);
-/* Flug zwischen den Planeten: bei jeder Rakete nur das Rauschen des Schubs, ohne Ton */ SFX.flight=()=>{ thrust(0.38,{subVol:0.0002}); hiss(0.85,{vol:0.16,lp:260,mid:420,lpTo:140,at:0.16,brown:true}); };
+SFX.flight=()=>rocketSnd(COSM.rocket.cur(),0.38);
 /* Im Hangar und Shop hört man beim Auswählen gleich, wie es klingt */
 SFX.preview=(kind,id)=>{ if(kind==="blaster"){ SFX.blast(id); setTimeout(()=>SFX.blast(id),240); } else if(kind==="jet") SFX.jet(id); else if(kind==="rocket") rocketSnd(id,0.45); else SFX.click(); };
 

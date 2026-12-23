@@ -4,6 +4,9 @@
 // ---- Flugzustand: Blickrichtung folgt der echten Bewegung, egal ob getippt oder gewischt ----
 function solFlight(pos,off){ const d=pos-(SOL.lp??pos); SOL.lp=pos; if(Math.abs(d)>0.0006) SOL.dir=d>0?1:-1; if(off>=0.1){ if(!SOL.fly){ SOL.fly=true; SFX.flight(); } } else if(Math.abs(d)<0.02) SOL.fly=false; return SOL.dir||1; }
 
+// ---- Unterwegs fliegt die echte Rakete aus dem Hangar, liegend in Flugrichtung.  rot 0 = Bug nach rechts, H = Länge ----
+function solShip(rot,H,t){ const id=COSM.rocket.cur(), fl=1+0.1*Math.sin(t*31)+0.06*Math.sin(t*53); if(id==="saucer"){ /* Untertasse schwebt aufrecht und leicht nach vorn gekippt */ cx.save(); cx.rotate(rot*0.5+0.2+0.05*Math.sin(t*4)); sHalo(cx,0,H*0.3,H*0.55,"150,235,255",0.35+0.1*Math.sin(t*9)); hgRocket(id,0,H*0.45,H,0); cx.restore(); return; } cx.save(); cx.rotate(rot+Math.PI/2); const y=H*0.5, L0=H*0.62*fl, g=cx.createLinearGradient(0,y-H*0.08,0,y+L0); g.addColorStop(0,"#fff6c4"); g.addColorStop(0.3,"#ffb347"); g.addColorStop(1,"rgba(255,90,40,0)"); cx.fillStyle=g; cx.beginPath(); cx.moveTo(-H*0.1,y-H*0.08); cx.quadraticCurveTo(-H*0.15,y+L0*0.35,0,y+L0); cx.quadraticCurveTo(H*0.15,y+L0*0.35,H*0.1,y-H*0.08); cx.fill(); hgRocket(id,0,y,H,0); cx.restore(); }
+
 // ---- Monde nur dort, wo sie etwas erzählen: zwei Brocken beim roten Planeten, verschieden große beim Gasriesen, Charon bei Pluto ----
 const SOL_MOONS={krater:[[1.42,0.75,0,0.05,0.1,"rock"],[1.62,-0.42,2.2,0.034,-0.16,"rock"]],wolken:[[1.4,0.62,0,0.055,-0.14,"#fff0d8","#f0a070","#8a3a3c"],[1.68,-0.36,2,0.115,-0.14,"#ffffff","#d9cfc4","#7a6460"]],kuiper:[[1.55,0.3,0.6,0.23,-0.12,"#f0ecff","#a69cc8","#4c4478"]]};
 function solMoons(th,x,y,R,t,lock,front){ const M=SOL_MOONS[th]; if(!M) return; const B=solStars(); for(const m of M){ const q=t*m[1]+m[2]; if((Math.sin(q)>0)!==front) continue; const mx=x+Math.cos(q)*R*m[0], my=y+Math.sin(q)*R*0.27+Math.cos(q)*R*m[4], r=R*m[3]*(1+0.22*Math.sin(q)); cx.save(); if(lock) cx.globalAlpha=0.55;
