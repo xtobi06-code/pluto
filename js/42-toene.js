@@ -42,7 +42,7 @@ function thrust(q,{vol=0.42,lo=180,hi=1400,sub=48,subTo=90,subVol=0.22,trem=0}={
 const ROCKET_SND={
  std:q=>thrust(q),
  retro:q=>{ thrust(q,{trem:11,hi:1000}); syn(196,1.6*q,{to:392,vol:0.03,type:"triangle",at:0.3*q,lp:900}); },
- /* Eiswind, darüber schwillt ein gläserner Klang an und zerfällt in Splitter */ ice:q=>{ thrust(q,{vol:0.32,hi:1600,subVol:0.16}); hiss(2.1*q,{vol:0.032,lp:1500,mid:3200,lpTo:1200,hp:700,at:0.5*q,hold:0.5*q}); [587,880,1175].forEach((f,i)=>syn(f,2.0*q,{vol:0.03-i*0.008,at:0.6*q,hold:0.35*q,vib:0.006,vf:6+i})); for(let i=0;i<14;i++) syn(1100+Math.random()*1000,0.12,{vol:0.012+0.01*Math.random(),at:0.004,delay:(0.7+Math.random()*1.2)*q}); },
+ /* Eiswind mit einem Hauch Glas und einzelnen Splittern */ ice:q=>{ thrust(q,{vol:0.36,hi:1500,subVol:0.18}); hiss(2.0*q,{vol:0.024,lp:1500,mid:2800,lpTo:1200,hp:700,at:0.5*q,hold:0.4*q}); syn(587,1.7*q,{vol:0.012,at:0.6*q,hold:0.2*q}); for(let i=0;i<6;i++) syn(1100+Math.random()*700,0.1,{vol:0.007+0.004*Math.random(),at:0.004,delay:(0.8+Math.random()*1.0)*q}); },
  saucer:q=>{ thrust(q,{vol:0.1,hi:700,subVol:0.1}); syn(262,2.0*q,{to:784,vol:0.075,at:0.2*q,hold:0.8*q,vib:0.045}); syn(131,2.0*q,{to:392,vol:0.05,at:0.2*q,vib:0.045}); },
  banana:q=>{ thrust(q,{vol:0.2,hi:900,subVol:0.12}); syn(262,1.15*q,{to:1175,vol:0.06,at:0.05,hold:0.7*q}); syn(523,0.16,{to:300,vol:0.05,type:"triangle",delay:0.0,lp:1500}); },
  /* warmer Akkord, der einmal aufgeht und glitzert */ gold:q=>{ thrust(q,{vol:0.32,hi:1200}); [196,294,392,494].forEach((f,i)=>syn(f,1.9*q,{vol:0.036-i*0.005,type:"triangle",at:0.5*q,hold:0.45*q,lp:1500,lpTo:600,vib:0.004})); for(let i=0;i<7;i++) syn([1175,1568,1976][i%3],0.25,{vol:0.006,at:0.01,delay:(0.5+i*0.13)*q}); },
