@@ -502,6 +502,12 @@ function camDown(F,ty,air){
     for(let y=py;y<=lim;y++){ const q=tch(c,y); if(st(q)){ land.push(y); break; } if(q==="L"||q==="^"){ haz.push(y); break; } } }
   for(const y of land) if(y>need) need=y; for(const h of haz) if(h>need&&land.some(y=>y>py&&Math.abs(y-h)<=1)) need=h; /* Dornen im Landeboden zählen, der Grund einer Schlucht nicht */
   if(need<=py) return ty; return Math.max(ty,Math.min(need+0.95-VIEW_H,F.y-PH-(near&&!air?4:1.1))); } /* geht es per Sprung weiter, bleibt oben Platz für den Sprung */
+/* Blick nach oben: jede Stufe, die von hier aus per Doppelsprung erreichbar ist, soll mit Platz darüber im Bild sein, bevor man springt; ein Gegner darauf ganz. Gibt die höchste erlaubte Oberkante zurück */
+function camUp(F){ const st=c=>SOLID.has(c)||c==="-"||c==="y"||c==="b", py=Math.round(F.y), c0=Math.floor(F.x), d=F.face<0?-1:1, hud=x=>x<cam.x+6.5?1.05:0; /* links oben liegen Herzen und Sterne darüber */ let top=1e9;
+  for(let i=-4;i<=8;i++){ const c=c0+d*i; if(c<0||c>=L.W) continue; for(let y=py-2;y>=Math.max(2,py-6);y--) if(st(tch(c,y))&&!SOLID.has(tch(c,y-1))&&!SOLID.has(tch(c,y-2))) top=Math.min(top,y-1.75-hud(c)); }
+  for(const e of ents){ if(e.k==="plat"){ const a=(e.x+(e.w||0)/2-F.x)*d; if(a>-4&&a<9&&e.y<F.y-1.5&&e.y>F.y-6.2) top=Math.min(top,e.y-1.75-hud(e.x)); }
+    else if(e.k==="enemy"&&e.alive&&e.type!=="boss"&&e.type!=="icicle"){ const a=(e.x-F.x)*d; if(a>-3&&a<8&&e.y<F.y-1.5&&e.y>F.y-6.5) top=Math.min(top,e.y-(e.h||0.8)-0.7-hud(e.x)*1.2); } }
+  return Math.max(top,F.y-8.2); } /* unten bleiben knapp drei Felder unter Pluto zu sehen */
 function updateCam(){
   cam.px=cam.x; cam.py=cam.y; const F=MP.spec||P, k=1-Math.exp(-7*TICK); cam.look=lerp(cam.look,F.face*VIEW_W*0.08,1-Math.exp(-2.5*TICK)); const tx=F.x-VIEW_W*0.42+cam.look;
   /* Höhe: ein festes Ziel (cam.ay), das nur aus gutem Grund wechselt. Hoch: sobald eine höhere Stufe betreten ist oder ein Sprung oben hinausginge. Runter: erst nach kurzem Stehen oder beim echten Fallen, damit das Bild beim Hüpfen von Plattform zu Plattform ruhig bleibt */
@@ -510,9 +516,11 @@ function updateCam(){
   let ic=99; if(!F.win) for(const e of ents) if(e.type==="icicle"&&e.sy!=null&&!e.temp){ const d=(e.x-F.x)*(F.face||1), h=F.y-e.sy; if(d>-3&&d<8&&h>0&&h<9.2) ic=Math.min(ic,e.sy-1.35); } if(ic<99){ cam.ic=ic; cam.icT=1.6; } else cam.icT=Math.max(0,(cam.icT||0)-TICK);
   const cap=cam.icT>0?Math.max(cam.ic,Math.max(F.y,cam.gy??F.y)-VIEW_H+1.4):1e9; /* der Boden unter Pluto geht vor */ if(cam.ay>cap) cam.ay=cap;
   const fall=!G0&&F.vy>3&&F.y>(cam.gy??F.y)+1.2;
-  if(G0){ cam.gy=F.y; const b=camTargetY(cam.x,F.y,F.x), lo=b-1.3, hi=Math.max(b,Math.min(b+2.6,F.y-PH-4)); if(cam.ay>hi) cam.ay=hi; else if(cam.ay<lo-0.01&&(cam.gt>0.5||cam.ay<lo-2.5)) cam.ay=Math.min(lo,cap);
-    if(!F.win&&cam.gt>0.5){ const q=Math.min(camDown(F,-99,false),F.y-PH-3,cap); if(q>cam.ay+0.8) cam.ay=q; } }
+  if(G0){ cam.gy=F.y; const b=camTargetY(cam.x,F.y,F.x), lo=b-1.3, hi=Math.max(b,Math.min(b+2.6,F.y-PH-4)); const up=camUp(F); if(cam.ay>up){ cam.ay=up; w=9; } if(cam.ay>hi) cam.ay=hi; else if(cam.ay<lo-0.01&&(cam.gt>0.5||cam.ay<lo-2.5)) cam.ay=Math.min(lo,cap,up);
+    if(!F.win&&cam.gt>0.5){ const q=Math.min(camDown(F,-99,false),F.y-PH-3,cap,up); if(q>cam.ay+0.8) cam.ay=q; } }
   else if(fall){ const q=camDown(F,-99,true); if(q>cam.ay){ cam.ay=q; } w=9; }
+  /* schon beim Herunterkommen auf die nächste Stufe schauen, damit das Bild bei der Landung steht */
+  if(!G0&&!fall&&!F.win&&F.vy>0){ const c=Math.floor(F.x); for(let y=Math.max(1,Math.ceil(F.y-0.2));y<Math.min(L.H,F.y+4);y++){ const q=tch(c,y); if(SOLID.has(q)||q==="-"||q==="y"||q==="b"){ const up=camUp({x:F.x,y,face:F.face}); if(cam.ay>up){ cam.ay=up; w=9; } break; } } }
   /* Sprung: Scheitelpunkt vorausrechnen und dem Bild Zeit geben, statt oben anzustoßen */
   if(!G0&&F.vy<0){ const top=F.y-F.vy*F.vy/(2*G_RISE)-PH-0.35; if(top<cam.ay) cam.ay=top; w=11; }
   const tMin=F.y-VIEW_H+1.4, tMax=F.y-PH-0.3; let ty=clamp(cam.ay,tMin,tMax); if(ty!==cam.ay){ if(!F.win) cam.ay=ty; w=14; }
