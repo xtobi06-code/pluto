@@ -182,7 +182,7 @@ function step(){
   P.walk+= P.ground? Math.abs(P.vx)*TICK*1.6 : 0; if(P.ground&&Math.abs(P.vx)<0.3) P.walk+=(Math.round(P.walk)-P.walk)*0.2; /* im Stehen Beine schließen */
   P.sqT=lerp(P.sqT??1,1,0.16); P.sqy=lerp(P.sqy,P.sqT,0.35); P.sqx=1+(1-P.sqy)*0.75;
   if(P.inv>0) P.inv-=TICK; if(P.fireCd>0) P.fireCd-=TICK;
-  if(P.nova>0){ P.nova-=TICK; if(P.nova<2.5&&P.nova>0&&(P.nova*2|0)!==((P.nova+TICK)*2|0)) tone(740,0.07,"triangle",520,0.09); /* hörbarer Countdown */ if(tick%3===0) parts.push({x:P.x+(Math.random()-.5)*0.6,y:P.y-Math.random()*0.9,vx:0,vy:-1,t:0,life:0.4,c:`hsl(${(tick*12)%360},100%,70%)`,r:0.08,star:true}); }
+  if(P.nova>0){ P.nova-=TICK; if(P.nova<2.5&&P.nova>0&&(P.nova*2|0)!==((P.nova+TICK)*2|0)) tone(740,0.07,"triangle",520,0.09); /* hörbarer Countdown */ if(tick%8===0) parts.push({x:P.x+(Math.random()-.5)*0.6,y:P.y-Math.random()*0.9,vx:0,vy:-1,t:0,life:0.4,c:`hsl(${(tick*3)%360},100%,70%)`,r:0.06,star:true}); }
   if(P.mega>0) P.mega-=TICK;
   if(P.shoes>0){ P.shoes-=TICK; if(!P.ground&&tick%4===0) parts.push({x:P.x,y:P.y,vx:0,vy:0.5,t:0,life:0.35,c:"#9fd0ff",r:0.07}); }
   if(input.fireEdge){ input.fireEdge=false; fire(); }
@@ -503,22 +503,20 @@ function camDown(F,ty,air){
   for(const y of land) if(y>need) need=y; for(const h of haz) if(h>need&&land.some(y=>y>py&&Math.abs(y-h)<=1)) need=h; /* Dornen im Landeboden zählen, der Grund einer Schlucht nicht */
   if(need<=py) return ty; return Math.max(ty,Math.min(need+0.95-VIEW_H,F.y-PH-(near&&!air?4:1.1))); } /* geht es per Sprung weiter, bleibt oben Platz für den Sprung */
 function updateCam(){
-  cam.px=cam.x; cam.py=cam.y;
-  const k=1-Math.exp(-7*TICK);
-  const F=MP.spec||P;
-  cam.look=lerp(cam.look,F.face*VIEW_W*0.08,1-Math.exp(-2.5*TICK));
-  let tx=F.x-VIEW_W*0.42+cam.look;
-  // vertikal: neues Ziel nur im Stand; in der Luft bewegt sich die Kamera nur, wenn der Spieler sonst aus dem Bild gerät
-  let ty=cam.y, kY=1-Math.exp(-3.5*TICK);
-  /* Träge Kamera: Sie bleibt stehen, solange alles Wichtige im Bild ist (Platz nach oben, Landestelle unten), und bewegt sich sonst nur so weit wie nötig */
-  if(F.ground||F.win){ const b=camTargetY(cam.x,F.y,F.x); ty=clamp(cam.y,b-0.9,Math.max(b,Math.min(b+2.6,F.y-PH-4))); }
-  if(F.ground) cam.gy=F.y; if(!F.win&&(F.ground||F.vy>3&&F.y>(cam.gy??F.y)+1.2)){ /* in der Luft erst, wenn es wirklich tiefer geht als beim Absprung */ const q=camDown(F,-99,!F.ground); if(q>(cam.dn??-99)||!(cam.dnT>0)){ cam.dn=q; cam.dnT=50; } }
-  if(cam.dnT>0) cam.dnT--; if(!F.win&&cam.dn!=null&&cam.dn>ty&&(F.ground||F.vy>3&&F.y>(cam.gy??F.y)+1.2)){ ty=cam.dn; kY=1-Math.exp(-(F.ground?5:8)*TICK); }
-  /* hängende Eiszapfen über dem Weg gehören ins Bild, sonst fallen sie aus dem Nichts */
-  for(const e of ents) if(e.type==="icicle"&&e.sy!=null&&!e.temp){ const d=(e.x-F.x)*(F.face||1), h=F.y-e.sy; if(d>-3&&d<8&&h>0&&h<9.2) ty=Math.min(ty,e.sy-1.35); }
-  const tMin=F.y-VIEW_H+1.4, tMax=F.y-PH-0.55;   // Spieler muss sichtbar bleiben
-  ty=clamp(ty,tMin,tMax); if(cam.y<tMin||cam.y>tMax) kY=1-Math.exp(-20*TICK);
-  cam.x=lerp(cam.x,tx,k); cam.y=lerp(cam.y,ty,kY);
-  cam.x=clamp(cam.x,0,Math.max(0,L.W-VIEW_W)); cam.y=clamp(cam.y,0,Math.max(0,L.H-VIEW_H));
-  trauma=Math.max(0,trauma-TICK*1.6);
-}
+  cam.px=cam.x; cam.py=cam.y; const F=MP.spec||P, k=1-Math.exp(-7*TICK); cam.look=lerp(cam.look,F.face*VIEW_W*0.08,1-Math.exp(-2.5*TICK)); const tx=F.x-VIEW_W*0.42+cam.look;
+  /* Höhe: ein festes Ziel (cam.ay), das nur aus gutem Grund wechselt. Hoch: sobald eine höhere Stufe betreten ist oder ein Sprung oben hinausginge. Runter: erst nach kurzem Stehen oder beim echten Fallen, damit das Bild beim Hüpfen von Plattform zu Plattform ruhig bleibt */
+  if(cam.ay==null||cam.ly!==cam.y){ /* neu gesetzt: Start, Flagge, Tor */ cam.ay=cam.y; cam.vy=0; cam.icT=0; } const G0=F.ground||F.win; cam.gt=G0?(cam.gt||0)+TICK:0; let w=6;
+  /* hängende Eiszapfen über dem Weg gehören ins Bild, sonst fallen sie aus dem Nichts; danach bleibt das Bild noch kurz oben, damit es zwischen zwei Zapfen nicht pendelt */
+  let ic=99; if(!F.win) for(const e of ents) if(e.type==="icicle"&&e.sy!=null&&!e.temp){ const d=(e.x-F.x)*(F.face||1), h=F.y-e.sy; if(d>-3&&d<8&&h>0&&h<9.2) ic=Math.min(ic,e.sy-1.35); } if(ic<99){ cam.ic=ic; cam.icT=1.6; } else cam.icT=Math.max(0,(cam.icT||0)-TICK);
+  const cap=cam.icT>0?Math.max(cam.ic,Math.max(F.y,cam.gy??F.y)-VIEW_H+1.4):1e9; /* der Boden unter Pluto geht vor */ if(cam.ay>cap) cam.ay=cap;
+  const fall=!G0&&F.vy>3&&F.y>(cam.gy??F.y)+1.2;
+  if(G0){ cam.gy=F.y; const b=camTargetY(cam.x,F.y,F.x), lo=b-1.3, hi=Math.max(b,Math.min(b+2.6,F.y-PH-4)); if(cam.ay>hi) cam.ay=hi; else if(cam.ay<lo-0.01&&(cam.gt>0.5||cam.ay<lo-2.5)) cam.ay=Math.min(lo,cap);
+    if(!F.win&&cam.gt>0.5){ const q=Math.min(camDown(F,-99,false),F.y-PH-3,cap); if(q>cam.ay+0.8) cam.ay=q; } }
+  else if(fall){ const q=camDown(F,-99,true); if(q>cam.ay){ cam.ay=q; } w=9; }
+  /* Sprung: Scheitelpunkt vorausrechnen und dem Bild Zeit geben, statt oben anzustoßen */
+  if(!G0&&F.vy<0){ const top=F.y-F.vy*F.vy/(2*G_RISE)-PH-0.35; if(top<cam.ay) cam.ay=top; w=11; }
+  const tMin=F.y-VIEW_H+1.4, tMax=F.y-PH-0.3; let ty=clamp(cam.ay,tMin,tMax); if(ty!==cam.ay){ if(!F.win) cam.ay=ty; w=14; }
+  ty=clamp(ty,0,Math.max(0,L.H-VIEW_H));
+  /* kritisch gedämpft: läuft weich an und weich aus */ cam.w=cam.w==null?w:lerp(cam.w,w,0.15); const W=cam.w, d=cam.y-ty, v=cam.vy||0, e=Math.exp(-W*TICK), c=v+W*d; cam.y=ty+(d+c*TICK)*e; cam.vy=(v-W*c*TICK)*e;
+  if(F.y-PH<cam.y+0.05){ cam.y=F.y-PH-0.05; cam.vy=Math.min(cam.vy,0); } if(F.y>cam.y+VIEW_H-0.3){ cam.y=F.y-VIEW_H+0.3; cam.vy=Math.max(cam.vy,0); }
+  cam.x=lerp(cam.x,tx,k); cam.x=clamp(cam.x,0,Math.max(0,L.W-VIEW_W)); const y1=clamp(cam.y,0,Math.max(0,L.H-VIEW_H)); if(y1!==cam.y){ cam.y=y1; cam.vy=0; } trauma=Math.max(0,trauma-TICK*1.6); cam.ly=cam.y; }

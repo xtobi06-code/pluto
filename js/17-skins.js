@@ -70,15 +70,15 @@ function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()
 function wrapText(t,x,y,maxW,lh){ const w=t.split(" "); let line="", lines=[]; for(const s of w){ const tt=line?line+" "+s:s; if(cx.measureText(tt).width>maxW&&line){ lines.push(line); line=s; } else line=tt; } lines.push(line);
   lines.forEach((l,i)=>cx.fillText(l,x,y+(i-(lines.length-1)/2)*lh)); }
 
-// ---------- Supernova: der ganze Körper leuchtet, die Strahlen außen zählen die Restsekunden ----------
+// ---------- Supernova: der ganze Körper leuchtet, die Restzeit steht oben in der Leiste ----------
 const NOVA_LAY={};
 { const base=drawSkin; drawSkin=function(x,y,o){ if(!o.nova) return base(x,y,o);
   const n=o.nova===true?9:o.nova, now=performance.now()/1000, T=TS*(o.big?1.15:1), g=cx, m=g.getTransform(), k=Math.hypot(m.a,m.b)||1, L0=T*1.8, U=T*2.6, w=T*3.6, h=T*3.1, W=Math.ceil(w*k), H=Math.ceil(h*k);
   const lay=key=>{ const c=NOVA_LAY[key]||(NOVA_LAY[key]=document.createElement("canvas")), q=c.getContext("2d"); if(c.width!==W||c.height!==H){ c.width=W; c.height=H; } q.setTransform(1,0,0,1,0,0); q.globalCompositeOperation="source-over"; q.clearRect(0,0,W,H); return [c,q]; };
   const [A,a]=lay("a"); a.setTransform(k,0,0,k,L0*k,U*k); cx=a; try{ base(0,0,Object.assign({},o,{nova:false})); } finally{ cx=g; }
   if(o.blaster&&GUN_TIP){ const ux=GUN_TIP[0]/k-L0+x, uy=GUN_TIP[1]/k-U+y; GUN_TIP=[m.a*ux+m.c*uy+m.e,m.b*ux+m.d*uy+m.f]; }
-  const [B,b]=lay("b"); b.drawImage(A,0,0); b.globalCompositeOperation="source-in"; { const s=(now*0.7)%1, q=b.createLinearGradient(0,H*0.1,W*0.35,H); for(let i=0;i<=8;i++) q.addColorStop(i/8,`hsl(${((i/8+s)*360)%360},100%,66%)`); b.fillStyle=q; b.fillRect(0,0,W,H); }
-  const end=n<2.5, on=!end||Math.sin(now*(16+(2.5-n)*7))>-0.1, cy=y-T*0.62, pu=1+0.06*Math.sin(now*9);
-  /* Schein und Strahlenkranz: ein Strahl je Restsekunde */ { const R=T*1.35*pu, q=g.createRadialGradient(x,cy,T*0.2,x,cy,R), hu=(now*160)%360; q.addColorStop(0,`hsla(${hu},100%,75%,${on?0.8:0.25})`); q.addColorStop(0.55,`hsla(${(hu+60)%360},100%,65%,${on?0.38:0.1})`); q.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=q; g.beginPath(); g.arc(x,cy,R,0,7); g.fill(); }
-  for(let i=0;i<9;i++){ const f=clamp(n-i,0,1); if(f<=0) continue; const r0=T*0.98, r1=r0+T*(0.18+0.3*f)*pu, an=now*1.3+i*Math.PI*2/9, z=0.11; g.fillStyle=`hsl(${(i*40+now*160)%360},100%,72%)`; g.beginPath(); g.moveTo(x+Math.cos(an-z)*r0,cy+Math.sin(an-z)*r0); g.lineTo(x+Math.cos(an)*r1,cy+Math.sin(an)*r1); g.lineTo(x+Math.cos(an+z)*r0,cy+Math.sin(an+z)*r0); g.lineTo(x+Math.cos(an)*(r0-T*0.07),cy+Math.sin(an)*(r0-T*0.07)); g.fill(); }
-  /* farbiger Rand um die ganze Figur, dann Figur, dann Farbe darüber */ const at=(c,dx,dy)=>g.drawImage(c,x-L0+dx,y-U+dy,w,h); g.save(); if(!on) g.globalAlpha*=0.3; for(let i=0;i<6;i++) at(B,Math.cos(i*Math.PI/3)*T*0.07,Math.sin(i*Math.PI/3)*T*0.07); g.restore(); at(A,0,0); if(on){ g.save(); g.globalAlpha*=0.42+0.1*Math.sin(now*9); at(B,0,0); g.restore(); } }; }
+  const [B,b]=lay("b"); b.drawImage(A,0,0); b.globalCompositeOperation="source-in"; { const s=(now*0.25)%1, q=b.createLinearGradient(0,H*0.1,W*0.35,H); for(let i=0;i<=8;i++) q.addColorStop(i/8,`hsl(${((i/8+s)*360)%360},100%,74%)`); b.fillStyle=q; b.fillRect(0,0,W,H); }
+  /* ruhiger Schein, schmaler Rand, zarter Farbhauch; in den letzten Sekunden blendet es weich ein und aus */
+  const end=n<2.5, v=end?0.45+0.55*Math.abs(Math.sin(n*Math.PI*1.4)):1, cy=y-T*0.62, hu=(now*60)%360;
+  { const R=T*1.05, q=g.createRadialGradient(x,cy,T*0.25,x,cy,R); q.addColorStop(0,`hsla(${hu},100%,80%,${0.42*v})`); q.addColorStop(0.6,`hsla(${(hu+50)%360},100%,72%,${0.16*v})`); q.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=q; g.beginPath(); g.arc(x,cy,R,0,7); g.fill(); }
+  const at=(c,dx,dy)=>g.drawImage(c,x-L0+dx,y-U+dy,w,h); g.save(); g.globalAlpha*=0.9*v; for(let i=0;i<6;i++) at(B,Math.cos(i*Math.PI/3)*T*0.04,Math.sin(i*Math.PI/3)*T*0.04); g.restore(); at(A,0,0); g.save(); g.globalAlpha*=0.2*v; at(B,0,0); g.restore(); }; }
