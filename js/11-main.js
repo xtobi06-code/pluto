@@ -1,6 +1,8 @@
 // ---------- Hauptschleife --------------------------------------
 let last=performance.now(), acc=0;
-function frame(now){
+let frameBad=false;
+function frame(now){ requestAnimationFrame(frame); if(frameBad){ /* nach einem Fehler mit sauberer Zeichenfläche weiter, statt stehen zu bleiben */ for(let i=0;i<40;i++) cx.restore(); cx.setTransform(1,0,0,1,0,0); cx.globalAlpha=1; } frameBad=true; frameIn(now); frameBad=false; }
+function frameIn(now){
   const rawMs=now-last, dt=Math.min(0.1,rawMs/1000); last=now;
   if(perfOn){ perf.frames.push(rawMs); if(perf.frames.length>240) perf.frames.shift(); }
   if(rawMs>25&&state==="play"&&!paused){ DIAG.long++; if(now-DIAG.tAt<rawMs+40) DIAG.longT++; if(now-DIAG.jAt<rawMs+40) DIAG.longJ++; else if(now-DIAG.tAt<rawMs+40) DIAG.longM++; }
@@ -22,7 +24,6 @@ function frame(now){
   else if(state==="edlist"){ titleT+=dt; drawMenuBG(titleT); }
   else drawTitle(dt);
   if(state!=="solar"&&state!=="map") sol3Hide();
-  requestAnimationFrame(frame);
 }
 addEventListener("resize",resize); resize(); requestAnimationFrame(frame);
 // iOS meldet Größenänderungen (Drehen, Web-App-Start, Leisten) oft zu früh oder gar nicht – daher zusätzlich beobachten und regelmäßig prüfen

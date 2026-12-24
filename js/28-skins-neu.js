@@ -1,7 +1,7 @@
 // ---------- Überarbeitete Skins: Verläufe, weiche Formen, Glanzlichter ----------
 const sL=(g,x0,y0,x1,y1,...c)=>{ const q=g.createLinearGradient(x0,y0,x1,y1); c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k)); return q; };
 const sR=(g,x,y,r,...c)=>{ const q=g.createRadialGradient(x-r*0.32,y-r*0.42,r*0.05,x,y,r*1.05); c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k)); return q; };
-const sOval=(g,x,y,a,b,f,rot=0)=>{ g.fillStyle=f; g.beginPath(); g.ellipse(x,y,a,b,rot,0,7); g.fill(); };
+const sOval=(g,x,y,a,b,f,rot=0)=>{ g.fillStyle=f; g.beginPath(); g.ellipse(x,y,a>0?a:0,b>0?b:0,rot,0,7); g.fill(); };
 const sGloss=(g,x,y,a,b,rot=-0.5,al=0.55)=>sOval(g,x,y,a,b,`rgba(255,255,255,${al})`,rot);
 /* weich auslaufender Lichtschein */
 const sHalo=(g,x,y,r,rgb,al)=>{ const q=g.createRadialGradient(x,y,0,x,y,r); q.addColorStop(0,`rgba(${rgb},${al.toFixed(3)})`); q.addColorStop(1,`rgba(${rgb},0)`); g.fillStyle=q; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); };
