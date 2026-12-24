@@ -41,7 +41,7 @@ export class PlutoRoom {
     const live = new Set(this.sockets().map(w => this.peerOf(w)));
     const peers = [];
     for (const [p, v] of this.pres) if (live.has(p) && p !== peer) peers.push({ peer: p, p: v });
-    this.send(server, { t: "hello", peer, peers });
+    this.send(server, { t: "hello", peer, peers, f: ["m", "clk"], s: Date.now() });
     return new Response(null, { status: 101, webSocket: client });
   }
   webSocketMessage(ws, msg) {
@@ -51,7 +51,9 @@ export class PlutoRoom {
     if (m.t === "p" && m.p && typeof m.p === "object" && !Array.isArray(m.p)) {
       this.pres.set(peer, m.p);
       this.broadcast({ t: "u", peer, p: m.p }, ws);
-    } else if (m.t === "ping") this.send(ws, { t: "pong" });
+    } else if (m.t === "m" && Array.isArray(m.m) && m.m.length <= 10 && m.m.every(n => typeof n === "number" && isFinite(n))) {
+      this.broadcast({ t: "m", peer, m: m.m }, ws); // nur Bewegung: klein, häufig, wird nicht gespeichert
+    } else if (m.t === "ping") this.send(ws, { t: "pong", c: typeof m.c === "number" ? m.c : 0, s: Date.now() }); // gemeinsame Uhr
   }
   leave(ws) {
     const peer = this.peerOf(ws); if (!peer) return;

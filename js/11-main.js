@@ -17,6 +17,7 @@ function frame(now){
   else if(state==="map") drawMap(dt);
   else if(state==="solar") drawSolar(dt);
   else if(state==="mp"){ titleT+=dt; drawMenuBG(titleT); }
+  else if(state==="party") drawParty(dt);
   else if(state==="hangar") drawHangar(dt);
   else if(state==="edlist"){ titleT+=dt; drawMenuBG(titleT); }
   else drawTitle(dt);

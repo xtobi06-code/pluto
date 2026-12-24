@@ -310,7 +310,7 @@ function heartPath(g,x,y,r,full){ g.beginPath(); g.moveTo(x,y+r*0.85); g.bezierC
 function drawHUD(){
   const s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR, my=s*0.45+SAFE_T*DPR;
   // Münzen
-  if(!playOpts.tryOut){
+  if(!playOpts.tryOut&&!ptOn()){
   cx.drawImage(SPR.coin[0],m-s*0.05,my-s*0.05,s*1.1,s*1.1);
   cx.font=font(s*0.72);cx.textBaseline="middle";cx.textAlign="left";
   cx.fillStyle="rgba(0,0,0,.35)";cx.fillText(L.coins,m+s*1.1+2*DPR,my+s*0.5+2*DPR);cx.fillStyle="#fff";cx.fillText(L.coins,m+s*1.1,my+s*0.5); }

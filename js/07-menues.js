@@ -11,7 +11,7 @@ function dim(a=0.55){cx.fillStyle=`rgba(12,14,56,${a})`;cx.fillRect(0,0,SW,SH);}
 function drawPause(){ dim(); uiButtons=[]; cx.save(); { const w=SH*0.74, h=SH*0.82, x=SW/2-w/2, y=SH*0.09; cx.fillStyle="#0c1450"; hullPath(cx,x,y+SH*0.014,w,h,SH*0.05); cx.fill(); cx.fillStyle=sL(cx,0,y,0,y+h,"#3556cc","#23389c","#182672"); hullPath(cx,x,y,w,h,SH*0.05); cx.fill(); cx.strokeStyle="rgba(150,180,255,.55)"; cx.lineWidth=SH*0.006; cx.stroke(); } cx.textAlign="center";cx.fillStyle="#fff";cx.font=font(SH*0.1,900);cx.fillText("Pause",SW/2,SH*0.25);cx.restore();
   const bw=SH*0.55,bh=SH*0.12;
   button("Resume",SW/2,SH*0.45,bw,bh,()=>{paused=false;},true);
-  if(MP.inGame){ button("Leave room",SW/2,SH*0.6,bw,bh,()=>{paused=false;mpLeaveRoom(false);}); return; }
+  if(MP.inGame){ button(PT.solo?"Quit party":"Leave room",SW/2,SH*0.6,bw,bh,()=>{paused=false;mpLeaveRoom(false);}); return; }
   button("Restart",SW/2,SH*0.6,bw,bh,()=>restartLevel());
   if(playOpts.test) button(playOpts.tryOut?"Back to shop":"Back to editor",SW/2,SH*0.75,bw,bh,()=>edResume());
   else if(playOpts.idx>=0) button("World map",SW/2,SH*0.75,bw,bh,()=>{paused=false;goMap();});
