@@ -165,7 +165,7 @@ function addMon(id,M,upd,draw,worth=2){ MON[id]=M; MON_OF[M.c]=id; MP_DET.add(id
 const MON2={};
 { const p=updateMon; updateMon=function(e){ const m=MON2[e.type]; if(!m) return p(e); e.t+=TICK; m.upd(e,monNear(e)); }; const w=foeWorth; foeWorth=function(e){ return MON2[e.type]?MON2[e.type].worth:w(e); }; }
 // ---- Gemeinsames Bossgerüst (BOSS2 steht in 05-spiel.js) ----
-{ const p=bossSetup; bossSetup=function(b){ p(b); const B=BOSS2[bossW(b)]; if(!B) return; b.phaseHp=[4,2]; b.phaseN=null; b.st="wait"; b.t=0; b.n=0; b.combo=0; b.ax0=null; golemArena(b,Math.floor((b.sy??b.y)-2)); b.gY=b.sy??b.y; if(L.lock) b.ax0=Math.max(b.ax0,L.lock.x+1); if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="thorn"&&o.k!=="cogp"&&o.k!=="mine"&&o.k!=="beam"); B.setup(b); };
+{ const p=bossSetup; bossSetup=function(b){ p(b); const B=BOSS2[bossW(b)]; if(!B) return; b.phaseHp=[4,2]; b.phaseN=null; b.st="wait"; b.t=0; b.n=0; b.combo=0; b.ax0=null; golemArena(b,Math.floor((b.sy??b.y)-2)); b.gY=b.sy??b.y; if(L.lock) b.ax0=Math.max(b.ax0,L.lock.x+1); if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="thorn"&&o.k!=="cogp"&&o.k!=="mine"&&o.k!=="lbeam"); B.setup(b); };
   const v=bossVulnerable; bossVulnerable=function(e){ const B=BOSS2[bossW(e)]; return B?B.vul(e):v(e); };
   const h=bossHurtFx; bossHurtFx=function(e){ const B=BOSS2[bossW(e)]; if(!B) return h(e); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); for(let i=0;i<16;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1,vx:(Math.random()-.5)*8,vy:-2-Math.random()*6,t:0,life:0.6,c:B.cols[i%B.cols.length],r:0.1,g:18}); e.t=0; B.hurt(e); }; }
 /* Berührung: oben drauf = Treffer, wenn verwundbar, sonst nur abprallen; von der Seite Schaden, außer der Boss ist gerade wehrlos */
