@@ -74,3 +74,6 @@ SKIN_DRAW.prisma=function(g,T,o,p){ const L2=skinLegs(g,T,p.sw,p.air,"#c078f4","
   L2.front(); skinArm(g,T,p.sw,p.air,p.still,"#ffd0f8","#8a3cc8"); g.save(); g.translate(bx,hy); /* geschliffener Kopf */ P2("#e8a8f8",-0.29,0.05,-0.25,-0.17,-0.1,-0.29,0.13,-0.29,0.27,-0.16,0.3,0.06,0.16,0.22,-0.15,0.22); P2("#fff4ff",-0.29,0.05,-0.25,-0.17,-0.1,-0.29,-0.06,-0.1,-0.15,0.22); P2("#a050dc",0.16,0.22,0.3,0.06,0.27,-0.16,0.2,0.02); P2("#ffd4fa",-0.1,-0.29,0.13,-0.29,0.27,-0.16,-0.06,-0.1); g.fillStyle="#2a0c5c"; rr(g,-T*0.1,-T*0.09,T*0.37,T*0.2,T*0.07); g.fill();
   if(p.blink){ g.fillStyle="#9af4ff"; for(const x of [0.02,0.17]) g.fillRect((x-0.035)*T,T*0.005,T*0.07,T*0.02); } else for(const x of [0.02,0.17]){ sHalo(g,x*T,T*0.01,T*0.1,"154,244,255",0.7); starPath(g,x*T,T*0.01,T*0.065,T*0.03,4,0); g.fillStyle="#e8ffff"; g.fill(); }
   /* Krone */ for(const [x,h] of [[-0.12,0.14],[0.02,0.22],[0.16,0.14]]){ P2("#ffd23a",x-0.06,-0.27,x,-0.27-h,x+0.06,-0.27); P2("#fffbe0",x-0.06,-0.27,x,-0.27-h,x,-0.27); } g.restore(); };
+
+// ---- Die ersten Bosse haben weniger Leben, die Phasen rücken mit ----
+{ const p=bossSetup; bossSetup=function(b){ p(b); const h=b.maxHp||6; if(h<6) b.phaseHp=[h*2/3,h/3]; }; }

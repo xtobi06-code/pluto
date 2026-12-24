@@ -52,7 +52,7 @@ function startLevel(src,opts={}){
   }
   { const li=opts.idx!=null&&opts.idx>=0?opts.idx:(opts.lvIdx!=null&&opts.lvIdx>=0?opts.lvIdx:-1), lv=li>=0?LEVELS[li]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,12):1; }
   mechInit(); arenaSetup();
-  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=6; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+Math.min(7,w-1)*0.12; }
+  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[0,3,4,4,5,5][w]||6; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=[0,0.8,0.95,1.08,1.22,1.36][w]||1+Math.min(7,w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
   if(!opts.mp&&lvlIdx>=0&&LEVELS[lvlIdx]){ const have=idStars(LEVELS[lvlIdx].id); L.stars=[0,1,2].map(i=>!!have[i]); ents=ents.filter(e=>!(e.k==="star"&&have[e.idx])); } /* schon geholte Sterne bleiben geholt */
   if(opts.spawn) L.start=opts.spawn;
