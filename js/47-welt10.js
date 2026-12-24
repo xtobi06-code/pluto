@@ -16,7 +16,7 @@ BOSS_CALL[10]=()=>{ for(let i=0;i<3;i++) clank(150+i*22,0.16,0.05,i*0.13,1100); 
 BOSS2[10]={cols:["#ffe08a","#e88a3c","#a8d4d8"],vul:e=>e.st==="hot",
  setup(b){ b.w=2.3; b.h=2.75; b.x=b.ox=b.sx; b.y=b.oy=b.gY; b.st="walk"; b.atk=0; b.n=0; },
  hurt(e){ e.st="vent"; e.n=0; },
- update(e,tg,face){ const ph=bossPhase(e), sp=[0.86,1.02,1.16][ph-1]; if(bossPhaseCheck(e)&&e.st==="hot"){ e.st="vent"; e.t=0; } const lo=e.ax0+1.3, hi=e.ax1-1.3; const cog=(x,y,vx,vy,o={})=>{ if(!mpIsBossFollower()) ents.push(Object.assign({k:"cogp",temp:1,x,y,ox:x,oy:y,vx,vy,t:0,gY:e.gY},o)); };
+ update(e,tg,face){ const ph=bossPhase(e), sp=[0.86,1.02,1.16][ph-1]; if(bossPhaseCheck(e)&&e.st==="hot"){ e.st="vent"; e.t=0; } const lo=e.ax0+2.6, hi=e.ax1-2.6; const cog=(x,y,vx,vy,o={})=>{ if(!mpIsBossFollower()) ents.push(Object.assign({k:"cogp",temp:1,x,y,ox:x,oy:y,vx,vy,t:0,gY:e.gY},o)); };
   const slam=()=>{ trauma=Math.min(1,trauma+0.55); SFX.slam(); for(const d of [-1,1]){ dust(e.x+d,e.y,6); if(!mpIsBossFollower()) ents.push({k:"wave",x:e.x+d*1.3,y:e.gY,dir:d,life:1.3,ox:e.x+d*1.3,oy:e.gY}); } };
   const next=()=>{ e.n++; e.t=0; if(e.n>=[3,3,4][ph-1]){ e.n=0; e.st="hot"; SFX.spit(); hiss(0.6,{vol:0.05,lp:2000,lpTo:600,at:0.05}); } else e.st="walk"; };
   switch(e.st){
