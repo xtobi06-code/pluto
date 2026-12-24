@@ -97,7 +97,7 @@ async function devRoute(req, env, url) {
   if (!same(await sha("k:" + String(b.key || "")), check)) return json({ err: "bad_key" }, 401, h);
   if (url.pathname === "/dev/check") return json({ ok: true }, 200, h);
   if (url.pathname !== "/dev/level") return json({ err: "unknown" }, 404, h);
-  if (!/^[1-8]-[1-6F]$/.test(b.id) || (b.level !== null && !levelOk(b.level))) return json({ err: "bad_level" }, 400, h);
+  if (!/^(?:[1-9]|1[0-2])-[1-6F]$/.test(b.id) || (b.level !== null && !levelOk(b.level))) return json({ err: "bad_level" }, 400, h);
   const l = b.level; return pass(await ask("lvset", { id: b.id, level: l && { n: l.n, t: l.t, w: l.w, h: l.h, d: l.d } }));
 }
 const levelStore = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName("lv:levels")); // Konten heißen "u:…", kann also nie kollidieren

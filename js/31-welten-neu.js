@@ -72,8 +72,10 @@ function buildBody(kind,W){ const S=SH, mkB=(R,f,ex=1.1)=>{ const c=mk(R*2*ex,R*
   if(kind==="saturn") return {c:mkB(S*0.21,(g,R)=>{ g.rotate(-0.2); const ring=(a,b)=>{ for(const [k,wd,c] of [[1.42,0.2,"#f0b050"],[1.72,0.24,"#ffe6a0"],[1.95,0.07,"#c8804a"]]){ g.save(); g.scale(1,0.24); g.strokeStyle=c; g.lineWidth=R*wd; g.beginPath(); g.arc(0,0,R*k,a,b); g.stroke(); g.restore(); } }; ring(Math.PI,Math.PI*2); g.save(); disc(g,R*0.98,"#ffc764",(g)=>{ for(const [y,b,c] of [[-0.7,0.18,"#f0a04a"],[-0.25,0.12,"#ffe49a"],[0.18,0.1,"#e88a48"],[0.6,0.2,"#d8703c"]]) E(g,0,y*R,R*1.3,b*R,c); },"rgba(48,12,70,.45)"); g.restore(); ring(0,Math.PI); },2.15),y:0.24};
   if(kind==="pluto") return {c:mkB(S*0.11,(g,R)=>disc(g,R,"#ffa866",(g)=>{ E(g,-R*0.4,R*0.55,R*0.8,R*0.34,"#7d4636",0.2); E(g,0,-R*0.95,R*0.8,R*0.25,"#ffe0b0"); plutoFace(g,R); },"rgba(20,8,60,.6)")),y:0.24};
   if(kind==="stars") return {c:mkB(S*0.2,(g,R)=>{ for(let i=0;i<34;i++){ const a=hash(i,3)*6.28, d=Math.pow(hash(i,5),0.8)*R, r=S*(i<5?0.0055:0.0025); E(g,Math.cos(a)*d,Math.sin(a)*d*0.7,r,r,i%4?"#e9f2e4":"#ffdca6"); } }),y:0.24};
-  return null; }
+  return BODY2[kind]?BODY2[kind](S,mkB,disc,E):null; }
+const BODY2={}; /* Himmelskörper des zweiten Sonnensystems: 45-system2.js */
 // ---- Hintergrund ----
+const fortOf=th=>Object.keys(FORT_IN).find(k=>FORT_IN[k]===th); /* Festung zur Welt */
 const FORT_IN={sonnenburg:"krater",eispalast:"eis",vulkanfeste:"glut",sternenstation:"nebel",sturmburg:"wolken",ringburg:"ringe",diamantburg:"eisriese",voidburg:"kuiper"};
 function buildBackground(){ const w=Math.ceil(SW*1.5), h=SH, W=WORLD_LOOK[BG.theme]||WORLD_LOOK.krater, sky=mk(4,h); let g=sky.getContext("2d"); { const q=g.createLinearGradient(0,0,0,h*0.86); q.addColorStop(0,W.sky[0]); q.addColorStop(0.5,W.sky[1]); q.addColorStop(1,W.sky[2]); g.fillStyle=q; g.fillRect(0,0,4,h); } BG.sky=sky;
   const st=mk(w,Math.ceil(h*0.6)); g=st.getContext("2d"); for(let i=0,n=Math.round(w*h/9000*W.stars/DPR);i<n;i++){ const x=hash(i,11)*w, y=Math.pow(hash(11,i*3+1),1.4)*h*0.56, b=hash(i,5); g.fillStyle=`rgba(247,238,220,${((0.25+b*0.65)*(1-y/(h*0.62))).toFixed(2)})`; g.beginPath(); g.arc(x,y,(b>0.92?1.7:b>0.6?1:0.6)*DPR,0,7); g.fill(); } BG.s1=st;

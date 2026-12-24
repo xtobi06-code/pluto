@@ -68,7 +68,7 @@ const THEME_COL={krater:["#f3d9c1","#a5715c"],eis:["#d9f4ff","#3f86c4"],glut:["#
 const MAP={w:0,cur:0,sel:0,travel:null,reveal:null,t:0,walk:0,face:1};
 // alte Speicherstände (L0…L3) übernehmen
 (function migrate(){ const m={L0:"1-1",L1:"2-1",L2:"3-1",L3:"4-1"}; let ch=false; for(const k in m) if(save.levels[k]){ if(!save.levels[m[k]]) save.levels[m[k]]=save.levels[k]; delete save.levels[k]; ch=true; } if(save.map&&save.map.cur!==undefined&&save.map.w===undefined){ save.map={w:0,cur:0}; ch=true; } if(ch) persist(); })();
-try{ if(save.map&&Number.isInteger(save.map.w)){ MAP.w=clamp(save.map.w,0,7); MAP.cur=MAP.sel=clamp(save.map.cur|0,0,6); } }catch(e){}
+try{ if(save.map&&Number.isInteger(save.map.w)){ MAP.w=clamp(save.map.w,0,11); MAP.cur=MAP.sel=clamp(save.map.cur|0,0,6); } }catch(e){}
 let mapPending=null;
 
 /* Münzkonto: alle je eingenommenen Münzen. Startguthaben = bisherige Bestwerte. */

@@ -50,9 +50,9 @@ function startLevel(src,opts={}){
     }
     grid[y*W+x]=code(t);
   }
-  { const li=opts.idx!=null&&opts.idx>=0?opts.idx:(opts.lvIdx!=null&&opts.lvIdx>=0?opts.lvIdx:-1), lv=li>=0?LEVELS[li]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,8):1; }
+  { const li=opts.idx!=null&&opts.idx>=0?opts.idx:(opts.lvIdx!=null&&opts.lvIdx>=0?opts.lvIdx:-1), lv=li>=0?LEVELS[li]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,12):1; }
   mechInit(); arenaSetup();
-  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[6,6,6,6,6,6,6,6][w-1]; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+(w-1)*0.12; }
+  if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=6; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=1+Math.min(7,w-1)*0.12; }
   L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
   if(!opts.mp&&lvlIdx>=0&&LEVELS[lvlIdx]){ const have=idStars(LEVELS[lvlIdx].id); L.stars=[0,1,2].map(i=>!!have[i]); ents=ents.filter(e=>!(e.k==="star"&&have[e.idx])); } /* schon geholte Sterne bleiben geholt */
   if(opts.spawn) L.start=opts.spawn;
@@ -135,6 +135,7 @@ function landsWithin(d){ const x0=Math.floor(P.x-PW/2+1e-4), x1=Math.floor(P.x+P
   for(let ty=Math.floor(P.y);ty<=Math.floor(P.y+d);ty++){ if(ty<P.y-1e-3) continue; for(let tx=x0;tx<=x1;tx++){ const c=tch(tx,ty); if(SOLID.has(c)||c==="-") return true; } }
   for(const e of ents) if(e.k==="plat"&&P.x+PW/2>e.x&&P.x-PW/2<e.x+e.w&&e.y>=P.y-0.01&&e.y<=P.y+d) return true; return false; }
 // ---------- Update ----------------------------------------------
+function onJump(){} /* jeder echte Absprung; Welt 12 hängt sich hier ein */
 function step(){
   tick++;
   if(freeze>0){ freeze--; P.ox=P.x; P.oy=P.y; cam.px=cam.x; cam.py=cam.y; for(const e of ents){ if(e.ox!==undefined){ e.ox=e.x; e.oy=e.y; } } return; }
@@ -149,6 +150,7 @@ function step(){
   if(P.plat&&P.ground){ const pl=P.plat;
     if(P.x+PW/2>pl.x-0.05&&P.x-PW/2<pl.x+pl.w+0.05){ const ox=P.x; P.x+=pl.dx; if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; P.y=pl.y; if(overlapSolid(P.x,P.y,PW,PH)){ P.y=pl.y+0.5; P.plat=null; } }
     else P.plat=null; }
+  if(mechHold(inp)){ stepRest(inp); return; }
   // horizontal
   const dir=(inp.right?1:0)-(inp.left?1:0); const onIce=P.ground&&!P.plat&&tch(Math.floor(P.x),Math.floor(P.y+0.05))==="I";
   const accM=P.ground?(onIce?0.22:1):AIR_MULT, decM=P.ground?(onIce?0.07:1):AIR_MULT;
@@ -158,9 +160,9 @@ function step(){
   // Sprung (Coyote + Buffer, feste Höhe)
   if(P.ground&&P.vy>=0) P.lastGround=tick;
   if(tick-P.lastPress<=BUFFER && tick-P.lastGround<=COYOTE){
-    P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); DIAG.jAt=performance.now();
+    P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); onJump(); DIAG.jAt=performance.now();
   } else if(P.lastPress===tick && !P.ground && P.airJumps>0 && !(P.vy>0 && landsWithin(P.vy*TICK*BUFFER+0.05))){ // Doppelsprung (Rucksack-Düse)
-    P.airJumps--; P.lastPress=-999; P.boost=JET_T; P.jetT=0.42; DIAG.jAt=performance.now(); if(P.vy>0) P.vy*=0.25; P.sqT=1.08; SFX.jet(COSM.jet.cur());
+    P.airJumps--; P.lastPress=-999; onJump(); P.boost=JET_T; P.jetT=0.42; DIAG.jAt=performance.now(); if(P.vy>0) P.vy*=0.25; P.sqT=1.08; SFX.jet(COSM.jet.cur());
     if(dir!==0) P.vx=dir*Math.max(Math.abs(P.vx),RUN*mpRunK()*0.75);
   }
   // Schwerkraft
@@ -175,11 +177,14 @@ function step(){
   mpStep(feetBefore);
   if(P.hitHead){ const ty=P.hitHead.ty, cxT=Math.floor(P.x); bumpBlock(solidAt(cxT,ty)?cxT:P.hitHead.tx,ty); }
   if(P.ground&&!wasGround){ const imp=clamp(vyBefore/MAX_FALL,0,1); if(P.airT>0.12){ if(tick-P.lastPress>BUFFER) P.sqT=0.93-0.07*imp; dust(P.x,P.y,2+imp*5|0);} }
-  if(P.ground&&tick-P.lastPress<=BUFFER&&tick-P.lastPress>0){ P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.plat=null; P.airJumps=1; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); DIAG.jAt=performance.now(); }
+  if(P.ground&&tick-P.lastPress<=BUFFER&&tick-P.lastPress>0){ P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.plat=null; P.airJumps=1; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); onJump(); DIAG.jAt=performance.now(); }
   P.airT=P.ground?0:P.airT+TICK;
   if(P.ground){ P.airJumps=1; P.boost=0; }
   if(P.hitHead) P.boost=0;
   P.walk+= P.ground? Math.abs(P.vx)*TICK*1.6 : 0; if(P.ground&&Math.abs(P.vx)<0.3) P.walk+=(Math.round(P.walk)-P.walk)*0.2; /* im Stehen Beine schließen */
+  stepRest(inp); }
+function mechHold(){ return false; } /* Ranke oder Blase trägt den Spieler: 45-system2.js */
+function stepRest(inp){
   P.sqT=lerp(P.sqT??1,1,0.16); P.sqy=lerp(P.sqy,P.sqT,0.35); P.sqx=1+(1-P.sqy)*0.75;
   if(P.inv>0) P.inv-=TICK; if(P.fireCd>0) P.fireCd-=TICK;
   if(P.nova>0){ P.nova-=TICK; if(P.nova<2.5&&P.nova>0&&(P.nova*2|0)!==((P.nova+TICK)*2|0)) tone(740,0.07,"triangle",520,0.09); /* hörbarer Countdown */ if(tick%8===0) parts.push({x:P.x+(Math.random()-.5)*0.6,y:P.y-Math.random()*0.9,vx:0,vy:-1,t:0,life:0.4,c:`hsl(${(tick*3)%360},100%,70%)`,r:0.06,star:true}); }
@@ -275,6 +280,7 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2
   e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL); moveBody(e,e.w,e.h,TICK,false);
   if(e.st!=="chargeWind"&&e.st!=="jumpWind") e.squash=Math.max(0,(e.squash||0)-TICK*4);
   bossContact(e); }
+const BOSS2={}; /* Bosse ab Welt 9: {setup,update,contact,draw,vul,hurt,cup} */
 function updateBoss(e){ // Kampf je Welt: 1 in 34, 2 hier, 3/4 in 16, 5–8 in 19–22
   e.t+=TICK; if(e.binv>0) e.binv-=TICK; const tg=MP.inGame?mpBossTarget(e):{x:P.x,y:P.y,d:Math.abs(P.x-e.x)}; const mh=e.maxHp||3, rage=Math.min(2,(e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp))*3/mh)), face=tg.x<e.x?-1:1;
   if(!e.seen&&tg.d<VIEW_W*0.55){ e.seen=true; SFX.bossIntro(); trauma=0.4; }
@@ -285,6 +291,7 @@ function updateBoss(e){ // Kampf je Welt: 1 in 34, 2 hier, 3/4 in 16, 5–8 in 1
   if(bossW(e)===5){ updateStorm(e,tg,face); return; }
   if(bossW(e)===6){ updateWarden(e,tg,face); return; }
   if(bossW(e)===7){ updateKraken(e,tg,face); return; }
+  if(BOSS2[bossW(e)]){ BOSS2[bossW(e)].update(e,tg,face); return; }
   if(bossW(e)===8){ updateShepherd(e,tg,face); return; }
   updateKnight(e,tg,face);
 }
@@ -296,6 +303,7 @@ function bossContact(e){
   if(bossW(e)===5) return stormContact(e);
   if(bossW(e)===6) return wardenContact(e);
   if(bossW(e)===7) return krakenContact(e);
+  if(BOSS2[bossW(e)]) return BOSS2[bossW(e)].contact(e);
   if(bossW(e)===8) return shepherdContact(e);
   if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.05&&P.y>e.y-e.h&&P.y-PH<e.y){
     if(P.vy>0&&P.oy<=e.y-e.h+0.5){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; if(e.binv<=0) hitBoss(e,1); }
@@ -511,7 +519,7 @@ function camUp(F){ const st=c=>SOLID.has(c)||c==="-"||c==="y"||c==="b", py=Math.
 function updateCam(){
   cam.px=cam.x; cam.py=cam.y; const F=MP.spec||P, k=1-Math.exp(-7*TICK); cam.look=lerp(cam.look,F.face*VIEW_W*0.08,1-Math.exp(-2.5*TICK)); const tx=F.x-VIEW_W*0.42+cam.look;
   /* Höhe: ein festes Ziel (cam.ay), das nur aus gutem Grund wechselt. Hoch: sobald eine höhere Stufe betreten ist oder ein Sprung oben hinausginge. Runter: erst nach kurzem Stehen oder beim echten Fallen, damit das Bild beim Hüpfen von Plattform zu Plattform ruhig bleibt */
-  if(cam.ay==null||cam.ly!==cam.y){ /* neu gesetzt: Start, Flagge, Tor */ cam.ay=cam.y; cam.vy=0; cam.icT=0; } const G0=F.ground||F.win; cam.gt=G0?(cam.gt||0)+TICK:0; let w=6;
+  if(cam.ay==null||cam.ly!==cam.y){ /* neu gesetzt: Start, Flagge, Tor */ cam.ay=cam.y; cam.vy=0; cam.icT=0; } const G0=F.ground||F.win||F.hold; cam.gt=G0?(cam.gt||0)+TICK:0; let w=6;
   /* hängende Eiszapfen über dem Weg gehören ins Bild, sonst fallen sie aus dem Nichts; danach bleibt das Bild noch kurz oben, damit es zwischen zwei Zapfen nicht pendelt */
   let ic=99; if(!F.win) for(const e of ents) if(e.type==="icicle"&&e.sy!=null&&!e.temp){ const d=(e.x-F.x)*(F.face||1), h=F.y-e.sy; if(d>-3&&d<8&&h>0&&h<9.2) ic=Math.min(ic,e.sy-1.35); } if(ic<99){ cam.ic=ic; cam.icT=1.6; } else cam.icT=Math.max(0,(cam.icT||0)-TICK);
   const cap=cam.icT>0?Math.max(cam.ic,Math.max(F.y,cam.gy??F.y)-VIEW_H+1.4):1e9; /* der Boden unter Pluto geht vor */ if(cam.ay>cap) cam.ay=cap;

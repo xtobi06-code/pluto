@@ -8,7 +8,7 @@ const SFX2={
   zap:()=>{ tone(1500,0.1,"square",400,0.05); tone(700,0.2,"triangle",200,0.06,0.05); },
   bubble:()=>tone(120,0.12,"sine",260,0.06),
 };
-const BOSS_SPK_OLD=0; const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff"];
+const BOSS_SPK_OLD=0; const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff","#ff8ad0","#ffc87a","#8ff0ff","#ffc4ff"];
 /* Zielfehler in Feldern: vordere Welten schießen daneben, ab Welt 7 sitzt jeder Schuss; spätere Phasen genauer */
 const aimErr=e=>(Math.random()-0.5)*2*[1.3,1.4,1.5,1.5,0.7,0.4,0,0][(bossW(e)||1)-1]*[1,1,0.8,0.6][Math.min(3,bossPhase(e))];
 const ph2Of=e=>e.hp<=(e.maxHp||3)/2+1e-6;

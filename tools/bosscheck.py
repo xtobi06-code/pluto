@@ -4,7 +4,7 @@ Aufruf: python3 tools/bosscheck.py [pluto.html] [welten, z. B. 1,3]
 Je Boss und Phase steht die Figur 40 s auf jedem erreichbaren Platz und schießt dauernd auf den Boss (auch ohne sich zu bewegen)."""
 import asyncio, sys, json
 from playwright.async_api import async_playwright
-F=sys.argv[1] if len(sys.argv)>1 else "/home/claude/pluto/pluto.html"; W=[int(x) for x in sys.argv[2].split(",")] if len(sys.argv)>2 and sys.argv[2][0].isdigit() else list(range(1,9))
+F=sys.argv[1] if len(sys.argv)>1 else "/home/claude/pluto/pluto.html"; W=[int(x) for x in sys.argv[2].split(",")] if len(sys.argv)>2 and sys.argv[2][0].isdigit() else list(range(1,13))
 JS=r"""(w)=>{ const g=window.__pluto; let s=7; Math.random=()=>{ s=(s*16807)%2147483647; return s/2147483647; }; let hits=0, falls=0; const spot={x:0,y:0};
   hurt=function(){ if(P.dead||P.inv>0||P.nova>0) return; hits++; P.inv=1.0; }; die=function(){ if(P.inv>0.9) return; falls++; P.plat=null; P.x=P.ox=spot.x; P.y=P.oy=spot.y; P.vx=P.vy=0; P.inv=1.0; };
   const fresh=()=>{ loadLevel(LV_BY_ID[w+'-F']); banner=0; const B=L.boss; B.seen=true; P.dead=false; P.inv=0; P.wait=false; L.lives=99; return B; };
