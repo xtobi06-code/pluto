@@ -326,7 +326,8 @@ function drawHUD(){
     else {cx.beginPath();cx.arc(s2*0.08,0,s2*0.14,-0.8,0.8);cx.stroke();}},0.8);
   if(b.edit) roundBtn(b.edit.x,b.edit.y,b.edit.s,s2=>drawPencil(s2),0.8);
   mpDrawHUD();
-  // Touch-Buttons
+  // Touch-Buttons (in der Party nicht über Ansage und Ergebnis)
+  if(ptOn()&&PT.cur&&(ptPhase()==="res"||ptPhase()==="intro"&&PT.T<-3)) return;
   const g=ctrlGeom(); const inp=readInput();
   const pad=(x,y,r,dir,on)=>{cx.save();cx.globalAlpha=on?0.75:0.38;cx.fillStyle=on?"rgba(240,138,60,.85)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.fillStyle="#fff";cx.globalAlpha=on?1:0.75;cx.beginPath();

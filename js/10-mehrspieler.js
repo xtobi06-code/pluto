@@ -457,9 +457,9 @@ function mpRenderMenu(){
     :(performance.now()-(MP.apiStart||0)>10000?"Connecting is taking unusually long … Multiplayer only works when Pluto is open in the Claude app or on claude.ai and you’re signed in.":"Connecting to the multiplayer server …")});
   if(st==="wait"&&!MP.waitTimer) MP.waitTimer=setTimeout(()=>{ MP.waitTimer=null; if(MP.ui==="menu"&&MP.apiState==="wait") mpRenderMenu(); },10500);
   const needName=()=>{ if(!MP.name){ nameIn.focus(); nameIn.style.borderColor="#ff6a3d"; return true; } return false; };
-  const create=el("button",{class:"pri",textContent:"Create game",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; if(MP.po) PT.want=1; let code=""; for(let i=0;i<4;i++) code+=MP_CODE_CH[(Math.random()*MP_CODE_CH.length)|0]; mpEnterRoom(code,true); }}});
+  const create=el("button",{class:"pri",textContent:"Create game",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; let code=""; for(let i=0;i<4;i++) code+=MP_CODE_CH[(Math.random()*MP_CODE_CH.length)|0]; mpEnterRoom(code,true); }}});
   const join=el("button",{textContent:"Join",disabled:st!=="ok",on:{click:()=>{ if(needName()) return; const c=codeIn.value.toUpperCase(); if(!/^[A-Z]{4}$/.test(c)){ codeIn.focus(); return; } mpEnterRoom(c,false); }}});
-  MP.gamesBox=el("div",{class:"list"}); if(MP.po) return ptFriendsMenu({nameIn,codeIn,status,create,join});
+  MP.gamesBox=el("div",{class:"list"});
   const box=openUI(el("h2",{textContent:"Multiplayer"}), status,
     el("div",{class:"mpg"},
       el("div",{}, el("label",{textContent:"Name"}), nameIn, el("label",{textContent:"Skin"}), el("div",{class:"bar"}, skinIconEl(curSkin(),40), el("span",{textContent:" "+((SKINS.find(s=>s.id===curSkin())||{}).name||"Pluto")}), el("button",{class:"ghost",textContent:"Change",on:{click:()=>{ MP.ui=null; hideUI(); MP.wardBack=true; showHangar("equip"); }}})), el("div",{class:"bar"}, create)),
