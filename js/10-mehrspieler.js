@@ -34,27 +34,33 @@ function mpLevelName(key){ if(!key) return ""; if(key[0]==="A"){ const a=MP_AREN
 // ---- Verbindung über den eigenen Pluto-Server (GitHub Pages) ------
 // Bietet dieselben Funktionen wie die room-Capability von Claude: presence(), peers(), onPeers(), join(), leave().
 const MP_SERVER=(()=>{ try{ const q=new URLSearchParams(location.search).get("server"); if(q&&/^ws:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)) return q; }catch(e){} return "wss://pluto.xtobi06.workers.dev"; })();
+/* Geheimer Schlüssel dieses Geräts: Damit ist man nach App-Wechsel oder Neuladen wieder derselbe Spieler. Ein zweiter Tab bekommt einen eigenen */
+const MP_KEY=(()=>{ const mk0=()=>{ const a=new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,"0")).join(""); }; let k=null; try{ k=sessionStorage.getItem("pluto_key"); if(!k){ const q=JSON.parse(localStorage.getItem("pluto_key")||"null"); if(q&&/^[0-9a-f]{32}$/.test(q.k)&&Date.now()-q.t>2500) k=q.k; } if(!k) k=mk0(); sessionStorage.setItem("pluto_key",k); }catch(e){ k=k||mk0(); } return k; })();
+function mpKeyBeat(){ try{ localStorage.setItem("pluto_key",JSON.stringify({k:MP_KEY,t:Date.now()})); if(MP.room&&MP.code&&!PT.solo) localStorage.setItem("pluto_room",JSON.stringify({c:MP.code,t:Date.now(),g:MP.inGame?1:0})); }catch(e){} }
 function mpWsRoom(name){
-  const R={my:{},myPeer:null,others:new Map(),arr:Object.freeze([]),handlers:new Set(),ws:null,open:false,closed:false,raf:0,beat:0,tries:0};
+  const R={my:{},myPeer:null,others:new Map(),arr:Object.freeze([]),handlers:new Set(),ws:null,open:false,closed:false,raf:0,beat:0,tries:0,bye:new Set(),lastIn:0};
   const rebuild=()=>{ const a=[]; if(R.myPeer) a.push(Object.freeze({peer:R.myPeer,sameTab:true,isMe:true,guest:false,presence:R.my}));
     for(const [p,v] of R.others) a.push(Object.freeze({peer:p,sameTab:false,isMe:false,guest:false,presence:v})); R.arr=Object.freeze(a);
     if(!R.raf) R.raf=requestAnimationFrame(()=>{ R.raf=0; for(const h of R.handlers) try{ h({peers:R.arr}); }catch(e){ console.error(e); } }); };
-  const send=()=>{ if(R.open) try{ R.ws.send(JSON.stringify({t:"p",p:R.my})); }catch(e){} };
-  const connect=()=>new Promise((res,rej)=>{ let ws; try{ ws=new WebSocket(MP_SERVER+"/room/"+name); }catch(e){ rej(e); return; } R.ws=ws; let settled=false;
+  const send=()=>{ if(R.open&&R.ws) try{ R.ws.send(JSON.stringify({t:"p",p:R.my})); }catch(e){} };
+  const connect=()=>new Promise((res,rej)=>{ let ws; try{ ws=new WebSocket(MP_SERVER+"/room/"+name+"?k="+MP_KEY); }catch(e){ rej(e); return; } R.ws=ws; let settled=false;
     const to=setTimeout(()=>{ if(!settled){ settled=true; try{ws.close();}catch(e){} rej(new Error("timeout")); } },8000);
-    ws.onmessage=ev=>{ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
-      if(m.t==="hello"){ R.feat=Array.isArray(m.f)?m.f:[]; if(R.feat.includes("clk")){ clearInterval(R.png); let k=0; const ping=()=>{ if(R.open) try{ R.ws.send(JSON.stringify({t:"ping",c:performance.now()})); }catch(e){} }; for(let i=0;i<6;i++) setTimeout(ping,60+i*140); R.png=setInterval(ping,2500); } R.myPeer=m.peer; R.others=new Map((m.peers||[]).filter(p=>p&&typeof p.peer==="string").map(p=>[p.peer,Object.freeze(p.p||{})])); R.open=true; R.tries=0; send(); rebuild(); if(!settled){ settled=true; clearTimeout(to); res(); } }
-      else if(m.t==="u"&&typeof m.peer==="string"){ R.others.set(m.peer,Object.freeze(m.p||{})); rebuild(); }
+    ws.onmessage=ev=>{ if(R.ws!==ws) return; R.lastIn=performance.now(); let m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+      if(m.t==="hello"){ if(typeof m.s==="number"&&(CLK.off==null||Math.abs(m.s-performance.now()-CLK.off)>900)){ CLK.s=[]; CLK.off=CLK.to=m.s-performance.now(); } MP.lastHostSeen=performance.now(); R.bye.clear(); R.feat=Array.isArray(m.f)?m.f:[]; if(R.feat.includes("clk")){ clearInterval(R.png); let k=0; const ping=()=>{ if(R.open) try{ R.ws.send(JSON.stringify({t:"ping",c:performance.now()})); }catch(e){} }; for(let i=0;i<6;i++) setTimeout(ping,60+i*140); R.png=setInterval(ping,2500); } R.myPeer=m.peer; R.others=new Map((m.peers||[]).filter(p=>p&&typeof p.peer==="string").map(p=>[p.peer,Object.freeze(p.p||{})])); R.open=true; R.tries=0; send(); rebuild(); if(!settled){ settled=true; clearTimeout(to); res(); } }
+      else if(m.t==="u"&&typeof m.peer==="string"){ R.bye.delete(m.peer); R.others.set(m.peer,Object.freeze(m.p||{})); rebuild(); }
       else if(m.t==="m"&&typeof m.peer==="string"&&Array.isArray(m.m)){ if(R.onMove) R.onMove(m.peer,m.m); }
       else if(m.t==="pong"&&typeof m.s==="number") mpClockSample(+m.c||0,m.s);
-      else if(m.t==="left"){ R.others.delete(m.peer); rebuild(); } };
-    ws.onclose=()=>{ R.open=false; if(!settled){ settled=true; clearTimeout(to); rej(new Error("closed")); return; }
-      if(!R.closed){ R.others.clear(); rebuild(); setTimeout(()=>{ if(!R.closed) connect().catch(()=>{}); },Math.min(8000,800*(++R.tries))); } };
+      else if(m.t==="left"){ if(m.bye) R.bye.add(m.peer); R.others.delete(m.peer); rebuild(); } };
+    ws.onclose=ev=>{ if(R.ws!==ws&&settled) return; R.open=false; if(ev&&ev.code===4000) R.closed=true; if(!settled){ settled=true; clearTimeout(to); rej(new Error("closed")); return; }
+      if(!R.closed){ R.others.clear(); rebuild(); again(Math.min(5000,350*(++R.tries))); } };
   });
+  const again=ms=>{ clearTimeout(R.rt); R.rt=setTimeout(()=>{ if(R.closed||R.open) return; connect().catch(()=>{ if(!R.closed) again(Math.min(5000,350*(++R.tries))); }); },ms); };
+  /* zurück in der App: Uhr neu stellen, Leitung prüfen und notfalls sofort neu verbinden */ R.wake=()=>{ if(R.closed) return; CLK.s=[]; if(!R.open){ R.tries=0; again(0); return; } const t=performance.now(); try{ R.ws.send(JSON.stringify({t:"ping",c:t})); }catch(e){} setTimeout(()=>{ if(!R.closed&&R.lastIn<t){ const w=R.ws; R.open=false; R.ws=null; try{ w.close(4001); }catch(e){} R.others.clear(); rebuild(); again(0); } },1400); };
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) R.wake(); });
   R.beat=setInterval(send,4000); // Lebenszeichen: Server vergisst Zustände, wenn er schläft
   const api={ presence:async p=>{ const n=Object.assign({},R.my); for(const k in p){ if(p[k]===null) delete n[k]; else n[k]=p[k]; } R.my=Object.freeze(n); send(); rebuild(); },
     peers:()=>R.arr, canMove:()=>R.open&&!!R.feat&&R.feat.includes("m"), move:a=>{ if(R.open) try{ R.ws.send(JSON.stringify({t:"m",m:a})); }catch(e){} }, onMove:fn=>{ R.onMove=fn; }, onPeers:(fn,onErr)=>{ R.handlers.add(fn); setTimeout(()=>fn({peers:R.arr}),0); return ()=>R.handlers.delete(fn); },
-    connected:()=>R.open, leave:async()=>{ R.closed=true; clearInterval(R.beat); clearInterval(R.png); try{ R.ws.close(1000); }catch(e){} },
+    connected:()=>R.open, isBye:p=>R.bye.has(p), leave:async()=>{ R.closed=true; clearInterval(R.beat); clearInterval(R.png); try{ R.ws.close(1000); }catch(e){} },
     join:async n=>{ if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(n)) throw {code:"invalid_argument"}; const r=mpWsRoom(n); await r.ready; return r.api; } };
   return {api,ready:connect()};
 }
@@ -99,10 +105,11 @@ async function mpEnterRoom(code,asHost){
   try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
   catch(e){ MP.fallback=true; r={presence:p=>api.presence({rm:code,gm:p}),peers:()=>api.peers().filter(p=>p.presence&&p.presence.rm===code).map(p=>({peer:p.peer,sameTab:p.sameTab,isMe:p.isMe,guest:p.guest,presence:p.presence.gm||{}})),
       onPeers:fn=>api.onPeers(()=>fn()),leave:()=>api.presence({rm:null,gm:null})}; }
-  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ const q=MP.remotes.get(peer); if(q) mpPush(q,m,true); }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
+  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ if(m[0]===9e9){ ptBotMoves(peer,m); return; } const q=MP.remotes.get(peer); if(q) mpPush(q,m,true); }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
   mpSendPresence(true); MP.ui="room"; mpRenderUI(); state="mp";
 }
 async function mpLeaveRoom(silent){
+  try{ localStorage.removeItem("pluto_room"); }catch(e){}
   const r=MP.room; MP.room=null; MP.inGame=false; MP.over=false; MP.remotes.clear(); MP.cfg=null; MP.hcfg=null; MP.host=false; MP.spec=null;
   if(MP.unsub){ try{MP.unsub();}catch(e){} MP.unsub=null; }
   if(r){ try{ await r.leave(); }catch(e){} }
@@ -122,19 +129,20 @@ function mpRoomChanged(){
     let r=MP.remotes.get(p.peer); if(!r){ r={peer:p.peer,buf:[],off:null,lastT:null,pres:{},x:0,y:0,vis:false}; MP.remotes.set(p.peer,r); }
     if(pr!==r.pres){ r.pres=pr; mpSample(r,pr,now); }
   }
-  for(const k of [...MP.remotes.keys()]) if(!seen.has(k)) MP.remotes.delete(k);
+  const party=MP.inGame&&MP.cfg&&MP.cfg.m==="party"; for(const [k,r] of [...MP.remotes]){ if(r.isBot) continue; if(seen.has(k)){ r.away=0; r.bye=0; continue; } if(!r.away) r.away=now; if(MP.room.isBye&&MP.room.isBye(k)) r.bye=1; if(!party&&(r.bye||!MP.room.isBye||now-r.away>12000)) MP.remotes.delete(k); }
   mpElectHost();
   if(MP.ui==="room") mpRenderRoomDyn();
 }
 function mpElectHost(){
+  if(MP.room&&MP.room.connected&&!MP.room.connected()) return; /* selbst gerade ohne Verbindung: nichts entscheiden */
   // Host = wer h:1 trägt; bei zwei Hosts gewinnt die höhere Host-Epoche (he), dann die kleinere Kennung.
-  const cand=[...MP.remotes.values()].filter(r=>r.pres.h===1).map(r=>({peer:r.peer,he:r.pres.he|0}));
+  const cand=[...MP.remotes.values()].filter(r=>r.pres.h===1&&!r.away&&!r.isBot).map(r=>({peer:r.peer,he:r.pres.he|0}));
   if(MP.host&&MP.myPeer) cand.push({peer:MP.myPeer,he:MP.he|0});
   cand.sort((a,b)=>b.he-a.he||(a.peer<b.peer?-1:a.peer>b.peer?1:0));
   let hp=cand.length?cand[0].peer:null; const now=performance.now();
   if(hp){ MP.lastHostSeen=now; }
   else if(now-(MP.lastHostSeen||0)>4000){ // Host länger als 4 s weg (kurzes App-Wechseln zählt nicht) → der kleinste übernimmt
-    const all=[...MP.remotes.keys()]; if(MP.myPeer) all.push(MP.myPeer); all.sort(); hp=all[0]||null;
+    const all=[...MP.remotes.values()].filter(r=>!r.away&&!r.isBot).map(r=>r.peer); if(MP.myPeer) all.push(MP.myPeer); all.sort(); hp=all[0]||null;
     if(hp&&hp===MP.myPeer&&!MP.host){ MP.host=true; MP.he=((MP.cfg&&MP.cfg.he)|0)+1; MP.hcfg=Object.assign({m:"koop",l:"1-1",en:1,seq:0,ph:"lobby",it:null,its:0,tl:null,res:null},MP.cfg||{},{he:MP.he}); MP.lastHostSeen=now; mpSendPresence(true); mpHostChanged(); } }
   else hp=MP.hostPeer&&!MP.remotes.has(MP.hostPeer)&&MP.hostPeer!==MP.myPeer?null:MP.hostPeer;
   if(MP.host&&hp&&hp!==MP.myPeer&&MP.myPeer){ MP.host=false; MP.hcfg=null; mpHostChanged(); }
@@ -299,7 +307,7 @@ function mpStep(feetBefore){
     if(q&&!(q.fl&(2|4))&&MP.tagCd<=0&&performance.now()-MP.itSince>2000&&Math.abs(q.x-P.x)<TAG_RX&&Math.abs(q.y-P.y)<TAG_RY){
       MP.tg=[c.it,++MP.tgN]; MP.tagCd=1.0; sparkle((q.x+P.x)/2,P.y-0.5,"#ff5050",14); mpSendPresence(true); } }
   // auf Köpfe springen (alle Modi außer Fangen)
-  if(m!=="tag"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH*1.15; // Figuren werden 15 % größer gezeichnet: auf dem Helm landen, nicht darin
+  if(m!=="tag"&&m!=="party"&&P.vy>=0) for(const r of MP.remotes.values()){ const q=r.cur; if(!q||(q.fl&(2|4))) continue; const top=q.y-PH*1.15; // Figuren werden 15 % größer gezeichnet: auf dem Helm landen, nicht darin
     if(Math.abs(q.x-P.x)<PW*0.9&&feetBefore<=top+0.12&&P.y>=top-0.02){ P.y=top; P.vy=-V_JUMP*(readInput().jumpHeld?1.12:0.8); P.airJumps=1; P.ground=false; P.sqT=0.88; SFX.stomp(); dust(P.x,P.y,5); break; } }
   if(mpSharedBoss()) for(const r of MP.remotes.values()) if(r.pres.bd===1&&L.boss&&L.boss.alive&&!L.bossDead){ L.boss.hp=0.001; L.boss.binv=0; L.boss.remoteDeath=true; hitBoss(L.boss,1,true); MP.flash={t:1.6,txt:"Boss defeated!"}; }
   // Koop: geteilte Sterne und Checkpoints
@@ -309,7 +317,7 @@ function mpStep(feetBefore){
 }
 // pro Bild
 function mpTick(dt){
-  mpClockTick(); if(!MP.room) return; if(!MP.host&&performance.now()-(MP.elT||0)>1000){ MP.elT=performance.now(); if(MP.cfg&&MP.myPeer&&!MP.fallback) mpElectHost(); }
+  mpClockTick(); if(!MP.room) return; if(!MP.host&&performance.now()-(MP.elT||0)>1000){ MP.elT=performance.now(); if(MP.cfg&&MP.myPeer&&!MP.fallback) mpElectHost(); } if(performance.now()-(MP.kbT||0)>1000){ MP.kbT=performance.now(); mpKeyBeat(); if(!(MP.inGame&&mpMode()==="party")) for(const [k,r] of [...MP.remotes]) if(!r.isBot&&r.away&&performance.now()-r.away>12000) MP.remotes.delete(k); }
   const now=performance.now();
   for(const r of MP.remotes.values()) r.cur=MP.inGame?mpRemotePos(r,now):null;
   if(MP.inGame){

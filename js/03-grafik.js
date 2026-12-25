@@ -111,7 +111,10 @@ const THEMES={
     hills:"blocks",back:"asteroids",gBody:["#5a5478","#3e3a58"],gCrust:["#d8d0ff","#9a8ad8"],gEdge:"rgba(150,230,255,.95)",blk:["#b8b0e0","#6a60a0","#2a2050"]},
 };
 const BG={theme:null};
-function ensureBG(t){ t=THEMES[t]?t:"krater"; if(BG.theme!==t){ const ob=(THEMES[BG.theme]||{}).blk, nb=THEMES[t].blk; BG.theme=t; buildBackground(); buildGround(); if(ob!==nb) buildObjects(); bmpAll(); } }
+function ensureBG(t){ t=THEMES[t]?t:"krater"; if(BG.theme!==t){ const ob=(THEMES[BG.theme]||{}).blk, nb=THEMES[t].blk; BG.theme=t; const old=BG_K.map(k=>BG[k]); buildBackground(); buildGround(); if(ob!==nb) buildObjects(); const cur=BG_K.map(k=>BG[k]); bmpAll(); bgFree(old,cur); } }
+/* große Hintergrundbilder sofort freigeben statt auf den Aufräumer zu warten: iPhones haben wenig Grafikspeicher und ruckeln sonst */
+const BG_K=["sky","neb","s1","s2","h1","h2"];
+function bgFree(old,cur){ const drop=v=>{ if(!v||BG_K.some(k=>BG[k]===v)) return; if(v.close) v.close(); else if(v instanceof HTMLCanvasElement) v.width=v.height=0; }; setTimeout(()=>old.forEach(drop),700); setTimeout(()=>cur.forEach(drop),2600); }
 function buildBackground(){
   const w=Math.ceil(SW*1.5), h=SH, TH=THEMES[BG.theme||"krater"];
   // Sky

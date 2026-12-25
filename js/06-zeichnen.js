@@ -302,7 +302,7 @@ function hudTap(x,y){ const b=hudButtons(); const inB=o=>x>=o.x&&x<=o.x+o.s&&y>=
   if(b.edit&&inB(b.edit)){ edResume(); uiClick(); return true; }
   if(inB(b.mute)){ muted=!muted; try{localStorage.setItem("pluto_mute",muted?"1":"0");}catch(e){} if(!muted){ audioInit(); uiClick(); } return true; }
   return false; }
-function togglePause(){ if(state!=="play") return; paused=!paused; pointers.clear(); updateMoveFromPointers(); }
+function togglePause(){ if(ptOn()&&!PT.solo){ ptPause(!paused); return; } if(state!=="play"&&!(state==="party"&&PT.view==="board")) return; paused=!paused; pointers.clear(); updateMoveFromPointers(); }
 function roundBtn(x,y,s,draw,alpha=0.85){ cx.save();cx.globalAlpha=alpha;plateBtn(cx,x,y,s,s,s*0.2,false,s*0.06);
   cx.translate(x+s/2,y+s/2);cx.fillStyle="#fff6e0";cx.strokeStyle="#fff6e0";draw(s);cx.restore(); }
 function heartPath(g,x,y,r,full){ g.beginPath(); g.moveTo(x,y+r*0.85); g.bezierCurveTo(x-r*1.5,y-r*0.15,x-r*0.75,y-r*1.25,x,y-r*0.45); g.bezierCurveTo(x+r*0.75,y-r*1.25,x+r*1.5,y-r*0.15,x,y+r*0.85); g.closePath();

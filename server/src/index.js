@@ -3,7 +3,7 @@
 // Räume speichern nichts dauerhaft. Spielerkonten (PlutoAccount) speichern Passwort-Hash und Spielstand.
 
 const ALLOWED_ORIGINS = [/^https:\/\/xtobi06-code\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
-const MAX_PEERS = 16, MAX_MSG = 6000;
+const MAX_PEERS = 16, MAX_MSG = 20000;
 
 export default {
   async fetch(req, env) {
@@ -32,16 +32,20 @@ export class PlutoRoom {
   send(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch {} }
   broadcast(obj, except) { const s = JSON.stringify(obj); for (const w of this.sockets()) if (w !== except) try { w.send(s); } catch {} }
 
-  async fetch() {
-    if (this.sockets().length >= MAX_PEERS) return new Response("Raum voll", { status: 429 });
+  async fetch(req) {
+    // Wer kurz weg war, kommt mit demselben geheimen Schlüssel als derselbe Spieler zurück. Nach außen geht nur die Prüfsumme.
+    const key = new URL(req.url).searchParams.get("k") || "";
+    let peer = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    if (/^[a-zA-Z0-9]{16,64}$/.test(key)) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pluto-peer:" + key)); peer = [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join(""); }
+    for (const w of this.sockets()) if (this.peerOf(w) === peer) { try { w.serializeAttachment({ peer: null }); w.close(4000, "ersetzt"); } catch {} }
+    if (this.sockets().filter(w => this.peerOf(w)).length >= MAX_PEERS) return new Response("Raum voll", { status: 429 });
     const [client, server] = Object.values(new WebSocketPair());
-    const peer = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     this.state.acceptWebSocket(server);
     server.serializeAttachment({ peer });
     const live = new Set(this.sockets().map(w => this.peerOf(w)));
     const peers = [];
     for (const [p, v] of this.pres) if (live.has(p) && p !== peer) peers.push({ peer: p, p: v });
-    this.send(server, { t: "hello", peer, peers, f: ["m", "clk"], s: Date.now() });
+    this.send(server, { t: "hello", peer, peers, f: ["m", "clk", "id"], s: Date.now() });
     return new Response(null, { status: 101, webSocket: client });
   }
   webSocketMessage(ws, msg) {
@@ -51,16 +55,16 @@ export class PlutoRoom {
     if (m.t === "p" && m.p && typeof m.p === "object" && !Array.isArray(m.p)) {
       this.pres.set(peer, m.p);
       this.broadcast({ t: "u", peer, p: m.p }, ws);
-    } else if (m.t === "m" && Array.isArray(m.m) && m.m.length <= 10 && m.m.every(n => typeof n === "number" && isFinite(n))) {
+    } else if (m.t === "m" && Array.isArray(m.m) && m.m.length <= 120 && m.m.every(n => typeof n === "number" && isFinite(n))) {
       this.broadcast({ t: "m", peer, m: m.m }, ws); // nur Bewegung: klein, häufig, wird nicht gespeichert
     } else if (m.t === "ping") this.send(ws, { t: "pong", c: typeof m.c === "number" ? m.c : 0, s: Date.now() }); // gemeinsame Uhr
   }
-  leave(ws) {
+  leave(ws, bye) {
     const peer = this.peerOf(ws); if (!peer) return;
     this.pres.delete(peer);
-    this.broadcast({ t: "left", peer }, ws);
+    this.broadcast({ t: "left", peer, bye: bye ? 1 : 0 }, ws);
   }
-  webSocketClose(ws, code) { this.leave(ws); try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch {} }
+  webSocketClose(ws, code) { this.leave(ws, code === 1000); try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch {} }
   webSocketError(ws) { this.leave(ws); }
 }
 
