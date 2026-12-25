@@ -10,6 +10,11 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/acc/")) return accountRoute(req, env, url);
     if (url.pathname.startsWith("/dev/")) return devRoute(req, env, url);
+    const me = url.pathname.match(/^\/me\/([a-zA-Z0-9_-]{3,20})$/);
+    if (me) { // Freunde: dauerhafte Verbindung zum eigenen Konto. Angemeldet wird mit der ersten Nachricht, nie über die Adresse.
+      if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket erwartet", { status: 426 });
+      if (!cors(req)) return new Response("Nicht erlaubt", { status: 403 });
+      return env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + me[1].toLowerCase())).fetch(new Request("https://acc/me", req)); }
     if (url.pathname === "/levels") { const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
       const r = await levelStore(env).fetch("https://acc/lvget", { method: "POST", body: JSON.stringify({ v: Number(url.searchParams.get("v")) || 0, lock: !!(env.DEV_PASSWORD || env.DEV_CHECK) }) });
       return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-store", ...h } }); }
@@ -126,9 +131,56 @@ function mergeSave(a, b) { a = a && typeof a === "object" ? a : { levels: {} }; 
     const bt = [x.bestTime, y.bestTime].filter(v => typeof v === "number" && v > 0);
     out.levels[id] = { ...x, ...y, done: !!(x.done || y.done), stars: st }; if (bt.length) out.levels[id].bestTime = Math.min(...bt); else delete out.levels[id].bestTime; }
   return out; }
+const FR_MAX = 60, kk = u => "@" + String(u || "").toLowerCase().replace(/^@/, ""); // "@" davor, damit Namen wie "constructor" nichts treffen
 export class PlutoAccount {
-  constructor(state) { this.state = state; }
+  constructor(state, env) { this.state = state; this.env = env; try { state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}')); } catch {} }
+  // ---- Freunde: l = Freunde, i = eingegangene, o = verschickte Anfragen, b = kürzlich abgelehnt ----
+  async fr() { return (await this.state.storage.get("fr")) || { l: {}, i: {}, o: {}, b: {} }; }
+  async call(u, op, o) { try { const r = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName("u:" + kk(u).slice(1))).fetch("https://acc/i/" + op, { method: "POST", body: JSON.stringify(o || {}) }); return await r.json(); } catch { return { err: "net" }; } }
+  socks() { return this.state.getWebSockets().filter(w => { try { return (w.deserializeAttachment() || {}).ok; } catch { return false; } }); }
+  // 0 = nicht da, 1 = im Menü, 2 = in einer Party, 3 = spielt
+  status(except) { let s = 0; for (const w of this.socks()) if (w !== except) s = Math.max(s, w.deserializeAttachment().s || 1); return s; }
+  tell(o) { const t = JSON.stringify(o); for (const w of this.socks()) try { w.send(t); } catch {} }
+  async tellFriends(s) { const acc = await this.state.storage.get("acc"); if (!acc) return; const f = await this.fr(), sk = await this.skin(); await Promise.all(Object.keys(f.l).map(u => this.call(u, "on", { u: acc.name, s, sk }))); }
+  async skin() { return (await this.state.storage.get("sk")) || "pluto"; }
+  async list() { const f = await this.fr(); const l = await Promise.all(Object.entries(f.l).map(async ([k, v]) => { const p = await this.call(k, "peek", {}); return { u: v.n, s: p.s || 0, sk: p.sk || "pluto" }; }));
+    return { t: "fr", l, i: Object.values(f.i).map(v => ({ u: v.n, sk: v.sk })), o: Object.values(f.o).map(v => v.n) }; }
+  async refresh() { if (this.socks().length) this.tell(await this.list()); }
+  // Aufrufe von anderen Konten; von außen nicht erreichbar, weil accountRoute nur feste Namen durchlässt
+  async inner(op, b) { const st = this.state.storage, acc = await st.get("acc"); if (!acc) return { err: "no_user" }; const f = await this.fr(), k = kk(b.u);
+    if (op === "peek") return { ok: true, n: acc.name, s: this.status(), sk: await this.skin() };
+    if (op === "on") { if (f.l[k]) this.tell({ t: "on", u: f.l[k].n, s: b.s, sk: b.sk }); return { ok: true }; }
+    if (op === "req") { if (f.l[k]) return { ok: true, n: acc.name, friends: true }; if ((f.b[k] || 0) > Date.now()) return { ok: true, n: acc.name }; // kürzlich abgelehnt: still verwerfen
+      if (f.o[k]) { if (Object.keys(f.l).length >= FR_MAX) return { err: "full" }; delete f.o[k]; f.l[k] = { n: b.u }; await st.put("fr", f); await this.refreshSoon(); return { ok: true, n: acc.name, friends: true }; } // beide wollten
+      if (Object.keys(f.i).length >= 40) return { err: "full" }; f.i[k] = { n: b.u, sk: b.sk }; await st.put("fr", f); await this.refreshSoon(); return { ok: true, n: acc.name }; }
+    if (op === "acc") { if (!f.o[k]) return { err: "gone" }; if (Object.keys(f.l).length >= FR_MAX) return { err: "full" }; delete f.o[k]; f.l[k] = { n: b.u }; await st.put("fr", f); await this.refreshSoon(); return { ok: true }; }
+    if (op === "del") { const had = f.l[k] || f.i[k] || f.o[k]; delete f.l[k]; delete f.i[k]; if (!b.keep) delete f.o[k]; if (had) { await st.put("fr", f); await this.refreshSoon(); } return { ok: true }; }
+    if (op === "inv") { if (!f.l[k]) return { err: "gone" }; const n = this.socks().length; this.tell({ t: "inv", u: f.l[k].n, sk: b.sk, code: b.code }); return n ? { ok: true } : { err: "offline" }; }
+    return { err: "unknown" }; }
+  refreshSoon() { return this.state.storage.setAlarm(Date.now() + 50); } // erst antworten, dann die Liste neu schicken (sonst warten zwei Konten aufeinander)
+  async alarm() { await this.refresh(); }
+  async webSocketMessage(ws, msg) { if (typeof msg !== "string" || msg.length > 500) return; let m; try { m = JSON.parse(msg); } catch { return; } const st = this.state.storage, at = ws.deserializeAttachment() || {}, acc = await st.get("acc");
+    if (!at.ok) { const th = await sha(String(m.token || "")); if (m.t !== "auth" || !acc || !(acc.tokens || []).some(t => same(t, th))) { try { ws.send(JSON.stringify({ t: "err", e: "bad_token" })); ws.close(4001, "auth"); } catch {} return; }
+      const before = this.status(); ws.serializeAttachment({ ok: 1, s: 1, n: 0, w: 0 }); if (/^[\w-]{1,24}$/.test(m.sk || "")) await st.put("sk", m.sk); try { ws.send(JSON.stringify(await this.list())); } catch {} if (!before) await this.tellFriends(1); return; }
+    if (m.t === "ping") { try { ws.send('{"t":"pong"}'); } catch {} return; }
+    const min = Math.floor(Date.now() / 60000), n = at.w === min ? at.n + 1 : 1; ws.serializeAttachment({ ...at, w: min, n }); if (n > 60) return; // höchstens 60 Aktionen je Minute
+    const say = o => { try { ws.send(JSON.stringify(o)); } catch {} }, f = await this.fr(), u = String(m.u || ""), k = kk(u), me = acc.name;
+    if (m.t === "st") { const before = this.status(); ws.serializeAttachment({ ...ws.deserializeAttachment(), s: [1, 2, 3].includes(m.s) ? m.s : 1 }); const sk = /^[\w-]{1,24}$/.test(m.sk || "") ? m.sk : null, old = await this.skin(); if (sk && sk !== old) await st.put("sk", sk); const now = this.status(); if (now !== before || sk && sk !== old) await this.tellFriends(now); return; }
+    if (!USER_RE.test(u)) return say({ t: "err", e: "bad_user" });
+    if (m.t === "req") { if (k === kk(me)) return say({ t: "err", e: "self" }); if (f.l[k]) return say({ t: "err", e: "already" }); if (Object.keys(f.l).length >= FR_MAX || Object.keys(f.o).length >= 30) return say({ t: "err", e: "full" });
+      if (f.i[k]) m.t = "acc"; else { const r = await this.call(u, "req", { u: me, sk: await this.skin() }); if (!r.ok) return say({ t: "err", e: r.err || "net" }); const g = await this.fr(); if (r.friends) { delete g.i[k]; delete g.o[k]; g.l[k] = { n: r.n }; } else if (!g.l[k]) g.o[k] = { n: r.n }; await st.put("fr", g); say({ t: "ok", a: r.friends ? "friends" : "sent", u: r.n }); return this.refresh(); } }
+    if (m.t === "acc") { if (!f.i[k]) return this.refresh(); if (Object.keys(f.l).length >= FR_MAX) return say({ t: "err", e: "full" }); const r = await this.call(u, "acc", { u: me }), g = await this.fr(), v = g.i[k] || f.i[k]; delete g.i[k]; if (r.ok) g.l[k] = { n: v.n }; await st.put("fr", g); if (!r.ok) say({ t: "err", e: r.err === "full" ? "full" : "gone" }); return this.refresh(); }
+    if (m.t === "rej") { if (f.i[k]) { delete f.i[k]; f.b[k] = Date.now() + 7 * 864e5; for (const q of Object.keys(f.b)) if (f.b[q] < Date.now()) delete f.b[q]; await st.put("fr", f); } return this.refresh(); }
+    if (m.t === "del") { delete f.l[k]; delete f.o[k]; await st.put("fr", f); await this.call(u, "del", { u: me }); return this.refresh(); }
+    if (m.t === "inv") { const code = String(m.code || ""); if (!f.l[k] || !/^[A-Z]{4}$/.test(code)) return; const r = await this.call(u, "inv", { u: me, sk: await this.skin(), code }); return say(r.ok ? { t: "ok", a: "invited", u: f.l[k].n } : { t: "err", e: r.err || "net", u: f.l[k].n }); }
+  }
+  async gone(ws) { const at = ws.deserializeAttachment() || {}; ws.serializeAttachment({}); if (at.ok && !this.status(ws)) await this.tellFriends(0); }
+  async webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code, "bye"); } catch {} await this.gone(ws); }
+  async webSocketError(ws) { await this.gone(ws); }
   async fetch(req) {
+    const path = new URL(req.url).pathname;
+    if (path === "/me") { if (!(await this.state.storage.get("acc"))) return new Response("Kein Konto", { status: 404 }); if (this.state.getWebSockets().length >= 8) { const ok = this.socks(), w = this.state.getWebSockets().find(q => !ok.includes(q)); if (!w) return new Response("Zu viele", { status: 429 }); try { w.close(4000, "ersetzt"); } catch {} } /* nur Unangemeldete verdrängen */ const [client, server] = Object.values(new WebSocketPair()); this.state.acceptWebSocket(server); server.serializeAttachment({}); return new Response(null, { status: 101, webSocket: client }); }
+    if (path.startsWith("/i/")) return json(await this.inner(path.slice(3), await req.json()));
     const op = new URL(req.url).pathname.slice(1), b = await req.json(), st = this.state.storage;
     if (op === "lvget") { const v = (await st.get("v")) || 0; if (v && v === b.v) return json({ v, same: true, lock: b.lock }); const levels = {}; for (const [k, o] of await st.list({ prefix: "l:" })) levels[k.slice(2)] = o; return json({ v, levels, lock: b.lock }); }
     if (op === "devtry" || op === "devfail") { const k = "f:" + b.ip, f = (await st.get(k)) || { n: 0, until: 0 }; if (op === "devtry") return f.until > Date.now() ? json({ err: "locked" }, 429) : json({ ok: true });
@@ -160,6 +212,7 @@ export class PlutoAccount {
     if (op === "delete") {
       if (acc.lockUntil > Date.now()) return json({ err: "locked" }, 429);
       if (!same(await pbkdf2(String(b.pass || ""), acc.salt), acc.hash)) { acc.fails = (acc.fails || 0) + 1; if (acc.fails >= 8) { acc.lockUntil = Date.now() + 15 * 60000; acc.fails = 0; } await st.put("acc", acc); return json({ err: "wrong_pass" }, 401); }
+      const f = await this.fr(); await Promise.all([...new Set([...Object.keys(f.l), ...Object.keys(f.i), ...Object.keys(f.o)])].map(u => this.call(u, "del", { u: acc.name }))); for (const w of this.state.getWebSockets()) try { w.close(4001, "weg"); } catch {}
       await st.deleteAll(); return json({ ok: true });
     }
     if (op === "sync") { const save = mergeSave(await st.get("save"), b.save); await st.put("save", save); return json({ ok: true, user: acc.name, save }); }
