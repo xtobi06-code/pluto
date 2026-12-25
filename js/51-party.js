@@ -87,16 +87,16 @@ function ptPick(seed,n,cnt){ const r=ptRnd(seed), k=cnt||ptOrder().length, a=PT_
 function ptNext(r,n,pts,seed,o){ return Object.assign({r,n,k:"mix",ps:ptOrder(),g:ptPick(seed,n)[r],s:(seed+r*7919)%1000000000|0,sd:seed,t0:Math.round(ptClock()+(r?6200:7000)),te:0,pts:pts||{},res:null,fin:0},o||{}); }
 function ptLoad(pa){ const G=PT_GAMES[pa.g]; const src=G.map(pa.s), pad=padTop; padTop=q=>q; try{ startLevel(src,{mp:true,idx:-1}); } finally{ padTop=pad; } banner=0; L.starTotal=0; PT.off=L.H-src.h; PT.off0=0; ents=ents.filter(e=>e.k==="plat");
   PT.cur={r:pa.r,t0:pa.t0,G,s:pa.s,ids:pa.ps&&pa.ps.length?pa.ps:ptOrder(),me:{out:null,sc:0,done:null,b:[],c:[],log:[],n:0},snd:-9}; const ids=PT.cur.ids, n=ids.length, W=src.w; PT.cur.S=G.make(pa.s,ids);
-  const spot=k=>{ if(G.start){ const q=G.start(k,n,ids[k]); return {x:clamp(q.x,1,W-1),y:q.y+PT.off}; } /* alle nebeneinander in der Mitte */ const x=W/2+(k-(n-1)/2)*Math.min(2.4,(W-4)/n); let y=1; while(y<L.H-1&&!solidAt(Math.floor(x),y)) y++; return {x:Math.floor(x)+0.5,y}; };
+  const spot=k=>{ if(G.start){ const q=G.start(k,n,ids[k]); return {x:clamp(q.x,1,W-1),y:q.y+PT.off}; } /* alle nebeneinander in der Mitte */ const x=W/2+(k-(n-1)/2)*Math.min(2.4,(W-4)/n); let y=1; if(G.topStart) while(y<L.H-1&&!solidAt(Math.floor(x),y)) y++; else { y=L.H-1; while(y>1&&!solidAt(Math.floor(x),y)) y--; while(y>1&&solidAt(Math.floor(x),y-1)) y--; } return {x:Math.floor(x)+0.5,y}; };
   const mi=ids.indexOf(ptMe()); spawnPlayer(spot(Math.max(0,mi))); P.blaster=!!G.fire&&mi>=0; P.ground=true; P.face=P.x>W/2?-1:1; if(mi<0){ PT.cur.me.out=-1; P.dead=true; P.hidden=true; deadT=-1e9; } PT.kx=0; input.fireEdge=false; input.jumpEdge=false;
   for(const r of MP.remotes.values()){ r.ln=0; r.lpb=r.lpc=null; }
   for(const r of MP.remotes.values()) if(r.bot){ const bi=ids.indexOf(r.peer), q=spot(Math.max(0,bi)), b=r.bot; Object.assign(b,{x:q.x,y:q.y,vx:0,vy:0,ground:true,jumps:1,out:bi<0?-1:null,sc:0,done:null,face:q.x>W/2?-1:1,kx:0,re:0,cd:0,plan:null,home:q.x,tx:null,ty:null,tk:null,dir:0,gone:bi<0,w1:Math.random()*2-1,w2:(Math.random()-0.5)*2.4,ly:null,lt:0,nt:0,hold:0,log:[],n:0,pb:[],pc:[],pl2:null,lc:null,sk:false}); r.disp=null; ptBotPres(r); }
-  MP.game={fin:null,ft:0,t0:null,et:0}; MP.countT=0; acc=0; }
+  MP.game={fin:null,ft:0,t0:null,et:0}; MP.countT=0; acc=0; /* Zeit sofort auf das neue Spiel stellen, sonst rechnet das erste Bild noch mit der alten */ PT.T=(ptClock()-pa.t0)/1000; trauma=0; freeze=0; parts.length=0; }
 function ptPhase(){ const pa=MP.cfg&&MP.cfg.pa; if(!pa) return "wait"; if(pa.res) return "res"; return PT.T<0?"intro":"play"; }
 function ptSync(){ const pa=MP.cfg&&MP.cfg.pa; if(!pa||!pa.t0) return; if(!PT.cur||PT.cur.s!==pa.s||PT.cur.t0!==pa.t0) ptLoad(pa); }
 { const p=mpBeginGame; mpBeginGame=function(c,count){ if(c.m!=="party") return p(c,count); hideUI(); MP.ui=null; MP.over=false; MP.inGame=true; MP.spec=null; MP.cc=[]; MP.ek=[]; MP.bh=[0,0]; MP.gh=[0,0]; MP.bk=[]; MP.ic=[]; MP.icSeen=new Set(); MP.tg=null; MP.flash=null; MP.enemyById=new Map(); PT.cur=null; PT.win=null; state="play"; paused=false; ptSync(); mpSendPresence(true); }; }
 { const p=mpCfgChanged; mpCfgChanged=function(old){ if(MP.cfg&&MP.cfg.m==="party"&&MP.cfg.ph==="end"&&MP.inGame&&!MP.over){ MP.over=true; ptPodium(); return; } if(state==="party"&&MP.cfg&&MP.cfg.ph!=="end"&&!PT.solo) MP.over=false; p(old); if(ptOn()&&!MP.over) ptSync(); }; }
-{ const p=mpCanStep; mpCanStep=function(){ return ptOn()?!MP.over&&ptPhase()==="play"&&!ptHold():p(); }; }
+{ const p=mpCanStep; mpCanStep=function(){ return ptOn()?!MP.over&&!!PT.cur&&!!MP.cfg.pa&&PT.cur.s===MP.cfg.pa.s&&ptPhase()==="play"&&!ptHold():p(); }; }
 { const p=mpHostStart; mpHostStart=function(){ if(MP.hcfg.m!=="party") return p(); const seed=1+Math.floor(Math.random()*9e8); mpHostSet({seq:MP.hcfg.seq+1,ph:"play",back:0,res:null,tl:null,t0:null,pa:ptNext(0,PT.rounds,{},seed)}); }; }
 { const p=mpBuildPresence; mpBuildPresence=function(){ const q=p(); if(ptOn()&&PT.cur){ const m=PT.cur.me; q.pa=[PT.cur.s,m.out==null?null:Math.round(m.out*100)/100,Math.round(m.sc*10)/10,m.done==null?null:Math.round(m.done*100)/100,P?Math.round((PT.cur.G.prog?PT.cur.G.prog(P):P.y-PT.off)*10)/10:0]; if(m.b.length) q.pb=m.b.slice(); if(m.c.length) q.pc=m.c.slice(-40); if(m.log.length) q.pl=[m.n,...m.log.slice(-48)]; else q.pl=null; q.st="play"; } else { q.pa=null; q.pb=null; q.pc=null; q.pl=null; } return q; }; }
 /* Stand eines Mitspielers in der laufenden Runde */
@@ -131,15 +131,15 @@ function ptWatch(){ const C=PT.cur; if(C.me.out!=null||C.me.done!=null){ if(C.G.
 function ptOut(T){ const C=PT.cur; if(C.me.out!=null||P.dead) return; P.shield=false; P.inv=0; P.nova=0; die(false); if(!C.G.re) C.me.out=T; mpSendMove(true); PT.push=1; }
 
 // ---- Computer-Gegner: gleiche Lauf- und Sprungwerte wie Pluto ----
-const PT_BOTS=["Bolt","Comet","Nova","Orbit","Cosmo","Luna","Astro"];
+
 function ptBotPres(r){ const b=r.bot; r.pres=Object.assign({},r.pres,{st:"play",pa:[PT.cur?PT.cur.s:0,b.out,b.sc,b.done,PT.cur&&PT.cur.G.prog?PT.cur.G.prog(b):b.y-PT.off]}); }
 function ptBot(r,T){ const b=r.bot, C=PT.cur, G=C.G; if(b.re>0){ b.re-=TICK; b.vy+=G_RISE*0.9*TICK; b.y+=b.vy*TICK; if(b.re<=0){ const q=G.re(C.S,b); Object.assign(b,{x:q.x,y:q.y,vx:0,vy:0,ground:true,jumps:1}); r.disp=null; } return; }
   if(b.out!=null||b.done!=null){ if(b.out!=null&&!b.gone){ b.vy+=G_RISE*0.9*TICK; b.y+=b.vy*TICK; if(b.y>L.H+3) b.gone=true; } return; }
-  if(--b.hold<=0){ b.in=(b.skill>=2&&G.plan&&!(b.skill===2&&Math.random()<0.12)?G.plan(C.S,T,b,r.peer):G.ai(C.S,T,b,r.peer))||{d:0}; b.hold=b.in.j||G.snap?1:Math.round(Math.max(0,3-b.skill)*2*Math.random())+1; if(Math.random()<[0.05,0.016,0.003,0][b.skill]) b.hold=10+Math.random()*14|0; }
+  if(--b.hold<=0){ b.hold=0; b.in=ptThink(C.S,T,b,r.peer,G)||{d:0}; if(!(b.hold>0)) b.hold=b.in.j||G.snap?1:1; if(Math.random()<[0.012,0.004,0,0][b.skill]) b.hold=10+Math.random()*14|0; }
   const rk=RUN*(G.run?G.run(C.S,r.peer):1), blog=e=>{ b.log.push(e); b.n++; if(b.log.length>16) b.log.shift(); if(G.on) G.on(C.S,r.peer,e); }; if(b.in.f&&G.fire&&T>b.cd){ b.cd=T+0.31+Math.max(0,2-b.skill)*0.25; b.face=b.in.f; G.shoot(C.S,T,b.x,b.y,b.face,blog); } if(G.foe) G.foe(C.S,T,b,r.peer,blog); if(b.out!=null) return; if(G.fix&&G.fix(C.S,T)) b.in={d:0,j:false};
   if(b.kx){ const kx=b.x+b.kx*TICK; if(kx>0.4&&kx<L.W-0.4&&!overlapSolid(kx,b.y-0.03,PW*0.96,PH*0.9)) b.x=kx; b.kx*=Math.exp(-TICK*(b.ground?6.5:3)); if(Math.abs(b.kx)<0.3) b.kx=0; }
   const d=b.in.d, a=RUN/0.08*(b.ground?1:0.65)*TICK; b.vx=d?clamp(b.vx+d*a,-rk,rk):Math.abs(b.vx)<=a?0:b.vx-Math.sign(b.vx)*a; if(d&&!b.in.f) b.face=d;
-  if(b.fj){ b.in={d:b.fj,j:true,f:0}; b.hold=Math.max(b.hold,5); b.fj=0; }
+  ptUnstick(b,T,G);
   if(b.in.j){ if(b.ground){ b.vy=-V_JUMP; b.ground=false; } else if(b.jumps>0&&b.vy>-3){ b.jumps--; b.vy=-JET_V; } b.in.j=false; }
   b.vy=Math.min(MAX_FALL,b.vy+(b.vy>0?G_FALL:G_RISE)*TICK*(Math.abs(b.vy)<APEX_V?APEX_HANG:1)); const nx=clamp(b.x+b.vx*TICK,PW/2,L.W-PW/2); if(!overlapSolid(nx,b.y-0.03,PW*0.96,PH*0.9)) b.x=nx; else b.vx=0;
   const y0=b.y, y1=b.y+b.vy*TICK; b.ground=false; if(b.vy>=0){ let land=null; for(let ty=Math.ceil(y0-0.001);ty<=Math.floor(y1+0.0001)&&land==null;ty++) for(const q of [b.x-0.3,b.x+0.3]){ const c=tch(Math.floor(q),ty); if(ty<L.H&&(SOLID.has(c)||c==="-")){ land=ty; break; } } if(land!=null){ b.y=land; b.vy=0; b.ground=true; b.jumps=1; } else b.y=y1; } else { if(overlapSolid(b.x,y1,PW*0.9,PH)){ b.vy=0; b.hh=T; } else b.y=y1; }

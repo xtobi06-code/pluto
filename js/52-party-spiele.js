@@ -7,7 +7,7 @@ function ptSym(i,x,y,r,c="#fff"){ cx.fillStyle=c; cx.beginPath(); if(i===0) cx.a
 const ptAlive=S=>S.ids.filter(q=>!S.dead||!S.dead.has(q));
 function ptEach(fn){ for(const r of MP.remotes.values()){ const q=r.cur; if(q&&!(q.fl&6)&&ptIn(r.peer)) fn(r,q); } }
 /* alle anderen aus Sicht eines Computer-Gegners, der Mensch eingeschlossen */
-function ptOthers(id){ const o=[]; if(ptMe()!==id&&ptIn(ptMe())&&!P.dead) o.push({id:ptMe(),x:P.x,y:P.y,vx:P.vx+PT.kx}); for(const r of MP.remotes.values()) if(r.peer!==id&&r.bot&&r.bot.out==null&&!(r.bot.re>0)) o.push({id:r.peer,x:r.bot.x,y:r.bot.y,vx:r.bot.vx+r.bot.kx}); return o; }
+function ptOthers(id){ const o=[]; if(ptMe()!==id&&ptIn(ptMe())&&!P.dead&&PT.cur.me.out==null) o.push({id:ptMe(),x:P.x,y:P.y,vx:P.vx+PT.kx,g:P.ground}); for(const r of MP.remotes.values()){ if(r.peer===id||!ptIn(r.peer)) continue; const b=r.bot, q=r.cur; if(b){ if(b.out==null&&b.done==null&&!(b.re>0)) o.push({id:r.peer,x:b.x,y:b.y,vx:b.vx+b.kx,g:b.ground}); } else if(q&&!(q.fl&6)) o.push({id:r.peer,x:q.x,y:q.y,vx:ptVx(r),g:!!(q.fl&256)}); } return o; }
 function ptVx(r){ if(r.bot) return r.bot.vx+r.bot.kx; const b=r.buf[r.buf.length-1]; return b?b.vx:0; }
 /* Leuchtgeschosse: Start genügt, die Bahn rechnet jeder selbst */
 const PT_BV=16, ptBx=(b,T)=>b.x+b.d*(0.6+PT_BV*(T-b.t)), ptBolt=(S,who,e)=>{ S.b.push({who,t:+e[1]||0,x:+e[2]||0,y:+e[3]||0,d:e[4]<0?-1:1}); if(S.b.length>60) S.b.shift(); };
@@ -56,7 +56,7 @@ PT_GAMES.push(
   draw(S,T,X,Y){ const x=X(137), y=Y(11), w=TS*0.2; if(x<SW+TS*6){ cx.fillStyle="#dbe4ff"; cx.fillRect(X(136)-w/2,Y(6.5),w,TS*4.5); for(let i=0;i<6;i++) for(let j=0;j<4;j++){ cx.fillStyle=(i+j)%2?"#fff6e0":"#24307c"; cx.fillRect(X(136)+w/2+i*TS*0.34,Y(6.5)+j*TS*0.34+Math.sin(T*4+i*0.7)*TS*0.06,TS*0.35,TS*0.35); } } if(SW>0){ const bw=SW*0.36, bx=SW/2-bw/2, by=SH*0.185; cx.fillStyle="rgba(16,26,82,.6)"; rr(cx,bx,by,bw,SH*0.016,SH*0.008); cx.fill(); for(const p of mpParticipants()){ if(!ptIn(p.peer)) continue; const q=p.me?P.x:p.r&&p.r.cur?p.r.cur.x:0; sOval(cx,bx+bw*clamp(q/135.5,0,1),by+SH*0.008,SH*0.014,SH*0.014,ptCol(p.peer)); } } }},
  {id:"color",n:"Color Call",tip:"Get onto the called color before the rest drops away.",dur:64,last:true,theme:"nebel",
   map:()=>ptArena(26,15,"nebel",A=>{ A.row(1,24,10,"B"); }),
-  make(s){ const r=ptRnd(s), c=[]; let t=0.8, n=0; while(t<66){ /* erst zwei Felder der gerufenen Farbe, dann nur noch eins, und immer weniger Zeit */ const q=(r()*4)|0, one=n>=3, a=one?[q]:[q,q], o=[0,1,2,3].filter(v=>v!==q); while(a.length<8) a.push(o[(a.length+n)%3]); for(let i=7;i>0;i--){ const j=(r()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } const L=one?Math.max(0.85,2.35-(n-3)*0.14):2.3-n*0.25; c.push({t,a,q,cut:t+0.7+L,e:t+0.7+L+1.15}); t+=0.7+L+1.15+0.4; n++; } return {c}; },
+  make(s){ const r=ptRnd(s), c=[]; let t=0.8, n=0; while(t<66){ /* erst zwei Felder der gerufenen Farbe, dann nur noch eins, und immer weniger Zeit */ const q=(r()*4)|0, one=n>=3, a=one?[q]:[q,q], o=[0,1,2,3].filter(v=>v!==q); if(one) a.push(o[n%3]); while(a.length<8) a.push(one?o[(n+1+a.length%2)%3]:o[(a.length+n)%3]); for(let i=7;i>0;i--){ const j=(r()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } const L=one?Math.max(1.05,2.35-(n-3)*0.13):2.3-n*0.25; c.push({t,a,q,cut:t+0.7+L,e:t+0.7+L+1.15}); t+=0.7+L+1.15+0.4; n++; } return {c}; },
   cyc(S,T){ let c=S.c[0]; for(const q of S.c) if(q.t<=T) c=q; return c; }, col:(c,x)=>x<1||x>24?-1:c.a[((x-1)/3)|0],
   tick(S,T){ const c=this.cyc(S,T), d=T>c.cut&&T<c.e; for(let x=1;x<=24;x++){ const w=d&&this.col(c,x)!==c.q?".":"B"; if(tch(x,10)!==w&&(w==="."||!(Math.abs(P.x-x-0.5)<0.85&&P.y>9.98&&P.y-PH<11.02))) setTile(x,10,w); } if(d&&S.l!==c){ S.l=c; SFX.crack(); } }, hit:(S,T,x,y)=>y>14.6,
   ai(S,T,b){ const c=this.cyc(S,T); if(b.pc!==c){ b.pc=c; b.rt=c.t+0.7+[0.35,0.26,0.17,0.06][b.skill]+Math.random()*[0.95,0.5,0.2,0.03][b.skill]; b.er=Math.random()<[0.12,0.05,0.01,0][b.skill]; } if(T<b.rt||T>c.e) return {d:b.skill>1&&T<c.t+0.7&&T>c.t-0.4&&Math.abs(b.x-13)>1?Math.sign(13-b.x):0}; let best=null, bd=1e9; for(let i=0;i<8;i++) if((c.a[i]===c.q)!==b.er){ const x=clamp(2.5+i*3+b.w1*0.7,1.6,24.4), d=Math.abs(x-b.x); if(d<bd){ bd=d; best=x; } } return {d:bd<0.3?0:Math.sign(best-b.x),j:false}; },
@@ -140,3 +140,5 @@ Object.assign(PT_ICO,{
 /* feste Bildhöhe in den flachen Arenen, damit der Boden über den Knöpfen liegt */
 for(const [k,c] of [["meteor",13.7],["beam",13.7],["color",13.7],["echo",13.7],["pump",13.7],["count",13.7],["ball",13.7],["targets",13.7],["clock",12.7]]) PT_GAMES.find(g=>g.id===k).cam=c;
 for(const k of ["clock","count"]) PT_GAMES.find(g=>g.id===k).notime=true;
+
+PT_GAMES.find(g=>g.id==="ice").topStart=true;
