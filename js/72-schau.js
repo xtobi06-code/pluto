@@ -19,7 +19,7 @@ const SC=[
  {k:"back",n:"Backfire",d:"Also shoot behind you",t:"a",u:1},{k:"seek",n:"Wide Aim",d:"Aims at rivals almost anywhere in front",t:"a",u:1},{k:"boomer",n:"Boomerang",d:"Bullets come back to you",t:"a",u:1},
  {k:"frost",n:"Frost Rounds",d:"Hits slow rivals down",t:"x",u:1},{k:"leech",n:"Leech",d:"Every second hit heals a heart",t:"x",u:1},{k:"spite",n:"Payback",d:"When hit, fire bullets in all directions",t:"x",u:1},
  {k:"last",n:"Last Word",d:"Burst into bullets when you go down",t:"x",u:1},{k:"mines",n:"Mine Layer",d:"Drop mines as you go",t:"x",u:1},
- {k:"heart",n:"Extra Heart",d:"+1 heart",t:"d"},{k:"tank",n:"Juggernaut",d:"+2 hearts, a bit slower",t:"d"},{k:"shield",n:"Bubble",d:"Blocks one hit, then recharges",t:"d"},{k:"medic",n:"Medic",d:"Heal a heart when left alone",t:"d",u:1},
+ {k:"heart",n:"Extra Heart",d:"+1 heart",t:"d"},{k:"tank",n:"Juggernaut",d:"+2 hearts, a bit slower",t:"d"},{k:"shield",n:"Bubble",d:"Blocks one hit, then recharges",t:"d"},{k:"medic",n:"Bandage",d:"Heal a heart when left alone",t:"d",u:1},
  {k:"swift",n:"Quick Boots",d:"Run faster",t:"m"},{k:"triple",n:"Triple Jump",d:"One more jump in the air",t:"m"},{k:"feather",n:"Feather Fall",d:"Sink slowly instead of falling",t:"m",u:1}];
 const SCI={}; SC.forEach((q,i)=>SCI[q.k]=i);
 const SC_COL={a:["#d8455a","#7a1838"],d:["#3f7ae0","#1b3a94"],m:["#2fa866","#0f5a3a"],x:["#9a5ae0","#4a2494"]}, SC_TY={a:"Attack",d:"Defence",m:"Movement",x:"Trick"};
@@ -113,7 +113,7 @@ function shIcon(k,r,t){ const g=cx, B=(x,y,q=0.22,c="#fff")=>{ sOval(g,x*r,y*r,q
  case "mines": sOval(g,0,r*0.3,r*0.8,r*0.34,"#2a1454"); sOval(g,0,r*0.2,r*0.66,r*0.28,"#fff"); sOval(g,0,r*0.05,r*0.2,r*0.16,"#ff5a6a"); for(const s of [-1,1]) L0("#fff",0.09,s*0.45,-0.35,s*0.65,-0.6); L0("#fff",0.09,0,-0.42,0,-0.75); break;
  case "heart": heartPath(g,0,0,r*0.8,true); break; case "tank": for(const x of [-0.5,0.5]) heartPath(g,x*r,-r*0.15,r*0.5,true); L0("rgba(255,255,255,.6)",0.12,-0.7,0.75,0.7,0.75); break;
  case "shield": sOval(g,0,0,r*0.86,r*0.86,"rgba(200,240,255,.35)"); g.strokeStyle="#fff"; g.lineWidth=r*0.12; g.beginPath(); g.arc(0,0,r*0.86,0,7); g.stroke(); sOval(g,-r*0.32,-r*0.42,r*0.2,r*0.11,"#fff",-0.6); sOval(g,0,r*0.1,r*0.26,r*0.3,Y0); break;
- case "medic": g.fillStyle="#fff"; rr(g,-r*0.75,-r*0.75,r*1.5,r*1.5,r*0.3); g.fill(); g.fillStyle="#ff5a6a"; g.fillRect(-r*0.18,-r*0.5,r*0.36,r); g.fillRect(-r*0.5,-r*0.18,r,r*0.36); break;
+ case "medic": /* Pflaster (kein rotes Kreuz: das Zeichen ist geschützt) */ g.save(); g.rotate(-0.6); g.fillStyle="#ffcf9a"; rr(g,-r*1.05,-r*0.4,r*2.1,r*0.8,r*0.4); g.fill(); g.fillStyle="#fff2dc"; g.fillRect(-r*0.38,-r*0.4,r*0.76,r*0.8); for(const [a,b] of [[-0.17,-0.17],[0.17,-0.17],[-0.17,0.17],[0.17,0.17]]) sOval(g,a*r,b*r,r*0.065,r*0.065,"#e0a878"); for(const a of [-0.72,0.72]) for(const b of [-0.15,0.15]) sOval(g,a*r,b*r,r*0.045,r*0.045,"#d89a68"); g.restore(); break;
  case "swift": for(let i=0;i<3;i++) L0(i===2?"#fff":"rgba(255,255,255,.55)",0.2,-0.6+i*0.5,-0.55,-0.1+i*0.5,0,-0.6+i*0.5,0.55); break;
  case "triple": for(let i=0;i<3;i++) L0(i===0?"#fff":"rgba(255,255,255,.65)",0.2,-0.5,0.1-0.45+i*0.45,0,-0.75+i*0.45,0.5,0.1-0.45+i*0.45); break;
  case "feather": g.save(); g.rotate(0.6); g.fillStyle="#fff"; g.beginPath(); g.moveTo(0,-r*0.95); g.quadraticCurveTo(r*0.55,-r*0.2,0,r*0.55); g.quadraticCurveTo(-r*0.55,-r*0.2,0,-r*0.95); g.fill(); L0("#2fa866",0.07,0,-0.6,0,0.95); for(const y of [-0.3,0,0.25]) L0("#2fa866",0.06,-0.22,y-0.1,0,y+0.08,0.22,y-0.1); g.restore(); break; }
