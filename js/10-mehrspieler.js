@@ -176,8 +176,10 @@ function mpSendPresence(force){
 }
 
 /* Bewegung läuft getrennt vom übrigen Zustand: 30-mal je Sekunde, bei Sprung, Landung oder Richtungswechsel sofort */
-function mpSendMove(force){ if(!MP.inGame||!P||!L||!MP.room||!MP.room.canMove||!MP.room.canMove()||CLK.off==null) return; const now=performance.now(), key=(P.ground?1:0)|(P.dead?2:0)|(P.hidden?4:0)|(P.vx>0.5?8:P.vx<-0.5?16:0)|(P.vy<-1?32:0)|(P.airJumps?64:0)|(P.face>0?128:0), gap=now-(MP.moveT||0); if(!force&&gap<(key!==MP.moveKey?14:33)) return; if(force&&gap<14) return; MP.moveT=now; MP.moveKey=key;
-  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0); MP.room.move([r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx),r2(P.vy),Math.round(mpClock())]); }
+function mpSendMove(force){ if(!MP.inGame||!P||!L||!MP.room||!MP.room.canMove||!MP.room.canMove()||CLK.off==null) return; const now=performance.now(), key=(P.ground?1:0)|(P.dead?2:0)|(P.hidden?4:0)|(P.vx>0.5?8:P.vx<-0.5?16:0)|(P.vy<-1?32:0)|(P.airJumps?64:0)|(P.face>0?128:0), gap=now-(MP.moveT||0); if(!force&&gap<(key!==MP.moveKey?14:33)) return; if(force&&gap<14) return;
+  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx),r2(P.vy)];
+  /* wer still steht, meldet sich nur noch als Lebenszeichen: Beim Lesen und Warten liefen sonst 30 gleiche Nachrichten je Sekunde über den Server */ const still=!m[5]&&!m[6]&&MP.moveL&&MP.moveR===MP.room&&m.every((v,i)=>v===MP.moveL[i]); if(still&&gap<300) return;
+  MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock())]); }
 // ---- Host -------------------------------------------------------
 function mpHostSet(patch){ if(!MP.host) return; const old=MP.hcfg; MP.hcfg=Object.assign({},MP.hcfg,patch); MP.cfg=MP.hcfg; mpCfgChanged(old); mpSendPresence(true); }
 /* Start und Leitung übernehmen die Spielarten (51-party.js, 70-modi.js) */
