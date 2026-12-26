@@ -88,7 +88,7 @@ Object.assign(BASE2,{
 
 // ---- Karten anmelden ----
 for(const [i,seed] of [[8,140],[9,160],[10,180],[11,200]]){ const Wd={P:Object.assign({},M2_P6),worldW:54,groundY:7.5,seed,nodes:M2_NODES}; M2_WORLDS.push(Wd); mapStyle(Wd,i); }
-{ const T_=WORLDS.map(w=>w.theme), of=P=>T_[M2_WORLDS.findIndex(q=>q.P===P)]; const draw=(g,u,x,top,P)=>{ g.save(); g.translate(x,top); FORT[of(P)](g,u*0.86,{flag:(a,b)=>M2.flags.push([x+a*u*0.86,top+b*u*0.86]),light:(a,b)=>M2.lights.push([x+a*u*0.86,top+b*u*0.86])}); g.restore(); };
+{ const of=P=>WORLDS[M2_WORLDS.findIndex(q=>q.P===P)].theme; const draw=(g,u,x,top,P)=>{ g.save(); g.translate(x,top); FORT[of(P)](g,u*0.86,{flag:(a,b)=>M2.flags.push([x+a*u*0.86,top+b*u*0.86]),light:(a,b)=>M2.lights.push([x+a*u*0.86,top+b*u*0.86])}); g.restore(); };
   m2Castle=function(g,u,x,top,G,P){ m2Pillar(g,u,x,top,G+u*0.35,u*8.6,77,P); draw(g,u,x,top,P); }; m2Station=function(g,u,x,top,P){ M2.lights=[]; draw(g,u,x,top,P); }; }
 
 // ---- Sonnensystem: Wurmloch zwischen Welt 8 und 9, dahinter die Doppelsonne ----

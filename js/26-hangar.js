@@ -124,9 +124,9 @@ function hgShip(x,y,rot,R,fly){ const rk=cosmById("rocket",COSM.rocket.cur()), f
   cx.save(); cx.clip(); cx.fillStyle=rk.a; cx.fillRect(R*1.15,-R,R*2,R*2); cx.restore(); cx.fillStyle="#5fd2ff"; for(const q of [-0.7,0,0.7]){ cx.beginPath(); cx.arc(q*R,R*0.14,R*0.17,0,7); cx.fill(); } cx.restore(); }
 
 // ---- Bosses ----
-function hgBoss(A){ const S=SH, F=SKINS.filter(s=>s.fort), gp=S*0.022, w=(A.w-gp*3)/4, h=(A.h-gp*2)/3, cs=curSkin();
-  F.forEach((s,i)=>{ const x=A.m+(i%4)*(w+gp), y=A.top+((i/4)|0)*(h+gp), got=skinUnlocked(s), on=cs===s.id; hgCard(x,y,w,h,on,S*0.035,rarity("skin",s)); const px=x+w*0.28; cx.fillStyle=got?"#c98f2e":"#33434e"; rr(cx,px-w*0.17,y+h*0.8,w*0.34,h*0.1,h*0.03); cx.fill(); cx.fillStyle=got?"#ffd45a":"#4d616e"; rr(cx,px-w*0.14,y+h*0.74,w*0.28,h*0.07,h*0.02); cx.fill();
-    hgSkin(s.id,px,y+h*0.74,Math.min(h*0.6,w*0.55),{a:got?1:0.38,blink:((titleT*60+i*37)|0)%200<6}); const tx=x+w*0.52, mw=w*0.45; hgText("World "+(i+1),tx,y+h*0.3,S*0.034,"rgba(225,234,255,.65)","left",700,mw); hgText(s.name,tx,y+h*0.45,S*0.04,"#fff","left",900,mw); hgText(got?(on?"Equipped ✓":"Unlocked"):"Beat "+s.fort,tx,y+h*0.62,S*0.034,got?"#6fe08a":"#ffdcb4","left",800,mw);
+function hgBoss(A){ const S=SH, F=SKINS.filter(s=>s.fort), gp=S*0.022, n=F.length>12?5:4, w=(A.w-gp*(n-1))/n, h=(A.h-gp*2)/3, cs=curSkin();
+  F.forEach((s,i)=>{ const x=A.m+(i%n)*(w+gp), y=A.top+((i/n)|0)*(h+gp), got=skinUnlocked(s), on=cs===s.id; hgCard(x,y,w,h,on,S*0.035,rarity("skin",s)); const px=x+w*(n>4?0.25:0.28); cx.fillStyle=got?"#c98f2e":"#33434e"; rr(cx,px-w*0.17,y+h*0.8,w*0.34,h*0.1,h*0.03); cx.fill(); cx.fillStyle=got?"#ffd45a":"#4d616e"; rr(cx,px-w*0.14,y+h*0.74,w*0.28,h*0.07,h*0.02); cx.fill();
+    hgSkin(s.id,px,y+h*0.74,Math.min(h*0.6,w*0.55),{a:got?1:0.38,blink:((titleT*60+i*37)|0)%200<6}); const tx=x+w*(n>4?0.47:0.52), mw=w*(n>4?0.5:0.45); hgText("World "+(i+1),tx,y+h*0.3,S*0.034,"rgba(225,234,255,.65)","left",700,mw); hgText(s.name,tx,y+h*0.45,S*0.04,"#fff","left",900,mw); hgText(got?(on?"Equipped ✓":"Unlocked"):"Beat "+s.fort,tx,y+h*0.62,S*0.034,got?"#6fe08a":"#ffdcb4","left",800,mw);
     uiButtons.push({x,y,w,h,act:()=>{ if(got) hgGoEquip("skin",s.id); else SFX.bump(); }}); }); }
 
 // ---- Shop ----
