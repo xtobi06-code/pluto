@@ -93,38 +93,32 @@ for(const [i,seed] of [[8,140],[9,160],[10,180],[11,200]]){ const Wd={P:Object.a
 
 // ---- Sonnensystem: Wurmloch zwischen Welt 8 und 9, dahinter die Doppelsonne ----
 /* Zwei getrennte Systeme. Im ersten liegen die Planeten in einer Reihe, das Wurmloch wartet ganz rechts hinter Void Gate.
-   Im zweiten kreisen Planeten und Wurmloch um zwei Sonnen: Wischen dreht den Ring, er hat kein Ende. */
-const SOL_N=8, SOL_GATE=[7.9,7], SOL_GX=0.4, SOL_GO=()=>WORLDS.length>SOL_N&&solOpen(SOL_N), solM=()=>solCount()-SOL_N+1, solWrap=p=>{ const m=solM(); return SOL_GATE[1]+(((p-SOL_GATE[1])%m)+m)%m; };
-function solStops(){ if(SOL.sys) return [SOL_GATE[1],...Array(solCount()-SOL_N).fill(0).map((_,i)=>SOL_N+i)]; return [...Array(Math.min(solCount(),SOL_N)).keys(),SOL_GATE[0]]; }
-function solLim(){ return SOL.sys?[-1e6,1e6]:[0,SOL_GATE[0]]; }
-function solNear(p){ if(SOL.sys) return Math.round(p); let b=null; for(const q of solStops()) if(b===null||Math.abs(q-p)<Math.abs(b-p)) b=q; return b; }
-function solNext(q,d){ if(SOL.sys) return q+d; const st=solStops(); return st[clamp(st.indexOf(q)+d,0,st.length-1)]; }
+   Im zweiten liegt alles auf einen Blick: Die Route führt in einer Acht um beide Sonnen (Zeichnung in 62-sternkarte.js). Zurück geht es über einen Knopf. */
+const SOL_N=8, SOL_GATE=[7.9,7], SOL_GX=0.4, SOL_GO=()=>WORLDS.length>SOL_N&&solOpen(SOL_N), solM=()=>solCount()-SOL_N, solWrap=p=>p;
+function solStops(){ if(SOL.sys) return Array(solM()).fill(0).map((_,i)=>SOL_N+i); return [...Array(Math.min(solCount(),SOL_N)).keys(),SOL_GATE[0]]; }
+function solLim(){ return SOL.sys?[SOL_N,solCount()-1]:[0,SOL_GATE[0]]; }
+function solNear(p){ if(SOL.sys) return clamp(Math.round(p),SOL_N,solCount()-1); let b=null; for(const q of solStops()) if(b===null||Math.abs(q-p)<Math.abs(b-p)) b=q; return b; }
+function solNext(q,d){ const st=solStops(); return st[clamp(st.indexOf(q)+d,0,st.length-1)]; }
 function solStep(d){ SOL.target=solNext(solNear(SOL.target),d); }
-function solGo(i){ /* im Ring immer der kürzere Weg */ SOL.target=SOL.sys?i+solM()*Math.round((SOL.pos-i)/solM()):i; }
-function solAtGate(){ return Math.abs((SOL.sys?solWrap(SOL.target):SOL.target)-SOL_GATE[SOL.sys])<0.01; }
-/* Platz auf dem Ring: c=1 vorn, -1 hinten */
-function solRing(i){ const S=SH, a=(i-SOL.pos)/solM()*Math.PI*2, c=Math.cos(a); return {x:SW/2+Math.sin(a)*Math.min(SW*0.4,S*0.88),y:S*(0.36+0.145*c),R:S*(0.07+0.115*Math.pow((c+1)/2,1.7)),c}; }
-function solTick(){ if(!SOL.sys||SOL.drag) return; const m=solM(), k=Math.floor((SOL.target-SOL_GATE[1])/m)*m; if(k){ SOL.target-=k; SOL.pos-=k; SOL.off=(SOL.off||0)+k; if(SOL.lp!=null) SOL.lp-=k; } }
-function solAuto(){ if(SOL.warp||SOL.zoom||SOL.drag||!solAtGate()||!(SOL.sys||SOL_GO())) return; if(Math.abs(SOL.pos-SOL.target)<0.05) solDive(); }
+function solGo(i){ SOL.target=i; }
+function solAtGate(){ return !SOL.sys&&Math.abs(SOL.target-SOL_GATE[0])<0.01; }
+function solAuto(){ if(SOL.warp||SOL.zoom||SOL.drag||!solAtGate()||!SOL_GO()) return; if(Math.abs(SOL.pos-SOL.target)<0.05) solDive(); }
 function solDive(){ if(SOL.warp||SOL.zoom) return; if(!SOL.sys&&!SOL_GO()){ SFX.bump(); SOL.gshake=0.4; return; } SOL.drag=null; SOL.vel=0; SOL.warp={t:0}; hiss(2.1,{vol:0.07,lp:260,mid:1300,lpTo:240,at:0.5,brown:true}); }
 /* Flug durchs Wurmloch: hinein, durch den Tunnel, drüben wieder heraus */
-function solWarpDraw(dt){ const W=SOL.warp, S=SH, g=cx; W.t+=Math.min(dt,0.05); SOL.t+=dt; const t=W.t, A=0.8, B=2.1, C=2.9, gx=()=>SOL.sys?SW/2:SW*0.5+SOL_GX*solSpacing(), gyn=()=>S*(SOL.sys?0.505:0.44); uiButtons=[];
+function solWarpDraw(dt){ const W=SOL.warp, S=SH, g=cx; W.t+=Math.min(dt,0.05); SOL.t+=dt; const t=W.t, A=0.8, B=2.1, C=2.9, gx=()=>SOL.sys?SW/2:SW*0.5+SOL_GX*solSpacing(), gyn=()=>S*(SOL.sys?0.42:0.44), spot=()=>SOL.sys?sysAt(SOL.pos):{x:SW*0.5,y:solPathY(SOL.pos)}; uiButtons=[];
   const scene=k=>{ g.save(); g.translate(lerp(gx(),SW/2,1-1/k),lerp(gyn(),S/2,1-1/k)); g.scale(k,k); g.translate(-gx(),-gyn()); solScene(); g.restore(); };
-  if(t>=B&&!W.sw){ W.sw=1; SOL.sys=SOL.sys?0:1; SOL.pos=SOL.target=SOL_GATE[SOL.sys]; SOL.lp=null; SOL.dir=SOL.sys?1:-1; }
+  if(t>=B&&!W.sw){ W.sw=1; SOL.sys=SOL.sys?0:1; SOL.pos=SOL.target=SOL.sys?SOL_N:SOL_GATE[0]; SOL.lp=null; SOL.dir=SOL.sys?1:-1; }
   const e=x=>x*x*(3-2*x), ship=(x,y,h,al,d)=>{ if(al<=0) return; g.save(); g.globalAlpha=al; g.translate(x,y); g.scale(d,1); solShip(0,h,SOL.t); g.restore(); };
-  if(t<A){ const q=clamp(t/A,0,1), k=q*q*q; scene(1+k*9); const c=e(clamp(q*1.25,0,1)); ship(lerp(SW*0.5,lerp(gx(),SW/2,1-1/(1+k*9)),c),lerp(solPathY(SOL.pos),S*0.47,c),S*0.2*(1-c*0.75),1-clamp((q-0.72)/0.2,0,1),1); }
-  else if(t>=B){ const q=clamp((t-B)/(C-B),0,1), k=Math.pow(1-q,3); scene(1+k*9); const c=e(q); ship(lerp(gx(),SW*0.5,c),lerp(gyn(),solPathY(SOL.pos),c),S*0.2*(0.25+0.75*c),clamp(q/0.25,0,1),SOL.sys?1:-1); }
+  if(t<A){ const q=clamp(t/A,0,1), k=q*q*q; scene(1+k*9); const c=e(clamp(q*1.25,0,1)); ship(lerp(spot().x,lerp(gx(),SW/2,1-1/(1+k*9)),c),lerp(spot().y,S*0.47,c),S*0.2*(1-c*0.75),1-clamp((q-0.72)/0.2,0,1),1); }
+  else if(t>=B){ const q=clamp((t-B)/(C-B),0,1), k=Math.pow(1-q,3); scene(1+k*9); const c=e(q); ship(lerp(gx(),spot().x,c),lerp(gyn(),spot().y,c),S*0.2*(0.25+0.75*c),clamp(q/0.25,0,1),SOL.sys?1:-1); }
   const al=t<A?clamp((t-A+0.26)/0.26,0,1):t<B?1:clamp(1-(t-B)/0.35,0,1);
   if(al>0){ g.save(); g.globalAlpha=al; g.fillStyle=sR(g,SW/2,S/2,Math.hypot(SW,S)*0.55,"#5a2ac0","#2a1268","#0b0632"); g.fillRect(0,0,SW,S); g.translate(SW/2,S/2); const u=t-A+0.3, M=Math.hypot(SW,S)*0.6; g.lineCap="round";
     for(let i=0;i<9;i++){ const z=((i/9+u*0.55)%1), r=M*z*z*1.05+S*0.02; g.strokeStyle=["rgba(255,170,240,","rgba(140,236,255,","rgba(200,164,255,"][i%3]+(0.34*Math.sin(Math.PI*z)).toFixed(3)+")"; g.lineWidth=S*(0.004+0.05*z*z); g.beginPath(); g.ellipse(Math.sin(u*1.7+z*3)*S*0.05*(1-z),Math.cos(u*1.3+z*3)*S*0.035*(1-z),r,r*0.94,u*0.4,0,7); g.stroke(); }
     for(let i=0;i<46;i++){ const z=(hash(i,5)+u*(0.7+0.5*hash(i,6)))%1, a=hash(i,3)*6.283+z*1.5+u*0.5, r=S*0.05+M*z*z, r2=r+S*(0.01+0.16*z*z); g.strokeStyle=["rgba(255,226,170,","rgba(196,244,255,","rgba(255,190,240,"][i%3]+(0.85*Math.min(1,z*3)*(1-z*0.4)).toFixed(3)+")"; g.lineWidth=S*(0.0025+0.008*z); g.beginPath(); g.moveTo(Math.cos(a)*r,Math.sin(a)*r); g.lineTo(Math.cos(a+0.05)*r2,Math.sin(a+0.05)*r2); g.stroke(); }
     sHalo(g,0,0,S*0.2,"255,240,255",0.8); g.restore(); const tl=al*clamp((t-A+0.05)/0.3,0,1)*clamp((B-t)/0.25,0,1); ship(SW/2+Math.sin(u*2.6)*S*0.07,S*0.56+Math.sin(u*3.7)*S*0.03,S*0.24,tl,1); }
   if(t>=C){ SOL.warp=null; SOL.target=SOL.sys?SOL_N:SOL_N-1; SOL.vel=0; } }
-function solGatePanel(pos){ const S=SH, q=SOL_GATE[SOL.sys], al=clamp(1-Math.min(Math.abs(pos-q),SOL.sys?Math.abs(pos-q-solM()):9)*2.6,0,1); if(al<0.02||SOL.zoom) return; const open=SOL.sys||SOL_GO(), pw=Math.min(SW*0.62,S*1.35), ph=S*0.175, px=SW/2-pw/2, py=S*0.762-SAFE_B*DPR*0.4, bw=ph*1.62, bh=ph*0.64; cx.save(); cx.globalAlpha=al; cx.fillStyle="rgba(20,32,92,.9)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill(); hgText("Wormhole",px+ph*0.3,py+ph*0.35,ph*0.29,"#fff","left",800,pw-bw-ph*0.75); hgText(SOL.sys?"Back to the Solar system":open?"Leads to the Twin Star System":"Sealed. Beat Void Gate to open it",px+ph*0.3,py+ph*0.71,ph*0.19,"#cfdcff","left",800,pw-ph*0.75); cx.restore(); }
-function solTwin(t){ const S=SH, q=t*0.3, x=SW/2, y=S*0.25, A=[x-S*0.2+Math.cos(q)*S*0.05,y+Math.sin(q)*S*0.02], B=[x+S*0.27-Math.cos(q)*S*0.07,y-Math.sin(q)*S*0.045]; sHalo(cx,x,y,S*0.62,"255,196,130",0.28); solSun(A[0],A[1],S*0.115,t); sHalo(cx,B[0],B[1],S*0.14,"140,236,255",0.5); sOval(cx,B[0],B[1],S*0.052,S*0.052,sR(cx,B[0],B[1],S*0.052,"#ffffff","#b8f6ff","#4ac0ec")); }
-/* Umlaufbahn als Punkte, hinten kleiner und blasser */
-function solOrbit(front){ const S=SH, m=solM(), n=m*11; for(let k=0;k<n;k++){ const s=SOL_GATE[1]+k/11, p=solRing(s); if((p.c>0)!==front) continue; const b=Math.ceil(s-0.001), open=b>=SOL_GATE[1]+m?solOpen(b-1):b<=SOL_N||solOpen(b), q=(p.c+1)/2; cx.fillStyle=open?`rgba(255,226,170,${(0.4+0.5*q).toFixed(2)})`:`rgba(200,212,214,${(0.14+0.18*q).toFixed(2)})`; cx.beginPath(); cx.arc(p.x,p.y,S*(0.003+0.0032*q),0,7); cx.fill(); } }
-function solGate(pos,sp,t){ const S=SH, rg=SOL.sys?solRing(SOL_GATE[1]):null, x=rg?rg.x:SW*0.5+(SOL_GATE[0]+SOL_GX-pos)*sp, y=rg?rg.y:S*0.44; SOL.gh=null; if(x<-S*0.5||x>SW+S*0.5) return; const open=SOL.sys||SOL_GO(), R=rg?rg.R*1.05:S*0.2, g=cx; SOL.gh={x,y,R}; if(SOL.gshake>0) SOL.gshake-=1/60; g.save(); g.translate(x+(SOL.gshake>0?Math.sin(SOL.gshake*60)*S*0.01:0),y); g.scale(0.62,1); sHalo(g,0,0,R*2,open?"190,120,255":"120,130,190",open?0.55:0.22);
+function solGatePanel(pos){ if(SOL.sys) return; const S=SH, q=SOL_GATE[0], al=clamp(1-Math.abs(pos-q)*2.6,0,1); if(al<0.02||SOL.zoom) return; const open=SOL.sys||SOL_GO(), pw=Math.min(SW*0.62,S*1.35), ph=S*0.175, px=SW/2-pw/2, py=S*0.762-SAFE_B*DPR*0.4, bw=ph*1.62, bh=ph*0.64; cx.save(); cx.globalAlpha=al; cx.fillStyle="rgba(20,32,92,.9)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill(); hgText("Wormhole",px+ph*0.3,py+ph*0.35,ph*0.29,"#fff","left",800,pw-bw-ph*0.75); hgText(SOL.sys?"Back to the Solar system":open?"Leads to the Twin Star System":"Sealed. Beat Void Gate to open it",px+ph*0.3,py+ph*0.71,ph*0.19,"#cfdcff","left",800,pw-ph*0.75); cx.restore(); }
+function solGate(pos,sp,t){ const S=SH, x=SW*0.5+(SOL_GATE[0]+SOL_GX-pos)*sp, y=S*0.44; SOL.gh=null; if(SOL.sys) return; if(x<-S*0.5||x>SW+S*0.5) return; const open=SOL_GO(), R=S*0.2, g=cx; SOL.gh={x,y,R}; if(SOL.gshake>0) SOL.gshake-=1/60; g.save(); g.translate(x+(SOL.gshake>0?Math.sin(SOL.gshake*60)*S*0.01:0),y); g.scale(0.62,1); sHalo(g,0,0,R*2,open?"190,120,255":"120,130,190",open?0.55:0.22);
   sOval(g,0,0,R*0.98,R*0.98,sR(g,0,0,R,"#06031c",open?"#2a1268":"#1c2050",open?"#7a3ae0":"#3a4480")); g.save(); g.beginPath(); g.arc(0,0,R*0.95,0,7); g.clip(); g.lineCap="round"; for(let k=0;k<6;k++){ const a0=(open?-t*0.8:-t*0.1)+k*1.047; g.strokeStyle=open?["rgba(255,170,240,.8)","rgba(140,236,255,.8)","rgba(255,226,150,.7)"][k%3]:"rgba(150,165,220,.35)"; g.lineWidth=R*0.07; g.beginPath(); for(let i=0;i<=14;i++){ const q=i/14, r=R*(0.12+q*0.9), a=a0+q*2.4; g.lineTo(Math.cos(a)*r,Math.sin(a)*r); } g.stroke(); } if(open) sHalo(g,0,0,R*0.4,"255,255,255",0.7+0.2*Math.sin(t*2)); g.restore();
   /* Ring aus Steinen, wie am Dach von Void Gate */ for(let i=0;i<12;i++){ const a=i/12*6.283+0.13; g.save(); g.rotate(a); g.translate(R*1.1,0); wPoly(g,open?"#8a6af0":"#58649c",[-R*0.1,-R*0.22,R*0.13,-R*0.2,R*0.15,R*0.18,-R*0.09,R*0.22]); wPoly(g,open?"#c8b4ff":"#8490c4",[-R*0.1,-R*0.22,R*0.13,-R*0.2,R*0.02,-R*0.08,-R*0.09,R*0.05]); g.restore(); } g.restore(); }
 

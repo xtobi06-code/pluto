@@ -307,6 +307,9 @@ function roundBtn(x,y,s,draw,alpha=0.85){ cx.save();cx.globalAlpha=alpha;plateBt
   cx.translate(x+s/2,y+s/2);cx.fillStyle="#fff6e0";cx.strokeStyle="#fff6e0";draw(s);cx.restore(); }
 function heartPath(g,x,y,r,full){ g.beginPath(); g.moveTo(x,y+r*0.85); g.bezierCurveTo(x-r*1.5,y-r*0.15,x-r*0.75,y-r*1.25,x,y-r*0.45); g.bezierCurveTo(x+r*0.75,y-r*1.25,x+r*1.5,y-r*0.15,x,y+r*0.85); g.closePath();
   g.fillStyle=full?"#ff5a72":"rgba(255,255,255,.16)"; g.fill(); g.lineWidth=2*DPR; g.strokeStyle=full?"#fff":"rgba(255,255,255,.35)"; g.stroke(); }
+/* Steht eine Figur hinter einem Knopf, wird er durchsichtiger, damit man sie sieht */
+const CFADE={};
+function ctrlFade(x,y,r){ const k=Math.round(x/r), hit=(a,b)=>{ const dx=(a-cam.x)*TS-x, dy=(b-0.6-cam.y)*TS-y; return dx*dx+dy*dy<(r+TS*0.3)*(r+TS*0.3); }; let on=!!(P&&!P.hidden&&hit(P.x,P.y)); if(!on&&MP.inGame) for(const q of MP.remotes.values()) if(q.cur&&!(q.cur.fl&4)&&hit(q.cur.x,q.cur.y)){ on=true; break; } const v=CFADE[k]??1; return CFADE[k]=v+((on?0.45:1)-v)*0.14; }
 function drawHUD(){
   const s=Math.min(SH*0.075,46*DPR), m=s*0.5+SAFE*DPR, my=s*0.45+SAFE_T*DPR;
   // Münzen
@@ -329,12 +332,12 @@ function drawHUD(){
   // Touch-Buttons (in der Party nicht über Ansage und Ergebnis)
   if(ptOn()&&PT.cur&&(ptPhase()==="res"||PT.cur.me.out!=null&&!PT.cur.G.re||ptPhase()==="intro"&&PT.T<-3)) return;
   const g=ctrlGeom(); const inp=readInput();
-  const pad=(x,y,r,dir,on)=>{cx.save();cx.globalAlpha=on?0.75:0.38;cx.fillStyle=on?"rgba(240,138,60,.85)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-    cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.fillStyle="#fff";cx.globalAlpha=on?1:0.75;cx.beginPath();
+  const pad=(x,y,r,dir,on)=>{const fd=ctrlFade(x,y,r);cx.save();cx.globalAlpha=(on?0.75:0.38)*fd;cx.fillStyle=on?"rgba(240,138,60,.85)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+    cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.fillStyle="#fff";cx.globalAlpha=(on?1:0.75)*fd;cx.beginPath();
     cx.moveTo(x+dir*r*0.38,y);cx.lineTo(x-dir*r*0.22,y-r*0.36);cx.lineTo(x-dir*r*0.22,y+r*0.36);cx.closePath();cx.fill();cx.restore();};
-  pad(g.lx,g.y,g.mr,-1,inp.left); pad(g.rx,g.y,g.mr,1,inp.right);
-  cx.save();cx.globalAlpha=inp.jumpHeld?0.8:0.42;cx.fillStyle=inp.jumpHeld?"rgba(255,140,90,.7)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(g.jx,g.jy,g.jr,0,7);cx.fill();
-  cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.globalAlpha=1;cx.fillStyle="#fff";cx.beginPath();
+  /* wo es nur einen Knopf gibt, auch nur einen zeigen */ const G1=ptOn()&&PT.cur&&PT.cur.G; if(!(G1&&G1.fix&&!G1.steer)){ pad(g.lx,g.y,g.mr,-1,inp.left); pad(g.rx,g.y,g.mr,1,inp.right); }
+  const jf=ctrlFade(g.jx,g.jy,g.jr); cx.save();cx.globalAlpha=(inp.jumpHeld?0.8:0.42)*jf;cx.fillStyle=inp.jumpHeld?"rgba(255,140,90,.7)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(g.jx,g.jy,g.jr,0,7);cx.fill();
+  cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.globalAlpha=jf;cx.fillStyle="#fff";cx.beginPath();
   cx.moveTo(g.jx,g.jy-g.jr*0.38);cx.lineTo(g.jx+g.jr*0.34,g.jy+g.jr*0.12);cx.lineTo(g.jx+g.jr*0.12,g.jy+g.jr*0.12);cx.lineTo(g.jx+g.jr*0.12,g.jy+g.jr*0.36);
   cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.36);cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.12);cx.lineTo(g.jx-g.jr*0.34,g.jy+g.jr*0.12);cx.closePath();cx.fill();cx.restore();
   if(P.blaster){ const on=[...pointers.values()].some(p=>p.role==="fire"); cx.save(); cx.globalAlpha=on?0.85:0.5; cx.fillStyle=on?"rgba(255,150,60,.75)":"rgba(24,36,110,.55)"; cx.beginPath(); cx.arc(g.fx,g.fy,g.fr,0,7); cx.fill();

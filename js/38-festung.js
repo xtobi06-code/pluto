@@ -13,7 +13,7 @@ function fortSetup(){ if(!L) return; L.fort=null; FTR=null; const a=ents.find(e=
 { const p=startLevel; startLevel=function(){ const r=p.apply(this,arguments); fortSetup(); if(L&&L.fort){ const v=camView(P.x,P.y,1); cam.x=cam.px=v.x; cam.y=cam.py=v.y; } return r; }; }
 function fortZone(x){ const f=L&&L.fort; return !f?"":x<f.h0+0.5?"out":x<f.h1?"hall":"roof"; }
 function fortCamX(x,px){ const f=L&&L.fort; if(!f) return x; const z=fortZone(px); if(MP.inGame&&z!=="roof") return x; const [a,b]=z==="out"?[0,f.h0]:z==="hall"?[f.h0,f.h1]:[f.r0,f.r1]; return b-a<VIEW_W?(a+b-VIEW_W)/2:clamp(x,a,b-VIEW_W); }
-{ const p=camView; camView=function(px,py,face){ const v=p(px,py,face), x=fortCamX(v.x,px); if(x!==v.x){ v.x=x; v.y=clamp(camTargetY(x,py,px),0,Math.max(0,L.H-VIEW_H)); } return v; }; const u=updateCam; updateCam=function(){ u(); cam.x=fortCamX(cam.x,(MP.spec||P).x); }; }
+{ const p=camView; camView=function(px,py,face){ const v=p(px,py,face), x=fortCamX(v.x,px); if(x!==v.x){ v.x=x; v.y=clamp(camTargetY(x,py,px),camLow(),camHigh()); } return v; }; const u=updateCam; updateCam=function(){ u(); cam.x=fortCamX(cam.x,(MP.spec||P).x); }; }
 
 // ---- Durch die Tore gehen ----
 function fortGo(out){ const f=L.fort, y=out?f.ry:Math.round(f.ex.y); P.x=P.ox=out?f.r0+4.5:f.h0+HG_X; let yy=out?y:Math.round(L.boss?(L.boss.sy??L.boss.y):y); while(yy>1&&solidAt(Math.floor(P.x),yy-1)) yy--; while(yy<L.H-1&&!solidAt(Math.floor(P.x),yy)) yy++; P.y=P.oy=yy; if(!out){ f.iy=yy; f.back=1; f.fall=0; fortLock(); } P.vx=P.vy=0; P.face=1; P.plat=null; P.ground=true; P.hidden=false; P.sqx=P.sqy=1; P.inv=out?Math.max(P.inv,0.7):0;

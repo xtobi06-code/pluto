@@ -13,7 +13,7 @@ function padTop(src){ // Luft nach oben, damit man nicht an die unsichtbare Leve
   for(let y=1;y<R.length&&top===R.length;y++) for(let x=0;x<W;x++) if(st(R[y][x])&&!st(R[y-1][x])){ top=y; break; }
   const pad=Math.max(0,7-top); if(!pad) return src;
   return Object.assign({},src,{rows:Array(pad).fill(".".repeat(W)).concat(R), padded:pad}); }
-function startLevel(src,opts={}){
+function startLevel(src,opts={}){ if(!(MP.inGame&&MP.cfg&&MP.cfg.m==="party")) setFit(19);
   playOpts=Object.assign({},opts,{src}); lvlIdx=opts.idx??-1; ensureBG(src.theme);
   if(opts.spawn&&!opts.padApplied){ const ps=padTop(src); if(ps.padded){ opts=Object.assign({},opts,{spawn:{x:opts.spawn.x,y:opts.spawn.y+ps.padded},padApplied:true}); playOpts=Object.assign({},opts,{src}); } }
   src=padTop(src);
@@ -500,7 +500,7 @@ function camTargetY(camX,py,px){
   return ty; }
 function camView(px,py,face){ // Bildausschnitt im Stand (auch für die Editor-Vorschau)
   const x=clamp(px-VIEW_W*0.42+face*VIEW_W*0.08,0,Math.max(0,L.W-VIEW_W));
-  return {x, y:clamp(camTargetY(x,py,px),0,Math.max(0,L.H-VIEW_H))}; }
+  return {x, y:clamp(camTargetY(x,py,px),camLow(),camHigh())}; }
 /* Blick nach unten: Wo landet man in Laufrichtung (oder beim Fallen)? Die Stelle soll im Bild sein, bevor man springt.
    Nach oben bleibt dafür nur so viel Platz, dass die nächste erreichbare Stufe noch zu sehen ist. */
 function camDown(F,ty,air){
@@ -532,7 +532,7 @@ function updateCam(){
   /* Sprung: Scheitelpunkt vorausrechnen und dem Bild Zeit geben, statt oben anzustoßen */
   if(!G0&&F.vy<0){ const top=F.y-F.vy*F.vy/(2*G_RISE)-PH-0.35; if(top<cam.ay) cam.ay=top; w=11; }
   const tMin=F.y-VIEW_H+1.4, tMax=F.y-PH-0.3; let ty=clamp(cam.ay,tMin,tMax); if(ty!==cam.ay){ if(!F.win) cam.ay=ty; w=14; }
-  ty=clamp(ty,0,Math.max(0,L.H-VIEW_H));
+  ty=clamp(ty,camLow(),camHigh());
   /* kritisch gedämpft: läuft weich an und weich aus */ cam.w=cam.w==null?w:lerp(cam.w,w,0.15); const W=cam.w, d=cam.y-ty, v=cam.vy||0, e=Math.exp(-W*TICK), c=v+W*d; cam.y=ty+(d+c*TICK)*e; cam.vy=(v-W*c*TICK)*e;
   if(F.y-PH<cam.y+0.05){ cam.y=F.y-PH-0.05; cam.vy=Math.min(cam.vy,0); } if(F.y>cam.y+VIEW_H-0.3){ cam.y=F.y-VIEW_H+0.3; cam.vy=Math.max(cam.vy,0); }
-  cam.x=lerp(cam.x,tx,k); cam.x=clamp(cam.x,0,Math.max(0,L.W-VIEW_W)); const y1=clamp(cam.y,0,Math.max(0,L.H-VIEW_H)); if(y1!==cam.y){ cam.y=y1; cam.vy=0; } trauma=Math.max(0,trauma-TICK*1.6); cam.ly=cam.y; }
+  cam.x=lerp(cam.x,tx,k); cam.x=clamp(cam.x,0,Math.max(0,L.W-VIEW_W)); const y1=clamp(cam.y,camLow(),camHigh()); if(y1!==cam.y){ cam.y=y1; cam.vy=0; } trauma=Math.max(0,trauma-TICK*1.6); cam.ly=cam.y; }

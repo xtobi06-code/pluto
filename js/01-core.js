@@ -26,7 +26,7 @@ const RUN = 7.2, ACC_GROUND = RUN/0.08, DEC_GROUND = RUN/0.06, AIR_MULT = 0.65;
 const JET_V = V_JUMP*0.5, JET_ACC = 160, JET_T = 0.11;  // 2. Sprung: Jetpack-Schub
 const COYOTE = 6, BUFFER = 8;                // Ticks
 const CORNER = 0.18;                          // max. seitliches Nudging (Kacheln)
-const VIEW_H = 11;
+let VIEW_H = 11, FIT = 19;                    // sichtbare Kachelhöhe; so viele Kacheln müssen mindestens nebeneinander passen
 const JUMP_ROOM = 5.3;                         // Kacheln Luft über dem Kopf im Stand                            // sichtbare Kachelhöhe
 const PW = 0.66, PH = 0.92;                   // Spieler-Hitbox
 
@@ -41,10 +41,14 @@ function resize(){
   DIAG.rebuild++; DPR=nd; SW=nw; SH=nh;
   cv.width = SW; cv.height = SH;
   try{const st=getComputedStyle(document.documentElement), v=k=>parseFloat(st.getPropertyValue(k))||0; SAFE=Math.max(v('--sal'),v('--sar')); SAFE_T=v('--sat'); SAFE_B=v('--sab');}catch(e){SAFE=SAFE_T=SAFE_B=0;}
-  TS = Math.max(16, Math.round(SH/VIEW_H));
-  VIEW_W = SW/TS;
+  TS = Math.max(12, Math.round(Math.min(SH/11, SW/FIT))); /* schmale Bildschirme (Tablet, alte Handys) zeigen dafür mehr Höhe */
+  VIEW_W = SW/TS; VIEW_H = SH/TS>11.4 ? SH/TS : 11;
   buildSprites(); if(BG.theme) buildBackground(); else ensureBG("krater"); bmpAll();
 }
+
+function setFit(n){ if(FIT===n) return; const o=FIT; FIT=n; if(Math.min(SH/11,SW/o)===Math.min(SH/11,SW/n)) return; SW=0; resize(); }
+/* Kamerahöhe: ist das Level niedriger als das Bild, steht der Boden unten und darüber ist Himmel */
+const camLow=()=>Math.min(0,L.H-VIEW_H), camHigh=()=>L.H-VIEW_H;
 
 // ---------- Hilfen ----------------------------------------------
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
