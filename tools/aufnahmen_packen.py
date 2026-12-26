@@ -35,7 +35,7 @@ for r in L[2:5]:
 S = lade("show16")
 for r in S[:3]:
     a = min([t for t, w, e in r["ev"] if e[0] == "k"] or [r["go"]]); D["show"].append(runde(r, max(0, a - 1.6), ende(r) + 1.5))
-r = lade("chase21")[0]; D["chase"].append(runde(r, r["go"] - 1.1, ende(r) + 1.2))
+r = lade("chase2")[0]; D["chase"].append(runde(r, r["go"] - 1.1, ende(r) + 1.2))
 B = [b for b in lade("board22_b") if b["u"] == 3]; G = [r for r in lade("board22") if r["sq"] in [b["sq"] for b in B]][0]
 t = 0; bd = []; alt = {}
 for i, b in enumerate(B):  # Bedenkzeiten kürzen, nur Änderungen speichern
@@ -44,9 +44,9 @@ for i, b in enumerate(B):  # Bedenkzeiten kürzen, nur Änderungen speichern
     if b["ph"] in ("shop", "cross"): d = min(d, 1500)
     bd.append([t, {k: v for k, v in b.items() if alt.get(k, "?") != v and k != "t"}]); alt = b; t += d
 D["bd"] = {"l": bd, "n": t, "pl": G["pl"], "me": "me"}; g = runde(G, 0, min(16, G["T"][-1])); D["mini"] = [g]
-if os.environ.get("MINI"):
+if os.environ.get("MINI", "22:color"):
     D["mini"] = []
-    for z in os.environ["MINI"].split(","):
+    for z in os.environ.get("MINI", "22:color").split(","):
         n, m = z.split(":"); G = [r for r in lade("board" + n) if r["m"] == m][0]; D["mini"].append(runde(G, 0, min(22, G["T"][-1])))
 print("Minispiel", G["m"], len(B), "Zustände", t / 1000, "s")
 def level(n, a, dauer):
