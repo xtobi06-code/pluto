@@ -126,8 +126,9 @@ function ptWatch(){ const C=PT.cur; if(C.G.fix&&C.G.fix(C.S,PT.T)) MP.spec={x:L.
   if(G.phys&&!P.dead&&C.me.out==null&&!(G.fix&&G.fix(C.S,T))) G.phys(C.S,P,TICK,P.oy,T,ptMe());
   ptBody(C,G); if(P.dead&&P.hidden){ P.y=P.oy=Math.min(P.y,L.H); P.vy=0; updateCam(); } if(G.cam) cam.y=cam.py=cam.ay=cam.ly=clamp(G.cam-VIEW_H,camLow(),camHigh());
   if(PT.kx&&!P.dead){ const nx=P.x+PT.kx*TICK; if(!overlapSolid(nx,P.y-0.02,PW,PH*0.9)&&nx>PW/2&&nx<L.W-PW/2) P.x=nx; else PT.kx=0; PT.kx*=Math.exp(-TICK*(P.ground?6.5:3)); if(Math.abs(PT.kx)<0.3) PT.kx=0; }
+  if(srOn()&&T<srGo()&&C.me.out==null&&(P.dead||P.y>L.H-0.2)){ /* vor dem Start fällt niemand heraus */ const q=G.start(C.ids.indexOf(ptMe()),C.ids.length,ptMe()); spawnPlayer({x:q.x,y:q.y+PT.off}); P.blaster=!!G.fire; P.ground=true; P.hidden=false; }
   if(C.me.out==null&&C.me.done==null&&P.dead&&!G.re) C.me.out=T; if(G.tick) G.tick(C.S,T);
-  if(!P.dead&&C.me.done==null&&C.me.out==null&&T>0.3&&G.hit(C.S,T,P.x,P.y)) ptOut(T);
+  if(!P.dead&&C.me.done==null&&C.me.out==null&&T>0.3&&!(srOn()&&T<srGo())&&G.hit(C.S,T,P.x,P.y)) ptOut(T);
   for(const r of MP.remotes.values()) if(r.bot) ptBot(r,T); }; }
 function ptOut(T){ const C=PT.cur; if(C.me.out!=null||P.dead) return; P.shield=false; P.inv=0; P.nova=0; die(false); if(C.G.nb) parts.length=0; if(!C.G.re) C.me.out=T; mpSendMove(true); PT.push=1; }
 
@@ -147,7 +148,7 @@ function ptBot(r,T){ const b=r.bot, C=PT.cur, G=C.G; if(b.re>0){ b.re-=TICK; b.v
   const y0=b.y, y1=b.y+b.vy*TICK; b.ground=false; if(b.vy>=0){ let land=null; for(let ty=Math.ceil(y0-0.001);ty<=Math.floor(y1+0.0001)&&land==null;ty++) for(const q of [b.x-0.3,b.x+0.3]){ const c=tch(Math.floor(q),ty); /* nicht auf einer Fuge mitten in einer Wand landen */ if(ty<L.H&&(SOLID.has(c)&&!SOLID.has(tch(Math.floor(q),ty-1))||c==="-")){ land=ty; break; } } if(land!=null){ b.y=land; b.vy=0; b.ground=true; b.jumps=1; } else b.y=y1; } else { if(overlapSolid(b.x,y1,PW*0.9,PH)){ b.vy=0; b.hh=T; } else b.y=y1; }
   if(G.phys&&!(G.fix&&G.fix(C.S,T))) G.phys(C.S,b,TICK,y0,T,r.peer); ptBodyBot(r,b,G); if(b.ground) b.walk=(b.walk||0)+Math.abs(b.vx)*TICK*1.6; if(G.id==="ice"&&b.ground) for(const k of G.feet(b.x,b.y)) if(G.state(C.S,k,T)===0){ G.touch(C.S,T,k,false); b.pb.push([k,Math.round(T*100)/100]); if(b.pb.length>14) b.pb.shift(); } if(G.race&&b.ground&&b.y<PT.off+5.1) b.done=T;
   if(G.goal&&b.ground&&G.goal(b.x,b.y)&&b.done==null) b.done=T;
-  if(T>0.3&&b.done==null&&(G.hit(C.S,T,b.x,b.y)||G.die&&G.die(b))){ if(G.re){ b.re=1.3; b.dn=(b.dn||0)+1; b.dx=b.x; } else b.out=T; b.vy=-11; b.ground=false; SFX.stomp(); sparkle(b.x,b.y-0.5,"#ffffff",8); } ptBotPres(r); }
+  if(T>0.3&&!(srOn()&&T<srGo())&&b.done==null&&(G.hit(C.S,T,b.x,b.y)||G.die&&G.die(b))){ if(G.re){ b.re=1.3; b.dn=(b.dn||0)+1; b.dx=b.x; } else b.out=T; b.vy=-11; b.ground=false; SFX.stomp(); sparkle(b.x,b.y-0.5,"#ffffff",8); } ptBotPres(r); }
 { const p=mpRemotePos; mpRemotePos=function(r,now){ const b=r.bot; if(!b) return p(r,now); if(b.x==null) return null; const k=(state==="play"&&mpCanStep())?Math.min(acc,TICK*1.5):0; return {x:b.x+b.vx*k,y:b.y+(b.ground?0:b.vy*k),f:b.face||1,fl:(b.ground?256:b.out==null&&!(b.re>0)?1:0)|(b.out!=null||b.re>0?2:0)|(b.gone?4:0)|(PT.cur&&PT.cur.G.fire?16:0),w:b.walk||0}; }; }
 function ptSoloStart(){ if(MP.room) mpLeaveRoom(true); PT.solo=true; PT.clk=1e6; CLK.solo=1; MP.host=true; MP.he=1; MP.myPeer="me"; MP.hostPeer="me"; MP.code=""; MP.remotes.clear(); MP.lastSeq=-1; if(!MP.name) MP.name="";
   MP.room={presence:()=>Promise.resolve(),peers:()=>[],leave:()=>Promise.resolve()};

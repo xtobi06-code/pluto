@@ -7,7 +7,7 @@ function ptSym(i,x,y,r,c="#fff"){ cx.fillStyle=c; cx.beginPath(); if(i===0) cx.a
 const ptAlive=S=>S.ids.filter(q=>!S.dead||!S.dead.has(q));
 function ptEach(fn){ for(const r of MP.remotes.values()){ const q=r.cur; if(q&&!(q.fl&6)&&ptIn(r.peer)) fn(r,q); } }
 /* alle anderen aus Sicht eines Computer-Gegners, der Mensch eingeschlossen */
-function ptOthers(id){ const o=[]; if(ptMe()!==id&&ptIn(ptMe())&&!P.dead&&PT.cur.me.out==null) o.push({id:ptMe(),x:P.x,y:P.y,vx:P.vx+PT.kx,g:P.ground}); for(const r of MP.remotes.values()){ if(r.peer===id||!ptIn(r.peer)) continue; const b=r.bot, q=r.cur; if(b){ if(b.out==null&&b.done==null&&!(b.re>0)) o.push({id:r.peer,x:b.x,y:b.y,vx:b.vx+b.kx,g:b.ground}); } else if(q&&!(q.fl&6)) o.push({id:r.peer,x:q.x,y:q.y,vx:ptVx(r),g:!!(q.fl&256)}); } return o; }
+function ptOthers(id){ const o=[]; if(ptMe()!==id&&ptIn(ptMe())&&!P.dead&&PT.cur.me.out==null) o.push({id:ptMe(),x:P.x,y:P.y,vx:P.vx+PT.kx,vy:P.vy,g:P.ground}); for(const r of MP.remotes.values()){ if(r.peer===id||!ptIn(r.peer)) continue; const b=r.bot, q=r.cur; if(b){ if(b.out==null&&b.done==null&&!(b.re>0)) o.push({id:r.peer,x:b.x,y:b.y,vx:b.vx+b.kx,vy:b.vy,g:b.ground}); } else if(q&&!(q.fl&6)) o.push({id:r.peer,x:q.x,y:q.y,vx:ptVx(r),g:!!(q.fl&256)}); } return o; }
 function ptVx(r){ if(r.bot) return r.bot.vx+r.bot.kx; const b=r.buf[r.buf.length-1]; return b?b.vx:0; }
 /* Leuchtgeschosse: Start genügt, die Bahn rechnet jeder selbst */
 const PT_BV=16, ptBx=(b,T)=>b.x+b.d*(0.6+PT_BV*(T-b.t)), ptBolt=(S,who,e)=>{ S.b.push({who,t:+e[1]||0,x:+e[2]||0,y:+e[3]||0,d:e[4]<0?-1:1}); if(S.b.length>60) S.b.shift(); };
