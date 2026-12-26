@@ -10,3 +10,5 @@ ptG("bump").brain=function(S,T,b,id,v){ if(T<1.2) return {d:0}; const h=this.hal
 { const p=ptThink; ptThink=function(S,T,b,id,G){ const r=p(S,T,b,id,G); if(!r||b.ov) return r; const d=r.d||0; if(b.ft2>T+1||b.fC!==PT.cur){ b.fC=PT.cur; b.fd=0; b.ft2=-9; } if(d&&b.fd&&d!==b.fd&&T-b.ft2<(G.last&&G.id!=="bump"||G.one?[0.3,0.2,0.1,0.07]:[0.34,0.28,0.24,0.22])[b.skill]) return Object.assign({},r,{d:0}); if(d&&d!==b.fd){ b.fd=d; b.ft2=T; } return r; }; }
 /* Vorausplanung bleibt bei gleich guten Möglichkeiten bei der bisherigen Richtung */
 { const p=ptPlan; ptPlan=function(T,b,o){ if(o.pd==null&&b.in) o.pd=b.in.d||0; return p(T,b,o); }; }
+/* Rocket Dash: das einfache Vorausschauen läuft flüssiger als das Durchprobieren */
+ptG("dash").plan=null;
