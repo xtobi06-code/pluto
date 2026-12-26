@@ -100,7 +100,7 @@ function goMap(){
   hideUI(); state="map"; paused=false; MAP.travel=null;
   if(mapPending){ const p=mapPending; mapPending=null; MAP.w=p.w; MAP.cur=MAP.sel=p.k;
     if(p.unlock&&p.k<6&&idBuilt(WORLDS[p.w].ids[p.k+1])) MAP.reveal={seg:p.k,t:0};
-    else if(p.unlock&&p.k===6&&p.w<3) MAP.newWorld=1.8; }
+    else if(p.unlock&&p.k===6&&p.w<WORLDS.length-1) MAP.newWorld=3; }
   ensureBG(WORLDS[MAP.w].theme); M3.camF=M3.camTarget=MAP.cur; M3.follow=true; M3.drag=null;
 }
 function mapWorld(d){ const nw=MAP.w+d; if(nw<0||nw>=WORLDS.length||!worldOpen(nw)||MAP.reveal) return; MAP.w=nw; MAP.cur=MAP.sel=0; MAP.travel=null; M3.camF=M3.camTarget=0; M3.follow=true; ensureBG(WORLDS[nw].theme); save.map={w:MAP.w,cur:0}; persist(); }
@@ -113,6 +113,7 @@ function mapSelect(k){
   if(k===MAP.cur) return;
   MAP.travel={to:k,seg:MAP.cur+(k>MAP.cur?0:-1),t:k>MAP.cur?0:1,dir:k>MAP.cur?1:-1};
 }
+function mapNext(){ const w=MAP.w+1; uiClick(); goSolar(); solGo(w===SOL_N?SOL_GATE[0]:w); }
 function mapStart(){ if(MAP.travel||MAP.reveal||!slotOpen(MAP.w,MAP.cur)) return; const id=WORLDS[MAP.w].ids[MAP.cur]; if(!idBuilt(id)) return; save.map={w:MAP.w,cur:MAP.cur}; persist(); goFull(); loadLevel(LV_BY_ID[id]); }
 function updateMap(dt){
   MAP.t+=dt; if(MAP.newWorld>0) MAP.newWorld-=dt;
@@ -171,15 +172,15 @@ function drawMap(dt){
   cx.restore();
   if(!worldOpen(MAP.w)){ const pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.16, px=SW/2-pw/2, py=SH-ph-SH*0.04; cx.save(); cx.fillStyle="rgba(20,32,92,.85)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill();
     cx.textAlign="center"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.3,900); cx.fillText(`Beat the fortress of World ${MAP.w} first`,SW/2,py+ph/2); cx.restore(); }
-  else if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=SH*0.2, px=SW/2-pw/2, py=SH-ph-SH*0.04;
+  else if(!MAP.reveal){ const id=W.ids[MAP.sel], built=idBuilt(id), lv=built?LEVELS[LV_BY_ID[id]]:null, sv=save.levels[id], pw=Math.min(SW*0.62,SH*1.5), ph=Math.min(SH*0.2,pw*0.155), px=SW/2-pw/2, py=SH-ph-SH*0.04;
     cx.save(); cx.fillStyle="rgba(20,32,92,.85)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill(); 
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
     cx.font=font(ph*0.19,600); cx.fillStyle="#cfdcff"; const nS=lvStarCount(id);
     cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();
-    const bw=ph*1.5, bh=ph*0.62; button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),true); mapEditBtn(px,py,pw,ph); }
+    const bw=ph*1.5, bh=ph*0.62; const nx=MAP.sel===6&&MAP.cur===6&&!MAP.travel&&sv&&sv.done&&MAP.w<WORLDS.length-1&&worldOpen(MAP.w+1); button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),!nx); /* nach der Festung direkt weiter zum nächsten Planeten */ if(nx){ const x1=px+pw+SH*0.03, w1=Math.min(SH*0.5,SW-SH*0.03-x1); button("Next world",x1+w1/2,py+ph/2,w1,bh,()=>mapNext(),true); } mapEditBtn(px,py,pw,ph); }
   else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("New level unlocked!",SW/2,SH*0.9); cx.restore(); }
   if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#1c0f4a"; cx.fillRect(0,0,SW,SH); cx.restore(); }
-  if(MAP.newWorld>0){ cx.save(); cx.globalAlpha=Math.min(1,MAP.newWorld); cx.textAlign="center"; cx.font=font(SH*0.07,900); cx.fillStyle="#ffd45a"; cx.fillText("New world unlocked! ›",SW/2,SH*0.3); cx.restore(); }
+  if(MAP.newWorld>0){ const S=SH, a=clamp(MAP.newWorld*2,0,1)*clamp((3-MAP.newWorld)*4,0,1), t=MAP.w===SOL_N-1?"The wormhole is open!":"New world unlocked!", w=S*0.86, y=my+bs*1.2, h=S*0.11; cx.save(); cx.globalAlpha=a; cx.fillStyle="rgba(20,32,92,.88)"; hullPath(cx,SW/2-w/2,y,w,h,h*0.2); cx.fill(); hgText(t,SW/2,y+h*0.53,S*0.056,"#ffe27a","center",900,w*0.92); cx.restore(); }
 }
 function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ uiAct(b); return; } }
   if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; }

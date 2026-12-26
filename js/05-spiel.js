@@ -441,7 +441,7 @@ function updateSpecial(e){
       else hurt(); }
     return; }
 }
-function startWin(r){ P.win=true; winT=0; P.vx=0; P.rocket=r; r.fly=0; r.ign=0; r.x0=P.x; r.y0=P.y; r.y1=r.y; r.gr0=P.ground; P.walk=0; if(Math.abs(r.x-P.x)>0.1) P.face=r.x>P.x?1:-1; SFX.win();
+function startWin(r){ P.win=true; winT=0; L.endT=levelTime; /* die Uhr läuft für Lifte und Figuren weiter, gezählt wird bis hierher */ P.vx=0; P.rocket=r; r.fly=0; r.ign=0; r.x0=P.x; r.y0=P.y; r.y1=r.y; r.gr0=P.ground; P.walk=0; if(Math.abs(r.x-P.x)>0.1) P.face=r.x>P.x?1:-1; SFX.win();
   if(playOpts.idx==null||playOpts.idx<0) return;
   const skinsBefore=unlockedSkinIds(); setTimeout(()=>skinCheckNew(skinsBefore),0);
   save.coins=wallet()+L.coins; /* vor dem neuen Bestwert, sonst zählt das Startguthaben doppelt */
