@@ -359,9 +359,9 @@ function updateEnt(e){
   case "gen": updateGen(e); break;
   case "laser": updateLaser(e); break;
   case "boulder": { e.ox=e.x; e.oy=e.y; e.life-=TICK; e.vy=Math.min(e.vy+30*TICK,20); e.x+=e.vx*TICK; e.y+=e.vy*TICK; e.rot+=e.vx*TICK/e.r;
-    const fy=Math.floor(e.y); if(e.vy>0&&(SOLID.has(tch(Math.floor(e.x),fy))||tch(Math.floor(e.x),fy)==="-")){ e.y=fy; if(e.vy>4){ dust(e.x,e.y,4); SFX.slam(); } e.vy=e.vy>4?-e.vy*(e.bnc??0.3):0; }
+    const fy=Math.floor(e.y); if(e.vy>0&&(SOLID.has(tch(Math.floor(e.x),fy))||tch(Math.floor(e.x),fy)==="-")){ e.y=fy; if(e.vy>4){ dust(e.x,e.y,4); if(hear(e.x,e.y)) SFX.slam(); } e.vy=e.vy>4?-e.vy*(e.bnc??0.3):0; }
     const wall=solidAt(Math.floor(e.x+Math.sign(e.vx)*e.r),Math.floor(e.y-e.r));
-    const kill=()=>{ e.gone=true; SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*0.6,y:e.y-e.r,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#e8fbff":"#8fd8ff",r:0.09,g:20}); };
+    const kill=()=>{ e.gone=true; if(hear(e.x,e.y)) SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*0.6,y:e.y-e.r,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#e8fbff":"#8fd8ff",r:0.09,g:20}); };
     if(wall||e.life<=0||e.y>L.H+1){ kill(); break; }
     if(!P.dead&&Math.abs(P.x-e.x)<e.r+PW/2-0.1&&P.y>e.y-e.r*2&&P.y-PH<e.y){ if(P.vy>0&&P.oy<=e.y-e.r*2+0.35){ P.vy=-V_JUMP*0.8; P.airJumps=1; kill(); } else hurt(); }
     break; }
@@ -421,13 +421,13 @@ function updateSpecial(e){
       case "hang": e.x=e.sx; e.y=e.sy; if(Math.abs(P.x-e.x)<3.2&&P.y>e.y-0.2&&P.y<e.y+12&&(MP.inGame||e.y-0.7>cam.y)){ /* fällt nie, solange er oben aus dem Bild ragt */ e.st="shake"; e.t=0; SFX.crack(); } break;
       case "shake": e.x=e.sx+Math.sin(e.t*70)*0.05; if(e.t>0.35){ e.st="fall"; e.t=0; e.x=e.sx; e.vy=0; } break;
       case "fall": e.vy=Math.min(e.vy+42*TICK,24); e.y+=e.vy*TICK; { const c=tch(Math.floor(e.x),Math.floor(e.y-0.05));
-        if(SOLID.has(c)||c==="-"||c==="L"||e.y>L.H+1){ e.st="broken"; e.hidden=true; e.t=0; SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*0.4,y:Math.floor(e.y-0.05)-0.05,vx:(Math.random()-.5)*6,vy:-2-Math.random()*4,t:0,life:0.5,c:i%2?"#e8fbff":"#8fd8ff",r:0.07,g:20}); } } break;
+        if(SOLID.has(c)||c==="-"||c==="L"||e.y>L.H+1){ e.st="broken"; e.hidden=true; e.t=0; if(hear(e.x,e.y)) SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*0.4,y:Math.floor(e.y-0.05)-0.05,vx:(Math.random()-.5)*6,vy:-2-Math.random()*4,t:0,life:0.5,c:i%2?"#e8fbff":"#8fd8ff",r:0.07,g:20}); } } break;
       case "broken": if(e.temp){ e.gone=true; break; } if(e.t>3.2){ e.st="grow"; e.t=0; e.x=e.sx; e.y=e.sy; e.hidden=false; } break;
       case "grow": if(e.t>0.8){ e.st="hang"; e.t=0; } break; }
     if(e.st!=="grow"&&touchesP(e)){ if(P.nova>0) killEnemy(e,true); else hurt(); }
     return; }
   if(e.type==="fireball"){ // Lavaspringer: taucht auf, springt hoch, fällt zurück
-    if(e.st==="wait"){ e.hidden=true; e.y=e.base; if(e.t>1.5){ e.st="fly"; e.t=0; e.hidden=false; e.vy=-Math.sqrt(2*26*4.9); SFX.splash(); sparkle(e.x,e.base-1.1,"#ffb347",6); } }
+    if(e.st==="wait"){ e.hidden=true; e.y=e.base; if(e.t>1.5){ e.st="fly"; e.t=0; e.hidden=false; e.vy=-Math.sqrt(2*26*4.9); if(hear(e.x,e.base)) SFX.splash(); sparkle(e.x,e.base-1.1,"#ffb347",6); } }
     else { e.vy+=26*TICK; e.y+=e.vy*TICK; if(e.vy>0&&e.y>=e.base){ e.y=e.base; e.st="wait"; e.t=0; e.hidden=true; sparkle(e.x,e.base-1.1,"#ff7a2a",5); }
       if(tick%3===0) parts.push({x:e.x+(Math.random()-.5)*0.3,y:e.y-0.3,vx:0,vy:0.5,t:0,life:0.3,c:Math.random()<0.5?"#ffb347":"#ff6a2a",r:0.08}); }
     if(touchesP(e)){ if(P.nova>0) killEnemy(e,true); else hurt(); }
@@ -515,6 +515,8 @@ function camUp(F){ const st=c=>SOLID.has(c)||c==="-"||c==="y"||c==="b", py=Math.
   for(const e of ents){ if(e.k==="plat"){ const a=(e.x+(e.w||0)/2-F.x)*d; if(a>-4&&a<9&&e.y<F.y-1.5&&e.y>F.y-6.2) top=Math.min(top,e.y-1.75-hud(e.x)); }
     else if(e.k==="enemy"&&e.alive&&e.type!=="boss"&&e.type!=="icicle"){ const a=(e.x-F.x)*d; if(a>-3&&a<8&&e.y<F.y-1.5&&e.y>F.y-6.5) top=Math.min(top,e.y-(e.h||0.8)-0.7-hud(e.x)*1.2); } }
   return Math.max(top,F.y-8.2); } /* unten bleiben knapp drei Felder unter Pluto zu sehen */
+/* ist die Stelle im Bild oder knapp daneben? Töne von weiter weg bleiben stumm */
+function hear(x,y){ return Math.abs(x-cam.x-VIEW_W/2)<VIEW_W/2+2&&Math.abs(y-cam.y-VIEW_H/2)<VIEW_H/2+3; }
 function updateCam(){
   cam.px=cam.x; cam.py=cam.y; const F=MP.spec||P, k=1-Math.exp(-7*TICK); cam.look=lerp(cam.look,F.face*VIEW_W*0.08,1-Math.exp(-2.5*TICK)); const tx=F.x-VIEW_W*0.42+cam.look;
   /* Höhe: ein festes Ziel (cam.ay), das nur aus gutem Grund wechselt. Hoch: sobald eine höhere Stufe betreten ist oder ein Sprung oben hinausginge. Runter: erst nach kurzem Stehen oder beim echten Fallen, damit das Bild beim Hüpfen von Plattform zu Plattform ruhig bleibt */

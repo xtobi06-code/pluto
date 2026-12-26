@@ -48,7 +48,7 @@ function updateDiaRain(e){ e.t=(e.t||0)+TICK; const per=2.4;
 function updateDia(e){ e.ox=e.x; e.oy=e.y; e.vy=Math.min(e.vy+20*TICK,9); e.y+=e.vy*TICK;
   if(!P.dead&&Math.abs(P.x-e.x)<0.5&&P.y>e.y-0.2&&P.y-PH<e.y+0.3){ hurt(); e.gone=true; SFX.shatter(); return; }
   const cx2=Math.floor(e.x), cy2=Math.floor(e.y+0.4);
-  if(SOLID.has(tch(cx2,cy2))||tch(cx2,cy2)==="-"||e.y>L.H){ e.gone=true; const ty=cy2-1; if(ty>=0&&tch(cx2,ty)==="."&&!(L.zone&&L.zone[cx2+","+ty])&&e.y<=L.H){ setTile(cx2,ty,"Y"); (L.dias||(L.dias=[])).push({x:cx2,y:ty,t:0}); SFX.crack(); } } }
+  if(SOLID.has(tch(cx2,cy2))||tch(cx2,cy2)==="-"||e.y>L.H){ e.gone=true; const ty=cy2-1; if(ty>=0&&tch(cx2,ty)==="."&&!(L.zone&&L.zone[cx2+","+ty])&&e.y<=L.H){ setTile(cx2,ty,"Y"); (L.dias||(L.dias=[])).push({x:cx2,y:ty,t:0}); if(hear(cx2,ty)) SFX.crack(); } } }
 function updateDias(){ if(!L.dias) return; for(const d of L.dias){ d.t+=TICK; if(d.t>3.6&&tch(d.x,d.y)==="Y"){ setTile(d.x,d.y,"."); for(let i=0;i<6;i++) parts.push({x:d.x+0.5,y:d.y+0.5,vx:(Math.random()-.5)*4,vy:-2-Math.random()*2,t:0,life:0.5,c:"#bff3ff",r:0.07,g:12}); d.gone=true; } } L.dias=L.dias.filter(d=>!d.gone); }
 { const prevUpd=updateMech; updateMech=function(e){ if(e.k==="diarain") return updateDiaRain(e); if(e.k==="dia") return updateDia(e); return prevUpd(e); };
   const prevPre2=mechPre; mechPre=function(){ prevPre2(); if(L) updateDias(); };
