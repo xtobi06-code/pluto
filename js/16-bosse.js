@@ -8,7 +8,7 @@ const SFX2={
   zap:()=>{ tone(1500,0.1,"square",400,0.05); tone(700,0.2,"triangle",200,0.06,0.05); },
   bubble:()=>tone(120,0.12,"sine",260,0.06),
 };
-const BOSS_SPK_OLD=0; const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff","#ff8ad0","#ffc87a","#8ff0ff","#ffc4ff"];
+const BOSS_SPK=["#ffd45a","#dff6ff","#ffb347","#ff7ae0","#fff6a0","#ffe08a","#bfe8ff","#c8a8ff","#ff8ad0","#ffc87a","#8ff0ff","#ffc4ff"];
 /* Zielfehler in Feldern: vordere Welten schießen daneben, ab Welt 7 sitzt jeder Schuss; spätere Phasen genauer */
 const aimErr=e=>(Math.random()-0.5)*2*[1.3,1.4,1.5,1.5,0.7,0.4,0,0][(bossW(e)||1)-1]*[1,1,0.8,0.6][Math.min(3,bossPhase(e))];
 const ph2Of=e=>e.hp<=(e.maxHp||3)/2+1e-6;
@@ -120,87 +120,7 @@ function wormContact(e){ if(e.st==="hidden"||e.st==="warn") return;
   if(P.nova>0) return;
   if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.15&&P.y>e.y-e.h+0.15&&P.y-PH<e.y-0.1){ hurt(); return; }
   for(const [x,y] of wormPts(e)) if(y<e.surf+0.1&&Math.abs(P.x-x)<0.42+PW/2-0.12&&Math.abs((P.y-PH/2)-y)<0.42+PH/2-0.12){ hurt(); return; } }
-function drawWorm(g,e,T){ const at=tick/60, ph2=ph2Of(e), S=e.surf, toS=(x,y)=>[(x-e.x)*T,(y-e.y)*T];
-  if(e.st==="hidden"||e.st==="warn"){ const [rx,ry]=toS(e.bx,S); const k=e.st==="warn"?0.6+0.4*Math.sin(at*20):0.25;
-    g.fillStyle=`rgba(255,200,80,${0.25*k})`; g.beginPath(); g.ellipse(rx,ry+T*0.1,T*(0.9+0.3*k),T*0.22,0,0,7); g.fill();
-    if(e.st==="warn"){ g.strokeStyle=`rgba(255,240,180,${0.6*k})`; g.lineWidth=T*0.05; g.beginPath(); g.ellipse(rx,ry+T*0.1,T*(1.1+0.4*Math.sin(at*9)),T*0.28,0,0,7); g.stroke(); } return; }
-  // Körper
-  const pts=wormPts(e);
-  for(let i=0;i<pts.length;i++){ const [x,y]=pts[i]; if(y>S+0.35) continue; const [sx,sy]=toS(x,y), r=T*(0.5-0.06*i/pts.length);
-    const gr=g.createRadialGradient(sx-r*0.3,sy-r*0.3,r*0.1,sx,sy,r); gr.addColorStop(0,"#6a3a2a"); gr.addColorStop(1,"#2a1210"); g.fillStyle=gr; g.beginPath(); g.arc(sx,sy,r,0,7); g.fill();
-    g.strokeStyle=`rgba(255,${ph2?120:160},40,${0.55+0.3*Math.sin(at*6+i)})`; g.lineWidth=T*0.06; g.beginPath(); g.arc(sx,sy,r*0.82,-2.4,-0.7); g.stroke(); }
-  // Lavaring am Austritt
-  { const [rx,ry]=toS(e.bx,S); g.fillStyle="rgba(255,190,70,.55)"; g.beginPath(); g.ellipse(rx,ry+T*0.12,T*0.95,T*0.2,0,0,7); g.fill(); }
-  // Kopf
-  g.save(); g.scale((e.dir<0?-1:1)*1.3,1.3);
-  const od=e.openDur||[0,1.35,1.05,0.8][bossPhase(e)]||1, open=e.st==="spit"?Math.min(1,e.t/0.25)*(e.t<od?1:Math.max(0,1-(e.t-od)/0.3)):e.st==="rest"?0.15:0.3;
-  const hy=-T*0.55, gr=g.createLinearGradient(0,-T*1.2,0,0); gr.addColorStop(0,"#7a4030"); gr.addColorStop(1,"#2e1410");
-  g.fillStyle=gr; g.beginPath(); g.ellipse(0,hy-T*0.05,T*0.72,T*0.55,0,Math.PI*1.05,Math.PI*2.02); g.lineTo(T*0.72,hy); g.lineTo(-T*0.5,hy+T*0.05); g.closePath(); g.fill();
-  // Unterkiefer
-  g.save(); g.translate(-T*0.35,hy); g.rotate(open*0.55); g.fillStyle="#3a1a12"; g.beginPath(); g.moveTo(0,0); g.lineTo(T*1.05,T*0.02); g.lineTo(T*0.95,T*0.3); g.lineTo(T*0.1,T*0.45); g.closePath(); g.fill(); g.restore();
-  if(open>0.2){ const gl=g.createRadialGradient(T*0.4,hy+T*0.1,0,T*0.4,hy+T*0.1,T*0.5); gl.addColorStop(0,`rgba(255,230,120,${open})`); gl.addColorStop(1,"rgba(255,100,30,0)"); g.fillStyle=gl; g.beginPath(); g.arc(T*0.4,hy+T*0.1,T*0.5,0,7); g.fill(); }
-  // Hörner, Glutadern, Auge
-  g.fillStyle="#1c0c08"; g.beginPath(); g.moveTo(-T*0.35,hy-T*0.45); g.lineTo(-T*0.75,hy-T*0.95); g.lineTo(-T*0.12,hy-T*0.55); g.closePath(); g.fill(); g.beginPath(); g.moveTo(T*0.05,hy-T*0.55); g.lineTo(-T*0.15,hy-T*1.05); g.lineTo(T*0.3,hy-T*0.55); g.closePath(); g.fill();
-  g.strokeStyle=`rgba(255,${ph2?110:170},50,.85)`; g.lineWidth=T*0.05; g.beginPath(); g.moveTo(-T*0.5,hy-T*0.15); g.lineTo(-T*0.2,hy-T*0.3); g.lineTo(0,hy-T*0.2); g.moveTo(T*0.15,hy-T*0.4); g.lineTo(T*0.4,hy-T*0.3); g.stroke();
-  g.save(); g.shadowColor=e.decoy?"#5a7aa0":ph2?"#ff5030":"#ffd45a"; g.shadowBlur=e.decoy?0:T*0.4; g.fillStyle=e.decoy?"#6a5a50":ph2?"#ff7a4a":"#ffe36a"; g.beginPath(); g.ellipse(T*0.3,hy-T*0.3,T*0.13,T*(e.st==="rest"?0.05:0.1),0.2,0,7); g.fill(); g.restore();
-  if(e.st==="rest"&&e.t>0.4){ g.fillStyle="#fff"; g.font=`900 ${T*0.35}px Pluto,system-ui`; g.fillText("z",T*0.6,hy-T*0.9-Math.sin(at*3)*T*0.1); }
-  g.restore(); }
 
-// ---- Welt 4: Mutterschiff ----
-function updateShip(e,tg,face){ const ph2=ph2Of(e), gens=ents.filter(o=>o.k==="gen"&&o.alive).length, lo=e.ax0+2.6, hi=e.ax1-2.6;
-  const bob=Math.sin(levelTime*1.6)*0.12;
-  const move=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.5,-s,s); e.x+=e.vx*TICK; };
-  switch(e.st){
-    case "hover": move(ph2?3.6:2.6); e.y=e.hoverY+bob;
-      if(gens===0){ e.st="drop"; e.t=0; SFX2.zap(); break; }
-      if(e.t>(ph2?1.2:1.8)){ e.atk=((e.atk|0)+1)%2; e.st=e.atk?"beam":"laser"; e.t=0; if(e.st==="beam") SFX2.beam(); } break;
-    case "beam": e.vx=0; e.y=e.hoverY+bob;
-      if(e.t>2.4&&!e.blast){ e.blast=true; SFX2.laser(); trauma=Math.min(1,trauma+0.3); ents.push({k:"laser",x:e.x,y0:e.y,t:0,warn:0,fire:0.5,wide:1}); }
-      if(e.t>3.0){ e.st="hover"; e.t=0; e.blast=false; } break;
-    case "laser": move(1); e.y=e.hoverY+bob;
-      if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph2?[-4.5,-1.5,1.5,4.5]:[-3.4,0,3.4]; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
-        if(ph2&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y)); d.sx=d.x; d.sy=d.y; d.boss=true;
-          ents.push(d); } }
-      if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
-    case "drop": { const k=Math.min(1,e.t/1.0); e.y=e.hoverY+(e.downY-e.hoverY)*k*k; e.vx=0; if(k>=1){ e.st="down"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x-1.5,e.downY,6); dust(e.x+1.5,e.downY,6); } break; }
-    case "down": e.y=e.downY+Math.sin(e.t*20)*0.02; if(e.t>3.6){ e.st="up"; e.t=0; } break;
-    case "up": { const k=Math.min(1,e.t/1.2); e.y=e.downY+(e.hoverY-e.downY)*(1-(1-k)*(1-k)); if(k>=1){ e.st="hover"; e.t=0; activateGens(ph2?3:2); } break; }
-    default: e.st="hover"; e.t=0;
-  }
-  if(e.st==="beam"||e.st==="down") e.vx=0;
-  bossContact(e); }
-function shipContact(e){ if(P.dead) return;
-  // Traktorstrahl: zieht zur Mitte unter dem Schiff, am Ende ein Energiestoß genau dort
-  if(e.st==="beam"&&e.t>0.6&&e.t<2.4&&Math.abs(P.x-e.x)<3.4&&P.y>e.y){ const d=e.x-P.x, ox=P.x; P.x+=Math.sign(d)*Math.min(Math.abs(d),2.7*TICK); if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; }
-  if(e.st==="down"&&P.vy>0&&Math.abs(P.x-e.x)<e.w/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88;
-    if(Math.abs(P.x-e.x)<1.1&&e.binv<=0) hitBoss(e,1); else SFX.bump(); } }
-function drawShip(g,e,T){ const at=tick/60, ph2=ph2Of(e), gens=ents.some(o=>o.k==="gen"&&o.alive), W=T*e.w/2, st=e.st;
-  // Traktorstrahl
-  if(st==="beam"){ const k=e.t<0.6?e.t/0.6:1, len=(SH/DPR+T*10), pul=0.5+0.5*Math.sin(at*12);
-    const gr=g.createLinearGradient(0,0,0,len); gr.addColorStop(0,`rgba(150,255,220,${0.45*k})`); gr.addColorStop(1,"rgba(150,255,220,0)");
-    g.fillStyle=gr; g.beginPath(); g.moveTo(-T*0.7,0); g.lineTo(T*0.7,0); g.lineTo(T*3.4*k,len); g.lineTo(-T*3.4*k,len); g.closePath(); g.fill();
-    g.strokeStyle=`rgba(200,255,240,${0.4*k})`; g.lineWidth=T*0.04; for(let i=0;i<4;i++){ const yy=((at*2.5+i/4)%1)*T*7; g.beginPath(); g.ellipse(0,yy,T*(0.7+yy/T*0.38)*k,T*0.12,0,0,7); g.stroke(); }
-    if(e.t>1.9&&e.t<2.4){ g.fillStyle=`rgba(255,120,220,${0.35+0.3*pul})`; g.fillRect(-T*0.12,0,T*0.24,len); } }
-  // Rumpf
-  const hy=-T*0.75;
-  g.fillStyle="rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(0,0,W*0.6,T*0.15,0,0,7); g.fill();
-  const hull=g.createLinearGradient(0,hy-T*0.5,0,hy+T*0.5); hull.addColorStop(0,"#d8d2f0"); hull.addColorStop(0.5,"#8a80b8"); hull.addColorStop(1,"#3a3260");
-  g.fillStyle=hull; g.beginPath(); g.ellipse(0,hy,W,T*0.5,0,0,7); g.fill(); g.strokeStyle="#2c1d5a"; g.lineWidth=T*0.06; g.stroke();
-  g.fillStyle="#5a4f8a"; g.beginPath(); g.ellipse(0,hy+T*0.15,W*0.8,T*0.25,0,0,Math.PI); g.fill();
-  g.fillStyle="#2c1d5a"; g.beginPath(); g.ellipse(0,hy+T*0.42,T*0.75,T*0.2,0,0,7); g.fill(); // Strahler
-  for(let i=0;i<8;i++){ const a=i/8, x=-W*0.85+a*W*1.7, on=((at*6+i)|0)%3===0; g.fillStyle=on?(ph2?"#ff5a7a":"#7ff3ff"):"#4a4070"; g.beginPath(); g.arc(x,hy+T*0.02,T*0.08,0,7); g.fill(); }
-  // Kuppel mit Kern
-  const exposed=st==="down"||st==="drop";
-  g.fillStyle="rgba(190,230,255,.35)"; g.beginPath(); g.ellipse(0,hy-T*0.35,T*1.05,T*0.75,0,Math.PI,0); g.fill(); g.strokeStyle="rgba(230,245,255,.7)"; g.lineWidth=T*0.04; g.stroke();
-  const pul=0.5+0.5*Math.sin(at*(exposed?10:4)), cr=T*(exposed?0.42:0.32);
-  const cg=g.createRadialGradient(0,hy-T*0.6,0,0,hy-T*0.6,cr*2.2); cg.addColorStop(0,`rgba(255,122,224,${0.7+0.3*pul})`); cg.addColorStop(1,"rgba(255,122,224,0)"); g.fillStyle=cg; g.beginPath(); g.arc(0,hy-T*0.6,cr*2.2,0,7); g.fill();
-  g.fillStyle=exposed?"#ffffff":"#ffb6f0"; g.beginPath(); g.arc(0,hy-T*0.6,cr,0,7); g.fill();
-  g.fillStyle="#2c1d5a"; g.beginPath(); g.ellipse(T*0.1*(e.vx>0?1:e.vx<0?-1:0),hy-T*0.62,T*0.1,T*0.16,0,0,7); g.fill();
-  if(exposed){ g.fillStyle="#fff"; g.font=`900 ${T*0.5}px Pluto,system-ui`; g.textAlign="center"; g.fillText("!",0,hy-T*1.45-Math.abs(Math.sin(at*6))*T*0.15); g.textAlign="left"; }
-  // Schild, solange Generatoren laufen
-  if(gens&&!exposed){ g.strokeStyle=`rgba(255,160,240,${0.35+0.2*Math.sin(at*5)})`; g.lineWidth=T*0.07; g.beginPath(); g.ellipse(0,hy-T*0.2,W*1.12,T*1.25,0,0,7); g.stroke();
-    g.fillStyle="rgba(255,160,240,.08)"; g.fill(); }
-}
 // ---- Phasen & Hinweise für alle Bosse ----
 function bossPhaseHp(e){ return e.phaseHp||[(e.maxHp||3)/2]; }
 function bossPhase(e){ let p=1; for(const h of bossPhaseHp(e)) if(e.hp<=h+1e-6) p++; return p; }

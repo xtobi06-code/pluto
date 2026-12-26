@@ -2,7 +2,6 @@
 //  SONNENSYSTEM als gezeichnete Szene: jede Welt ist ein kleiner Planet, auf dem ihre Landschaft steht.
 //  Ersetzt die frühere 3D-Ansicht. Licht kommt von der Sonne links.
 // ================================================================
-S3.tried=true; S3.ok=false;
 const SOL_ART={}, PLANET2={}; /* PLANET2: Landschaft und Oberfläche der neuen Planeten, siehe 45-system2.js */
 /* Rand in Winkelgrad, 0 = oben; zeichnet aufrecht auf der Oberfläche */
 function planetArt(th,R){ const W=WORLD_LOOK[th]||WORLD_LOOK.krater, ring=th==="ringe", half=R*(ring?2.45:1.75), c=mk(half*2,half*2), g=c.getContext("2d"), r=R; g.translate(half,half);

@@ -69,7 +69,7 @@ const TOOLS=[
   {c:"-",n:"Floating platform"},{c:"^",n:"Spikes"},{c:"v",n:"Ceiling spikes"},{c:"o",n:"Coin"},{c:"*",n:"Star (max. 3)"},{c:"g",n:"Glorp"},
   {c:"K",n:"Item block (Blaster)"},{c:"N",n:"Item block (Supernova)"},{c:"U",n:"Item block (antigrav boots)"},
   {c:"s",n:"Spiky (don’t stomp!)"},{c:"Z",n:"Boss (rocket only after)"},
-  {c:"I",n:"Ice (slippery)"},{c:"L",n:"Lava"},{c:"M",n:"Platform ↔"},{c:"V",n:"Platform ↕"},{c:"|",n:"Platform turn marker"},
+  {c:"I",n:"Ice (slippery)"},{c:"L",n:"Lava"},{c:"M",n:"Platform ↔\uFE0E"},{c:"V",n:"Platform ↕\uFE0E"},{c:"|",n:"Platform turn marker"},
   {c:"j",n:"Hopper"},{c:"i",n:"Icicle (on ceiling)"},{c:"f",n:"Lava jumper (in lava)"},{c:"u",n:"Drone"},{c:"$",n:"Drill Mole"},{c:"%",n:"Frost Ram"},{c:"&",n:"Lava Toad"},{c:"+",n:"Blinker"},{c:"=",n:"Storm Puff"},{c:"~",n:"Moonling"},{c:"@",n:"Shard Crab"},{c:"!",n:"Night Swooper"},{c:"T",n:"Teleport door (at the edge)"},{c:"C",n:"Checkpoint"},{c:"F",n:"Rocket (goal)"},{c:"S",n:"Start"}];
 const ENT_CH=new Set(["o","*","g","j","C","F","S","M","V","s","Z","i","f","u","T","$","%","&","+","=","~","@","!"]);
 const CUSTOM_KEY="pluto_custom_v1";

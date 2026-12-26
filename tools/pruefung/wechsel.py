@@ -3,6 +3,7 @@ from gemeinsam import *
 # schnelle Wechsel zwischen allen Bildschirmen, Themen und Größen in Echtzeit; jeder Zeichenfehler zählt
 """Schnelle Wechsel zwischen allen Bildschirmen und Bildgrößen, zählt jeden Zeichenfehler."""
 async def main():
+    bauen()
     async with Lauf(844,390,2) as L:
         pg=await L.seite(vor=False); await pg.evaluate("""()=>{ DEV=true; window.ERR=[]; const f=frameIn; frameIn=function(n){ try{ return f(n); }catch(e){ ERR.push(state+': '+String(e.stack||e).slice(0,260)); throw e; } }; }""")
         import random; random.seed(5)

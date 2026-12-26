@@ -16,8 +16,6 @@ function ptClean(p){ if(!p||typeof p!=="object") return null; const N=(v,a,b)=>c
 function ptArena(W,H,theme,fn){ const g=Array.from({length:H},()=>Array(W).fill(".")); const A={W,H,g,row:(x0,x1,y,c)=>{ for(let x=Math.max(0,x0);x<=Math.min(W-1,x1);x++) if(y>=0&&y<H) g[y][x]=c; }}; fn(A); return {n:"Party",name:"Party",t:theme,theme,w:W,h:H,rows:g.map(r=>r.join(""))}; }
 const PT_FT=Math.max(0.31,PW/2+0.01), PT_CR=1.0; /* so lange hält eine angeknackste Platte */
 const PT_F=11; /* Bodenreihe der flachen Arenen */
-const ptBox=(x,y,w,h)=>Math.abs(P.x-x)<w+PW/2&&P.y>y-h&&P.y-PH<y+h;
-const ptDanger=(b,x)=>Math.abs(b.x-x);
 /* jedes Spiel: make(seed) → Zustand G, map, tick(G,T) prüft nur die eigene Figur, foe(G,T,b) prüft einen Computer-Gegner, ai(G,T,b) → {d,j}, draw */
 const PT_GAMES=[
  {id:"meteor",n:"Meteor Rain",tip:"Dodge the falling rocks. Last one standing wins!",dur:62,last:true,theme:"krater",

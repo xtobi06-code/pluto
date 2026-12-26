@@ -15,7 +15,7 @@ async def main():
         er = []; pg.on("pageerror", lambda e: er.append(str(e)[:300])); await pg.goto(SEITE); await pg.wait_for_timeout(900); await pg.evaluate(VOR); B = []
         async def bild(): B.append(Image.open(io.BytesIO(await pg.screenshot())).convert("RGB"))
         if art == "karte":
-            await pg.evaluate("w=>{ startMapWorld(w); __f(40); }", int(was)-1) if await pg.evaluate("()=>typeof startMapWorld==='function'") else print("keine Karte")
+            await pg.evaluate("w=>{ MAP.w=w; goMap(); __f(40); }", int(was)-1)
             await bild()
         elif art == "boss":
             await pg.evaluate("id=>{ startLevel(decodeLevel(LEVELS[LV_BY_ID[id]]),{idx:LV_BY_ID[id]}); const b=L.boss; state='play'; P.wait=false; banner=0; if(L.fort&&typeof fortGo==='function') fortGo(false); P.x=P.ox=b.x-5; __f(60); }", was)

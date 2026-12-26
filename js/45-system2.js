@@ -195,7 +195,6 @@ const MON2={};
   const h=bossHurtFx; bossHurtFx=function(e){ const B=BOSS2[bossW(e)]; if(!B) return h(e); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); for(let i=0;i<16;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1,vx:(Math.random()-.5)*8,vy:-2-Math.random()*6,t:0,life:0.6,c:B.cols[i%B.cols.length],r:0.1,g:18}); e.t=0; B.hurt(e); }; }
 /* Berührung: oben drauf = Treffer, wenn verwundbar, sonst nur abprallen; von der Seite Schaden, außer der Boss ist gerade wehrlos */
 function contact2(e,safe){ if(Math.abs(P.x-e.x)<(PW+e.w)/2-0.05&&P.y>e.y-e.h&&P.y-PH<e.y){ if(P.vy>0&&P.oy<=e.y-e.h+0.55){ P.vy=-V_JUMP*0.88; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; if(e.binv<=0){ if(bossVulnerable(e)) hitBoss(e,1); else SFX.bump(); } } else if(!(P.nova>0)&&!safe) hurt(); } }
-const phV=(e,a)=>a[bossPhase(e)-1]; /* Wert je Phase */
 const shY=(x,y0)=>{ let y=Math.max(0,Math.floor(y0)); while(y<L.H-1&&!SOLID.has(tch(Math.floor(x),y))&&tch(Math.floor(x),y)!=="-") y++; return y; };
 /* zusätzliche Fensterformen der neuen Festungen */
 Object.assign(HWIN,{

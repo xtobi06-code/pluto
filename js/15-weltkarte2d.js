@@ -9,60 +9,9 @@ function m2Grad(g,x0,y0,x1,y1,stops){ const gr=g.createLinearGradient(x0,y0,x1,y
 function m2Has(w){ return !!M2_WORLDS[w]; }
 
 // ---------- Bausteine ----------
-// Felssäule mit Schichten, Rissen und Frostkappe (oben bündig auf topY)
-function m2Pillar(g,u,cx,topY,groundY,w,seed,P){ const h=groundY-topY, rnd=m2Rnd(seed*97+5), ry=w*0.16;
-  const L=[], R=[]; const steps=14;
-  for(let i=0;i<=steps;i++){ const t=i/steps, y=topY+t*h, flare=1+0.28*t*t+ (t>0.85?(t-0.85)*1.6:0);
-    const wob=Math.min(1,t*5); L.push([cx-w/2*flare+(m2F(t*5,seed)-0.5)*w*0.2*wob, y]); R.push([cx+w/2*flare+(m2F(t*5,seed+9)-0.5)*w*0.2*wob, y]); }
-  const body=()=>{ g.beginPath(); g.moveTo(L[0][0],L[0][1]); L.forEach(p=>g.lineTo(p[0],p[1])); for(let i=R.length-1;i>=0;i--) g.lineTo(R[i][0],R[i][1]); g.closePath(); };
-  // Bodenschatten
-  g.save(); const sh=g.createRadialGradient(cx+w*0.25,groundY,0,cx+w*0.25,groundY,w*1.3); sh.addColorStop(0,"rgba(40,15,30,.45)"); sh.addColorStop(1,"rgba(40,15,30,0)");
-  g.fillStyle=sh; g.beginPath(); g.ellipse(cx+w*0.25,groundY,w*1.3,w*0.28,0,0,7); g.fill(); g.restore();
-  // Körper: Licht von links oben
-  body(); g.fillStyle=m2Grad(g,cx-w*0.7,0,cx+w*0.7,0,[[0,P.rockL],[0.42,P.rockM],[1,P.rockD]]); g.fill();
-  g.save(); body(); g.clip();
-  g.fillStyle=m2Grad(g,0,topY,0,groundY,[[0,"rgba(255,230,210,.10)"],[0.6,"rgba(0,0,0,0)"],[1,"rgba(30,8,20,.35)"]]); g.fillRect(cx-w*2,topY,w*4,h);
-  if(P.hex){ // Basalt: senkrechte Säulenkanten
-    for(let k=-3;k<=3;k++){ const x0=cx+k*w*0.16+(rnd()-0.5)*u*0.1; g.strokeStyle="rgba(0,0,0,.35)"; g.lineWidth=Math.max(1,u*0.05); g.beginPath(); g.moveTo(x0,topY); g.lineTo(x0+(rnd()-0.5)*u*0.2,groundY); g.stroke();
-      g.strokeStyle="rgba(255,190,150,.12)"; g.beginPath(); g.moveTo(x0+u*0.06,topY); g.lineTo(x0+u*0.06,groundY); g.stroke(); } }
-  if(P.icy){ g.fillStyle="rgba(255,255,255,.22)"; g.beginPath(); g.moveTo(cx-w*0.32,topY); g.lineTo(cx-w*0.18,topY); g.lineTo(cx-w*0.1,groundY); g.lineTo(cx-w*0.3,groundY); g.closePath(); g.fill();
-    g.fillStyle="rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(cx+w*0.05,topY); g.lineTo(cx+w*0.12,topY); g.lineTo(cx+w*0.2,groundY); g.lineTo(cx+w*0.1,groundY); g.closePath(); g.fill(); }
-  // Gesteinsschichten (gebogen, der Perspektive der Oberkante folgend)
-  if(!P.hex) for(let k=1;k<6;k++){ const y=topY+h*(k/6)+(rnd()-0.5)*h*0.04; g.lineWidth=Math.max(1,u*0.045); g.strokeStyle="rgba(70,25,30,.28)";
-    g.beginPath(); g.ellipse(cx,y-ry*0.6,w*0.9,ry,0,0.1*Math.PI,0.9*Math.PI); g.stroke();
-    g.strokeStyle="rgba(255,220,200,.16)"; g.beginPath(); g.ellipse(cx,y-ry*0.6+u*0.06,w*0.9,ry,0,0.12*Math.PI,0.6*Math.PI); g.stroke(); }
-  // Risse (in Lavawelten glühend)
-  g.strokeStyle=P.glowCracks||"rgba(60,20,25,.45)"; g.lineWidth=Math.max(1,u*(P.glowCracks?0.05:0.035)); if(P.glowCracks){ g.shadowColor=P.glowCracks; g.shadowBlur=u*0.3; }
-  for(let k=0;k<(P.glowCracks?6:4);k++){ let x=cx+(rnd()-0.5)*w*0.8, y=topY+h*(0.15+rnd()*0.6); g.beginPath(); g.moveTo(x,y); for(let j=0;j<4;j++){ x+=(rnd()-0.5)*u*0.25; y+=u*(0.15+rnd()*0.25); g.lineTo(x,y); } g.stroke(); }
-  g.shadowBlur=0;
-  // Sprenkel
-  for(let k=0;k<26;k++){ g.fillStyle=rnd()<0.5?"rgba(255,225,205,.14)":"rgba(60,20,30,.16)"; g.beginPath(); g.arc(cx+(rnd()-0.5)*w,topY+rnd()*h,u*(0.03+rnd()*0.05),0,7); g.fill(); }
-  g.restore();
-  // Lichtkante links
-  g.strokeStyle="rgba(255,220,205,.35)"; g.lineWidth=Math.max(1,u*0.05); g.beginPath(); L.slice(0,10).forEach((p,i)=>i?g.lineTo(p[0]+u*0.03,p[1]):g.moveTo(p[0]+u*0.03,p[1])); g.stroke();
-  // sonnenbeschienene Felskuppe
-  m2Top(g,u,cx,topY,w/2,ry,seed,P);
-  if(P.crystals) m2Crystals(g,u,cx+w*0.28,topY-ry*0.2,seed,P);
-}
-function m2Top(g,u,cx,topY,rx,ry,seed,P){ const rnd=m2Rnd(seed*31+7);
-  // Kante (Dicke der Felsplatte)
-  g.fillStyle=P.rockM; g.beginPath(); g.ellipse(cx,topY+u*0.07,rx,ry,0,0,Math.PI); g.lineTo(cx-rx,topY); g.ellipse(cx,topY,rx,ry,0,Math.PI,0,true); g.closePath(); g.fill();
-  // Oberfläche: Licht von links (Sonne)
-  g.fillStyle=m2Grad(g,cx-rx,topY,cx+rx,topY,[[0,P.topL],[0.55,P.topM],[1,P.topD]]); g.beginPath(); g.ellipse(cx,topY,rx,ry,0,0,7); g.fill();
-  g.save(); g.beginPath(); g.ellipse(cx,topY,rx,ry,0,0,7); g.clip();
-  for(let k=0;k<7;k++){ const x=cx+(rnd()-0.5)*rx*1.5, y=topY+(rnd()-0.5)*ry*1.2, r=u*(0.05+rnd()*0.09); g.fillStyle="rgba(90,60,40,.28)"; g.beginPath(); g.ellipse(x+r*0.4,y+r*0.25,r,r*0.45,0,0,7); g.fill(); g.fillStyle=P.topL; g.beginPath(); g.ellipse(x,y,r*0.8,r*0.38,0,0,7); g.fill(); }
-  g.strokeStyle="rgba(100,70,50,.25)"; g.lineWidth=Math.max(1,u*0.03); for(let k=0;k<2;k++){ let x=cx+(rnd()-0.5)*rx, y=topY+(rnd()-0.5)*ry*0.8; g.beginPath(); g.moveTo(x,y); for(let j=0;j<3;j++){ x+=(rnd()-0.3)*u*0.35; y+=(rnd()-0.5)*u*0.08; g.lineTo(x,y); } g.stroke(); }
-  if(P.topGlow){ g.strokeStyle=P.topGlow; g.shadowColor=P.topGlow; g.shadowBlur=u*0.25; g.lineWidth=Math.max(1,u*0.045); for(let k=0;k<3;k++){ let x=cx+(rnd()-0.5)*rx*1.2, y=topY+(rnd()-0.5)*ry; g.beginPath(); g.moveTo(x,y); for(let j=0;j<4;j++){ x+=(rnd()-0.4)*u*0.3; y+=(rnd()-0.5)*u*0.1; g.lineTo(x,y); } g.stroke(); } g.shadowBlur=0; }
-  g.restore();
-  g.strokeStyle=P.topEdge||"rgba(255,245,225,.65)"; g.lineWidth=Math.max(1,u*0.04); g.beginPath(); g.ellipse(cx,topY,rx*0.98,ry*0.95,0,Math.PI*1.05,Math.PI*1.75); g.stroke(); }
 function m2Crystals(g,u,x,y,seed,P){ const rnd=m2Rnd(seed*7+1); for(let k=0;k<3;k++){ const h=u*(0.5+rnd()*0.6), w=u*(0.14+rnd()*0.08), cx0=x+(k-1)*u*0.22, a=(k-1)*0.3;
     g.save(); g.translate(cx0,y); g.rotate(a); g.beginPath(); g.moveTo(-w,0); g.lineTo(-w*0.8,-h*0.7); g.lineTo(0,-h); g.lineTo(w*0.8,-h*0.7); g.lineTo(w,0); g.closePath();
     g.fillStyle=m2Grad(g,-w,0,w,0,[[0,P.cryL||"#e8fbff"],[0.5,P.cryM||"#8fdcff"],[1,P.cryD||"#2f7fc0"]]); g.fill(); g.strokeStyle="rgba(255,255,255,.6)"; g.lineWidth=Math.max(1,u*0.025); g.beginPath(); g.moveTo(0,-h); g.lineTo(-w*0.2,0); g.stroke(); g.restore(); } }
-// schwebende Trittplatte (Sprite)
-function m2Platform(u,seed,P){ const w=u*0.95, c=mk(w*1.6,u*1.6), g=c.getContext("2d"), cx=c.width/2, top=u*0.45, rnd=m2Rnd(seed);
-  g.beginPath(); g.moveTo(cx-w/2,top); for(let i=0;i<=10;i++){ const t=i/10, x=cx-w/2+t*w, y=top+u*0.08+Math.pow(Math.sin(t*Math.PI),0.7)*u*(0.5+rnd()*0.25)*(t>0.35&&t<0.65?1.35:1); g.lineTo(x,y); } g.closePath();
-  g.fillStyle=m2Grad(g,cx-w/2,0,cx+w/2,0,[[0,P.rockL],[0.45,P.rockM],[1,P.rockD]]); g.fill();
-  m2Top(g,u,cx,top,w/2,w*0.14,seed,P); return c; }
 
 // ---------- Hintergrund ----------
 function m2Sky(W,H,u,P,seed){ const c=mk(W,H), g=c.getContext("2d"), rnd=m2Rnd(seed);

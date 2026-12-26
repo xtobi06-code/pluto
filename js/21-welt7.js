@@ -116,17 +116,6 @@ function krakenContact(e){ if(e.squash>0) e.squash=Math.max(0,e.squash-TICK*3); 
   if(e.st==="howl") return;
   if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); return; }
   if(!(P.nova>0)&&Math.abs(P.x-e.x)<(PW+e.w)/2-0.15&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.1) hurt(); }
-function drawKraken(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, rest=e.st==="howl"; if(e.st==="sub"||e.st==="tent"){ g.fillStyle="rgba(200,255,255,.25)"; g.beginPath(); g.ellipse((e.bx-e.x)*T,(e.surf-e.y)*T,T*1.2,T*0.18,0,0,7); g.fill(); return; }
-  // Kopf: Kuppel mit Diamanten
-  const hy=-T*0.75, gr=g.createLinearGradient(0,-T*1.6,0,0); gr.addColorStop(0,"#8a7ae8"); gr.addColorStop(1,"#3a2a8a"); g.fillStyle=gr;
-  g.beginPath(); g.ellipse(0,hy,T*1.0,T*0.85,0,Math.PI,0); g.lineTo(T*1.0,hy+T*0.4); g.quadraticCurveTo(0,hy+T*0.75,-T*1.0,hy+T*0.4); g.closePath(); g.fill();
-  for(const [x,y,s] of [[-0.5,-1.45,0.22],[0,-1.62,0.28],[0.5,-1.45,0.22]]){ g.fillStyle="#dff8ff"; g.beginPath(); g.moveTo(x*T,(y-s)*T); g.lineTo((x+s*0.6)*T,y*T); g.lineTo(x*T,(y+s*0.5)*T); g.lineTo((x-s*0.6)*T,y*T); g.closePath(); g.fill(); g.strokeStyle="#4a8ad8"; g.lineWidth=T*0.03; g.stroke(); }
-  const ec=ph2?"#ff7ae0":"#ffe36a"; for(const x of [-0.38,0.38]){ g.fillStyle="#fff"; g.beginPath(); g.ellipse(x*T,hy,T*0.22,T*(rest?0.06:0.24),0,0,7); g.fill(); if(!rest){ g.fillStyle=ec; g.beginPath(); g.arc(x*T+T*0.05*Math.sin(at),hy,T*0.11,0,7); g.fill(); g.fillStyle="#1a0a3a"; g.beginPath(); g.arc(x*T+T*0.05*Math.sin(at),hy,T*0.05,0,7); g.fill(); } }
-  g.strokeStyle="#6a5ad0"; g.lineWidth=T*0.18; g.lineCap="round"; for(let i=0;i<4;i++){ const x0=(-0.75+i*0.5)*T; g.beginPath(); g.moveTo(x0,hy+T*0.5); g.quadraticCurveTo(x0+Math.sin(at*3+i)*T*0.3,hy+T*0.9,x0+Math.sin(at*2+i)*T*0.2,hy+T*1.2); g.stroke(); } g.lineCap="butt";
-  if(rest){ g.fillStyle="#fff"; g.font=`900 ${T*0.45}px Pluto,system-ui`; g.textAlign="center"; g.fillText("z",T*0.9,hy-T*1.0-Math.sin(at*3)*T*0.1); g.textAlign="left"; } }
-function drawTentacle(sx,y0,on,warn,T,t){ if(warn){ cx.fillStyle=`rgba(200,255,255,${0.25+0.25*Math.sin(t*25)})`; cx.beginPath(); cx.ellipse(sx,(y0+4.2*T/TS*TS/T)*1,T*0.6,T*0.14,0,0,7); cx.fill(); return; }
-  if(!on) return; const top=y0; cx.fillStyle="#6a5ad0"; cx.beginPath(); cx.moveTo(sx-T*0.32,SH); cx.quadraticCurveTo(sx-T*0.4+Math.sin(t*8)*T*0.1,top+T*1.5,sx,top); cx.quadraticCurveTo(sx+T*0.4+Math.sin(t*8)*T*0.1,top+T*1.5,sx+T*0.32,SH); cx.closePath(); cx.fill();
-  cx.fillStyle="#b8a8ff"; for(let i=0;i<5;i++){ cx.beginPath(); cx.arc(sx+T*0.12,top+T*(0.8+i*0.7),T*0.08,0,7); cx.fill(); } }
 { const prevDL=drawLaser; drawLaser=function(e,sx,t){ if(L&&L.world===7){ const y0=(e.y0-camY())*TS; if(e.t<e.warn){ cx.fillStyle=`rgba(200,255,255,${0.25+0.3*Math.sin(t*25)})`; cx.beginPath(); cx.ellipse(sx,y0+4.2*TS,TS*0.7,TS*0.16,0,0,7); cx.fill(); } else drawTentacle(sx,y0,true,false,TS,t); return; } return prevDL(e,sx,t); }; }
 
 // ---- 2D-Karte ----

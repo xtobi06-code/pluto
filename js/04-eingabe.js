@@ -35,7 +35,6 @@ cv.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch") return; e.pre
 cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;if(state==="editor"){edMouse(e,"move");return;}if(state==="solar"){solMove(e.clientX*DPR,e.clientY*DPR,"m");return;}if(state==="map"){mapMove(e.clientX*DPR,e.clientY*DPR,"m");return;}if(state==="hangar"){hgMove(e.clientX*DPR,e.clientY*DPR,"m");return;}const p=pointers.get(e.pointerId);if(!p)return;p.x=e.clientX*DPR;p.y=e.clientY*DPR;updateMoveFromPointers();},{passive:true});
 const endP=e=>{if(e.pointerType==="touch")return;if(state==="editor"){edMouse(e,"up");return;}if(state==="solar"){solUp(e.clientX*DPR,e.clientY*DPR,"m");return;}if(state==="map"){mapUp(e.clientX*DPR,e.clientY*DPR,"m");return;}if(state==="hangar"){hgUp(e.clientX*DPR,e.clientY*DPR,"m");return;}pointers.delete(e.pointerId);updateMoveFromPointers();};
 cv.addEventListener("pointerup",endP);
-const touchP=new Map();
 function onTouch(e){ const t0=performance.now(); try{ onTouchInner(e); } finally{ const d=performance.now()-t0; if(d>DIAG.tMax) DIAG.tMax=d; } }
 function onTouchInner(e){ if(e.type==="touchcancel") DIAG.cancel++; if(e.type==="touchstart"){ DIAG.touch++; DIAG.tAt=performance.now(); audioInit(); } if(state==="editor"){ edTouch(e); return; }
   for(const t of e.changedTouches){ const x=t.clientX*DPR, y=t.clientY*DPR, id="t"+t.identifier;

@@ -14,7 +14,6 @@ const SKINS=[
 ];
 function skinNeed(s){ if(DEV) return 0; if(s.coins) return save.shop&&save.shop["skin-"+s.id]!=null?0:-1; const [n,m]=starsTotal(); if(s.fort) return idDone(s.fort)?0:-1; if(s.stars==="all") return Math.max(0,m-n); if(s.stars) return Math.max(0,s.stars-n); return 0; }
 function skinUnlocked(s){ return skinNeed(s)===0; }
-function skinReqText(s){ if(s.coins) return `${s.coins} coins in the shop`; if(s.fort) return `Beat the fortress of World ${s.fort.split("-")[0]}`; const need=skinNeed(s); return s.stars==="all"?`Collect all stars (${need} to go)`:`${s.stars} stars (${need} to go)`; }
 function curSkin(){ const id=save.skin||"pluto", s=SKINS.find(k=>k.id===id); return s&&skinUnlocked(s)?id:"pluto"; }
 function unlockedSkinIds(){ return SKINS.filter(skinUnlocked).map(s=>s.id); }
 let SKIN_NEW=[]; // im Abschluss-Bildschirm angezeigt
@@ -37,8 +36,6 @@ function skinGrip(g,T,h,arm,id){ const x=h[0]*T, y=h[1]*T; g.save(); g.beginPath
   g.strokeStyle=c?shade(c,-0.38):"rgba(8,6,24,.45)"; g.lineWidth=T*0.014; for(const d of [-0.012,0.024]){ g.beginPath(); g.moveTo(x+T*0.012,y+T*d); g.lineTo(x+T*0.062,y+T*(d-0.004)); g.stroke(); } g.restore(); }
 function skinArm(g,T,sw,air,still,col,hand,ox=0.02,oy=-0.6,len=0.28){ g.save(); const ax=SKIN_AIM?ox:ox-0.03*still; g.translate(T*ax,T*oy); const rot=SKIN_AIM?(-Math.PI/2+0.12+sw*0.06):air?-2.3:(-sw*0.9+0.5*still); g.rotate(rot); if(SKIN_AIM) SKIN_HAND=[ax-Math.sin(rot)*len,oy+Math.cos(rot)*len]; g.fillStyle=col; rr(g,-T*0.07,0,T*0.14,T*len,T*0.07); g.fill();
   g.fillStyle=hand; g.beginPath(); g.arc(0,T*len,T*0.075,0,7); g.fill(); g.restore(); }
-function skinEyes(g,T,x,y,r,blink,c="#1c1240"){ g.fillStyle=c; g.beginPath(); g.ellipse(x,y,r*0.75,r*(blink?0.15:1),0,0,7); g.ellipse(x+r*2.6,y,r*0.75,r*(blink?0.15:1),0,0,7); g.fill();
-  if(!blink){ g.fillStyle="#fff"; g.beginPath(); g.arc(x+r*0.25,y-r*0.35,r*0.28,0,7); g.arc(x+r*2.85,y-r*0.35,r*0.28,0,7); g.fill(); } }
 
 const SKIN_DRAW={
   pirate(g,T,o,p){ const at=p.at||0, L=skinLegs(g,T,p.sw,p.air,"#3a3260","#2c1d5a");
@@ -67,8 +64,6 @@ function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()
   if(o.acc&&o.skin!=="pluto"){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt
   g.restore(); }
 
-function wrapText(t,x,y,maxW,lh){ const w=t.split(" "); let line="", lines=[]; for(const s of w){ const tt=line?line+" "+s:s; if(cx.measureText(tt).width>maxW&&line){ lines.push(line); line=s; } else line=tt; } lines.push(line);
-  lines.forEach((l,i)=>cx.fillText(l,x,y+(i-(lines.length-1)/2)*lh)); }
 
 // ---------- Supernova: der ganze Körper leuchtet, die Restzeit steht oben in der Leiste ----------
 const NOVA_LAY={};

@@ -117,7 +117,7 @@ SKIN_DRAW.eclipse=function(g,T,o,p){ const at=p.at||0, k=0.7+0.3*Math.sin(at*2.8
 // ---------- v100: epische Sammlung (drei Sets: Eclipse, Quasar, Valkyrie) ----------
 /* Platte mit Verlauf über ihre eigene Fläche */
 const nPl=(g,c,q,r=0.04)=>{ const xs=q.map(a=>a[0]), ys=q.map(a=>a[1]), a=Math.min(...xs), b=Math.max(...xs); nP(g,sL(g,a,Math.min(...ys),a*0.35+b*0.65,Math.max(...ys),...c),q,r); };
-const E_BK=["#5a5268","#221c2e","#07050c"], E_AU=["#fff7d8","#ffc85a","#b0641a"], E_WH=["#ffffff","#e4e9f6","#9aa6c8"], E_PU=["#9a6af0","#4c2a9c","#1e0f4e"], E_TE=["#d8fff6","#3fe0d0","#127a9a"];
+const E_BK=["#5a5268","#221c2e","#07050c"], E_AU=["#fff7d8","#ffc85a","#b0641a"], E_WH=["#ffffff","#e4e9f6","#9aa6c8"], E_TE=["#d8fff6","#3fe0d0","#127a9a"];
 
 // ---- Venom Hunter ----
 SKINS.push({id:"venom",name:"Venom Hunter",coins:900},{id:"valkyrie",name:"Astral Valkyrie",coins:1500},{id:"quasar",name:"Quasar Knight",coins:2500});

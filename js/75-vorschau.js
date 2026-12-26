@@ -89,7 +89,6 @@ const PV_MINI={cam:(B,F,T,c,dt,ar)=>[...pvBox(F,ar,7.5,Math.min(L.H,L.W/ar),6),3
 // ---- Brett -------------------------------------------------------
 function pvBoard(d){ const l=[]; let B=null, i=0; return {n:d.n/1000,reset(){ i=0; let s={}; l.length=0; for(const [t,q] of d.l){ s=Object.assign({},s,q); l.push(Object.assign({},s,{t:1e6+t})); } l[l.length-1].g=Math.max(0,PT_GAMES.findIndex(q=>q.id===PVD.mini[0].m)); B={t:0,parts:[],on:1.5,cam:{x:0,y:0},L:{W:1,H:1,grid:new Uint8Array(1),bumps:new Map()},P:{x:0,y:0},sol:null,PT:{solo:true,clk:1e6,vt:0,view:"board",hop:-1,cur:null},MP:{remotes:pvPeers(d.pl,d.me),myPeer:d.me,inGame:true,over:false,host:true,name:"You",cfg:null}}; },
   draw(x,y,w,h,dt){ if(!B) this.reset(); B.t+=dt; B.PT.clk+=dt*1000; B.PT.vt+=dt; while(i<l.length-1&&l[i+1].t<=B.PT.clk){ i++; B.PT.hop=-1; if(l[i].ph==="roll") B.PT.dt=0; } B.MP.cfg=B.MP.hcfg={m:"party",ph:"play",seq:1,bd:l[i],pa:null}; cx.save(); cx.translate(x,y); try{ pvIn(B,w,h,()=>{ state="party"; drawBoard(dt); }); } finally{ cx.restore(); } }}; }
-function pbCoin(x,y,r,t){ const g=cx; sOval(g,x,y,r,r,"#b86a10"); sOval(g,x,y,r*0.88,r*0.88,"#ffc83a"); sOval(g,x,y,r*0.62,r*0.62,"#ffe58a"); starPath(g,x,y,r*0.44,r*0.21); g.fillStyle="#d88a1a"; g.fill(); }
 
 
 // ---- Kampagne: Stücke aus echten Leveln, dazwischen der Flug zum nächsten Planeten ----

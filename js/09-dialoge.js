@@ -63,7 +63,6 @@ const WORLDS=[
   {name:"World 3 · Magma Core",      theme:"glut",   ids:["3-1","3-2","3-3","3-4","3-5","3-6","3-F"]},
   {name:"World 4 · Star Debris", theme:"nebel", ids:["4-1","4-2","4-3","4-4","4-5","4-6","4-F"]}];
 const LV_BY_ID={}; LEVELS.forEach((l,i)=>LV_BY_ID[l.id]=i);
-const NODE_POS=[{x:0.05,y:0.62},{x:0.2,y:0.42},{x:0.35,y:0.64},{x:0.5,y:0.43},{x:0.65,y:0.65},{x:0.8,y:0.44},{x:0.95,y:0.6}];
 const THEME_COL={krater:["#f3d9c1","#a5715c"],eis:["#d9f4ff","#3f86c4"],glut:["#ffd08a","#c2412d"],nebel:["#f1c9ff","#7a3fa8"],hoehle:["#d8c2b0","#5a4636"],festung:["#d6dbe8","#4d5366"]};
 const MAP={w:0,cur:0,sel:0,travel:null,reveal:null,t:0,walk:0,face:1};
 // alte Speicherstände (L0…L3) übernehmen
@@ -88,12 +87,6 @@ function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
 function slotOpen(w,k){ const id=WORLDS[w].ids[k]; if(!idBuilt(id)||!worldOpen(w)) return false; return DEV||k===0||idDone(WORLDS[w].ids[k-1]); }
 function lvStarCount(id){ const i=LV_BY_ID[id]; return i===undefined?0:(rleDec(LEVELS[i].d).match(/\*/g)||[]).length; }
 function starsTotal(){ let n=0,m=0; LEVELS.forEach(l=>{ const c=lvStarCount(l.id); m+=c; n+=idStars(l.id).slice(0,c).filter(Boolean).length; }); return [n,m]; }
-function lvDone(i){ return idDone(LEVELS[i].id); }
-function mapPt(n){ const top=SH*0.42, bot=SH*0.68; return {x:SW*0.04+n.x*SW*0.92, y:top+(n.y-0.42)/(0.65-0.42)*(bot-top)}; }
-function mapNodeR(){ return Math.min(SH*0.066,SW*0.038); }
-function segCurve(i){ const a=mapPt(NODE_POS[i]), b=mapPt(NODE_POS[i+1]); const dx=b.x-a.x, dy=b.y-a.y, k=(i%2?-1:1)*0.25;
-  return [a,{x:a.x+dx*0.33-dy*k,y:a.y+dy*0.33+dx*k*0.3},{x:a.x+dx*0.66-dy*k,y:a.y+dy*0.66+dx*k*0.3},b]; }
-function bez(c,t){ const u=1-t; return {x:u*u*u*c[0].x+3*u*u*t*c[1].x+3*u*t*t*c[2].x+t*t*t*c[3].x, y:u*u*u*c[0].y+3*u*u*t*c[1].y+3*u*t*t*c[2].y+t*t*t*c[3].y}; }
 
 function goMap(){
   if(!(MAP.w<WORLDS.length)) MAP.w=WORLDS.length-1;
@@ -123,42 +116,8 @@ function updateMap(dt){
     else if(tr.dir<0&&tr.t<=0){ MAP.cur=tr.seg; if(MAP.cur<=tr.to||tr.seg<=0){ MAP.travel=null; } else { tr.seg--; tr.t=1; } }
     if(!MAP.travel){ save.map={w:MAP.w,cur:MAP.cur}; persist(); } }
 }
-function drawFortress(x,y,r,open){ const g=cx; g.save(); g.translate(x,y);
-  g.fillStyle=open?"#8d97b3":"#4a4760"; rr(g,-r*0.95,-r*0.55,r*1.9,r*1.2,r*0.12); g.fill();
-  for(const k of [-0.95,0.35]){ g.fillStyle=open?"#a9b2cc":"#55526c"; rr(g,k*r,-r*1.05,r*0.6,r*1.1,r*0.08); g.fill(); g.fillStyle="#2a2d3d"; for(let i=0;i<3;i++) g.fillRect(k*r+i*r*0.22,-r*1.2,r*0.14,r*0.18); }
-  g.fillStyle="#1a1c28"; rr(g,-r*0.28,-r*0.05,r*0.56,r*0.7,r*0.28); g.fill();
-  g.fillStyle=open?"#ff5d73":"#6e6a85"; g.beginPath(); g.moveTo(-r*0.05,-r*1.05); g.lineTo(-r*0.05,-r*1.6); g.lineTo(r*0.4,-r*1.45); g.lineTo(-r*0.05,-r*1.3); g.fill();
-  g.restore(); }
 function drawMap(dt){
-  updateMap(dt); const D2=m2Has(MAP.w), D3=!D2&&m3Render(dt);
-  const W=WORLDS[MAP.w], R=mapNodeR(), t=MAP.t;
-  if(D2){ sol3Hide(); m2Draw(dt); }
-  else if(D3){ cx.clearRect(0,0,SW,SH); const gr=cx.createLinearGradient(0,0,0,SH*0.2); gr.addColorStop(0,"rgba(12,14,56,.55)"); gr.addColorStop(1,"rgba(12,14,56,0)"); cx.fillStyle=gr; cx.fillRect(0,0,SW,SH*0.2); m3Overlay(); }
-  else { sol3Hide(); drawBG(MAP.t*0.25); dim(0.28);
-  for(let i=0;i<6;i++){ const c=segCurve(i), done=idDone(W.ids[i])&&idBuilt(W.ids[i+1]); let upto=done?1:0; if(MAP.reveal&&MAP.reveal.seg===i) upto=Math.min(1,MAP.reveal.t);
-    for(let k=1;k<24;k++){ const f=k/24, p=bez(c,f), lit=f<=upto;
-      if(lit){ cx.fillStyle="#ffd45a"; starPath(cx,p.x,p.y,R*0.13,R*0.06,4,t*0.5+k); cx.fill(); }
-      else { cx.fillStyle=slotOpen(MAP.w,i)?"rgba(255,255,255,.3)":"rgba(255,255,255,.13)"; cx.beginPath(); cx.arc(p.x,p.y,R*0.07,0,7); cx.fill(); } } }
-  W.ids.forEach((id,k)=>{ const p=mapPt(NODE_POS[k]), built=idBuilt(id), un=slotOpen(MAP.w,k)&&!(MAP.reveal&&MAP.reveal.seg===k-1), sel=k===MAP.sel, fort=k===6;
-    const lv=built?LEVELS[LV_BY_ID[id]]:null, col=THEME_COL[lv?lv.t:W.theme]||THEME_COL.krater, r=R*(sel&&un?1.08:1);
-    if(sel&&un){ cx.strokeStyle="rgba(255,212,90,.85)"; cx.lineWidth=3*DPR; cx.beginPath(); cx.arc(p.x,p.y,r*1.3+Math.sin(t*3)*R*0.04,0,7); cx.stroke(); }
-    if(fort) drawFortress(p.x,p.y+r*0.2,r*0.95,un);
-    else { const g=cx.createRadialGradient(p.x-r*.35,p.y-r*.35,r*.1,p.x,p.y,r); g.addColorStop(0,un?col[0]:"#6f6b86"); g.addColorStop(1,un?col[1]:"#302d45");
-      cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,r,0,7); cx.fill();
-      cx.save(); cx.beginPath(); cx.arc(p.x,p.y,r,0,7); cx.clip(); cx.fillStyle="rgba(0,0,0,.15)"; [[-.3,-.15,.2],[.3,.25,.14]].forEach(([a,b,q])=>{cx.beginPath();cx.arc(p.x+a*r,p.y+b*r,q*r,0,7);cx.fill();});
-      const sh=cx.createRadialGradient(p.x+r*.5,p.y+r*.5,r*.1,p.x+r*.3,p.y+r*.3,r*1.3); sh.addColorStop(0,"rgba(5,0,25,.5)"); sh.addColorStop(.7,"rgba(5,0,25,0)"); cx.fillStyle=sh; cx.fillRect(p.x-r,p.y-r,2*r,2*r); cx.restore(); }
-    cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(r*0.46,900);
-    const ly=fort?p.y+r*1.3:p.y+r*0.04;
-    cx.fillStyle="rgba(0,0,0,.45)"; cx.fillText(built?id:"…",p.x+1.5*DPR,ly+1.5*DPR); cx.fillStyle=un?"#fff":"rgba(255,255,255,.55)"; cx.fillText(built?id:"…",p.x,ly);
-    if(!un&&built&&!fort){ cx.fillStyle="rgba(255,255,255,.75)"; rr(cx,p.x-r*0.2,p.y-r*1.45,r*0.4,r*0.3,r*0.05); cx.fill(); cx.strokeStyle="rgba(255,255,255,.75)"; cx.lineWidth=r*0.07; cx.beginPath(); cx.arc(p.x,p.y-r*1.47,r*0.13,Math.PI,0); cx.stroke(); }
-    if(!built){ cx.fillStyle="rgba(255,255,255,.5)"; cx.font=font(r*0.3,700); cx.fillText("soon",p.x,p.y+r*1.35); }
-    if(built){ const nS=lvStarCount(id), st=idStars(id); for(let q=0;q<nS;q++){ const sx=p.x+(q-(nS-1)/2)*r*0.55, sy=p.y+r*(fort?1.85:1.38); icStar(cx,sx,sy,r*0.24,!!st[q]); } }
-  });
-  { let p; const tr=MAP.travel; if(tr) p=bez(segCurve(tr.seg),clamp(tr.t,0,1)); else p=mapPt(NODE_POS[MAP.cur]);
-    const bob=tr?Math.abs(Math.sin(MAP.walk*1.2))*R*0.12:Math.sin(t*2)*R*0.05; const k=R*1.3/TS;
-    cx.save(); cx.translate(p.x,p.y-(tr?R*0.35:R*(MAP.cur===6&&!tr?1.15:0.95))-bob); cx.scale(k,k);
-    drawAstronaut(0,0,{face:tr?MAP.face:1,sqx:1,sqy:1,walk:tr?MAP.walk:0,air:false,blink:((t*60)|0)%200<6}); cx.restore(); }
-  }
+  updateMap(dt); m2Draw(dt); const W=WORLDS[MAP.w];
   uiButtons=[]; const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR);
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>goSolar()});
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
@@ -183,9 +142,7 @@ function drawMap(dt){
   if(MAP.newWorld>0){ const S=SH, a=clamp(MAP.newWorld*2,0,1)*clamp((3-MAP.newWorld)*4,0,1), t=MAP.w===SOL_N-1?"The wormhole is open!":"New world unlocked!", w=S*0.86, y=my+bs*1.2, h=S*0.11; cx.save(); cx.globalAlpha=a; cx.fillStyle="rgba(20,32,92,.88)"; hullPath(cx,SW/2-w/2,y,w,h,h*0.2); cx.fill(); hgText(t,SW/2,y+h*0.53,S*0.056,"#ffe27a","center",900,w*0.92); cx.restore(); }
 }
 function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ uiAct(b); return; } }
-  if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; }
-  if(m3Active()&&M3.S){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m3NodeScreen(k), d=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(d<Math.max(s.R*1.6,SH*0.09)&&d<bd){ bd=d; best=k; } } if(best>=0) mapSelect(best); return; }
-  const R=mapNodeR(); NODE_POS.forEach((n,k)=>{ const p=mapPt(n); if(Math.hypot(x-p.x,y-p.y)<R*1.5) mapSelect(k); }); }
+  if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; } }
 /* Neue Version? Beim Start und beim Zurückkehren nachsehen, nur in Menüs neu laden (nie mitten im Spiel). */
 const VERSION=+((document.querySelector('meta[name="pluto-version"]')||{}).content||0);
 async function updateCheck(){ try{ if(!/github\.io$|^127\.|^localhost$/.test(location.hostname)||!["title","solar","map","hangar"].includes(state)) return; const t=await (await fetch("index.html?t="+Date.now(),{cache:"no-store"})).text(), m=/pluto-version" content="(\d+)/.exec(t); if(!m||+m[1]<=VERSION||!["title","solar","map","hangar"].includes(state)||(typeof MP!=="undefined"&&(MP.inGame||MP.room))) return; if(sessionStorage.getItem("pluto_upd")===m[1]) return; sessionStorage.setItem("pluto_upd",m[1]); persist(); location.replace(location.pathname+"?v="+m[1]); }catch(e){} }

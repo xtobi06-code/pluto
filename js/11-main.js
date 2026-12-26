@@ -25,7 +25,6 @@ function frameIn(now){
   else if(state==="hangar") drawHangar(dt);
   else if(state==="edlist"){ titleT+=dt; drawMenuBG(titleT); }
   else drawTitle(dt);
-  if(state!=="solar"&&state!=="map") sol3Hide();
 }
 addEventListener("resize",resize); resize(); requestAnimationFrame(frame);
 // iOS meldet Größenänderungen (Drehen, Web-App-Start, Leisten) oft zu früh oder gar nicht – daher zusätzlich beobachten und regelmäßig prüfen
