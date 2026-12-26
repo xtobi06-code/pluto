@@ -224,7 +224,7 @@ function drawRocket(e,sx,sy){
   }
   if(L&&L.hasBoss&&!L.bossDead){ g.fillStyle="#ff3355"; g.beginPath(); g.arc(0,-h*1.02,T*0.09,0,7); g.fill(); }
   if(!e.fly){ const f=0.5+0.5*Math.sin(performance.now()/120); g.fillStyle=`rgba(200,220,255,${0.25+f*0.2})`; g.beginPath();g.ellipse(0,T*0.02,w*0.35,T*0.06,0,0,7);g.fill(); }
-  if(e.fly||e.ign>0){ const p=e.fly?(wn?Math.min(1,0.35+Math.max(0,e.y1-e.y)*0.5):1):e.ign*0.35, tt=performance.now()/1000, q=1+0.12*Math.sin(tt*47)+0.08*Math.sin(tt*83); for(const [b,l,c0,c1] of [[0.34,1.7,"rgba(255,140,50,.95)","rgba(255,70,40,0)"],[0.23,1.15,"#ffd45a","rgba(255,170,60,0)"],[0.13,0.7,"#ffffff","rgba(190,240,255,0)"]]){ const y=T*l*p*q, k=g.createLinearGradient(0,0,0,y); k.addColorStop(0,c0); k.addColorStop(0.45,c0); k.addColorStop(1,c1); g.fillStyle=k; g.beginPath(); g.moveTo(-T*b*0.6,0); g.bezierCurveTo(-T*b*1.25,y*0.35,-T*b*0.5,y*0.7,0,y); g.bezierCurveTo(T*b*0.5,y*0.7,T*b*1.25,y*0.35,T*b*0.6,0); g.fill(); } }
+  if(e.fly||e.ign>0){ const p=e.fp!=null?e.fp:e.fly?(wn?Math.min(1,0.35+Math.max(0,e.y1-e.y)*0.5):1):e.ign*0.35, tt=performance.now()/1000, q=1+0.12*Math.sin(tt*47)+0.08*Math.sin(tt*83); for(const [b,l,c0,c1] of [[0.34,1.7,"rgba(255,140,50,.95)","rgba(255,70,40,0)"],[0.23,1.15,"#ffd45a","rgba(255,170,60,0)"],[0.13,0.7,"#ffffff","rgba(190,240,255,0)"]]){ const y=T*l*p*q, k=g.createLinearGradient(0,0,0,y); k.addColorStop(0,c0); k.addColorStop(0.45,c0); k.addColorStop(1,c1); g.fillStyle=k; g.beginPath(); g.moveTo(-T*b*0.6,0); g.bezierCurveTo(-T*b*1.25,y*0.35,-T*b*0.5,y*0.7,0,y); g.bezierCurveTo(T*b*0.5,y*0.7,T*b*1.25,y*0.35,T*b*0.6,0); g.fill(); } }
   if(wn){ /* Luke */ const y=-T*hatchH(), a=winT-W.tin, op=a<0?clamp(winT/0.2,0,1):clamp(1-a/0.2,0,1); if(op>0){ const R=T*0.4*op; const k=g.createRadialGradient(0,y,R*0.4,0,y,R*2); k.addColorStop(0,"rgba(255,226,140,.75)"); k.addColorStop(1,"rgba(255,200,90,0)"); g.fillStyle=k; g.beginPath(); g.arc(0,y,R*2,0,7); g.fill(); g.fillStyle="#39406e"; g.beginPath(); g.arc(0,y,R*1.16,0,7); g.fill(); g.fillStyle=sR(g,0,y,R,"#fffdf0","#ffe08a","#ff9f43"); g.beginPath(); g.arc(0,y,R,0,7); g.fill(); g.strokeStyle="#e8edff"; g.lineWidth=T*0.05; g.beginPath(); g.arc(0,y,R*1.14,0,7); g.stroke(); } if(a>0.12&&a<0.5){ const u=(a-0.12)/0.38; g.strokeStyle=`rgba(255,244,200,${(0.9*(1-u)).toFixed(2)})`; g.lineWidth=T*0.07*(1-u); g.beginPath(); g.arc(0,y,T*(0.25+u*0.75),0,7); g.stroke(); } }
   g.restore();
 }
@@ -272,12 +272,12 @@ function drawWorld(alpha){
   // Münz-Pops aus Blöcken
   for(const p of pops){ const f=((t*20)|0)%8; cx.globalAlpha=clamp(1-p.t/0.55,0,1); cx.drawImage(SPR.coin[f],(p.x-ox)*TS-TS/2,(p.y-oy)*TS-TS/2); cx.globalAlpha=1; }
   // Spieler
-  if(!P.hidden){
+  if(!P.hidden&&!(ptOn()&&PT.cur&&PT.cur.G.nb)){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
     jetDraw(ox,oy); if(P.win){ cx.save(); cx.globalAlpha=clamp(((P.winS||1)-0.35)*2,0,1); } drawBuddyWorld(COSM.buddy.cur(),BUDDY_ME,ix,iy,P.face,P.dead,ox,oy); if(P.win) cx.restore();
     if(!(P.inv>0&&((tick>>2)&1))){
       if(P.dead){ cx.save();cx.translate(sx,sy-TS*0.5);cx.rotate(deadT*6);cx.translate(-sx,-(sy-TS*0.5)); }
-      drawAstronaut(sx,sy,{skin:curSkin(),jet:COSM.jet.cur(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:P.jetT>0&&COSM.jet.cur()!=="std"?0.35+P.jetT:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?MP_COLORS[MP.color]:null,blaster:P.blaster,gun:curBlaster(),mega:P.mega>0,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?P.nova:false}); if(P.blaster&&GUN_TIP&&!P.dead) P.tipH=clamp((sy-GUN_TIP[1])/TS,0.4,0.9);
+      drawAstronaut(sx,sy,{skin:curSkin(),jet:COSM.jet.cur(),big:true,face:P.face,sqx:P.sqx,sqy:P.sqy,walk:P.walk,air:!P.ground&&!P.dead,boost:P.boost>0?P.boost/JET_T:P.jetT>0&&COSM.jet.cur()!=="std"?0.35+P.jetT:(P.boostFade||0),blink:(tick%220)<6,acc:MP.inGame?mpTagCol(null):null,blaster:P.blaster,gun:curBlaster(),mega:P.mega>0,shoes:P.shoes>0&&(P.shoes>2.5||(tick>>3)&1),nova:P.nova>0?P.nova:false}); if(P.blaster&&GUN_TIP&&!P.dead) P.tipH=clamp((sy-GUN_TIP[1])/TS,0.4,0.9);
       if(P.dead) cx.restore();
     }
     if(P.shield){ const r=TS*0.86; const gl=cx.createRadialGradient(sx,sy-TS*0.66,r*0.6,sx,sy-TS*0.66,r);
@@ -327,7 +327,7 @@ function drawHUD(){
   if(b.edit) roundBtn(b.edit.x,b.edit.y,b.edit.s,s2=>drawPencil(s2),0.8);
   mpDrawHUD();
   // Touch-Buttons (in der Party nicht über Ansage und Ergebnis)
-  if(ptOn()&&PT.cur&&(ptPhase()==="res"||ptPhase()==="intro"&&PT.T<-3)) return;
+  if(ptOn()&&PT.cur&&(ptPhase()==="res"||PT.cur.me.out!=null&&!PT.cur.G.re||ptPhase()==="intro"&&PT.T<-3)) return;
   const g=ctrlGeom(); const inp=readInput();
   const pad=(x,y,r,dir,on)=>{cx.save();cx.globalAlpha=on?0.75:0.38;cx.fillStyle=on?"rgba(240,138,60,.85)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.fillStyle="#fff";cx.globalAlpha=on?1:0.75;cx.beginPath();

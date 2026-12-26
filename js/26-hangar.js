@@ -94,7 +94,7 @@ function hgIcon(kind,s,x,y,w,h,t,o={}){ if(o.a&&o.a<1){ hgDim(kind+":"+s.id+":"+
   else if(kind==="rocket") hgRocket(s.id,x,y+h*0.5,Math.min(h,w*1.35));
   else { const T=Math.min(h*1.15,w*1.1), yy=y-h*0.36; drawPlume(cx,T,x,yy+T*0.16,0.5,s.id); drawPack(cx,T,x,yy,s.id); jetDemo(s.id,x,yy+T*0.22,T*1.05,t); }
   cx.restore(); }
-function hgRocket(id,x,y,h,fly){ const k=h/(2.7*TS), lv=L, mg=MP.inGame; L=null; MP.inGame=false; cx.save(); cx.translate(x,y); cx.scale(k,k); drawRocket({fly:fly||0,rk:id},0,0); cx.restore(); MP.inGame=mg; L=lv; }
+function hgRocket(id,x,y,h,fly,fp){ const k=h/(2.7*TS), lv=L, mg=MP.inGame; L=null; MP.inGame=false; cx.save(); cx.translate(x,y); cx.scale(k,k); drawRocket({fly:fly||0,rk:id,fp},0,0); cx.restore(); MP.inGame=mg; L=lv; }
 
 // ---- Star Path ----
 const HG_PLANET=[["#ffd9a0","#c8743a"],["#a8e8ff","#3a7ac8"],["#ffb0c8","#b03a78"],["#c8f0a0","#4a9a4a"],["#d8c0ff","#6a4ac0"],["#fff0b0","#d09a2a"]];

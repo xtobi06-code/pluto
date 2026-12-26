@@ -181,7 +181,7 @@ function mpRemotePos(r,now){
   return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){
-  const g=MP.game, p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null,sk:curSkin(),gn:curBlaster(),bu:COSM.buddy.cur(),jt:COSM.jet.cur()};
+  const g=MP.game, p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sc:null,fin:null,ks:null,ck:null,bd:null,cc:null,ft:null,tg:null,tgc:null,ek:null,bk:null,ic:null,bo:null,bp:null,bh:null,gh:null,sk:curSkin(),gn:curBlaster(),bu:COSM.buddy.cur(),jt:COSM.jet.cur(),rk:COSM.rocket.cur()};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
     const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0);
@@ -398,13 +398,15 @@ function mpDrawRemotes(ox,oy){
     if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.66,0,sx,sy-TS*0.66,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*1.05,0,7); cx.fill(); }
     if(r.pres){ drawBuddyWorld(r.pres.bu,r.bud||(r.bud={}),q.x,q.y,q.f,!!(q.fl&2),ox,oy); if(q.fl&128&&r.pres.jt) jetEmit(r.pres.jt,q.x,q.y,q.f,1,r.peer); }
     cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
-    drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,jet:r.pres&&r.pres.jt,big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),gun:r.pres&&r.pres.gn,mega:!!(q.fl&512),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:MP_COLORS[r.c||0]});
+    drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,jet:r.pres&&r.pres.jt,big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),gun:r.pres&&r.pres.gn,mega:!!(q.fl&512),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:mpTagCol(r)});
     cx.restore();
     if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
-    mpNameTag(sx,sy-TS*1.42,r.n,MP_COLORS[r.c||0],it?"IT":null);
+    mpNameTag(sx,sy-TS*1.42,r.n,mpTagCol(r),it?"IT":null);
   }
   if(c&&c.m==="tag"&&c.it===MP.myPeer&&P&&!P.hidden){ const ix=lerp(P.ox,P.x,1), sx=(ix-ox)*TS, sy=(P.y-oy)*TS; cx.strokeStyle=`rgba(255,70,70,${0.6+0.3*Math.sin(t*8)})`; cx.lineWidth=TS*0.07; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.92,0,7); cx.stroke(); }
 }
+/* Punkt im Namensschild: in der Party die Spielerfarbe, in Teamspielen die Farbe der Mannschaft */
+function mpTagCol(r){ if(!ptOn()||!PT.cur) return MP_COLORS[(r?r.c:MP.color)||0]; const id=r?r.peer:ptMe(); return PT.cur.G.team?PT_TEAM[ptTeam(id)]:ptCol(id); }
 function mpNameTag(x,y,n,col,extra){ cx.save(); cx.font=font(TS*0.3,800); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(n).width+TS*0.36;
   cx.fillStyle="rgba(16,26,82,.62)"; rr(cx,x-w/2,y-TS*0.2,w,TS*0.4,TS*0.2); cx.fill(); cx.fillStyle=col; cx.beginPath(); cx.arc(x-w/2+TS*0.17,y,TS*0.07,0,7); cx.fill();
   cx.fillStyle="#fff"; cx.fillText(n,x+TS*0.06,y+TS*0.01);
@@ -415,7 +417,7 @@ function mpDrawHUD(){
   const ox=cam.x, oy=cam.y;
   for(const r of MP.remotes.values()){ const q=r.cur; if(!q||r.vis||(q.fl&4)) continue; const sx=(q.x-ox)*TS, sy=(q.y-oy-0.5)*TS;
     const ax=clamp(sx,s*0.8,SW-s*0.8), ay=clamp(sy,SH*0.2,SH-s*0.8), ang=Math.atan2(sy-ay,sx-ax);
-    cx.save(); cx.translate(ax,ay); cx.rotate(ang); cx.fillStyle=MP_COLORS[r.c||0]; cx.globalAlpha=0.9; cx.beginPath(); cx.moveTo(s*0.42,0); cx.lineTo(-s*0.22,-s*0.28); cx.lineTo(-s*0.22,s*0.28); cx.closePath(); cx.fill(); cx.restore();
+    cx.save(); cx.translate(ax,ay); cx.rotate(ang); cx.fillStyle=mpTagCol(r); cx.globalAlpha=0.9; cx.beginPath(); cx.moveTo(s*0.42,0); cx.lineTo(-s*0.22,-s*0.28); cx.lineTo(-s*0.22,s*0.28); cx.closePath(); cx.fill(); cx.restore();
     cx.save(); cx.font=font(s*0.3,800); cx.textAlign="center"; cx.fillStyle="#fff"; cx.fillText(r.n,ax,ay+(ay>SH*0.5?-s*0.55:s*0.62)); cx.restore(); }
   // Mitte oben: Modus + Zeit/Platz
   const md=MP_MODES[c.m]||MP_MODES.koop; let info=md.n;
