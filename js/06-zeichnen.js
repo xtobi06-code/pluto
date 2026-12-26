@@ -2,8 +2,7 @@
 function drawTile(c,x,y,sx,sy,t){
   if(drawMechTile(c,x,y,sx,sy,t)) return;
   if(c==="#"){ const top=(y>0&&tch(x,y-1)!=="#"&&tch(x,y-1)!=="I")?1:0, Lf=tch(x-1,y)!=="#"?2:0, R=tch(x+1,y)!=="#"?4:0;
-    cx.drawImage(SPR["g"+(top|Lf|R)+"_"+((hash(x,y)*GV)|0)],sx,sy);
-    if(!top){ let d=1; while(d<4&&tch(x,y-d-1)==="#") d++; cx.fillStyle=`rgba(58,10,92,${0.085*d})`; cx.fillRect(sx,sy,TS,TS); }
+    groundFill(x,y,sx,sy,top|Lf|R); cx.drawImage(SPR["g"+(top|Lf|R)+"_"+((hash(x,y)*GV)|0)],sx,sy);
     const below=tch(x,y+1); if(y+1<L.H&&!SOLID.has(below)&&below!=="L") drawUnderside(x,y,sx,sy); }
   else if(c==="B") cx.drawImage(y>0&&tch(x,y-1)==="B"?SPR["BW"+((hash(x,y)*3)|0)]:SPR.B,sx,sy);
   else if(c==="E") cx.drawImage(SPR.E,sx,sy);
