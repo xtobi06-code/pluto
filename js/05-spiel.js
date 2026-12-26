@@ -143,7 +143,7 @@ function step(){
   const inp=readInput();
   if(P.wait&&(inp.left||inp.right||inp.jumpHeld||input.jumpEdge||input.fireEdge)) P.wait=false; if(P.wait&&P.inv>0) P.inv+=TICK;
   if(input.jumpEdge){ P.lastPress=tick; input.jumpEdge=false; }
-  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>0.95) overStart(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
+  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; trauma=Math.max(0,trauma-TICK*1.6); /* sonst bebt das Bild bis zum Wiedereinstieg weiter */ P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>0.95) overStart(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
   if(P.win){ updateWin(); updateParts(); return; }
   P.ox=P.x; P.oy=P.y; mechPre();
   for(const e of ents) if(e.k==="plat") movePlat(e);
