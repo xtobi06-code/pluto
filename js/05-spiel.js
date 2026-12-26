@@ -143,7 +143,7 @@ function step(){
   const inp=readInput();
   if(P.wait&&(inp.left||inp.right||inp.jumpHeld||input.jumpEdge||input.fireEdge)) P.wait=false; if(P.wait&&P.inv>0) P.inv+=TICK;
   if(input.jumpEdge){ P.lastPress=tick; input.jumpEdge=false; }
-  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; trauma=Math.max(0,trauma-TICK*1.6); /* sonst bebt das Bild bis zum Wiedereinstieg weiter */ P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>0.95) overStart(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
+  if(P.dead){ P.ox=P.x; P.oy=P.y; deadT+=TICK; P.vy+=G_RISE*0.9*TICK; P.y+=P.vy*TICK; if(L.lives===0){ if(deadT>0.95) overStart(); } else if(deadT>1.4){ respawn(); } updateParts(); return; }
   if(P.win){ updateWin(); updateParts(); return; }
   P.ox=P.x; P.oy=P.y; mechPre();
   for(const e of ents) if(e.k==="plat") movePlat(e);
@@ -459,7 +459,7 @@ function updateWin(){
   if(winT<W.t0){ P.sqy=1-0.2*Math.sin(Math.PI*winT/W.t0); P.sqx=2-P.sqy; }
   else if(winT<W.tin){ if(!r.hop){ r.hop=true; SFX.jump(); } const u=(winT-W.t0)/0.52, e=u*u*(3-2*u), z=clamp((u-0.4)/0.6,0,1), sc=1-0.68*z*z; P.ground=false; P.sqx=P.sqy=P.winS=sc; P.x=lerp(r.x0,r.x,e); P.y=lerp(r.y0,r.y-h+0.7*sc,u)-Math.sin(Math.PI*u)*Math.max(0.55,1.5-(r.y-r.y0)*0.5); }
   else { if(!P.hidden){ P.hidden=true; SFX.bump(); sparkle(r.x,r.y-h,"#fff3b0",10); }
-    if(winT>W.ign){ if(!r.ign){ r.ign=0.01; SFX.launch(); } r.ign=Math.min(1,r.ign+TICK*2.4); trauma=Math.max(trauma,0.3);
+    if(winT>W.ign){ if(!r.ign){ r.ign=0.01; SFX.launch(); } r.ign=Math.min(1,r.ign+TICK*2.4); if(winT<W.go) trauma=Math.max(trauma,0.3); /* nur bei der Zündung, nicht während des ganzen Flugs */
       if(r.y>r.y1-2.5) for(const s of [-1,1]) if(Math.random()<0.8) parts.push({x:r.x+s*(0.1+Math.random()*0.35),y:r.y1-0.12,vx:s*(2+Math.random()*5.5),vy:-0.2-Math.random()*1.1,t:0,life:0.7+Math.random()*0.5,c:Math.random()<0.5?"rgba(235,240,255,.75)":"rgba(196,206,240,.7)",r:0.2+Math.random()*0.2}); }
     if(winT>W.go){ r.fly+=TICK; r.vy=(r.vy||0)-TICK*(7+r.fly*24); r.y+=r.vy*TICK;
       if(r.y<r.y1-2.6) for(let i=0;i<2;i++) parts.push({x:r.x+(Math.random()-.5)*0.4,y:r.y+0.5+Math.random()*0.4,vx:(Math.random()-.5)*1.6,vy:1.5+Math.random()*2,t:0,life:0.65,c:Math.random()<.45?"#ffc861":"rgba(225,232,255,.7)",r:0.2}); } }
@@ -534,4 +534,4 @@ function updateCam(){
   ty=clamp(ty,camLow(),camHigh());
   /* kritisch gedämpft: läuft weich an und weich aus */ cam.w=cam.w==null?w:lerp(cam.w,w,0.15); const W=cam.w, d=cam.y-ty, v=cam.vy||0, e=Math.exp(-W*TICK), c=v+W*d; cam.y=ty+(d+c*TICK)*e; cam.vy=(v-W*c*TICK)*e;
   if(F.y-PH<cam.y+0.05){ cam.y=F.y-PH-0.05; cam.vy=Math.min(cam.vy,0); } if(F.y>cam.y+VIEW_H-0.3){ cam.y=F.y-VIEW_H+0.3; cam.vy=Math.max(cam.vy,0); }
-  cam.x=lerp(cam.x,tx,k); cam.x=clamp(cam.x,0,Math.max(0,L.W-VIEW_W)); const y1=clamp(cam.y,camLow(),camHigh()); if(y1!==cam.y){ cam.y=y1; cam.vy=0; } trauma=Math.max(0,trauma-TICK*1.6); cam.ly=cam.y; }
+  cam.x=lerp(cam.x,tx,k); cam.x=clamp(cam.x,0,Math.max(0,L.W-VIEW_W)); const y1=clamp(cam.y,camLow(),camHigh()); if(y1!==cam.y){ cam.y=y1; cam.vy=0; } cam.ly=cam.y; }

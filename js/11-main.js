@@ -10,7 +10,9 @@ function frameIn(now){
   mpTick(dt);
   if(state==="play"||state==="complete"||state==="over"){
     if(state==="play"&&(!paused||MP.inGame)&&!portrait&&mpCanStep()){ acc+=dt; while(acc>=TICK){ step(); acc-=TICK; } banner=Math.max(0,banner-dt); }
-    else { acc=0; /* Beben klingt sonst nur beim Rechnen ab: steht das Spiel (Rundenergebnis, Warten auf andere), würde das Bild endlos weiterzittern */ if(state==="play"&&!paused) trauma=trauma>0.03?trauma*Math.exp(-dt*9):0; }
+    else acc=0;
+    /* Beben klingt nur hier ab, nach echter Zeit und in jedem Bild. Früher hing es am Rechenschritt: Stand das Spiel (Rundenende, Wiedereinstieg, Tor-Szene), wackelte das Bild weiter */
+    if(state==="play") trauma=Math.max(0,trauma-dt*(paused||!mpCanStep()?4:1.6));
     drawWorld(state==="play"&&(!paused||MP.inGame)&&mpCanStep()?acc/TICK:1);
     if(state==="play"){ drawHUD(); if(paused) drawPause(); drawIrisIn(dt); }
     else if(state==="over") drawOver(dt);

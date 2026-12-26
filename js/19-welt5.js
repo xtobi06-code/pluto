@@ -44,7 +44,7 @@ Object.assign(THEME_COL,{wolken:["#ffe0b8","#b0602a"],sturmburg:["#ffdcb8","#ac3
       cx.fillStyle="rgba(255,235,210,.10)"; cx.fillRect(sx,sy,T,T); cx.strokeStyle="rgba(255,240,220,.45)"; cx.lineWidth=T*0.04;
       const a=t*6+hash(x,y)*6; cx.beginPath(); cx.arc(sx+T*0.5,sy+T*(1-((t*1.8+hash(x,y))%1)),T*0.28,a,a+2.4); cx.stroke(); } }; }
 function updateBolt(e){ const c=(levelTime/3.6+e.ph)%1; e.warn=c>0.62&&c<0.86; e.on=c>=0.86&&c<0.95; e.y1=floorBelow(e.x,e.y0+1);
-  if(e.on&&!e.zap){ e.zap=true; SFX2.zap(); trauma=Math.min(1,trauma+0.25); } if(!e.on) e.zap=false;
+  if(e.on&&!e.zap){ e.zap=true; SFX2.zap(); /* nur ein Einschlag direkt neben Pluto lässt das Bild beben, nicht jeder im Level */ if(Math.abs(P.x-e.x)<3&&!L.bossDead) trauma=Math.min(1,trauma+0.2); } if(!e.on) e.zap=false;
   if(e.on&&!P.dead&&Math.abs(P.x-e.x)<0.55&&P.y>e.y0&&P.y-PH<e.y1) hurt(); }
 function drawBolt(sx,x0,y0,y1,on,warn,T,t){ const a=(y0)*T, b=(y1)*T;
   if(warn){ cx.strokeStyle=`rgba(255,240,140,${0.25+0.35*Math.sin(t*35)})`; cx.lineWidth=T*0.05; cx.setLineDash([T*0.2,T*0.2]); cx.beginPath(); cx.moveTo(sx,a); cx.lineTo(sx,b); cx.stroke(); cx.setLineDash([]); }
