@@ -31,7 +31,7 @@ function bossSetup(b){ const w=bossW(b); if(b.sx==null){ b.sx=b.x; b.sy=b.y; } b
   if(w===3){ b.w=1.5; b.h=1.25; b.surf=Math.round(b.sy??b.y); const r=b.surf; let a=Math.floor(b.x), c=a; while(a>0&&tch(a-1,r)==="L") a--; while(c<L.W-1&&tch(c+1,r)==="L") c++;
     b.lx0=a; b.lx1=c+1; b.bx=b.x; b.y=b.surf+2.5; b.st="hidden"; b.t=0; }
   if(w===4){ b.w=4.6; b.h=1.5; const gY=b.sy??b.y; b.hoverY=gY-4.7; b.downY=gY-0.6; b.ax0=null; golemArena(b,Math.floor((b.sy??b.y)-2)); b.y=b.oy=b.hoverY; b.st="hover"; b.t=0;
-    if(!MP.inGame||MP.host) activateGens(2); }
+    activateGens(2); }
 }
 function bossVulnerable(e){ const w=bossW(e);
   if(w===2) return e.st==="stun";
@@ -65,7 +65,7 @@ function drawArenaUnder(ox,oy){ const t=performance.now()/1000;
 function activateGens(n){ const free=ents.filter(e=>e.k==="gen"&&!e.alive); for(let i=free.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [free[i],free[j]]=[free[j],free[i]]; }
   for(const e of free.slice(0,n)){ e.alive=true; e.t=0; sparkle(e.x,e.y-0.6,"#c8a8ff",10); } }
 function genBoom(e){ e.alive=false; e.boom=0.6; SFX2.zap(); trauma=Math.min(1,trauma+0.2); for(let i=0;i<12;i++) parts.push({x:e.x,y:e.y-0.7,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#c8a8ff":"#7ff3ff",r:0.08,g:16}); }
-function hitGen(e){ if(!e.alive) return; genBoom(e); if(MP.inGame&&!MP.host){ MP.gh[0]++; MP.gh[1]=e.idx; mpSendPresence(true); } }
+function hitGen(e){ if(!e.alive) return; genBoom(e); }
 function updateGen(e){ e.t+=TICK; if(e.boom>0) e.boom-=TICK; if(!e.alive) return;
   if(!P.dead&&P.vy>0&&Math.abs(P.x-e.x)<0.6&&P.y>=e.y-1.15&&P.oy<=e.y-1.15+0.3){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-1.15; hitGen(e); } }
 function drawGen(e,sx,sy,t){ if(!e.alive){ if(e.boom>0){ cx.fillStyle=`rgba(255,200,255,${e.boom})`; cx.beginPath(); cx.arc(sx,sy-TS*0.6,TS*(1.2-e.boom),0,7); cx.fill(); }
@@ -94,7 +94,7 @@ function drawLaser(e,sx,t){ if(L&&L.world===5){ drawBolt(sx,e.x,e.y0-camY(),e.y0
 let CAMY=0; function camY(){ return CAMY; }
 
 // ---- Welt 3: Magmawurm ----
-function updateWorm(e,tg,face){ const ph=bossPhase(e), ph2=ph>=2, S=e.surf, openDur=[0,1.35,1.05,0.8][ph]; lx0=e.lx0+1, lx1=e.lx1-1, ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+function updateWorm(e,tg,face){ const ph=bossPhase(e), ph2=ph>=2, S=e.surf, openDur=[0,1.35,1.05,0.8][ph], lx0=e.lx0+1, lx1=e.lx1-1, ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
   const aimX=clamp(tg.x,lx0,lx1);
   switch(e.st){
     case "hidden": e.bx+=clamp(aimX-e.bx,-7*TICK,7*TICK); e.x=e.bx; e.y=S+2.5;
@@ -152,19 +152,19 @@ function updateShip(e,tg,face){ const ph2=ph2Of(e), gens=ents.filter(o=>o.k==="g
   const move=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.5,-s,s); e.x+=e.vx*TICK; };
   switch(e.st){
     case "hover": move(ph2?3.6:2.6); e.y=e.hoverY+bob;
-      if(gens===0&&!(MP.inGame&&!MP.host)){ e.st="drop"; e.t=0; SFX2.zap(); break; }
+      if(gens===0){ e.st="drop"; e.t=0; SFX2.zap(); break; }
       if(e.t>(ph2?1.2:1.8)){ e.atk=((e.atk|0)+1)%2; e.st=e.atk?"beam":"laser"; e.t=0; if(e.st==="beam") SFX2.beam(); } break;
     case "beam": e.vx=0; e.y=e.hoverY+bob;
       if(e.t>2.4&&!e.blast){ e.blast=true; SFX2.laser(); trauma=Math.min(1,trauma+0.3); ents.push({k:"laser",x:e.x,y0:e.y,t:0,warn:0,fire:0.5,wide:1}); }
       if(e.t>3.0){ e.st="hover"; e.t=0; e.blast=false; } break;
     case "laser": move(1); e.y=e.hoverY+bob;
       if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph2?[-4.5,-1.5,1.5,4.5]:[-3.4,0,3.4]; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
-        if(ph2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y)); d.sx=d.x; d.sy=d.y; d.boss=true;
-          if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); } }
+        if(ph2&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y)); d.sx=d.x; d.sy=d.y; d.boss=true;
+          ents.push(d); } }
       if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
     case "drop": { const k=Math.min(1,e.t/1.0); e.y=e.hoverY+(e.downY-e.hoverY)*k*k; e.vx=0; if(k>=1){ e.st="down"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x-1.5,e.downY,6); dust(e.x+1.5,e.downY,6); } break; }
     case "down": e.y=e.downY+Math.sin(e.t*20)*0.02; if(e.t>3.6){ e.st="up"; e.t=0; } break;
-    case "up": { const k=Math.min(1,e.t/1.2); e.y=e.downY+(e.hoverY-e.downY)*(1-(1-k)*(1-k)); if(k>=1){ e.st="hover"; e.t=0; if(!(MP.inGame&&!MP.host)) activateGens(ph2?3:2); } break; }
+    case "up": { const k=Math.min(1,e.t/1.2); e.y=e.downY+(e.hoverY-e.downY)*(1-(1-k)*(1-k)); if(k>=1){ e.st="hover"; e.t=0; activateGens(ph2?3:2); } break; }
     default: e.st="hover"; e.t=0;
   }
   if(e.st==="beam"||e.st==="down") e.vx=0;
@@ -223,7 +223,7 @@ function updateGice(c){ const e=c.boss; c.t+=TICK; c.ox=c.x; c.oy=c.y; if(!e||!e
     case "fall": { c.vy=Math.min((c.vy||0)+40*TICK,24); c.y+=c.vy*TICK; const tip=c.y+1.0;
       if(Math.abs(e.x-c.x)<e.w/2+0.15&&tip>e.y-e.h&&c.y<e.y){ const guard=ph>=2&&e.st==="stun"&&e.t<0.8;
         c.st="broken"; c.t=0; SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:c.x+(Math.random()-.5),y:tip,vx:(Math.random()-.5)*7,vy:-2-Math.random()*4,t:0,life:0.6,c:"#dff6ff",r:0.09,g:20});
-        if(guard){ sparkle(c.x,tip,"#ffffff",8); break; } if(!mpIsBossFollower()){ e.iceHit=true; e.binv=0; hitBoss(e,1); e.iceHit=false; } break; }
+        if(guard){ sparkle(c.x,tip,"#ffffff",8); break; } { e.iceHit=true; e.binv=0; hitBoss(e,1); e.iceHit=false; } break; }
       if(!P.dead&&Math.abs(P.x-c.x)<0.55&&tip>P.y-PH&&c.y<P.y&&!(P.nova>0)){ hurt(); }
       if(SOLID.has(tch(Math.floor(c.x),Math.floor(tip)))||c.y>L.H){ c.st="broken"; c.t=0; SFX.shatter(); for(let i=0;i<8;i++) parts.push({x:c.x+(Math.random()-.5),y:tip-0.2,vx:(Math.random()-.5)*6,vy:-2-Math.random()*3,t:0,life:0.5,c:"#bfeaff",r:0.08,g:20}); } break; }
     case "broken": if(c.t>[0,4,5,7][ph]){ c.st="grow"; c.t=0; c.y=c.sy; } break;
@@ -272,8 +272,8 @@ function updateShip(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.6, hi=e.ax1-2.
       if(e.t>[0,2.2,1.6,1.6][ph]){ e.t=0; e.st=ph>=2&&(e.atk=((e.atk|0)+1)%3)===0?"beam":"laser"; if(e.st==="beam") SFX2.beam(); } break;
     case "laser": move(1); e.y=hoverY+bob;
       if(!e.fired){ e.fired=true; SFX2.laserWarn(); const offs=ph>=2?[-4.5,-1.5,1.5,4.5]:(e.vol=(e.vol|0)+1)%2?[-3.4,3.4]:[0] /* jede zweite Salve zielt auf dich: Stehenbleiben ist nicht sicher */, mis=aimErr(e)*0.6; for(const o of offs) ents.push({k:"laser",x:clamp(tg.x+mis+o,e.ax0+0.6,e.ax1-0.6),y0:e.y,t:0,warn:0.85,fire:0.45});
-        if(ph>=2&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
-          if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); } }
+        if(ph>=2&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-2)); d.sx=d.x; d.sy=d.y; d.boss=true;
+          ents.push(d); } }
       if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
     case "beam": e.vx=0; e.y=hoverY+bob;
       if(e.t>2.4&&!e.blast){ e.blast=true; SFX2.laser(); trauma=Math.min(1,trauma+0.3); ents.push({k:"laser",x:e.x,y0:e.y,t:0,warn:0,fire:0.5,wide:1}); }
@@ -290,7 +290,7 @@ function shipContact(e){ if(P.dead) return; const top=e.y-e.h;
   /* oben auf dem Schiff landen */ if(P.vy>0&&Math.abs(P.x-e.x)<e.w/2&&P.y>top-0.1&&P.oy<=top+0.45&&(e.st==="lift"||e.st==="wreck"||e.st==="hover"||e.st==="laser")){
     const dome=Math.abs(P.x-e.x)<1.1&&(e.st==="lift"||(e.st==="wreck"&&e.domeOpen));
     P.y=top; P.vy=-V_JUMP*(dome?0.85:0.6); P.airJumps=1; P.sqT=0.88;
-    if(dome&&e.binv<=0&&!mpIsBossFollower()){ e.domeHit=true; hitBoss(e,1); e.domeHit=false; } else SFX.bump(); return; }
+    if(dome&&e.binv<=0){ e.domeHit=true; hitBoss(e,1); e.domeHit=false; } else SFX.bump(); return; }
   if(e.st==="wreck"&&!(P.nova>0)&&Math.abs(P.x-e.x)<e.w/2-0.3&&P.y>top+0.4&&P.y-PH<e.y) hurt(); }
 { const prevDS=drawShip; drawShip=function(g,e,T){ const st0=e.st; if(st0==="lift"||st0==="wreck") e.st=st0==="lift"?"down":"down"; const open=st0==="lift"||(st0==="wreck"&&e.domeOpen);
     if(st0==="lift"){ const len=T*(e.gY-e.y+1), gr=g.createLinearGradient(0,0,0,len); gr.addColorStop(0,"rgba(150,255,220,.5)"); gr.addColorStop(1,"rgba(150,255,220,.05)"); g.fillStyle=gr; g.fillRect(-T*1.4,0,T*2.8,len);
@@ -318,8 +318,8 @@ function arenaCrumbleFind(b){ if(!L.lock||bossW(b)===3) return []; const gy=Math
   const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.crumble||!L.crumble.length) return; const b=L.boss; if(!b||!b.alive||L.bossDead||!(L.lock&&L.lock.on||MP.inGame)) return;
     const lim=[0,1.6,1.25,0.95][bossPhase(b)]||1.2;
     for(const r of L.crumble){ r.t+=0;
-      if(r.st==="solid"){ const onq=q=>q.ground&&Math.abs(q.y-r.y)<0.12&&q.x>r.x0-0.3&&q.x<r.x1+1.3, on=(P.ground&&!P.dead&&Math.abs(P.y-r.y)<0.05&&P.x>r.x0-0.3&&P.x<r.x1+1.3)||(MP.inGame&&mpSharedBoss()&&mpRemoteFeet().some(onq)); r.t=on?r.t+TICK:Math.max(0,r.t-TICK*0.5); if(r.t>lim){ r.st="shake"; r.t=0; SFX.crack(); } }
+      if(r.st==="solid"){ const on=(P.ground&&!P.dead&&Math.abs(P.y-r.y)<0.05&&P.x>r.x0-0.3&&P.x<r.x1+1.3); r.t=on?r.t+TICK:Math.max(0,r.t-TICK*0.5); if(r.t>lim){ r.st="shake"; r.t=0; SFX.crack(); } }
       else if(r.st==="shake"){ r.t+=TICK; if(tick%3===0) parts.push({x:r.x0+Math.random()*(r.x1-r.x0+1),y:r.y+0.9,vx:(Math.random()-.5)*2,vy:1,t:0,life:0.5,c:"#cfc8e8",r:0.07,g:12});
         if(r.t>0.45){ r.st="gone"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,"."); for(let i=0;i<3;i++) parts.push({x:x+Math.random(),y:r.y+Math.random(),vx:(Math.random()-.5)*3,vy:-1-Math.random()*2,t:0,life:0.7,c:"#a8a0c8",r:0.09,g:18}); } SFX.shatter(); } }
-      else if(r.st==="gone"){ r.t+=TICK; const ins=q=>q.x+PW/2>r.x0&&q.x-PW/2<r.x1+1&&q.y>r.y&&q.y-PH<r.y+1, inside=ins(P)||(MP.inGame&&mpRemoteFeet().some(ins)); if(r.t>4&&!inside){ r.st="solid"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,r.ch); sparkle(x+0.5,r.y+0.5,"#ffffff",3); } } } } };
+      else if(r.st==="gone"){ r.t+=TICK; const ins=q=>q.x+PW/2>r.x0&&q.x-PW/2<r.x1+1&&q.y>r.y&&q.y-PH<r.y+1, inside=ins(P); if(r.t>4&&!inside){ r.st="solid"; r.t=0; for(let x=r.x0;x<=r.x1;x++){ setTile(x,r.y,r.ch); sparkle(x+0.5,r.y+0.5,"#ffffff",3); } } } } };
   const prevUnlock=arenaUnlock; arenaUnlock=function(){ prevUnlock(); if(L&&L.crumble) for(const r of L.crumble){ if(r.st==="gone") for(let x=r.x0;x<=r.x1;x++) setTile(x,r.y,r.ch); r.st="solid"; r.t=0; } }; }

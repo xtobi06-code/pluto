@@ -84,7 +84,7 @@ function stormFireBolts(e,tg,ph){ SFX2.laserWarn(); const offs=ph>=3?[-4.2,-1.4,
 function updateStorm(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.5, hi=e.ax1-2.5, bob=Math.sin(levelTime*1.8)*0.2; bossPhaseCheck(e);
   const follow=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.4,-s,s); e.x+=e.vx*TICK; };
   /* Blitzeinschläge prüfen */ for(const b of e.bolts){ if(!b.done&&b.t>=b.warn){ b.done=true; for(const r of stormRods()){ if(Math.abs(b.x-r.x)<0.6){ r.fl=1; if(ph>=3&&r.ch<=0){ sparkle(r.x,r.y-2.7,"#8a8aa0",6); continue; }
-          if(Math.abs(e.x-r.x)<2.4&&e.st!=="zap"&&!mpIsBossFollower()){ e.rodHit=true; e.binv=0; hitBoss(e,1); e.rodHit=false; } else sparkle(r.x,r.y-2.7,"#fff6a0",10); } } } }
+          if(Math.abs(e.x-r.x)<2.4&&e.st!=="zap"){ e.rodHit=true; e.binv=0; hitBoss(e,1); e.rodHit=false; } else sparkle(r.x,r.y-2.7,"#fff6a0",10); } } } }
   e.bolts=e.bolts.filter(b=>!b.done&&!b.gone);
   switch(e.st){
     case "hover": follow([0,2.4,3.0,3.6][ph]); e.y=e.hoverY+bob; if(e.t>[0,1.3,1.0,0.8][ph]){ const seq=ph>=3?["bolts","bolts","gust","dive"]:["bolts","gust","bolts","dive"]; e.atk=((e.atk|0)+1)%4; e.st=seq[e.atk]; e.t=0; if(e.st==="dive"){ e.dx=clamp(tg.x,lo,hi); SFX.bossRoar(); } } break;

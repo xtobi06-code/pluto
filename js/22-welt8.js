@@ -91,7 +91,7 @@ function updateShepherd(e,tg,face){ const ph=bossPhase(e), at=levelTime, gY=e.do
   if(bossPhaseCheck(e,SHEP_HINTS)){ if(ph===2){ e.wiT=0; } if(ph===3){ L.dark=0.97; for(const l of L.lanterns||[]) if(l.arena){ l.off=true; l.on=false; sparkle(l.x,l.y-0.8,"#6a5aa0",10); }
       const w={k:"lantern",arena:true,wander:true,x:e.mid,y:gY,dir:1,on:false,cd:2,flare:0}; ents.push(w); (L.lanterns||(L.lanterns=[])).push(w); } }
   // Licht verbrennt ihn
-  if(e.st!=="eclipse"&&e.st!=="burn"&&e.binv<=0&&!mpIsBossFollower()) for(const l of L.lanterns||[]) if(l.arena&&!l.off&&l.flare>0&&!l.burned&&shepherdLightDist(l,e)<SHEP_BURN){ l.burned=true; e.lightHit=true; hitBoss(e,1); e.lightHit=false; break; }
+  if(e.st!=="eclipse"&&e.st!=="burn"&&e.binv<=0) for(const l of L.lanterns||[]) if(l.arena&&!l.off&&l.flare>0&&!l.burned&&shepherdLightDist(l,e)<SHEP_BURN){ l.burned=true; e.lightHit=true; hitBoss(e,1); e.lightHit=false; break; }
   const lit=(L.lanterns||[]).find(l=>l.arena&&!l.off&&l.flare>0&&shepherdLightDist(l,e)<SHEP_BURN+2.5);
   /* wer lange am selben Fleck steht, wird beim nächsten Sturzflug genau getroffen */ if(Math.abs(tg.x-(e.cX??1e9))>1.2){ e.cX=tg.x; e.cT=0; } else e.cT+=TICK;
   e.orbT+=TICK; e.swT+=TICK; e.snT+=TICK; e.wiT+=TICK;
@@ -103,8 +103,8 @@ function updateShepherd(e,tg,face){ const ph=bossPhase(e), at=levelTime, gY=e.do
       if(e.swT>[0,6,5,4.2][ph]&&e.seen){ e.swT=0; e.st="swoop"; e.t=0; e.sx0=e.x; e.sx1=e.cT>4?2*tg.x-e.x:clamp(tg.x+(tg.x>e.x?4:-4),e.mid-e.half-1,e.mid+e.half+1); if(e.sx1<e.ax0+1||e.sx1>e.ax1-1) e.sx1=clamp(e.sx1,e.ax0+1,e.ax1-1); SFX.bossRoar(); }
       if(ph>=2&&e.snT>8&&e.seen){ e.snT=0; const c=(L.lanterns||[]).filter(l=>l.arena&&!l.off&&!l.wander&&l.flare<=0&&l.cd<=0).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
         if(c){ c.cd=6; e.st="snuff"; e.t=0; e.snL=c; } }
-      if(ph>=2&&e.wiT>10&&!(MP.inGame&&!MP.host)&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ e.wiT=0; const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-1)); d.sx=d.x; d.sy=d.y; d.boss=true; d.shadow=true;
-        if(MP.inGame){ d.eid=10000+(MP.droneN=(MP.droneN|0)+1); MP.enemyById&&MP.enemyById.set(d.eid,d); } ents.push(d); sparkle(d.x,d.y,"#6a5aa0",10); }
+      if(ph>=2&&e.wiT>10&&ents.filter(o=>o.type==="drone"&&o.alive&&o.boss).length<2){ e.wiT=0; const d=mkEnemy("drone",Math.floor(e.x),Math.floor(e.y-1)); d.sx=d.x; d.sy=d.y; d.boss=true; d.shadow=true;
+        ents.push(d); sparkle(d.x,d.y,"#6a5aa0",10); }
       break; }
     case "swoop": { const T1=1.5, k=Math.min(1,e.t/T1); e.x=e.sx0+(e.sx1-e.sx0)*k; e.y=e.hy+(gY-1.0-e.hy)*Math.sin(k*Math.PI); e.dir=e.sx1>e.sx0?1:-1; if(k>=1){ e.st="hover"; e.t=0; e.tx=e.x; } break; }
     case "snuff": { e.x+=Math.sin(e.t*30)*0.02; if(e.t>0.5&&e.snL){ const l=e.snL; e.snL=null; for(let i=0;i<12;i++) parts.push({x:l.x,y:l.y-0.85,vx:(Math.random()-.5)*4,vy:-Math.random()*3,t:0,life:0.8,c:"#3a2a70",r:0.12}); SFX.crack(); }

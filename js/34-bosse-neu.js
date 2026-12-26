@@ -48,8 +48,8 @@ function knight(g,o){ const {pose,t=0,ph=1}=o, ph3=ph>2, dash=pose==="dash", wk=
 const KN_K=0.88, KN_R=0.62;
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==1) return; b.w=1.5; b.h=2.1; b.phaseHp=[4,2]; b.phaseN=null; b.kn=0; b.combo=0; b.turnT=0; b.upK=0; b.st="walk"; b.t=0; b.shY=null; b.ax0=null; golemArena(b,Math.floor((b.sy??b.y)-3.5)); if(L.lock) b.ax0=Math.max(b.ax0,L.lock.x+1); };
   const pX=bossExtra; bossExtra=function(b){ return bossW(b)===1?(b.shY||0):pX(b); }; const pA=bossExtraApply; bossExtraApply=function(b,v){ if(bossW(b)===1){ b.shY=v||null; return; } return pA(b,v); };
-  /* Schaden erst, wenn die Arena zu ist: kein Beschuss aus dem Eingang */ { const pD=hitBoss; hitBoss=function(e,dmg,shot){ if(e.type==="boss"&&L.lock&&!L.lock.on&&!MP.inGame&&!e.remoteDeath&&P.x<=L.lock.x+1.7){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#ffffff",3); e.binv=0.2; } return; } return pD(e,dmg,shot); }; }
-  const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===1&&shot&&e.binv<=0&&e.hp>0.01&&!e.remoteDeath&&e.st==="walk"&&bossPhase(e)<3&&(P.x<e.x?-1:1)===(e.dir<0?-1:1)){ SFX.bump(); sparkle(e.x+(e.dir<0?-1:1)*0.9,e.y-0.8,"#ffe27a",3); e.binv=0.05; return; } return prevHB(e,dmg,shot); }; }
+  /* Schaden erst, wenn die Arena zu ist: kein Beschuss aus dem Eingang */ { const pD=hitBoss; hitBoss=function(e,dmg,shot){ if(e.type==="boss"&&L.lock&&!L.lock.on&&!MP.inGame&&P.x<=L.lock.x+1.7){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#ffffff",3); e.binv=0.2; } return; } return pD(e,dmg,shot); }; }
+  const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===1&&shot&&e.binv<=0&&e.hp>0.01&&e.st==="walk"&&bossPhase(e)<3&&(P.x<e.x?-1:1)===(e.dir<0?-1:1)){ SFX.bump(); sparkle(e.x+(e.dir<0?-1:1)*0.9,e.y-0.8,"#ffe27a",3); e.binv=0.05; return; } return prevHB(e,dmg,shot); }; }
 /* Wurfschild: Bahn folgt allein aus der Zeit im Zustand, daher bei allen Mitspielern gleich */
 const KN_T0=0.5, KN_T1=0.8;
 function knightShield(e){ if(e.st!=="kthrow") return null; const k=(e.t-KN_T0)/KN_T1; if(k<=0||k>=2) return null; const d=e.dir<0?-1:1, x0=e.x+d*0.9, x1=clamp(e.x+d*8.5,e.ax0+0.7,e.ax1-0.7), q=k<1?1-(1-k)*(1-k):1-(k-1)*(k-1); const y0=e.y-0.62; return {x:x0+(x1-x0)*q,y:y0+((e.shY||y0)-y0)*q}; } /* fliegt auf Höhe des Ziels: Stufen und Plattformen sind kein Versteck */
@@ -162,13 +162,13 @@ function drawShepherd(g,e,T){ const at=tick/60, ph2=bossPhase(e)>=2, dz=e.st==="
   sOval(g,0,-T*1.3,T*0.36,T*0.09,sL(g,-T*0.3,0,T*0.3,0,"#ffe08a","#d07a2e")); sOval(g,T*0.06,-T*1.28,T*0.1,T*0.1,sR(g,T*0.06,-T*1.28,T*0.1,"#ffffff",ec,shade(ec,-0.4))); g.restore(); g.globalAlpha=ga;g.globalAlpha=1; }
 // ---- Finale des Void Shepherd: Sonnenfinsternis ----
 /* Der letzte Treffer tötet ihn nicht: Er verschluckt alles Licht und füllt als Riese den Himmel. Vier Lichtsplitter holen es zurück, mit jedem wird es heller.
-   Der Fortschritt steckt in e.hp (1 → 0 in Vierteln), daher sehen im Mehrspieler alle denselben Splitter. */
+   Der Fortschritt steckt in e.hp (1 → 0 in Vierteln). */
 const ECL_DARK=[0.97,0.86,0.68,0.42], eclIdx=e=>clamp(Math.round((1-e.hp)/0.25),0,3);
 function eclSpot(e,i){ const gY=e.downY, x=Math.floor(e.ax0+(e.ax1-e.ax0)*[0.14,0.86,0.34,0.5][i])+0.5, c=Math.floor(x); let top=gY; if(i>1) for(let y=Math.ceil(gY)-6;y<gY;y++){ const q=tch(c,y); if((SOLID.has(q)||q==="-"||q==="y")&&!SOLID.has(tch(c,y-1))){ top=y; break; } } return {x,y:top-1.3}; }
-{ const pH=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)!==8||!e.alive||e.remoteDeath) return pH(e,dmg,shot);
-    if(e.st==="eclipse"){ if(mpIsBossFollower()){ mpBossHitReq(e,0.25,true); return; } const i=eclIdx(e); if(e.shDone===i) return; e.shDone=i; e.hp=Math.max(0,e.hp-0.25); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); e.flashT=0.5;
+{ const pH=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)!==8||!e.alive) return pH(e,dmg,shot);
+    if(e.st==="eclipse"){ const i=eclIdx(e); if(e.shDone===i) return; e.shDone=i; e.hp=Math.max(0,e.hp-0.25); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); e.flashT=0.5;
       if(e.hp>0.01) return; e.w=1.8; e.h=2.3; e.y=e.hy; e.hp=0.02; e.binv=0; e.lightHit=true; pH(e,1,false); e.lightHit=false; return; }
-    if(e.lightHit&&e.binv<=0&&e.hp-dmg<=0.01&&!mpIsBossFollower()){ e.hp=1; e.st="eclipse"; e.t=0; e.vx=0; e.binv=0; e.shDone=-1; ents=ents.filter(o=>!(o.k==="lantern"&&o.wander)&&o.k!=="goo"); for(const o of ents) if(o.type==="drone"&&o.boss&&o.alive) killEnemy(o,true); if(L.lanterns) L.lanterns=L.lanterns.filter(o=>!o.wander); trauma=1; SFX.bossRoar(); SFX.slam(); return; }
+    if(e.lightHit&&e.binv<=0&&e.hp-dmg<=0.01){ e.hp=1; e.st="eclipse"; e.t=0; e.vx=0; e.binv=0; e.shDone=-1; ents=ents.filter(o=>!(o.k==="lantern"&&o.wander)&&o.k!=="goo"); for(const o of ents) if(o.type==="drone"&&o.boss&&o.alive) killEnemy(o,true); if(L.lanterns) L.lanterns=L.lanterns.filter(o=>!o.wander); trauma=1; SFX.bossRoar(); SFX.slam(); return; }
     return pH(e,dmg,shot); };
   const pK=killEnemy; killEnemy=function(e,flip){ const r=pK(e,flip); if(e.type==="boss"&&bossW(e)===8&&L){ L.dark=0; for(const l of L.lanterns||[]){ l.off=false; l.on=true; l.flare=0; } ents=ents.filter(o=>o.k!=="shard"); for(let i=0;i<40;i++) parts.push({x:P.x+(Math.random()-.5)*20,y:P.y-Math.random()*8,vx:(Math.random()-.5)*3,vy:-1-Math.random()*3,t:0,life:1.4,c:["#ffffff","#bff3ff","#fff3b0"][i%3],r:0.09,g:0}); } return r; }; }
 function eclipseUpdate(e,tg){ e.w=e.h=0.02; e.vx=0; e.x+=(e.mid+Math.sin(levelTime*0.5)*4-e.x)*0.02; e.y=e.downY-0.5; e.dir=tg.x<e.x?-1:1; const n=eclIdx(e);
@@ -188,7 +188,7 @@ function eclipseContact(e){ e.w=e.h=0.02; const i=eclIdx(e); if(e.flashT>0) e.fl
 //  Zeichen in den Leveln: $ Drill Mole · % Frost Ram · & Lava Toad · + Blinker · = Storm Puff · ~ Moonling · @ Shard Crab · ! Night Swooper
 // ================================================================
 const MON={mole:{c:"$",w:0.86,h:0.7},ram:{c:"%",w:0.95,h:0.74},toad:{c:"&",w:0.9,h:0.66},blink:{c:"+",w:0.74,h:0.86},puff:{c:"=",w:1.15,h:0.66,fly:3.7},orbit:{c:"~",w:0.7,h:0.66,fly:0.75},crab:{c:"@",w:0.96,h:0.6},bat:{c:"!",w:0.8,h:0.56,fly:4.2}};
-const MON_OF={}; for(const k in MON){ MON_OF[MON[k].c]=k; MP_DET.add(k); }
+const MON_OF={}; for(const k in MON){ MON_OF[MON[k].c]=k; }
 { const prev=mkEnemy; mkEnemy=function(type,x,y){ const M=MON[type]; if(!M) return prev(type,x,y); const X=x+0.5, Y=y+1-(M.fly||0);
     return {k:"enemy",type,x:X,y:Y,ox:X,oy:Y,gy:y+1,w:M.w,h:M.h,vx:0,vy:0,alive:true,squash:0,t:hash(x,y)*2.4,cyc:0,ground:false,dir:hash(y,x)<0.5?-1:1,hp:1,binv:0}; };
   const prevDec=mechDecode; mechDecode=function(ch,x,y){ if(MON_OF[ch]){ ents.push(mkEnemy(MON_OF[ch],x,y)); return "."; } return prevDec(ch,x,y); }; }

@@ -99,7 +99,7 @@ function drawSolar(dt){
     drawAstronaut(0,0,{skin:curSkin(),jet:COSM.jet.cur(),face:Math.cos(a+Math.PI/2)>0?1:-1,sqx:1,sqy:1,walk:0,air:true,blink:((t*60)|0)%200<6,boost:0.25+0.2*Math.sin(t*9)}); cx.restore(); }
   // Kopfzeile
   uiButtons=[]; const m=SH*0.04+SAFE*DPR, my=SH*0.04+SAFE_T*DPR, bs=Math.min(SH*0.11,64*DPR);
-  uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>toMenu()});
+  uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>showModes()});
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();});
   cx.save(); cx.textAlign="center"; cx.textBaseline="middle"; cx.font=font(SH*0.058,900); cx.fillStyle="#fff"; cx.fillText("Solar system",SW/2,my+bs/2);
   const [sn,sm]=starsTotal(); cx.font=font(SH*0.05,800); cx.textAlign="right"; icStar(cx,SW-m-cx.measureText(`${sn}/${sm}`).width-SH*0.05,my+bs/2,SH*0.034);
@@ -125,7 +125,7 @@ function solTap(x,y){ for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&
   // Tipp links/rechts außerhalb der Planeten blättert
   if(x<SW*0.3) solStep(-1); else if(x>SW*0.7) solStep(1); }
 function solKey(code){ if(SOL.warp) return; if((code==="Enter"||code==="Space")&&solAtGate()){ solDive(); return; } if(code==="ArrowRight"||code==="KeyD") solStep(1); else if(code==="ArrowLeft"||code==="KeyA") solStep(-1);
-  else if(code==="Enter"||code==="Space") solEnter(SOL.target); else if(code==="Escape") toMenu(); }
+  else if(code==="Enter"||code==="Space") solEnter(SOL.target); else if(code==="Escape") showModes(); }
 
 // ---------- Echtes 3D (three.js / WebGL) --------------------------
 // Sonne links als Lichtquelle, Planeten als texturierte Kugeln; die Kamera fliegt beim Wischen von Planet zu Planet.

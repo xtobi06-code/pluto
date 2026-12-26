@@ -83,7 +83,7 @@ function krakenVolley(e,tg,ph){ SFX.splash(); const offs=ph>=2?[-3.6,-1.2,1.2,3.
 function updateKraken(e,tg,face){ const ph=bossPhase(e), S=e.surf, lx0=e.lx0+1.2, lx1=e.lx1-1.2; bossPhaseCheck(e);
   /* Tentakel-Einschläge in Diamantspitzen */ for(const b of e.tents){ if(!b.done&&b.t>=b.warn){ b.done=true; for(const d of ents) if(d.k==="dspike"&&d.st==="up"&&Math.abs(d.x-b.x)<0.75){ d.st="broken"; d.t=0; SFX.shatter(); trauma=Math.min(1,trauma+0.3);
           for(let i=0;i<16;i++) parts.push({x:d.x+(Math.random()-.5),y:d.y-0.8,vx:(Math.random()-.5)*8,vy:-3-Math.random()*5,t:0,life:0.7,c:i%2?"#ffffff":"#7fd8ff",r:0.09,g:18});
-          if(!mpIsBossFollower()&&e.st!=="howl"&&e.st!=="held"){ e.spk=krakenSpikes().indexOf(d); d.st="hold"; e.st="held"; e.t=0; e.hitN=0; e.fired=false; e.volley=0; e.bx=e.x=krakenHeadX(e,d); SFX.bossRoar(); } } } }
+          if(e.st!=="howl"&&e.st!=="held"){ e.spk=krakenSpikes().indexOf(d); d.st="hold"; e.st="held"; e.t=0; e.hitN=0; e.fired=false; e.volley=0; e.bx=e.x=krakenHeadX(e,d); SFX.bossRoar(); } } } }
   if(e.st==="held"){ for(const b of e.tents) if(b.t<b.warn) b.gone=true; }
   e.tents=e.tents.filter(b=>!b.done&&!b.gone);
   switch(e.st){
@@ -110,7 +110,7 @@ function krakenBridge(e){ const has=ents.find(o=>o.type==="krak"), d=e.st==="hel
   if(d.st==="up") d.st="hold"; /* wer daneben steht, wird vom Arm angehoben (vom Ufer nur beim Auftauchen) */ { const y=e.surf-KR_UP, a=Math.min(d.x,e.bx), b=Math.max(d.x,e.bx); if(!P.dead&&P.vy>=0&&P.x>a-0.6&&P.x<b+0.6&&P.y>y+0.01&&P.y<y+(has?0.5:1.25)){ P.y=P.oy=y; P.vy=0; } } if(has) return; const a=Math.min(d.x,e.bx), b=Math.max(d.x,e.bx), y=e.surf-KR_UP; ents.push({k:"plat",type:"krak",x:a-0.2,y,ox:a-0.2,oy:y,sx:a-0.2,sy:y,w:b-a+0.4,dir:1,dx:0,dy:0}); }
 { const pX=bossExtra; bossExtra=function(b){ return bossW(b)===7&&b.st==="held"?(b.bx||b.x)+1000*(b.spk+1):pX(b); };
   const pA=bossExtraApply; bossExtraApply=function(b,v){ if(bossW(b)===7&&v>=1000){ b.spk=Math.floor(v/1000)-1; b.bx=v%1000; return; } return pA(b,v); };
-  const pH=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===7&&shot&&!e.remoteDeath&&e.hp>0.01){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#c8a8ff",4); e.binv=0.05; } return; } return pH(e,dmg,shot); }; }
+  const pH=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===7&&shot&&e.hp>0.01){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#c8a8ff",4); e.binv=0.05; } return; } return pH(e,dmg,shot); }; }
 function krakenContact(e){ if(e.squash>0) e.squash=Math.max(0,e.squash-TICK*3); krakenBridge(e); if(P.dead||e.st==="sub"||e.st==="tent") return;
   if(e.st==="held"){ if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.85; P.airJumps=1; P.y=e.y-e.h; P.sqT=0.88; if(e.binv<=0) hitBoss(e,1); } return; }
   if(e.st==="howl") return;

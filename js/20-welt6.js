@@ -80,7 +80,7 @@ function updateDisc(d){ const e=d.boss; d.t+=TICK; d.ox=d.x; d.oy=d.y; if(!e||!e
     if(e.st!=="reel"&&Math.hypot(e.x-d.x,e.y-1.0-d.y)<1.6){ d.gone=true;
       if(ph===2&&d.b===0){ SFX.crack(); sparkle(d.x,d.y,"#ffffff",10); bossHint(e,"Bounce it off a wall first!",2.5); return; }
       if(ph>=3&&e.shield>0){ e.shield--; SFX.shatter(); sparkle(d.x,d.y,"#ffe08a",14); trauma=Math.min(1,trauma+0.2); return; }
-      if(mpIsBossFollower()) return; e.discHit=true; e.binv=0; hitBoss(e,1); e.discHit=false; } } }
+      e.discHit=true; e.binv=0; hitBoss(e,1); e.discHit=false; } } }
 function drawDisc(d,sx,sy,t){ const T=TS, r=T*0.38, k=d.st==="kick"; cx.save(); cx.translate(sx,sy);
   if(k){ cx.strokeStyle="rgba(255,230,150,.5)"; cx.lineWidth=T*0.12; cx.beginPath(); cx.moveTo(0,0); cx.lineTo(-d.vx*0.05*T,-d.vy*0.05*T); cx.stroke(); }
   cx.rotate(t*(k?20:d.st==="roll"?Math.sign(d.vx)*8:10)); cx.scale(1,d.st==="roll"?0.55:1);

@@ -7,7 +7,7 @@ addEventListener("keydown",e=>{ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName
   if(e.code==="Escape"||e.code==="KeyP") togglePause();
   if(state==="map"){ if(e.code==="ArrowRight"||e.code==="KeyD") mapSelect(MAP.sel+1); if(e.code==="ArrowLeft"||e.code==="KeyA") mapSelect(MAP.sel-1); if(e.code==="PageDown"||e.code==="KeyE") mapWorld(1); if(e.code==="PageUp"||e.code==="KeyQ") mapWorld(-1); if(e.code==="Enter"||e.code==="Space") mapStart(); if(e.code==="Escape") toMenu(); return; }
   if(state==="solar"){ solKey(e.code); return; }
-  if(e.code==="Enter"){ if(state==="title") goSolar(); else if(state==="complete") restartLevel(); else if(state==="over"){ if(OVER.t>1.2) overAgain(); } else if(paused) paused=false; }
+  if(e.code==="Enter"){ if(state==="title") showModes(); else if(state==="complete") restartLevel(); else if(state==="over"){ if(OVER.t>1.2) overAgain(); } else if(paused) paused=false; }
 });
 addEventListener("keyup",e=>{keys[e.code]=false;});
 const pointers=new Map(); // id -> {x,y,role}

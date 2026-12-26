@@ -174,7 +174,6 @@ function step(){
   if(!P.ground){ P.plat=null; if(P.vy>=0) for(const e of ents){ if(e.k!=="plat") continue;
       if(P.x+PW/2>e.x&&P.x-PW/2<e.x+e.w&&feetBefore<=e.y+0.05+Math.max(0,e.dy)&&P.y>=e.y-0.001){ P.y=e.y; P.vy=0; P.ground=true; P.plat=e; break; } } }
   else P.plat=null;
-  mpStep(feetBefore);
   if(P.hitHead){ const ty=P.hitHead.ty, cxT=Math.floor(P.x); bumpBlock(solidAt(cxT,ty)?cxT:P.hitHead.tx,ty); }
   if(P.ground&&!wasGround){ const imp=clamp(vyBefore/MAX_FALL,0,1); if(P.airT>0.12){ if(tick-P.lastPress>BUFFER) P.sqT=0.93-0.07*imp; dust(P.x,P.y,2+imp*5|0);} }
   if(P.ground&&tick-P.lastPress<=BUFFER&&tick-P.lastPress>0){ P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.plat=null; P.airJumps=1; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); onJump(); DIAG.jAt=performance.now(); }
@@ -198,7 +197,7 @@ function stepRest(inp){
     for(let ty=ty0;ty<=ty1;ty++)for(let tx=x0;tx<=x1;tx++) if(tch(tx,ty)==="L" && P.y>ty+0.4) die(false,true); }
   if(P.y>L.H+1.5) die(true);
   // Entities
-  for(const e of ents){ if(MP.inGame&&mpDet(e)) continue; if(P.wait&&e.k==="enemy"&&e.type!=="boss"&&!P.dead||bossSleeps(e)){ e.ox=e.x; e.oy=e.y; continue; } updateEnt(e); }
+  for(const e of ents){ if(P.wait&&e.k==="enemy"&&e.type!=="boss"&&!P.dead||bossSleeps(e)){ e.ox=e.x; e.oy=e.y; continue; } updateEnt(e); }
   { let n=0; for(const e of ents) if(!e.gone) ents[n++]=e; ents.length=n; }
   updateParts();
   // Kamera
@@ -207,8 +206,8 @@ function stepRest(inp){
 function spawnItem(tx,ty,c){ ents.push({k:"item",type:ITEM_OF[c],x:tx+0.5,y:ty,vx:c==="K"?0:2.2,vy:-4,emerge:0.5,ox:tx+0.5,oy:ty,iid:tx+","+ty}); }
 function bumpBlock(tx,ty){
   const c=tch(tx,ty); SFX.bump(); if(c==="#") return; L.bumps.set(tx+","+ty,1); tcInval(tx,ty,0);
-  if(c==="?"){ setTile(tx,ty,"E"); collectCoin(tx+0.5,ty-0.4,true); if(MP.inGame) mpReportBlock(tx,ty); }
-  else if(ITEM_OF[c]){ setTile(tx,ty,"E"); spawnItem(tx,ty,c); SFX.power(); if(MP.inGame) mpReportBlock(tx,ty); }
+  if(c==="?"){ setTile(tx,ty,"E"); collectCoin(tx+0.5,ty-0.4,true); }
+  else if(ITEM_OF[c]){ setTile(tx,ty,"E"); spawnItem(tx,ty,c); SFX.power(); }
   // Gegner oben drauf werden umgestoßen
   for(const e of ents) if(e.k==="enemy"&&e.alive&&e.type!=="boss"&&Math.abs(e.x-(tx+0.5))<0.9&&Math.abs(e.y-ty)<0.15) killEnemy(e,true);
 }
@@ -229,7 +228,7 @@ function fire(){ if(P.dead||P.win||P.fireCd>0) return; const mega=P.mega>0; if(e
   for(const vy of mega?[-3.2,0,3.2]:[0]) ents.push({k:"shot",gun,mo:(P.tipH||0.62)-0.62 /* nur Optik: Höhe der Mündung je Skin */,x,y,vx:P.face*14+P.vx*0.3,vy,life:0.85,ox:x,oy:y,pierce:mega,hit:mega?new Set():null}); SFX.blast(gun,mega); }
 function bossW(e){ return e.world||(L&&L.world)||1; }
 function hitBoss(e,dmg,shot){ if(e.binv>0) return;
-  if(bossW(e)>=2&&!bossVulnerable(e)&&e.hp>0.01){ if(!shot||tick%6===0){ SFX.crack(); sparkle(e.x,e.y-e.h,bossW(e)===2?"#dff6ff":bossW(e)===3?"#ffb347":"#c8a8ff",5); } if(shot) e.binv=0.05; return; } /* Frost Golem: Panzer, nur benommen verwundbar */ if(mpIsBossFollower()&&!e.remoteDeath){ mpBossHitReq(e,dmg,shot); return; } const hp0=e.hp; e.hp=Math.max(0,e.hp-dmg); bossSplit(e,hp0,e.hp); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,BOSS_SPK[(bossW(e)||1)-1],shot?5:16);
+  if(bossW(e)>=2&&!bossVulnerable(e)&&e.hp>0.01){ if(!shot||tick%6===0){ SFX.crack(); sparkle(e.x,e.y-e.h,bossW(e)===2?"#dff6ff":bossW(e)===3?"#ffb347":"#c8a8ff",5); } if(shot) e.binv=0.05; return; } /* Frost Golem: Panzer, nur benommen verwundbar */ const hp0=e.hp; e.hp=Math.max(0,e.hp-dmg); bossSplit(e,hp0,e.hp); e.binv=shot?0.12:1.1; SFX.stomp(); sparkle(e.x,e.y-1,BOSS_SPK[(bossW(e)||1)-1],shot?5:16);
   if(bossW(e)>=3&&e.hp>0.01){ e.stunDmg=(e.stunDmg||0)+dmg; if(!shot||e.stunDmg>=1){ e.stunDmg=0; bossHurtFx(e); } }
   else if(bossW(e)===2&&e.hp>0.01){ e.stunDmg=(e.stunDmg||0)+dmg; if(!shot||e.stunDmg>=1){ trauma=Math.min(1,trauma+0.35); e.st="hurt"; e.t=0; e.vy=-4; e.vx=(e.x<P.x?-1:1)*2.5; e.stunDmg=0; SFX.bossHurt(); SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*1.6,y:e.y-1.2-Math.random()*0.8,vx:(Math.random()-.5)*7,vy:-2-Math.random()*5,t:0,life:0.6,c:i%2?"#e8fbff":"#8fd8ff",r:0.09,g:20}); } }
   else if(!shot){ trauma=Math.min(1,trauma+0.35); e.st="hurt"; e.t=0; e.vy=-7; e.vx=(e.x<P.x?-1:1)*4; SFX.bossHurt(); }
@@ -238,11 +237,11 @@ function hitBoss(e,dmg,shot){ if(e.binv>0) return;
 function bossSplit(){} /* früher: Schleim teilt sich */
 // Frost Golem (Welt 2): stampft heran, nimmt Anlauf und rast los. Wer drüberspringt, lässt ihn gegen die Wand krachen → benommen, dann verwundbar.
 function golemArena(e,gy){ if(e.ax0!=null) return; let a=Math.floor(e.x), b=a; gy=gy??Math.floor(e.y-0.5); const wall=c=>SOLID.has(c)&&c!=="X"; while(a>0&&!wall(tch(a-1,gy))) a--; while(b<L.W-1&&!wall(tch(b+1,gy))) b++; e.ax0=a; e.ax1=b+1; }
-function golemIcicles(e,tx,n){ if(mpIsBossFollower()) return; /* im Mehrspieler kommen sie vom Host */ golemArena(e); for(let i=0;i<n;i++){ const x=clamp(tx+(i-(n-1)/2)*2.6+(Math.random()-.5)*0.8,e.ax0+1,e.ax1-1), c=mkEnemy("icicle",Math.floor(x),Math.floor(e.y-8.5));
+function golemIcicles(e,tx,n){ golemArena(e); for(let i=0;i<n;i++){ const x=clamp(tx+(i-(n-1)/2)*2.6+(Math.random()-.5)*0.8,e.ax0+1,e.ax1-1), c=mkEnemy("icicle",Math.floor(x),Math.floor(e.y-8.5));
     c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.25-i*0.18; c.temp=true; c.gy=e.y;
     for(let y=Math.floor(c.y)+1;y<e.y;y++){ const q=tch(Math.floor(x),y); if(SOLID.has(q)||q==="-"){ c.gy=y; c.t-=0.3; break; } } /* Plattform darunter: Schatten dort, und mehr Zeit zum Ausweichen, weil der Fallweg kürzer ist */
     ents.push(c); } }
-function golemThrow(e){ if(mpIsBossFollower()){ SFX.bossHurt(); return; } const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=(L.boss===e&&MP.inGame?mpBossTarget(e).x:P.x)+aimErr(e); SFX.bossHurt();
+function golemThrow(e){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=P.x+aimErr(e); SFX.bossHurt();
   const m=(e.throwN=((e.throwN|0)+1+((Math.random()*2)|0))%3); let vx,vy,bnc,r=0.55;
   if(m===0){ vy=-(10+Math.random()*2.5); const ft=(-vy+Math.sqrt(vy*vy+2*30*2.6))/30; vx=clamp((tx-x)/ft,-13,13); bnc=0.25; r=0.65; }  // hoher Bogen, landet beim Spieler
   else if(m===1){ vy=-2.5; vx=e.dir*(ph2?11:9.5); bnc=0.1; r=0.48; }                                                      // flacher, schneller Roller
@@ -282,7 +281,7 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2
   bossContact(e); }
 const BOSS2={}; /* Bosse ab Welt 9: {setup,update,contact,draw,vul,hurt,cup} */
 function updateBoss(e){ // Kampf je Welt: 1 in 34, 2 hier, 3/4 in 16, 5–8 in 19–22
-  e.t+=TICK; if(e.binv>0) e.binv-=TICK; const tg=MP.inGame?mpBossTarget(e):{x:P.x,y:P.y,d:Math.abs(P.x-e.x)}; const mh=e.maxHp||3, rage=Math.min(2,(e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp))*3/mh)), face=tg.x<e.x?-1:1;
+  e.t+=TICK; if(e.binv>0) e.binv-=TICK; const tg={x:P.x,y:P.y,d:Math.abs(P.x-e.x)}; const mh=e.maxHp||3, rage=Math.min(2,(e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp))*3/mh)), face=tg.x<e.x?-1:1;
   if(!e.seen&&tg.d<VIEW_W*0.55){ e.seen=true; SFX.bossIntro(); trauma=0.4; }
   if(MP.inGame&&!e.seen){ if(bossW(e)<3){ e.vx=0; e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL); moveBody(e,e.w,e.h,TICK,false); } return; }
   if(bossW(e)===2){ updateGolem(e,tg,face); return; }
@@ -315,11 +314,11 @@ function hurt(){
   die(false);
 }
 function die(fell,lava){
-  if(P.dead) return; mpOnDie(); if(lava) sparkle(P.x,P.y-0.3,"#ffb347",16); P.dead=true; deadT=0; P.vy=fell?-6:-11; P.vx=0; SFX.die(); trauma=0.6; freeze=fell?0:12; if(L.lives!=null) L.lives--;
+  if(P.dead) return; if(lava) sparkle(P.x,P.y-0.3,"#ffb347",16); P.dead=true; deadT=0; P.vy=fell?-6:-11; P.vx=0; SFX.die(); trauma=0.6; freeze=fell?0:12; if(L.lives!=null) L.lives--;
 }
 function respawn(){
   mechReset();
-  const sp=mpRespawnPoint()||L.check||L.start;
+  const sp=L.check||L.start;
   // lebende Gegner zurücksetzen
   if(!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.vx=-1.5; e.vy=0; e.dir=-1; e.t=0; if(e.type==="icicle"){ e.st="hang"; e.hidden=false; } if(MON[e.type]){ e.vx=0; e.cyc=0; e.shot=undefined; e.under=e.hard=e.on=e.up=e.swoop=false; } if(e.type==="fireball"){ e.st="wait"; e.hidden=true; e.t=-(0.3+hash(e.sx,e.sy)*1.8); } }
   ents=ents.filter(e=>e.type!=="krak"&&e.k!=="item"&&e.k!=="shot"&&e.k!=="goo"&&e.k!=="ember"&&e.k!=="wave"&&e.k!=="boulder"&&e.k!=="laser"&&e.k!=="dia"&&!e.sun&&!e.temp);
@@ -327,14 +326,14 @@ function respawn(){
   for(const e of ents) if(e.k==="plat"){ e.x=e.ox=e.sx; e.y=e.oy=e.sy; e.dir=e.type==="h"?1:-1; e.dx=e.dy=0; }
   spawnPlayer(sp); P.inv=1.0;
 }
-function killEnemy(e,flip){ if(MP.inGame&&e.eid!=null&&!e.remoteKill&&e.type!=="boss") mpReportKill(e); e.alive=false; e.squash=0; e.flip=!!flip; e.vy=flip?-8:0; SFX.stomp(); sparkle(e.x,e.y-0.3,"#b6ff7a",10); }
+function killEnemy(e,flip){ e.alive=false; e.squash=0; e.flip=!!flip; e.vy=flip?-8:0; SFX.stomp(); sparkle(e.x,e.y-0.3,"#b6ff7a",10); }
 
 /* Der Boss rührt sich erst, wenn sich die Wand hinter dem Spieler geschlossen hat */
 function bossSleeps(e){ return e.type==="boss"&&e.alive&&!MP.inGame&&!!L.lock&&!L.lock.on; }
 function updateEnt(e){
   const near=Math.abs(e.x-(cam.x+VIEW_W/2))<VIEW_W/2+5||(e.type==="boss"&&e.seen)||e.temp;
   switch(e.k){
-  case "coin": if(e.cid!=null&&MP.inGame){ mpUpdateCoin(e); break; } if(Math.abs(P.x-e.x)<0.65&&Math.abs((P.y-PH/2)-e.y)<0.75){ collectCoin(e.x,e.y); e.gone=true; } break;
+  case "coin": if(Math.abs(P.x-e.x)<0.65&&Math.abs((P.y-PH/2)-e.y)<0.75){ collectCoin(e.x,e.y); e.gone=true; } break;
   case "star": if(Math.abs(P.x-e.x)<0.8&&Math.abs((P.y-PH/2)-e.y)<0.9){ L.stars[e.idx]=true; e.gone=true; SFX.star(); sparkle(e.x,e.y,"#ff9ee3",22); } break;
   case "check": if(!e.on&&Math.abs(P.x-e.x)<0.7&&P.y>e.y-2.5&&P.y<=e.y+0.2){ e.on=true; L.check={x:e.x,y:e.y}; SFX.check(); sparkle(e.x,e.y-2.2,"#7affd4",16);} break;
   case "door": { // Teleport-Tür: gegen die Wand laufen → bei der Tür auf der anderen Seite herauskommen
@@ -349,7 +348,7 @@ function updateEnt(e){
     e.vy=Math.min(e.vy+G_RISE*0.6*TICK,12); moveBody(e,0.6,0.6,TICK,false); if(e.hitX) e.vx=-e.hitX*spd; else if(e.vx===0&&spd) e.vx=spd;
     if(e.type==="nova"&&e.ground) e.vy=-10;
     if(e.y>L.H+2) e.gone=true;
-    if(Math.abs(P.x-e.x)<0.9&&Math.abs((P.y-PH/2)-(e.y-0.4))<0.95){ e.gone=true; givePower(e.type); if(MP.inGame&&e.iid) mpReportItem(e.iid); }
+    if(Math.abs(P.x-e.x)<0.9&&Math.abs((P.y-PH/2)-(e.y-0.4))<0.95){ e.gone=true; givePower(e.type); }
     break; }
   case "goo": {
     e.ox=e.x; e.oy=e.y; e.vy+=28*TICK; e.x+=e.vx*TICK; e.y+=e.vy*TICK;
@@ -386,7 +385,7 @@ function updateEnt(e){
     e.ox=e.x; e.oy=e.y;
     if(!e.alive){ e.squash+=TICK; if(e.flip){ e.vy+=G_RISE*0.7*TICK; e.y+=e.vy*TICK; } if(e.squash>(e.flip?2:0.5)) e.gone=true; break; }
     if(!near&&!MP.inGame) break;
-    if(e.type==="boss"){ if(mpIsBossFollower()) mpBossFollow(e); else updateBoss(e); break; }
+    if(e.type==="boss"){ updateBoss(e); break; }
     if(MON[e.type]){ e.ox=e.x; e.oy=e.y; updateMon(e); break; } /* 34-bosse-neu.js */
     if(e.type==="icicle"||e.type==="fireball"||e.type==="drone"){ updateSpecial(e); break; }
     e.t+=TICK;
@@ -394,7 +393,7 @@ function updateEnt(e){
     if(e.type==="hopper"&&e.ground&&e.t>1.1){ e.t=0; const nx=Math.floor(e.x+e.dir*0.9), b=tch(nx,Math.floor(e.y+0.05)), w=tch(nx,Math.floor(e.y-0.5));
       if(!(SOLID.has(b)||b==="-")||SOLID.has(w)) e.dir*=-1; e.vy=-11; }
     e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL);
-    if(e.sun&&e.ground){ const tx=MP.inGame?(mpBossTarget(e).x):P.x; e.dir=tx<e.x?-1:1; if(Math.random()<0.02){ e.vy=-7.5; } }
+    if(e.sun&&e.ground){ const tx=P.x; e.dir=tx<e.x?-1:1; if(Math.random()<0.02){ e.vy=-7.5; } }
     const sp=e.type==="boss"?e.spd:e.sun?2.2:e.type==="hopper"?1.1:e.type==="spiky"?1.2:1.5; e.vx=e.dir*sp;
     moveBody(e,e.w,e.h,TICK,false);
     if(e.hitX) e.dir=-e.hitX;

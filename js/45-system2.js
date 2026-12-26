@@ -186,7 +186,7 @@ function drawBubble(X,Y,r,t,a=1){ const g=cx, w=1+0.04*Math.sin(t*5+X*0.01); g.s
 TOOLS.push({c:"à",n:"Swinging vine (short)"},{c:"á",n:"Swinging vine (long)"},{c:"ì",n:"Ferris wheel gear"},{c:"è",n:"Beat block A (2 s on, 2 s off)"},{c:"é",n:"Beat block B (starts off)"},{c:"ò",n:"Bubble vent"},{c:"ó",n:"Flip block (solid first, every jump flips it)"},{c:"ô",n:"Flip block (open first)"});
 { const c=n=>ED_CATS[ED_CATS.findIndex(q=>q[0]===n)]; c("Blocks")[1]+="èéóô"; c("Effects")[1]+="àáìò"; for(const q of "àáìò") ENT_CH.add(q); Object.assign(ED_LAB,{"à":["Vine","#8ce06a"],"á":["Vine+","#8ce06a"],"ì":["Wheel","#f0ae4a"],"ò":["Bubble","#8ff0ff"]}); }
 // ---- Gemeinsames Monstergerüst ----
-function addMon(id,M,upd,draw,worth=2){ MON[id]=M; MON_OF[M.c]=id; MP_DET.add(id); MON2[id]={upd,worth}; ENEMY_DRAW[id]=draw; TOOLS.push({c:M.c,n:M.n}); ED_CATS[ED_CATS.findIndex(q=>q[0]==="Monsters")][1]+=M.c; ENT_CH.add(M.c); }
+function addMon(id,M,upd,draw,worth=2){ MON[id]=M; MON_OF[M.c]=id; MON2[id]={upd,worth}; ENEMY_DRAW[id]=draw; TOOLS.push({c:M.c,n:M.n}); ED_CATS[ED_CATS.findIndex(q=>q[0]==="Monsters")][1]+=M.c; ENT_CH.add(M.c); }
 const MON2={};
 { const p=updateMon; updateMon=function(e){ const m=MON2[e.type]; if(!m) return p(e); e.t+=TICK; m.upd(e,monNear(e)); }; const w=foeWorth; foeWorth=function(e){ return MON2[e.type]?MON2[e.type].worth:w(e); }; }
 // ---- Gemeinsames Bossgerüst (BOSS2 steht in 05-spiel.js) ----

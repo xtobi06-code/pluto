@@ -197,16 +197,7 @@ function drawDoor(e,sx,sy,t){
   // Pfeil zur Wand: „hier rein“
   const dir=e.x<L.W/2?-1:1; g.fillStyle="rgba(255,255,255,"+(0.45+0.35*Math.sin(t*5))+")"; g.beginPath(); g.moveTo(dir*w*0.2,-h-T*0.25); g.lineTo(-dir*w*0.05,-h-T*0.4); g.lineTo(-dir*w*0.05,-h-T*0.1); g.fill();
   g.restore(); }
-function drawCapsule(e,sx,sy){ // Trostziel im Wettrennen, wenn die Rakete voll ist
-  const T=TS,g=cx; g.save(); g.translate(sx,sy);
-  g.fillStyle="#6b7286"; g.fillRect(-T*0.6,-T*0.15,T*1.2,T*0.15);
-  const gr=g.createLinearGradient(-T*0.5,0,T*0.5,0); gr.addColorStop(0,"#d0d7ea"); gr.addColorStop(1,"#8c93a8");
-  g.fillStyle=gr; g.beginPath(); g.ellipse(0,-T*0.65,T*0.5,T*0.55,0,0,7); g.fill(); g.strokeStyle="#3d4356"; g.lineWidth=T*0.05; g.stroke();
-  g.fillStyle="#8fe9ff"; g.beginPath(); g.arc(0,-T*0.72,T*0.2,0,7); g.fill();
-  g.fillStyle="#ffd45a"; g.font=font(T*0.26,900); g.textAlign="center"; g.fillText("Pod",0,-T*1.4);
-  g.restore(); }
 function drawRocket(e,sx,sy){
-  if(MP.inGame&&MP.game&&(MP.game.fin!=null?!MP.game.seat:mpRaceFull())) return drawCapsule(e,sx,sy); // wer einen Platz hat, fliegt mit der Rakete
   const T=TS,g=cx, wn=P&&P.win&&P.rocket===e&&!!e.y1, W=wn?winTimes(e):null; g.save(); g.translate(sx,sy);
   if(wn){ /* federt beim Einstieg, zittert bei der Zündung, streckt sich beim Abheben */ const a=winT-W.tin, b=winT-W.go, i=winT>W.ign&&b<0?e.ign:0, sy1=1-(a>0&&a<0.35?0.07*Math.sin(a/0.35*Math.PI):0)-0.07*i+(b>0?0.13*Math.min(1,b*5)*Math.exp(-b*1.6):0); g.translate(i?T*0.035*Math.sin(winT*95):0,0); g.scale(2-sy1,sy1); }
   const w=T*1.0,h=T*2.6;
@@ -330,18 +321,18 @@ function drawHUD(){
   if(b.edit) roundBtn(b.edit.x,b.edit.y,b.edit.s,s2=>drawPencil(s2),0.8);
   mpDrawHUD();
   // Touch-Buttons (in der Party nicht über Ansage und Ergebnis)
-  if(ptOn()&&PT.cur&&(ptPhase()==="res"||PT.cur.me.out!=null&&!PT.cur.G.re||ptPhase()==="intro"&&PT.T<-3)) return;
+  if(ptOn()&&PT.cur&&(ptPhase()==="res"||PT.cur.me.out!=null&&!PT.cur.G.re||ptPhase()==="intro"&&PT.T<-3||srOn()&&(PT.T<srGo()-1.6||PT.cur.me.out!=null))) return;
   const g=ctrlGeom(); const inp=readInput();
   const pad=(x,y,r,dir,on)=>{const fd=ctrlFade(x,y,r);cx.save();cx.globalAlpha=(on?0.75:0.38)*fd;cx.fillStyle=on?"rgba(240,138,60,.85)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.fillStyle="#fff";cx.globalAlpha=(on?1:0.75)*fd;cx.beginPath();
     cx.moveTo(x+dir*r*0.38,y);cx.lineTo(x-dir*r*0.22,y-r*0.36);cx.lineTo(x-dir*r*0.22,y+r*0.36);cx.closePath();cx.fill();cx.restore();};
-  /* wo es nur einen Knopf gibt, auch nur einen zeigen */ const G1=ptOn()&&PT.cur&&PT.cur.G; if(!(G1&&G1.fix&&!G1.steer)){ pad(g.lx,g.y,g.mr,-1,inp.left); pad(g.rx,g.y,g.mr,1,inp.right); }
+  /* wo es nur einen Knopf gibt, auch nur einen zeigen */ const G1=ptOn()&&PT.cur&&PT.cur.G; if(!(G1&&G1.fix&&!G1.steer&&!srOn())){ pad(g.lx,g.y,g.mr,-1,inp.left); pad(g.rx,g.y,g.mr,1,inp.right); }
   const jf=ctrlFade(g.jx,g.jy,g.jr); cx.save();cx.globalAlpha=(inp.jumpHeld?0.8:0.42)*jf;cx.fillStyle=inp.jumpHeld?"rgba(255,140,90,.7)":"rgba(24,36,110,.55)";cx.beginPath();cx.arc(g.jx,g.jy,g.jr,0,7);cx.fill();
   cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.globalAlpha=jf;cx.fillStyle="#fff";cx.beginPath();
   cx.moveTo(g.jx,g.jy-g.jr*0.38);cx.lineTo(g.jx+g.jr*0.34,g.jy+g.jr*0.12);cx.lineTo(g.jx+g.jr*0.12,g.jy+g.jr*0.12);cx.lineTo(g.jx+g.jr*0.12,g.jy+g.jr*0.36);
   cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.36);cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.12);cx.lineTo(g.jx-g.jr*0.34,g.jy+g.jr*0.12);cx.closePath();cx.fill();cx.restore();
-  if(P.blaster){ const on=[...pointers.values()].some(p=>p.role==="fire"); cx.save(); cx.globalAlpha=on?0.85:0.5; cx.fillStyle=on?"rgba(255,150,60,.75)":"rgba(24,36,110,.55)"; cx.beginPath(); cx.arc(g.fx,g.fy,g.fr,0,7); cx.fill();
-    cx.lineWidth=2.5*DPR; cx.strokeStyle="rgba(255,255,255,.55)"; cx.stroke(); cx.globalAlpha=1; drawItem("blaster",g.fx,g.fy,0); cx.restore(); }
+  if(P.blaster||G1&&G1.btn&&G1.btn(PT.cur.S)){ const on=[...pointers.values()].some(p=>p.role==="fire"); cx.save(); cx.globalAlpha=on?0.85:0.5; cx.fillStyle=on?"rgba(255,150,60,.75)":"rgba(24,36,110,.55)"; cx.beginPath(); cx.arc(g.fx,g.fy,g.fr,0,7); cx.fill();
+    cx.lineWidth=2.5*DPR; cx.strokeStyle="rgba(255,255,255,.55)"; cx.stroke(); cx.globalAlpha=1; if(G1&&G1.btn) G1.btn(PT.cur.S,g.fx,g.fy,g.fr); else drawItem("blaster",g.fx,g.fy,0); cx.restore(); }
   { let px0=m+s*3.4+L.starTotal*s+s*0.4; const pw=[]; if(P.shield) pw.push(["shield",1]); if(P.mega>0) pw.push(["mega",P.mega/12]); if(P.nova>0) pw.push(["nova",P.nova/9]); if(P.shoes>0) pw.push(["shoes",P.shoes/15]);
     for(const [t2,f] of pw){ cx.save(); cx.translate(px0+s*0.5,my+s*0.5); cx.scale(s/TS*1.25,s/TS*1.25); drawItem(t2,0,0,performance.now()/1000); cx.restore();
       if(f<1){ cx.strokeStyle="#fff"; cx.lineWidth=2.5*DPR; cx.beginPath(); cx.arc(px0+s*0.5,my+s*0.5,s*0.55,-Math.PI/2,-Math.PI/2+f*Math.PI*2); cx.stroke(); } px0+=s*1.25; } }

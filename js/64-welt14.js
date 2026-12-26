@@ -61,7 +61,7 @@ BOSS2[14]={cols:["#ffe6a0","#ffc25a","#ff7a4a","#3a1c38"],vul:e=>e.st==="daze",
    case "rise": { e.u=Math.min(1,e.t/0.12); if(e.t<0.36) for(const x of [e.x,e.x2]) if(x!=null&&!P.dead&&Math.abs(P.x-x)<1.05&&P.y>e.gY-3.4&&!(P.nova>0)) hurt(); if(e.t>0.5){ e.x2=null; e.rep++; if(e.rep<[1,2,2][ph-1]){ e.st="dip"; e.t=0; } else { e.st="daze"; e.t=0; e.n++; SFX.bump(); } } break; }
    case "dip": e.u=Math.max(0,1-e.t/0.25); if(e.t>0.3){ const r=e.rep; e.st="hunt"; e.t=[0,0.55,0.5][ph-1]; e.rep=r; e.u=0; } break;
    case "daze": e.u=1; if(e.t>[2.9,2.5,2.2][ph-1]){ e.st="pose"; e.t=0; } break;
-   case "cut": { const N=ph>2?4:3, D=ph>2?0.62:0.74; if(e.t>D*(e.cs+1)){ e.cs++; SFX.flip&&SFX.flip(e.cs%2); if(!mpIsBossFollower()){ const hi2=e.cs%2===0; monShot(e.x+e.dir*1.1,e.gY-(hi2?1.75:0.42),e.dir*(8.5+ph),0,0,3,"moon"); } } if(e.cs>=N&&e.t>D*N+0.4){ e.st="sink"; e.t=0; } break; }
+   case "cut": { const N=ph>2?4:3, D=ph>2?0.62:0.74; if(e.t>D*(e.cs+1)){ e.cs++; SFX.flip&&SFX.flip(e.cs%2); { const hi2=e.cs%2===0; monShot(e.x+e.dir*1.1,e.gY-(hi2?1.75:0.42),e.dir*(8.5+ph),0,0,3,"moon"); } } if(e.cs>=N&&e.t>D*N+0.4){ e.st="sink"; e.t=0; } break; }
    default: e.st="pose"; e.t=0; } bossContact(e); },
  contact(e){ if(e.st==="daze"||e.st==="pose"||e.st==="cut") contact2(e,e.st!=="cut"); },
  draw(g,e,T){ const at=tick/60, u=e.u==null?1:e.u, ph=bossPhase(e), eye=ph>2?"#ff8a4a":"#ffd86a"; const pool=(x,k)=>{ sOval(g,x,-T*0.05,T*1.25*k,T*0.2*k,"#0c040e"); g.strokeStyle="rgba(255,194,90,.8)"; g.lineWidth=T*0.04; g.beginPath(); g.ellipse(x,-T*0.05,T*(1.3+0.06*Math.sin(at*9))*k,T*0.23*k,0,0,7); g.stroke(); };

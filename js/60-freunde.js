@@ -5,7 +5,7 @@
 const FR={ws:null,ok:false,l:[],i:[],o:[],q:[],try:0,s:0,st:0,msg:"",inv:new Map()};
 const FR_ERR={bad_user:"Usernames have 3 to 20 letters, digits, _ or -.",no_user:"No player with that username.",self:"That’s you!",already:"You are already friends.",full:"The friends list is full.",offline:"is offline right now.",gone:"That request is no longer open.",net:"No connection. Try again.",bad_token:"Please log in again."};
 const frOn=()=>!!(ACC&&accAvailable()&&typeof WebSocket!=="undefined");
-const frMenu=()=>["title","solar","map","hangar","party","mp"].includes(state)&&!MP.inGame;
+const frMenu=()=>["title","solar","map","hangar","party","modes"].includes(state)&&!MP.inGame;
 function frSend(o){ if(FR.ok&&FR.ws&&FR.ws.readyState===1){ FR.ws.send(JSON.stringify(o)); return true; } return false; }
 function frClose(){ const w=FR.ws; FR.ws=null; FR.ok=false; if(w) try{ w.close(1000); }catch(e){} }
 function frConnect(){ if(!frOn()||FR.ws||document.hidden) return; let w; try{ w=new WebSocket(MP_SERVER+"/me/"+ACC.user); }catch(e){ return; } FR.ws=w; FR.u=ACC.user; FR.pong=performance.now();
@@ -27,7 +27,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden||!frOn()) 
 function frBanner(){ FR.q=FR.q.filter(z=>Date.now()-z.t<(z.k==="inv"?4*60000:6e5)); const z=frMenu()&&!(UI.style.display==="flex"&&FR.box&&FR.box.isConnected&&FR.q[0]&&FR.q[0].k==="req")?FR.q[0]:null, key=z?z.k+z.u+(z.code||""):""; if(FR.bk===key) return; FR.bk=key; if(FR.bn){ FR.bn.remove(); FR.bn=null; } if(!z) return; const drop=()=>{ FR.q=FR.q.filter(q=>q!==z); FR.bk=null; frBanner(); };
   const b=FR.bn=el("div",{style:"position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:9px 12px 9px 14px;background:linear-gradient(#3150c0,#1f3192);color:#fff;font:700 15px 'Pluto',system-ui,sans-serif;clip-path:polygon(6px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 6px),calc(100% - 6px) 100%,14px 100%,0 calc(100% - 14px),0 6px);max-width:94vw"});
   const bt=(t,on,p)=>el("button",{textContent:t,style:`font:800 15px 'Pluto',system-ui,sans-serif;border:0;color:#fff;padding:9px 14px;border-radius:6px;background:${p?"#ff8a2a":"rgba(255,255,255,.16)"}`,on:{click:on}}); b.append(skinIconEl(z.sk,34),el("span",{textContent:z.k==="inv"?z.u+" invites you to a party":z.u+" wants to be your friend"}),bt(z.k==="inv"?"Join":"Accept",()=>{ drop(); if(z.k==="inv") frJoin(z.code); else frSend({t:"acc",u:z.u}); },true),bt("Later",drop)); document.body.append(b); }
-async function frJoin(code){ audioInit(); if(MP.room) await mpLeaveRoom(true); if(!MP.name){ MP.name=mpSafeName(ACC?ACC.user:"Player"); mpSavePrefs(); } MP.wardBack=false; ptClose(); showParty(); MP.po=1; await mpEnterRoom(code,false); if(!MP.room){ MP.po=0; ptJoinCard(code); } }
+async function frJoin(code){ audioInit(); if(MP.room) await mpLeaveRoom(true); if(!MP.name){ MP.name=mpSafeName(ACC?ACC.user:"Player"); mpSavePrefs(); } MP.wardBack=false; ptClose(); showParty(); await mpEnterRoom(code,false); if(!MP.room){ MP.po=0; ptJoinCard(code); } }
 
 // ---- Liste in der Einladungskarte --------------------------------
 const FR_ST=["Offline","Online","In a party","Playing"], FR_DOT=["#6a78b0","#5fe08a","#ffc24a","#ff8a5a"];
