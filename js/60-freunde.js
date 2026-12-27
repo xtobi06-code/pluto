@@ -5,7 +5,7 @@
 const FR={ws:null,ok:false,l:[],i:[],o:[],q:[],try:0,s:0,st:0,msg:"",inv:new Map()};
 const FR_ERR={bad_user:"Usernames have 3 to 20 letters, digits, _ or -.",no_user:"No player with that username.",self:"That’s you!",already:"You are already friends.",full:"The friends list is full.",offline:"is offline right now.",gone:"That request is no longer open.",net:"No connection. Try again.",bad_token:"Please log in again."};
 const frOn=()=>!!(ACC&&accAvailable()&&typeof WebSocket!=="undefined");
-const frMenu=()=>["title","solar","map","hangar","party","modes"].includes(state)&&!MP.inGame;
+const frMenu=()=>["title","solar","map","hangar","party","modes"].includes(state)&&!MP.inGame||state==="daily"&&DQ.view==="cal"&&!MP.inGame;
 function frSend(o){ if(FR.ok&&FR.ws&&FR.ws.readyState===1){ FR.ws.send(JSON.stringify(o)); return true; } return false; }
 function frClose(){ const w=FR.ws; FR.ws=null; FR.ok=false; if(w) try{ w.close(1000); }catch(e){} }
 function frConnect(){ if(!frOn()||FR.ws||document.hidden) return; let w; try{ w=new WebSocket(MP_SERVER+"/me/"+ACC.user); }catch(e){ return; } FR.ws=w; FR.u=ACC.user; FR.pong=performance.now();

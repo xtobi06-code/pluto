@@ -89,7 +89,7 @@ const BLASTERS=[
 const blasterById=id=>BLASTERS.find(b=>b.id===id)||BLASTERS[0];
 /* Ausgegeben: höchstens der heutige Preis. Wird etwas billiger, kostenlos oder entfernt, kommt die Differenz automatisch zurück. */
 function spentCoins(){ let n=0; const own=save.shop||{}; for(const k in COSM){ const C=COSM[k]; for(const s of C.list()){ const v=own[C.key(s)]; if(v!=null) n+=Math.min(+v||0,C.price(s)||0); } } return n; }
-function balance(){ return Math.max(0,wallet()+pathCoins()+badgeCoins()-spentCoins()); }
+function balance(){ return Math.max(0,wallet()+pathCoins()+badgeCoins()+dqCoins()-spentCoins()); }
 function blasterBought(id){ return id==="std"||!!(save.shop&&save.shop[id]!=null); }
 function blasterOwned(id){ return blasterBought(id)||cosmFree(blasterById(id)); }
 function curBlaster(){ const id=save.blaster||"std"; return BLASTERS.some(b=>b.id===id)&&blasterOwned(id)?id:"std"; }
