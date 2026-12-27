@@ -4,9 +4,9 @@ const PATH_COINS=[[5,30],[18,40],[43,50],[80,60],[120,70],[135,80],[160,90]];
 function pathCoins(){ const n=starsTotal()[0]; return PATH_COINS.reduce((s,[k,v])=>s+(n>=k?v:0),0); }
 let PATH_STOPS=null; function pathStops(){ if(PATH_STOPS) return PATH_STOPS; const m=starsTotal()[1], out=PATH_COINS.map(([n,c])=>({n,c})); for(const k in COSM) for(const s of COSM[k].list()) if(s.stars) out.push({n:s.stars==="all"?m:s.stars,s,kind:k}); return PATH_STOPS=out.sort((a,b)=>a.n-b.n); }
 function hangarNews(){ return starsTotal()[0]>(save.pathSeen||0); }
-const HG_TABS=[["equip","Equip"],["path","Star Path"],["boss","Bosses"],["shop","Shop"]];
+const HG_TABS=[["equip","Equip"],["path","Star Path"],["boss","Bosses"],["badge","Badges"],["shop","Shop"]];
 const HG={tab:"equip",slot:"skin",hint:null,hintT:0,cat:"skin",shop:{},ly:0,lv:0,lk:null,lh:null,list:null,dt:0,armed:false,shake:0,flash:0,pos:0,from:0,flyT:0,cam:null,drag:null,vel:0,goto:null,sx:0,pops:[],bg:null};
-function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; HG.ret=[]; hgTab(tab||(hangarNews()?"path":"equip")); }
+function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; HG.ret=[]; hgTab(tab||(hangarNews()?"path":bzNews()?"badge":"equip")); }
 function hgTab(t){ if(HG.tab===t) return; HG.tab=t; HG.armed=false; HG.flash=0; HG.hint=null; HG.drag=null; HG.pops=[]; HG.cam=null; HG.vel=0; HG.goto=null;
   if(t==="path"){ const n=starsTotal()[0]; HG.from=HG.pos=HG.sx=Math.min(save.pathSeen||0,n); HG.flyT=0; if(n!==(save.pathSeen||0)){ save.pathSeen=n; persist(); } } }
 /* Von einer Karte in einen anderen Reiter gesprungen: Zurück führt erst wieder dorthin (gleiche Stelle), dann aus dem Hangar */
@@ -57,10 +57,10 @@ function drawHangar(dt){ titleT+=dt; HG.list=null; HG.dt=dt; const S=SH, m=S*0.0
   if(HG.tab==="equip") hgRoom(); else drawMenuBG(titleT);
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:hgBack}); // zuerst, damit Zurück immer gewinnt
   const wallet0=balance(), [sn]=starsTotal(), fs=S*0.048; let rx=SW-m; rx-=hgPrice(wallet0,rx,my+bs/2,fs,"#fff")+S*0.03; rx-=hgText(sn,rx,my+bs/2,fs,"#fff","right",900)+S*0.032; hgStar(rx,my+bs/2,S*0.025); rx-=S*0.05;
-  const x0=m+bs+S*0.03, tw=Math.min(S*0.285,(rx-x0)/4), bx=clamp(SW/2-tw*2,x0,Math.max(x0,rx-tw*4)); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,bx,my,tw*4,bs,bs*0.24); cx.fill();
-  HG_TABS.forEach(([id,n],i)=>{ const x=bx+i*tw, on=HG.tab===id; if(on){ plateBtn(cx,x+S*0.008,my+S*0.006,tw-S*0.016,bs-S*0.02,bs*0.2,true,S*0.006); } hgText(n,x+tw/2,my+bs/2,S*0.044,on?"#ffffff":"rgba(225,234,255,.72)","center",900,tw*0.88); uiButtons.push({x,y:my,w:tw,h:bs,act:()=>{ SFX.click(); HG.ret=[]; hgTab(id); }}); });
+  const x0=m+bs+S*0.03, nT=HG_TABS.length, tw=Math.min(S*0.27,(rx-x0)/nT), bx=clamp(SW/2-tw*nT/2,x0,Math.max(x0,rx-tw*nT)); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,bx,my,tw*nT,bs,bs*0.24); cx.fill();
+  HG_TABS.forEach(([id,n],i)=>{ const x=bx+i*tw, on=HG.tab===id; if(on){ plateBtn(cx,x+S*0.008,my+S*0.006,tw-S*0.016,bs-S*0.02,bs*0.2,true,S*0.006); } hgText(n,x+tw/2,my+bs/2,S*0.044,on?"#ffffff":"rgba(225,234,255,.72)","center",900,tw*0.88); if(id==="badge"&&!on&&bzNews()) sOval(cx,x+tw-S*0.022,my+S*0.024,S*0.013,S*0.013,"#e2483d"); uiButtons.push({x,y:my,w:tw,h:bs,act:()=>{ SFX.click(); HG.ret=[]; hgTab(id); }}); });
   const A={m,top:my+bs+S*0.025,bot:S-S*0.035}; A.h=A.bot-A.top; A.w=SW-2*m;
-  if(HG.tab==="equip") hgEquip(A); else if(HG.tab==="path") hgPath(A,dt); else if(HG.tab==="boss") hgBoss(A); else hgShop(A);
+  if(HG.tab==="equip") hgEquip(A); else if(HG.tab==="path") hgPath(A,dt); else if(HG.tab==="boss") hgBoss(A); else if(HG.tab==="badge") hgBadges(A,dt); else hgShop(A);
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();}); }
 
 // ---- Equip: Pluto steht auf der Plattform, rechts die Auswahl zum angetippten Teil ----
