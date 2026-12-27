@@ -59,16 +59,16 @@ function updateWarden(e,tg,face){ const ph=bossPhase(e); if(bossPhaseCheck(e,WAR
 function wardenContact(e){ if(P.dead) return; const over=Math.abs(P.x-e.x)<(PW+e.w)/2-0.1&&P.y>e.y-e.h+0.1&&P.y-PH<e.y-0.05;
   if(P.vy>0&&Math.abs(P.x-e.x)<(PW+e.w)/2&&P.y>e.y-e.h-0.1&&P.oy<=e.y-e.h+0.45){ P.vy=-V_JUMP*0.8; P.airJumps=1; P.y=e.y-e.h; SFX.bump(); sparkle(P.x,P.y,"#f0d890",4); return; }
   if(over&&!(P.nova>0)) hurt(); }
+function discKick(d,side){ const e=d.boss, ph=bossPhase(e), sp=13, ang=ph===2?Math.atan2(-1.3,side):Math.atan2(e.y-1.0-d.y,e.x-d.x); d.st="kick"; d.t=0; d.b=0; d.vx=Math.cos(ang)*sp; d.vy=Math.sin(ang)*sp; }
 function updateDisc(d){ const e=d.boss; d.t+=TICK; d.ox=d.x; d.oy=d.y; if(!e||!e.alive){ d.gone=true; return; } const ph=bossPhase(e), gY=e.downY;
-  if(d.st==="fly"){ d.vy+=28*TICK; d.x+=d.vx*TICK; d.y+=d.vy*TICK; if(d.y>=gY-0.35){ d.y=gY-0.35; d.st="roll"; d.t=0; d.vx=(P.x<d.x?-1:1)*[0,2.5,3.0,3.2][ph]; SFX.bump(); dust(d.x,gY,4); }
-    else if(!P.dead&&Math.hypot(P.x-d.x,P.y-0.7-d.y)<0.75&&!(P.nova>0)) { hurt(); d.gone=true; } return; }
+  if(d.st==="fly"){ d.vy+=28*TICK; d.x+=d.vx*TICK; d.y+=d.vy*TICK; if(d.y>=gY-0.35){ d.y=gY-0.35; d.st="roll"; d.t=0; d.vx=(aimP().x<d.x?-1:1)*[0,2.5,3.0,3.2][ph]; SFX.bump(); dust(d.x,gY,4); }
+    else if(!P.dead&&Math.hypot(P.x-d.x,P.y-0.7-d.y)<0.75&&!(P.nova>0)) { hurt(); if(coOn()){ if(!(d.kT>CO.k)) d.kT=coDeal(5,d.id); } else d.gone=true; } return; }
   if(d.st==="roll"){ const nx=d.x+d.vx*TICK; if(nx<e.ax0+0.6||nx>e.ax1-0.6||SOLID.has(tch(Math.floor(nx+Math.sign(d.vx)*0.35),Math.floor(d.y)))) d.vx=-d.vx; else d.x=nx;
     if(d.t>9){ d.gone=true; sparkle(d.x,d.y,"#f0d890",5); return; }
     if(P.dead) return; const dx=Math.abs(P.x-d.x);
     if(P.vy>0&&dx<0.8&&P.y>d.y-0.55&&P.oy<=d.y-0.25){ /* Kick! */ P.vy=-V_JUMP*0.75; P.airJumps=1; P.y=d.y-0.4; P.sqT=0.88; SFX.stomp(); trauma=Math.min(1,trauma+0.15);
-      const tx=e.x, ty=e.y-1.0, sp=13; let ang;
-      if(ph===2){ const side=P.face||1; ang=Math.atan2(-1.3,side); } else ang=Math.atan2(ty-d.y,tx-d.x);
-      d.st="kick"; d.t=0; d.b=0; d.vx=Math.cos(ang)*sp; d.vy=Math.sin(ang)*sp; return; }
+      if(coOn()){ if(!(d.kT>CO.k)) d.kT=coDeal(4,d.id,P.face||1); } else discKick(d,P.face||1); return; }
+    if(coOn()&&d.kT>CO.k) return;
     if(dx<0.65&&P.y>d.y-0.4&&P.y-PH<d.y+0.3&&!(P.nova>0)) hurt(); return; }
   if(d.st==="kick"){ const sp=Math.hypot(d.vx,d.vy), home=ph===2?(d.b>0?3.6:0):4;
     if(home>0){ const want=Math.atan2(e.y-1.0-d.y,e.x-d.x), cur=Math.atan2(d.vy,d.vx); let da=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI; da=clamp(da,-home*TICK,home*TICK); const a=cur+da; d.vx=Math.cos(a)*sp; d.vy=Math.sin(a)*sp; }

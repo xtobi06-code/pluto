@@ -84,7 +84,7 @@ function updateArenaLantern(e){ const b=L.boss, ph=b&&b.alive?bossPhase(b):1;
   if(e.wander&&b){ e.x+=(e.dir||1)*1.3*TICK; if(e.x<b.ax0+2.5) e.dir=1; if(e.x>b.ax1-2.5) e.dir=-1; }
   if(e.flare>0){ e.flare-=TICK; e.on=true; if(e.flare<=0){ e.on=false; e.flare=0; e.cd=[0,6,7,4][ph]; } }
   else if(e.cd>0){ e.cd-=TICK; e.on=false; }
-  else if(!P.dead&&Math.abs(P.x-e.x)<0.9&&P.y>e.y-2.2&&P.y-PH<e.y){ e.flare=3.5; e.on=true; e.flash=1; e.burned=false; SFX.coin(); sparkle(e.x,e.y-0.6,"#bff3ff",18); trauma=Math.min(1,trauma+0.15); }
+  else if(!P.dead&&Math.abs(P.x-e.x)<0.9&&P.y>e.y-2.2&&P.y-PH<e.y){ if(coOn()){ if(!(e.kT>CO.k)) e.kT=coDeal(6,L.lanterns.indexOf(e)); return; } e.flare=3.5; e.on=true; e.flash=1; e.burned=false; SFX.coin(); sparkle(e.x,e.y-0.6,"#bff3ff",18); trauma=Math.min(1,trauma+0.15); }
   if(e.flash>0) e.flash=Math.max(0,e.flash-TICK*1.5); }
 function shepherdLightDist(l,e){ return Math.hypot(l.x-e.x,(l.y-0.85)-(e.y-1.15)); }
 function updateShepherd(e,tg,face){ const ph=bossPhase(e), at=levelTime, gY=e.downY;

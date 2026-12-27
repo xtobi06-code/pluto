@@ -68,7 +68,7 @@ function stormRods(){ return ents.filter(o=>o.k==="rod"); }
 function updateRod(r){ const e=r.boss; if(!e||!e.alive){ return; } const ph=bossPhase(e); r.fl=Math.max(0,r.fl-TICK*2);
   if(ph>=2){ r.ph+=TICK*(ph>=3?0.7:0.55); r.x=clamp(r.x0+Math.sin(r.ph)*3.2,e.ax0+1.5,e.ax1-1.5); } else r.x=r.x0;
   { /* steht auf dem, was darunter ist: auf einer Säule oben drauf statt mitten darin */ const g=e.downY; let y=g; for(const d of [-0.3,0.3]) for(let k=1;k<=4;k++) if(SOLID.has(tch(Math.floor(r.x+d),Math.floor(g-k+0.5)))) y=Math.min(y,g-k); r.y=r.gy?r.y+(y-r.y)*Math.min(1,TICK*12):y; r.gy=1; }
-  if(ph>=3){ if(r.ch>0) r.ch-=TICK; if(!P.dead&&Math.abs(P.x-r.x)<0.7&&P.y>r.y-3&&P.y-PH<r.y){ if(r.ch<=0){ SFX.coin(); sparkle(r.x,r.y-2.6,"#fff6a0",10); } r.ch=5; } } }
+  if(ph>=3){ if(r.ch>0) r.ch-=TICK; if(!P.dead&&Math.abs(P.x-r.x)<0.7&&P.y>r.y-3&&P.y-PH<r.y){ if(coOn()){ if(!(r.ch>4)&&!(r.kT>CO.k)){ if(!(r.ch>0)){ SFX.coin(); sparkle(r.x,r.y-2.6,"#fff6a0",10); } r.kT=coDeal(3,coIdx(r)); } return; } if(r.ch<=0){ SFX.coin(); sparkle(r.x,r.y-2.6,"#fff6a0",10); } r.ch=5; } } }
 function drawRod(r,sx,sy,t){ const T=TS, e=r.boss, ph=e?bossPhase(e):1, top=sy-T*2.7;
   if(ph>=2){ cx.fillStyle="rgba(240,240,255,.9)"; for(const [dx,rr2] of [[-0.45,0.32],[0,0.42],[0.45,0.32]]){ cx.beginPath(); cx.arc(sx+dx*T,sy-T*0.1,rr2*T,0,7); cx.fill(); } }
   cx.fillStyle="#5a5a7a"; rr(cx,sx-T*0.3,sy-T*0.35,T*0.6,T*0.3,T*0.06); cx.fill();

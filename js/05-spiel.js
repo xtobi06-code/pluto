@@ -241,7 +241,7 @@ function golemIcicles(e,tx,n){ golemArena(e); for(let i=0;i<n;i++){ const x=clam
     c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.5-i*0.18; c.temp=true; c.gy=e.y;
     for(let y=Math.floor(c.y)+1;y<e.y;y++){ const q=tch(Math.floor(x),y); if(SOLID.has(q)||q==="-"){ c.gy=y; c.t-=0.3; break; } } /* Plattform darunter: Schatten dort, und mehr Zeit zum Ausweichen, weil der Fallweg kürzer ist */
     ents.push(c); } }
-function golemThrow(e){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=P.x+aimErr(e); SFX.bossHurt();
+function golemThrow(e){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=aimP().x+aimErr(e); SFX.bossHurt();
   const m=(e.throwN=((e.throwN|0)+1+((Math.random()*2)|0))%3); let vx,vy,bnc,r=0.55;
   if(m===0){ vy=-(10+Math.random()*2.5); const ft=(-vy+Math.sqrt(vy*vy+2*30*2.6))/30; vx=clamp((tx-x)/ft,-13,13); bnc=0.25; r=0.65; }  // hoher Bogen, landet beim Spieler
   else if(m===1){ vy=-2.5; vx=e.dir*(ph2?11:9.5); bnc=0.1; r=0.48; }                                                      // flacher, schneller Roller
@@ -249,7 +249,7 @@ function golemThrow(e){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=
   ents.push({k:"boulder",x,y,ox:x,oy:y,vx,vy,r,rot:0,life:6,bnc}); }
 function golemBreakPillar(e){ const c=Math.floor(e.x+e.dir*(e.w/2+0.35)); let n=0; for(let y=Math.floor(e.y-2.6);y<=Math.floor(e.y-0.2);y++) if(tch(c,y)==="X"){ setTile(c,y,"."); n++;
     for(let i=0;i<6;i++) parts.push({x:c+Math.random(),y:y+Math.random(),vx:(Math.random()-.5)*8,vy:-3-Math.random()*5,t:0,life:0.8,c:i%2?"#e8fbff":"#8fd8ff",r:0.1,g:20}); } if(n) SFX.shatter(); }
-function golemRegrow(){ for(const [x,y] of L.pillars||[]){ if(Math.abs(P.x-(x+0.5))<0.9&&P.y>y&&P.y-PH<y+1) continue; if(L.boss&&Math.abs(L.boss.x-(x+0.5))<1.4) continue; if(tch(x,y)!=="X"){ setTile(x,y,"X"); sparkle(x+0.5,y+0.5,"#dff6ff",6); } } SFX.crack(); }
+function golemRegrow(){ for(const [x,y] of L.pillars||[]){ if(Math.abs(P.x-(x+0.5))<0.9&&P.y>y&&P.y-PH<y+1){ if(!coOn()) continue; /* zu zweit wächst sie überall zugleich und hebt einen an */ P.y=P.oy=Math.min(...L.pillars.filter(q=>q[0]===x).map(q=>q[1])); P.vy=0; } if(L.boss&&Math.abs(L.boss.x-(x+0.5))<1.4) continue; if(tch(x,y)!=="X"){ setTile(x,y,"X"); sparkle(x+0.5,y+0.5,"#dff6ff",6); } } SFX.crack(); }
 function golemCrash(e,tg,bounce){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6; golemBreakPillar(e); trauma=Math.min(1,trauma+0.75); freeze=6; SFX.slam(); SFX.shatter(); dust(e.x+e.dir*0.9,e.y,10);
   for(let i=0;i<14;i++) parts.push({x:e.x+e.dir*1.0,y:e.y-0.4-Math.random()*1.6,vx:-e.dir*(1+Math.random()*5),vy:-2-Math.random()*5,t:0,life:0.7,c:i%3?"#e8fbff":"#8fd8ff",r:0.08,g:20});
   golemIcicles(e,tg.x+aimErr(e),ph2?2:1); }

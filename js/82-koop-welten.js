@@ -40,7 +40,7 @@ function coFlip(T){ CO.at.push([T,()=>{ L.flip^=1; SFX.flip(L.flip); }]); }
 // ---- Laternen, Diamanten, Blasen, dünnes Eis ----
 { const p=updateMech; updateMech=function(e){ if(!coOn()) return p(e); const on=e.on, g=e.gone, n=L.dias?L.dias.length:0; p(e); if(P.x<-50||CO.rx) return; if(e.k==="lantern"&&e.on&&!on&&e.id!=null) coSay(16,e.id); if(e.k==="dia"&&e.gone&&!g&&(L.dias?L.dias.length:0)===n&&!P.dead&&Math.abs(P.x-e.x)<0.5&&P.y>e.y-0.2&&P.y-PH<e.y+0.3) coSay(21,Math.round(e.x*100)/100); }; }
 { const p=litAt; litAt=function(x,y){ if(p(x,y)) return true; if(!coOn()||!coMateUp()) return false; const c=coMate().cur; return (x-c.x)**2+(y-(c.y-0.7))**2<LIGHT_P*LIGHT_P; }; }
-function coPops(){ if(!L.pop) return; const s=CO.pop||(CO.pop=new Set()); for(const q in L.pop) if(!s.has(q)){ s.add(q); coSay(23,q); } }
+function coPops(){ if(!L.pop) return; const s=CO.pop||(CO.pop=new Set()); for(const q in L.pop) if(!s.has(q)){ s.add(q); coSay(23,...q.split("_").map(Number)); } }
 /* dünnes Eis bricht für den Ersten: Damit der Zweite nicht festsitzt, friert es wieder zu */
 function coIce(){ for(const q in L.crumb){ const o=L.crumb[q]; if(o.c!=="O"||!o.gone||o.t<3) continue; const [x,y]=q.split(",").map(Number); if(coUps().some(p=>Math.abs(p.x-(x+0.5))<0.9&&p.y>y&&p.y-PH<y+1)) continue; setTile(x,y,"O"); delete L.crumb[q]; } }
 function coWorlds(k){ coLava(k); coShades(k); coPops(); coIce(); }
@@ -51,6 +51,6 @@ function coDoW(e,mine){ const [t,a,b,c]=e, g=CO.ids.get(a); switch(t){
   case 20: if(g&&g.alive&&!mine&&!(g.own==="me"&&MP.host)){ g.own="his"; g.on=true; g.tr=[]; g.n=0; } break;
   case 21: { for(const o of ents) if(o.k==="dia"&&Math.abs(o.x-a)<0.02) o.gone=true; if(L.dias) for(const d of L.dias) if(d.x===Math.floor(a)&&d.t<1&&tch(d.x,d.y)==="Y"){ setTile(d.x,d.y,"."); d.gone=true; } break; }
   case 22: coFlip(a); break;
-  case 23: if(L.pop){ (CO.pop||(CO.pop=new Set())).add(a); L.pop[a]=1; } break;
+  case 23: if(L.pop){ const q=a+"_"+b; (CO.pop||(CO.pop=new Set())).add(q); L.pop[q]=1; } break;
   case 24: coLavaOn(a); break; } }
 function coFastW(e){ if(e[0]===104&&CO.lv&&L.rise){ const [,T,sp,k,y]=e, V=CO.lv, h=V.h.get(k); if(h!=null&&L.rise.on&&Math.abs(h-y)>0.01){ L.rise.y+=y-h; V.h.clear(); CO.lvd=(CO.lvd||0)+1; } CO.at.push([T,()=>{ V.sp=sp; }]); } }

@@ -140,7 +140,7 @@ function bossPhaseCheck(e,hints){ const p=bossPhase(e); if(e.seen&&!e.hintStart&
   const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===2?!!e.iceHit:prevVul(e); }; }
 function updateGice(c){ const e=c.boss; c.t+=TICK; c.ox=c.x; c.oy=c.y; if(!e||!e.alive){ c.gone=true; return; } const ph=bossPhase(e);
   switch(c.st){
-    case "hang": for(const s of ents) if(s.k==="shot"&&!s.gone&&Math.abs(s.x-c.x)<0.5&&s.y>c.y-0.15&&s.y<c.y+1.2){ s.gone=true; c.st="shake"; c.t=0; SFX.crack(); } break;
+    case "hang": for(const s of ents) if(s.k==="shot"&&!s.gone&&Math.abs(s.x-c.x)<0.5&&s.y>c.y-0.15&&s.y<c.y+1.2){ s.gone=true; if(coOn()){ if(!s.gh&&!(c.kT>CO.k)){ SFX.crack(); c.kT=coDeal(2,coIdx(c)); } break; } c.st="shake"; c.t=0; SFX.crack(); } break;
     case "shake": if(c.t>0.3){ c.st="fall"; c.t=0; c.vy=0; } break;
     case "fall": { c.vy=Math.min((c.vy||0)+40*TICK,24); c.y+=c.vy*TICK; const tip=c.y+1.0;
       if(Math.abs(e.x-c.x)<e.w/2+0.15&&tip>e.y-e.h&&c.y<e.y){ const guard=ph>=2&&e.st==="stun"&&e.t<0.8;
@@ -166,10 +166,10 @@ function drawGice(c,sx,sy,t){ const T=TS, ay=(c.sy-(L?0:0)); const k=c.st==="gro
   const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==3) return; b.phaseHp=[4,2]; b.phaseN=null; b.mouthOpen=false; b.second=false; if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="wdecoy"); }; }
 function wormDecoy(e,tg){ const S=e.surf, lx0=e.lx0+1, lx1=e.lx1-1; let x=clamp(tg.x-(e.bx-tg.x),lx0,lx1); if(Math.abs(x-e.bx)<2.5) x=clamp(e.bx+(e.bx<tg.x?5:-5),lx0,lx1);
   ents.push({k:"wdecoy",decoy:true,boss:e,bx:x,x,y:S+2.5,surf:S,st:"rise",t:0,dir:1,hp:e.hp,maxHp:e.maxHp,phaseHp:e.phaseHp,w:1.5,h:1.25,lx0:e.lx0,lx1:e.lx1}); }
-function updateWdecoy(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive){ d.gone=true; return; } const S=d.surf, face=P.x<d.x?-1:1, od=[0,1.35,1.05,0.8][bossPhase(e)], ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+function updateWdecoy(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive){ d.gone=true; return; } const S=d.surf, tP=aimP(), face=tP.x<d.x?-1:1, od=[0,1.35,1.05,0.8][bossPhase(e)], ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
   d.hp=e.hp; d.dir=face;
   if(d.st==="rise"){ const k=ease(d.t/0.45); d.y=S+1-4.0*k; d.x=d.bx; if(d.t>0.45){ d.st="spit"; d.t=0; } }
-  else if(d.st==="spit"){ if(d.t>od&&!d.spat){ d.spat=true; SFX.spit(); const mis=aimErr(e); for(let i=0;i<2;i++){ const tx=P.x+mis+(i-0.5)*2.4, T2=0.85+0.12*i, hx=d.x+face*0.5, hy=d.y-0.6; ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((P.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
+  else if(d.st==="spit"){ if(d.t>od&&!d.spat){ d.spat=true; SFX.spit(); const mis=aimErr(e); for(let i=0;i<2;i++){ const tx=tP.x+mis+(i-0.5)*2.4, T2=0.85+0.12*i, hx=d.x+face*0.5, hy=d.y-0.6; ents.push({k:"goo",x:hx,y:hy,vx:(tx-hx)/T2,vy:((tP.y-0.4-hy)-0.5*28*T2*T2)/T2,ox:hx,oy:hy}); } }
     if(d.t>od+0.55){ d.st="dive"; d.t=0; } }
   else { d.y+=5*TICK; if(d.y>S+2.5){ d.gone=true; SFX.splash(); return; } }
   for(const s of ents) if(s.k==="shot"&&!s.gone&&Math.abs(s.x-d.x)<0.9&&s.y>d.y-1.4&&s.y<d.y+0.2){ s.gone=true; sparkle(s.x,s.y,"#8a7a70",6); SFX.crack(); }
