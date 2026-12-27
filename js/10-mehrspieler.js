@@ -81,7 +81,7 @@ function mpLobbyChanged(){ if(MP.fallback) mpRoomChanged(); }
 async function mpEnterRoom(code,asHost){
   const api=await mpApi(); if(!api){ mpRenderUI(); return; }
   if(MP.room) await mpLeaveRoom(true);
-  MP.code=code; MP.host=!!asHost; MP.he=0; MP.lastHostSeen=performance.now(); MP.lastSeq=-1; MP.remotes.clear(); MP.cfg=null; MP.myPeer=null; 
+  MP.code=code; MP.host=!!asHost; MP.he=0; MP.lastHostSeen=performance.now(); MP.lastSeq=-1; MP.remotes.clear(); MP.cfg=null; MP.myPeer=null; MP.hostPeer=null;
   MP.hcfg=asHost?{m:"party",l:"A1",en:0,seq:0,ph:"lobby"}:null;
   let r=null;
   try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
@@ -114,6 +114,8 @@ function mpRoomChanged(){
   const party=MP.inGame&&MP.cfg&&MP.cfg.m==="party"; for(const [k,r] of [...MP.remotes]){ if(r.isBot) continue; if(seen.has(k)){ r.away=0; r.bye=0; continue; } if(!r.away) r.away=now; if(MP.room.isBye&&MP.room.isBye(k)) r.bye=1; if(!party&&(r.bye||!MP.room.isBye||now-r.away>12000)) MP.remotes.delete(k); }
   mpElectHost();
 }
+/* Der Gastgeber hat sich verabschiedet oder ist als Gast zurück: Dann muss niemand vier Sekunden auf ihn warten */
+function mpHostQuit(){ const h=MP.hostPeer, r=h&&MP.remotes.get(h); return !!(h&&h!==MP.myPeer&&MP.room&&(MP.room.isBye&&MP.room.isBye(h)||r&&!r.away&&r.pres.v&&r.pres.h!==1)); }
 function mpElectHost(){
   if(MP.room&&MP.room.connected&&!MP.room.connected()) return; /* selbst gerade ohne Verbindung: nichts entscheiden */
   // Host = wer h:1 trägt; bei zwei Hosts gewinnt die höhere Host-Epoche (he), dann die kleinere Kennung.
@@ -122,8 +124,8 @@ function mpElectHost(){
   cand.sort((a,b)=>b.he-a.he||(a.peer<b.peer?-1:a.peer>b.peer?1:0));
   let hp=cand.length?cand[0].peer:null; const now=performance.now();
   if(hp){ MP.lastHostSeen=now; }
-  else if(now-(MP.lastHostSeen||0)>4000){ // Host länger als 4 s weg (kurzes App-Wechseln zählt nicht) → der kleinste übernimmt
-    const all=[...MP.remotes.values()].filter(r=>!r.away&&!r.isBot).map(r=>r.peer); if(MP.myPeer) all.push(MP.myPeer); all.sort(); hp=all[0]||null;
+  else if(now-(MP.lastHostSeen||0)>(mpHostQuit()?400:4000)){ // Host länger als 4 s weg (kurzes App-Wechseln zählt nicht) oder ausdrücklich gegangen → der kleinste übernimmt, der den Stand der Partie kennt. Wer gerade erst (wieder) hereinkommt, würde sonst mit einer leeren Runde weitermachen
+    const kn=[...MP.remotes.values()].filter(r=>!r.away&&!r.isBot), all=kn.filter(r=>r.pres.k!==0).map(r=>r.peer); if(MP.myPeer&&MP.cfg) all.push(MP.myPeer); if(!all.length){ all.push(...kn.map(r=>r.peer)); if(MP.myPeer) all.push(MP.myPeer); } all.sort(); hp=all[0]||null;
     if(hp&&hp===MP.myPeer&&!MP.host){ MP.host=true; MP.he=((MP.cfg&&MP.cfg.he)|0)+1; MP.hcfg=Object.assign({m:"party",l:"A1",en:0,seq:0,ph:"lobby"},MP.cfg||{},{he:MP.he}); MP.lastHostSeen=now; mpSendPresence(true); mpHostChanged(); } }
   else hp=MP.hostPeer&&!MP.remotes.has(MP.hostPeer)&&MP.hostPeer!==MP.myPeer?null:MP.hostPeer;
   if(MP.host&&hp&&hp!==MP.myPeer&&MP.myPeer){ MP.host=false; MP.hcfg=null; mpHostChanged(); }
@@ -163,7 +165,7 @@ function mpRemotePos(r,now){
   return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){
-  const p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sk:curSkin(),gn:curBlaster(),bu:COSM.buddy.cur(),jt:COSM.jet.cur(),rk:COSM.rocket.cur()};
+  const p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,k:MP.cfg?1:0,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sk:curSkin(),gn:curBlaster(),bu:COSM.buddy.cur(),jt:COSM.jet.cur(),rk:COSM.rocket.cur()};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
     const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0);
