@@ -85,7 +85,7 @@ BIG.show={id:"show",n:"Showdown",tip:"",fit:LW,len:52,free:true,fire:true,def:10
 function shTake(S,i){ if(S.rd.has(ptMe())) return; ptLog(["k",BIG.show.offer(S,ptMe())[i]]); SFX.power(); }
 
 // ---- Anzeige -----------------------------------------------------
-function shPre(S,T,R){ const Z=SH, me=ptMe(); if(T<0) return; if(!ptIn(me)){ hgText("Watching. You join next round",SW/2,Z*0.17,Z*0.042,"#dcecf2"); return; } const own=S.c.get(me)||[];
+function shPre(S,T,R){ const Z=SH, me=ptMe(); if(T<0) return; if(!ptIn(me)){ hgText("Watching. You join next round",SW/2,Z*0.17,Z*0.042,"#cfdcff"); return; } const own=S.c.get(me)||[];
   if(S.rd.has(me)){ const w=S.ids.filter(i=>!S.rd.has(i)&&(i===me||MP.remotes.has(i))).length; if(R<-1.6) labHint(S.w0===me&&!S.pk.has(me)?"You won the last round. The others pick a card":w?`Waiting for ${w} more`:"Everyone is ready",Z*0.185); shOwn(own,Z*0.3); return; }
   dim(0.42); const o=BIG.show.offer(S,me), h=Z*0.52, w=Math.min(Z*0.46,(SW-Z*0.2)/3), g=Z*0.03, x0=SW/2-(w*3+g*2)/2; hgText(S.w0?"Pick a card to get even":"Pick your first card",SW/2,Z*0.2,Z*0.06,"#fff","center",900); o.forEach((k,i)=>{ const q=SC[k], u=clamp((T-0.1-i*0.1)/0.25,0,1), e=1-(1-u)*(1-u), c=own.filter(z=>z===k).length; srCard(x0+i*(w+g),Z*0.28,w,h,{n:q.n,d:q.d,c:SC_COL[q.t],tag:SC_TY[q.t]+(c?` · you have ${c}`:""),a:u,dy:(1-e)*Z*0.06,ic:r=>shIcon(q.k,r,titleT+T),act:()=>shTake(S,i)}); }); shOwn(own,Z*0.87); }
 /* eigene Karten als kleine Marken */
