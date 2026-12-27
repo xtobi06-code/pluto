@@ -41,7 +41,7 @@ const RAR_OF={
  jet:{1:"frost rainbow pixel thunder",2:"void feather galaxy",3:"quasar eclipse"}};
 const RAR_MAP={}; for(const k in RAR_OF) for(const n in RAR_OF[k]) for(const id of RAR_OF[k][n].split(" ")) RAR_MAP[k+"-"+id]=+n;
 const rarity=(kind,s)=>RAR_MAP[kind+"-"+s.id]||0;
-const rarSort=(kind,l)=>l.map((s,i)=>[rarity(kind,s),i,s]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(q=>q[2]);
+const rarSort=(kind,l,pr=s=>s.coins||s.price||0)=>l.map((s,i)=>[rarity(kind,s),i,s]).sort((a,b)=>a[0]-b[0]||pr(a[2])-pr(b[2])||a[1]-b[1]).map(q=>q[2]);
 
 // ---- Hilfen ----
 function hgText(s,x,y,z,c,al="center",w=800,max=0){ if(s==="🔒"){ icLock(cx,x,y,z*0.95,"#cfdcff"); return z; } if(s==="✓"){ icCheck(cx,x,y,z*0.62,c); return z; } cx.save(); cx.font=font(z,w); cx.textAlign=al; cx.textBaseline="middle"; if(max){ const q=cx.measureText(s).width; if(q>max) cx.font=font(z*max/q,w); } cx.fillStyle=c; cx.fillText(s,x,y); const q=cx.measureText(s).width; cx.restore(); return q; }
@@ -121,7 +121,7 @@ function hgPath(A,dt){ const S=SH, [n,max]=starsTotal(), t=titleT, U=S*0.0475, s
     if(q.s){ const w=S*0.23, h=S*0.27, yy=y-r-S*0.022-h; hgCard(x-w/2,yy,w,h,false,SH*0.03,rarity(q.kind,q.s)); if(got){ cx.lineWidth=3*DPR; cx.strokeStyle="#ff8a2a"; cx.stroke(); } hgIcon(q.kind,q.s,x,yy+h*0.46,w,h*0.62,t+i,{a:got?1:0.35}); hgText(q.s.name,x,yy+h*0.89,S*0.033,"#fff","center",900,w*0.9); hgText(got?"✓":"🔒",x+w*0.37,yy+h*0.12,S*(got?0.042:0.032),got?"#6fe08a":"#fff","center",900); uiButtons.push({x:x-w/2,y:yy,w,h:h+r*2,act:()=>{ if(COSM[q.kind].own(q.s)) hgGoEquip(q.kind,q.s.id); else SFX.bump(); }}); }
     else { const yy=y-r-S*0.036; cx.save(); if(got) cx.globalAlpha=0.6; const w=hgPrice("+"+q.c,-9999,0,S*0.038); hgPrice("+"+q.c,x+w/2,yy,S*0.038); cx.restore(); } });
   { /* Rumpfmitte liegt auf der Bahn, Bug und Heck ebenfalls: Richtung aus der Sehne */ const R=S*0.052, sc=HG.pos-R*1.6/U, d=R*1.5/U; let a0=0, k=d; for(let i=0;i<3;i++){ a0=Math.atan2(Y(sc+k)-Y(sc-k),2*k*U); k=d*Math.cos(a0); } hgShip(X(sc),(Y(sc+k)+Y(sc-k)+2*Y(sc))/4-R*0.1*Math.cos(a0),a0,R,HG.flyT<1); }
-  for(const p of HG.pops) p.t+=dt; HG.pops=HG.pops.filter(p=>p.t<1.5); for(const p of HG.pops){ cx.save(); cx.globalAlpha=clamp((1.5-p.t)*2,0,1); hgText(p.x,X(p.n),Y(p.n)-S*0.17-p.t*S*0.08,S*0.055,"#ffe27a","center",900); cx.restore(); }
+  for(const p of HG.pops) p.t+=dt; HG.pops=HG.pops.filter(p=>p.t<1.5); for(const p of HG.pops){ cx.save(); cx.globalAlpha=clamp((1.5-p.t)*2,0,1); hgText(p.x,X(p.n),Y(p.n)-S*(p.x[0]==="+"?0.17:0.4)-p.t*S*0.05,S*0.055,"#ffe27a","center",900); cx.restore(); }
   const nx=stops.filter(q=>q.n>n), c=nx.find(q=>!q.s), s=nx.find(q=>q.s), left=q=>`${q.n-n} star${q.n-n===1?"":"s"}`; const msg=!nx.length?"All stars collected – legendary!":[s&&[s.n,`${s.s.name} in ${left(s)}`],c&&[c.n,`+${c.c} coins in ${left(c)}`]].filter(Boolean).sort((p,q)=>p[0]-q[0]).map(q=>q[1]).join("  ·  ");
   cx.save(); cx.font=font(S*0.037,800); const w=cx.measureText(msg).width+S*0.08; cx.restore(); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,SW/2-w/2,A.bot-S*0.07,w,S*0.07,S*0.016); cx.fill(); hgText(msg,SW/2,A.bot-S*0.034,S*0.037,"#ffe9a8");
   if(HG.cam!=null&&Math.abs(HG.cam-n)>12) { const bs=S*0.1, d=HG.cam>n?-1:1, bx=d<0?A.m:SW-A.m-bs, by=A.bot-bs; edIconBtn({x:bx,y:by,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(-d*q*0.12,-q*0.2);cx.lineTo(d*q*0.12,0);cx.lineTo(-d*q*0.12,q*0.2);cx.stroke();}); uiButtons.push({x:bx,y:by,w:bs,h:bs,act:()=>{ HG.goto=n; HG.vel=0; SFX.click(); }}); } }

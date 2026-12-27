@@ -20,6 +20,8 @@ let SKIN_NEW=[]; // im Abschluss-Bildschirm angezeigt
 function skinCheckNew(before){ const now=unlockedSkinIds(); SKIN_NEW=now.filter(id=>!before.includes(id)); if(SKIN_NEW.length) setTimeout(()=>SFX.star(),400); }
 
 // ---- Zeichnen ----
+/* Teil einer Figur um einen festen Punkt verkleinern (Flügel an der Schulter, Geweih am Kopf) */
+function sAb(g,x,y,k,f){ g.save(); g.translate(x,y); g.scale(k,k); g.translate(-x,-y); f(); g.restore(); }
 function skinLegs(g,T,sw,air,col,foot,len=0.3,w=0.2){
   const leg=(off,ang,c)=>{ g.save(); g.translate(off,-T*len*0.93); g.rotate(ang); g.fillStyle=c; rr(g,-T*w/2,0,T*w,T*len,T*0.08); g.fill(); g.fillStyle=foot; rr(g,-T*(w/2+0.02),T*(len-0.1),T*(w+0.08),T*0.1,T*0.05); g.fill(); g.restore(); };
   return { back:()=>leg(-T*0.1,air?-0.5:-sw,shade(col,-0.18)), front:()=>leg(T*0.1,air?0.35:sw,col) }; }
@@ -60,7 +62,7 @@ const SKIN_DRAW={
 function drawSkin(x,y,o){ const T=TS, g=cx, S=o.big?1.15:1, at=performance.now()/1000; g.save(); g.translate(x,y); g.scale(o.face*o.sqx*S,o.sqy*S);
   const air=o.air, sw=air?0.5:Math.sin(o.walk*Math.PI)*0.55, still=air?0:1; /* fester Versatz: früher sprang der Arm bei jedem Schritt kurz in die Stehhaltung */
   const bk=o.jet&&o.skin!=="pirate"?backOf(o.skin):null; if(o.boost>0) o.skin==="pirate"?drawPlume(g,T,0,-T*0.08,o.boost,o.jet):drawPlume(g,T,T*(bk||BACK._)[0],T*((bk||BACK._)[1]+0.23*(bk||BACK._)[2]),o.boost,o.jet); if(bk&&!bk[3]) drawBackPack(g,T,bk[0],bk[1],bk[2],o.jet); PACK_FN=bk&&bk[3]?T1=>drawBackPack(g,T1||T,bk[0],bk[1],bk[2],o.jet):null;
-  SKIN_AIM=!!o.blaster; SKIN_SHOES=!!o.shoes; SKIN_HAND=SKIN_ARM=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=SKIN_SHOES=false; if(PACK_FN&&window.PACKLOG) PACKLOG.push(o.skin); packNow(); const hand=SKIN_HAND, arm=SKIN_ARM; SKIN_HAND=SKIN_ARM=null;
+  SKIN_AIM=!!o.blaster; SKIN_SHOES=!!o.shoes; SKIN_HAND=SKIN_ARM=null; SKIN_DRAW[o.skin](g,T,o,{sw,air,still,at,blink:o.blink,boost:o.boost||0}); SKIN_AIM=SKIN_SHOES=false; packNow(); const hand=SKIN_HAND, arm=SKIN_ARM; SKIN_HAND=SKIN_ARM=null;
   if(o.blaster){ g.save(); if(hand) g.translate(T*hand[0],T*(hand[1]-0.085)); else g.translate(T*0.26,-T*0.5); drawBlasterGun(g,T*0.2,o.mega,o.gun); g.restore(); if(hand&&arm) skinGrip(g,T,hand,arm,o.skin); }
   if(o.acc&&o.skin!=="pluto"){ g.fillStyle=o.acc; g.beginPath(); g.arc(-T*0.02,-T*0.12,T*0.05,0,7); g.fill(); } // Spielerfarbe im Mehrspieler als kleiner Punkt
   g.restore(); }
