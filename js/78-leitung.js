@@ -8,7 +8,7 @@ PT.dl=0;
 /* wer nicht mitspielt, hat in der Arena keine Figur. Gilt an der Quelle, also für jedes Spiel und jedes Gerät */
 { const p=mpRemotePos; mpRemotePos=function(r,now){ if(ptOn()&&PT.cur&&!ptIn(r.peer)) return null; return p(r,now); }; }
 /* so viele Sekunden zeigt dieses Gerät die Ereignisse eines Mitspielers verspätet, damit sie beim Zeichnen schon alle da sind */
-const ptNeed=r=>clamp((r.lag==null?0.12:r.lag)+0.09,0.1,0.5);
+const ptNeed=r=>clamp((r.lag==null?0.12:r.lag)*1.1+0.09,0.1,0.9);
 function ptBeh(id){ if(PT.solo||id===ptMe()) return 0; const r=MP.remotes.get(id); return !r||r.bot?0:Math.max(0,ptNeed(r)-PT.dl); }
 /* Böden, die der Gastgeber für seine Roboter braucht, können nicht nachlaufen */
 const PT_FLOOR=new Set(["ice","color","sums","bump"]);

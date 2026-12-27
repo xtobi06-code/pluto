@@ -145,7 +145,7 @@ function mpSample(r,pr,now){
   // Münzen anderer Spieler (Münzjagd)
 }
 /* ein Bewegungspunkt; abs: Zeit in der gemeinsamen Uhr, dann ist die Laufzeit genau bekannt */
-function mpPush(r,s,abs){ const b=r.buf, l=b[b.length-1], q={t:+s[7]||0,abs,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0,vx:clamp(+s[5]||0,-40,40),vy:clamp(+s[6]||0,-40,40)}; if(l&&l.abs===abs&&q.t<l.t) return; b.push(q); if(b.length>24) b.shift(); if(abs){ /* wie alt Nachrichten dieses Spielers hier ankommen */ const a=clamp((mpClock()-q.t)/1000,0,1); r.lag=r.lag==null?a:r.lag+(a-r.lag)*(a>r.lag?0.25:0.02); } }
+function mpPush(r,s,abs){ const b=r.buf, l=b[b.length-1], q={t:+s[7]||0,abs,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0,vx:clamp(+s[5]||0,-40,40),vy:clamp(+s[6]||0,-40,40)}; if(l&&l.abs===abs&&q.t<l.t) return; b.push(q); if(b.length>44) b.shift(); if(abs){ /* wie alt Nachrichten dieses Spielers hier ankommen */ const a=clamp((mpClock()-q.t)/1000,0,1); r.lag=r.lag==null?a:r.lag+(a-r.lag)*(a>r.lag?0.25:0.02); } }
 /* wo die Figur ohne das neue Paket jetzt stünde */
 function mpAhead(d,r,dt){ const l=r.lc; return l?[d.x+l.vx*dt/1000,d.y]:[d.x,d.y]; }
 /* Wo steht die Figur s Sekunden nach dem letzten Paket? Gerechnet wird Schritt für Schritt mit der Physik des Spiels. Mit bloßer Geschwindigkeit mal Zeit fiel sie bei
