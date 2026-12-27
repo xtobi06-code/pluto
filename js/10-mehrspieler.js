@@ -151,13 +151,15 @@ function mpAhead(d,r,dt){ const l=r.lc; return l?[d.x+l.vx*dt/1000,d.y]:[d.x,d.y
 /* Wo steht die Figur s Sekunden nach dem letzten Paket? Gerechnet wird Schritt für Schritt mit der Physik des Spiels. Mit bloßer Geschwindigkeit mal Zeit fiel sie bei
    Verzögerung durch schwebende Plattformen und sprang danach mehrere Felder zurück */
 function mpFore(c,s){ if(!L||c.fl&6||s<=0) return [c.x,c.y]; const v=Math.abs(c.vx), d=v>0.3?Math.sign(c.vx):0, q={x:c.x,y:c.y,vx:c.vx,vy:c.vy,ground:!!(c.fl&256),jumps:0}; for(let t=s;t>1e-4;t-=TICK){ ptSim(q,d,false,Math.min(TICK,t),d?v:RUN); /* wer läuft, bleibt oben: An der Kante springen fast alle ab, ein vorhergesagter Sturz müsste gleich wieder zurückgenommen werden */ if(c.fl&256){ q.y=c.y; q.vy=0; q.ground=true; } } return [q.x,q.y]; }
+/* Schneller als hier kann sich im Spiel niemand bewegen. Jede Korrektur bleibt darunter und ist deshalb höchstens ein zügiges Gleiten, nie ein Sprung */
+function mpGlide(a,q,dt){ if(!a) return q; const m=0.027*Math.max(4,dt), x=q.x-a.x, y=q.y-a.y, w=Math.hypot(x,y); if(w>m){ q.x=a.x+x*m/w; q.y=a.y+y*m/w; } return q; }
 function mpRemotePos(r,now){
   // Vorausschätzung aus dem letzten Paket, weich nachgeführt → Mitspieler erscheinen fast dort, wo sie wirklich sind
   const b=r.buf; if(!b.length) return null; const c=b[b.length-1];
   const age=c.abs?clamp((mpClock()-c.t)/1000,0,0.25):clamp((now-r.off-c.t)/1000+0.04,0,0.15), [tx,ty]=mpFore(c,age);
   /* Vorhergesagte Stelle plus Restfehler, der nach jedem neuen Paket schnell ausklingt: kein Nachhinken bei gleichmäßiger Bewegung, kein Ruckeln bei Korrekturen */
-  const d=r.disp, dt=clamp(now-(r.dt0||now),0,100); r.dt0=now; if(!d||Math.abs(d.x-tx)>6||Math.abs(d.y-ty)>6||(c.fl^(r.lfl||0))&6){ r.ex=r.ey=0; } else if(c!==r.lc){ const a=mpAhead(d,r,dt); r.ex=a[0]-tx; r.ey=a[1]-ty; if(c.fl&256&&!(r.lfl&256)) r.ey*=0.5; } r.lc=c; r.lfl=c.fl; /* große Abweichungen gleiten etwas länger, statt in einem Bild zu springen */ const k=Math.exp(-dt/(45+28*Math.min(2.5,Math.hypot(r.ex||0,r.ey||0)))); r.ex=(r.ex||0)*k; r.ey=(r.ey||0)*k;
-  r.pv=[tx,ty]; r.disp={x:tx+r.ex,y:ty+r.ey};
+  const d=r.disp, dt=clamp(now-(r.dt0||now),0,100); r.dt0=now; /* nur beim Ausscheiden und Wiedereinsteigen darf die Figur den Ort sofort wechseln */ const neu=!d||(c.fl^(r.lfl||0))&6; if(neu){ r.ex=r.ey=0; } else if(c!==r.lc){ const a=mpAhead(d,r,dt); r.ex=a[0]-tx; r.ey=a[1]-ty; if(c.fl&256&&!(r.lfl&256)) r.ey*=0.5; } r.lc=c; r.lfl=c.fl; /* große Abweichungen gleiten etwas länger, statt in einem Bild zu springen */ const k=Math.exp(-dt/(45+28*Math.min(2.5,Math.hypot(r.ex||0,r.ey||0)))); r.ex=(r.ex||0)*k; r.ey=(r.ey||0)*k;
+  r.pv=[tx,ty]; r.disp=mpGlide(neu?null:d,{x:tx+r.ex,y:ty+r.ey},dt); r.ex=r.disp.x-tx; r.ey=r.disp.y-ty;
   return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
 function mpBuildPresence(){

@@ -8,12 +8,13 @@ PORT=int(os.environ.get("PLUTO_PORT","8097"))
 class Still(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 def netz(lag,jit): return """(()=>{ const W=window.WebSocket, L=%d, J=%d; window.WebSocket=class extends W{ constructor(...a){ super(...a); this.q1=0; this.q2=0; } send(d){ const t=Math.max(this.q1,performance.now()+L+Math.random()*J); this.q1=t; setTimeout(()=>{ try{ super.send(d); }catch(e){} },t-performance.now()); } set onmessage(f){ super.onmessage=ev=>{ const t=Math.max(this.q2,performance.now()+L+Math.random()*J); this.q2=t; setTimeout(()=>f(ev),t-performance.now()); }; } get onmessage(){ return super.onmessage; } }; })();"""%(lag,jit)
-WACHE="""()=>{ window.LF={geist:new Map(),tor:{},torN:{},sprung:[],n:0,zone:0,zoneN:0}; const lp=new Map();
+WACHE="""()=>{ window.LF={gef:{},geist:new Map(),tor:{},torN:{},sprung:[],n:0,zone:0,zoneN:0}; const lp=new Map();
  { const s=step; step=function(){ try{ if(window.ICH!=null&&PT.cur&&state==='play'&&PT.cur.me.out==null&&PT.cur.me.done==null) spielIch(window.ICH); }catch(e){ window.IFehler=(window.IFehler||new Set()).add(e.message); } s(); }; }
  { const p=mpNameTag; mpNameTag=function(x,y,n,...a){ if(ptOn()&&PT.cur&&ptPhase()!=='res'){ const w=mpParticipants().find(q=>!q.me&&ptName(q)===n); if(w&&!ptIn(w.peer)&&x>0&&x<SW&&y>0&&y<SH) LF.geist.set(PT.cur.G.id+':'+n,(LF.geist.get(PT.cur.G.id+':'+n)||0)+1); } return p(x,y,n,...a); }; }
  { const p=mpDrawRemotes; mpDrawRemotes=function(ox,oy){ const r=p(ox,oy); if(ptOn()&&PT.cur&&ptPhase()==='play'){ const C=PT.cur, G=C.G; LF.n++;
    if(G.id==='flap') for(const id of C.S.ids) if(id!==ptMe()&&!C.S.o.has(id)&&PT.T>1.2){ const q=G.seen?G.seen(C.S,id,PT.T):[G.xs(C.S,id),G.y(C.S,id,PT.T),PT.T]; for(const g of C.S.g){ const d=Math.abs(G.gx(g,C.S,id,q[2])-q[0]); if(d<0.72){ LF.torN[id]=(LF.torN[id]||0)+1; const v=Math.abs(q[1]-g.y)-(g.h/2-0.3); if(v>0.04) LF.tor[id]=(LF.tor[id]||0)+1; } } }
-   if(!G.nb) for(const z of MP.remotes.values()){ const q=z.cur; if(!q||q.fl&6||!ptIn(z.peer)) continue; const a=lp.get(z.peer); if(a&&a[2]===C&&Math.hypot(q.x-a[0],q.y-a[1])>1.6) LF.sprung.push([G.id,+PT.T.toFixed(1),z.n,+Math.hypot(q.x-a[0],q.y-a[1]).toFixed(1)]); lp.set(z.peer,[q.x,q.y,C]); } } return r; }; } }"""
+   if(!G.nb) for(const z of MP.remotes.values()){ const q=z.cur; if(!q||q.fl&6||!ptIn(z.peer)) continue; const a=lp.get(z.peer); const jn=performance.now(), w=a?Math.hypot(q.x-a[0],q.y-a[1]):0; if(a&&a[2]===C&&!(a[4]&2)&&w>0.8&&w/Math.max(8,jn-a[3])>0.04) LF.sprung.push([G.id,+PT.T.toFixed(1),z.n,+w.toFixed(1)]); lp.set(z.peer,[q.x,q.y,C,jn,q.fl]);
+     /* läuft eine lebende Figur im Bild durch eine Gefahr, der sie in Wirklichkeit ausgewichen ist? */ const hz=['meteor','beam','cross'].includes(G.id)?G.hit:G.id==='rocks'&&!ptIsB(z.peer)?G.hits:null; if(hz&&PT.T>1&&ptStat({peer:z.peer,pres:z.pres,r:z}).out==null){ const k=P.dead||P.hidden?'zuschauen':'spielen'; const o=LF.gef[k]||(LF.gef[k]=[0,0]); o[1]++; if(hz.call(G,C.S,PT.T,q.x,q.y)) o[0]++; } } } return r; }; } }"""
 async def jagd(A,G,dauer,L):
     """Comet Chase: Alle Geräte müssen denselben Ersten, dasselbe Bildfeld und denselben Fortschritt haben, und niemand bleibt außerhalb am Leben."""
     await A.evaluate("()=>{ MP.over=false; srOpen('chase'); PT.gv.chase=20; mpHostStart(); }"); t0=time.time(); d=[]; f=[]; fern={}; runden={}; anders={}; lauf=laengste=0
@@ -56,13 +57,13 @@ async def main():
             if os.environ.get("KURZ"): ganz=[ganz[0]]
             for name,k in ganz:
                 await A.evaluate("""([i,k])=>{ const o=ptOrder(), me=ptMe(), ben=o.find(q=>q!==me&&!/^bot/.test(q)), bt=o.filter(q=>/^bot/.test(q)), ps=k==null?o:k==='b0'?[ben,bt[0]]:k==='a0'?[me,bt[0]]:bt.slice(0,2); const pa=ptNext(0,9,{},1+Math.floor(Math.random()*9e8),{ps}); pa.g=PT_GAMES.findIndex(q=>q.id===i); pa.t0=Math.round(ptClock()+900); pa.k='mix'; mpHostSet({pa}); }""",[spiel,k])
-                for q in G.values(): await q.evaluate("()=>{ LF.geist.clear(); LF.tor={}; LF.torN={}; LF.sprung=[]; LF.n=0; }")
+                for q in G.values(): await q.evaluate("()=>{ LF.geist.clear(); LF.tor={}; LF.torN={}; LF.gef={}; LF.sprung=[]; LF.n=0; }")
                 t0=time.time(); bild=0
                 while time.time()-t0<(28 if spiel in ("flap","count","dash") and not os.environ.get("KURZ") else int(os.environ.get("KURZ","14"))):
                     await asyncio.sleep(0.7)
                     if not bild and time.time()-t0>6: bild=1; await asyncio.gather(*[q.screenshot(path=f"{BILDER}/leitung-{spiel}-{k or 'alle'}-{n}.png") for n,q in G.items()])
                     if await A.evaluate("()=>ptPhase()==='res'"): break
                 for n,q in G.items():
-                    r=await q.evaluate("()=>[LF.n,[...LF.geist],Object.entries(LF.torN).map(([k,v])=>[ptName(mpParticipants().find(p=>p.peer===k)||{}),Math.round(100*(LF.tor[k]||0)/v)+' %']),LF.sprung.slice(0,6)]"); print(spiel.ljust(8),name.ljust(20),n.ljust(5),"Bilder",r[0],"| Unbeteiligte zu sehen:",r[1] or "keine","| ragt durchs Tor:",r[2] or "-","| Sprünge:",r[3] or "keine")
+                    r=await q.evaluate("()=>[LF.n,[...LF.geist],Object.entries(LF.torN).map(([k,v])=>[ptName(mpParticipants().find(p=>p.peer===k)||{}),Math.round(100*(LF.tor[k]||0)/v)+' %']),LF.sprung.slice(0,6),LF.sprung.length,Object.entries(LF.gef).map(([k,v])=>k+' '+(100*v[0]/v[1]).toFixed(1)+' %')]"); print(spiel.ljust(8),name.ljust(20),n.ljust(5),"Bilder",r[0],"| Unbeteiligte zu sehen:",r[1] or "keine","| ragt durchs Tor:",r[2] or "-","| Sprünge:",r[4],r[3] or "","| in Gefahr gezeichnet:",r[5] or "-")
         print("Fehler",list(dict.fromkeys(L.fehler))[:8],[await g.evaluate("()=>[...(window.IFehler||[])]") for g in G.values()])
 if __name__=="__main__": asyncio.run(main())
