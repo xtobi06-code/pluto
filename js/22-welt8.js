@@ -50,7 +50,7 @@ let darkCv=null, darkCx=null;
     const hole=(x,y,r,a=1)=>{ const X=(x-ox)*T, Y=(y-oy)*T, R=r*T; if(X<-R||X>SW+R||Y<-R||Y>SH+R) return; const g=d.createRadialGradient(X,Y,0,X,Y,R);
       g.addColorStop(0,`rgba(0,0,0,${a})`); g.addColorStop(0.6,`rgba(0,0,0,${a*0.92})`); g.addColorStop(1,"rgba(0,0,0,0)"); d.fillStyle=g; d.beginPath(); d.arc(X,Y,R,0,7); d.fill(); };
     const px=P.ox+(P.x-P.ox)*renderAlpha(), py=P.oy+(P.y-P.oy)*renderAlpha();
-    hole(px,py-0.7,LIGHT_P*(1+0.03*Math.sin(t*5)));
+    hole(px,py-0.7,LIGHT_P*(1+0.03*Math.sin(t*5))); if(coOn()&&coMateUp()){ const q=coMate().disp||coMate().cur; hole(q.x,q.y-0.7,LIGHT_P*(1+0.03*Math.sin(t*5+1))); }
     for(const e of ents){ switch(e.k){
       case "lantern": if(e.off) break; hole(e.x,e.y-0.85,e.on?LIGHT_C*(1+0.08*(e.flash||0)):(e.cd>0?0.7:1.4),e.on?1:(e.cd>0?0.35:0.7)); break;
       case "shard": hole(e.x,e.y,3.0,0.95); break;

@@ -8,7 +8,7 @@ async def main():
     async with Lauf(640,300) as L:
         A,B,code=await zwei(L); G={"Anna":A,"Ben":B}; H="()=>{ coHearts=()=>{ if(L) L.lives=4; }; }"
         for g in G.values(): await g.evaluate(SPION); await g.evaluate(H)
-        await start(A,B,"1-4"); t0=time.time(); naechst=6; ruhe=0; ung={}; er=[]; runden=0; S0=None
+        await A.evaluate("()=>{ for(const l of LEVELS) save.levels[l.id]={stars:[false,false,false],done:true,bestTime:60,bestCoins:0}; mpSendPresence(true); }"); await B.evaluate("()=>{ for(const l of LEVELS) save.levels[l.id]={stars:[false,false,false],done:true,bestTime:60,bestCoins:0}; mpSendPresence(true); }"); await A.wait_for_timeout(700); LV=os.environ.get("LEVEL","1-4"); await A.evaluate("([w,k])=>{ MAP.w=w; MAP.cur=MAP.sel=k; coStart(w,k); }",[int(LV.split("-")[0])-1,int(LV.split("-")[1])-1]); await A.wait_for_timeout(2500); t0=time.time(); naechst=6; ruhe=0; ung={}; er=[]; runden=0; S0=None
         while time.time()-t0<d:
             t=time.time()-t0; await A.wait_for_timeout(400)
             try: S={n:json.loads(await g.evaluate(STAND2)) for n,g in G.items()}

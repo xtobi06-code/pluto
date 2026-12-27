@@ -41,7 +41,7 @@ function mechPre(){ if(!L) return;
   // steigende Lava
   if(L.riseTrig&&!L.rise){ const tx=Math.min(...L.riseTrig), ry=L.riseRow; let a=tx, b=tx; while(a>0&&!SOLID.has(tch(a-1,ry))) a--; while(b<L.W-1&&!SOLID.has(tch(b+1,ry))) b++;
     L.rise={y:L.H+1,y0:L.H+1,on:false,trig:tx,x0:a,x1:b+1,lim:L.riseLimit??4}; }
-  if(L.rise){ const r=L.rise;
+  if(L.rise&&!coOn()){ /* zu zweit: 82-koop-welten.js */ const r=L.rise;
     if(!r.on&&P.x>r.trig){ r.on=true; trauma=Math.min(1,trauma+0.3); SFX.slam(); }
     if(r.on&&!L.bossDead&&!P.win){ const gap=r.y-P.y, sp=gap>9?3.2:gap>5?1.35:0.95; r.y=Math.max(r.lim,r.y-sp*TICK); }
     if(!P.dead&&P.y-0.3>r.y&&P.x>r.x0&&P.x<r.x1) die(false,true); }
