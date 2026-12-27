@@ -101,7 +101,7 @@ function musSchedule(){ const beat=60/76/2; while(MUS.next<AC.currentTime+0.6){ 
     if(i===8&&Math.floor(s/64)%2===1) musNote(mf(ch[3]+24),t,beat*4,"triangle",0.018,0.02);
     MUS.next+=beat; MUS.step++; } }
 const MUS_STATES=new Set(["title","solar","map","hangar","edlist"]);
-setInterval(()=>{ if(!AC||AC.state!=="running") return; const want=musicOn&&!muted&&MUS_STATES.has(typeof state!=="undefined"?state:"")&&!(typeof MP!=="undefined"&&MP.inGame);
+setInterval(()=>{ if(!AC||AC.state!=="running") return; const want=musicOn&&!muted&&MUS_STATES.has(typeof state!=="undefined"?state:"")&&!(typeof MP!=="undefined"&&mpA());
   if(want&&!MUS.playing){ const n=musNodes(); if(!n) return; MUS.playing=true; MUS.next=Math.max(MUS.next,AC.currentTime+0.05); n.out.gain.cancelScheduledValues(AC.currentTime); n.out.gain.setValueAtTime(Math.max(0.0001,n.out.gain.value),AC.currentTime); n.out.gain.exponentialRampToValueAtTime(0.9,AC.currentTime+1.5); }
   if(!want&&MUS.playing){ MUS.playing=false; const n=MUS.nodes; n.out.gain.cancelScheduledValues(AC.currentTime); n.out.gain.setValueAtTime(Math.max(0.0001,n.out.gain.value),AC.currentTime); n.out.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.8); }
   if(MUS.playing) musSchedule(); },150);

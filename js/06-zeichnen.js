@@ -212,7 +212,8 @@ function drawWorld(alpha){
   }
   // Münz-Pops aus Blöcken
   for(const p of pops){ const f=((t*20)|0)%8; cx.globalAlpha=clamp(1-p.t/0.55,0,1); cx.drawImage(SPR.coin[f],(p.x-ox)*TS-TS/2,(p.y-oy)*TS-TS/2); cx.globalAlpha=1; }
-  // Spieler
+  // Spieler (zu zweit steht die eigene Figur vorn)
+  if(coOn()) mpDrawRemotes(ox,oy);
   if(!P.hidden&&!(ptOn()&&PT.cur&&PT.cur.G.nb)){
     const ix=lerp(P.ox,P.x,alpha), iy=lerp(P.oy,P.y,alpha); const sx=(ix-ox)*TS, sy=(iy-oy)*TS;
     jetDraw(ox,oy); if(P.win){ cx.save(); cx.globalAlpha=clamp(((P.winS||1)-0.35)*2,0,1); } drawBuddyWorld(COSM.buddy.cur(),BUDDY_ME,ix,iy,P.face,P.dead,ox,oy); if(P.win) cx.restore();
@@ -225,7 +226,7 @@ function drawWorld(alpha){
       gl.addColorStop(0,"rgba(143,233,255,0)");gl.addColorStop(0.85,"rgba(143,233,255,.35)");gl.addColorStop(1,"rgba(200,250,255,.7)");
       cx.fillStyle=gl;cx.beginPath();cx.arc(sx,sy-TS*0.66,r,0,7);cx.fill(); }
   }
-  mpDrawRemotes(ox,oy);
+  if(!coOn()) mpDrawRemotes(ox,oy);
   drawMechOver(ox,oy,t);
   // Partikel
   for(const p of parts){ const a=1-p.t/p.life; cx.globalAlpha=a; cx.fillStyle=p.c; const px=(p.x-ox)*TS,py=(p.y-oy)*TS,r=p.r*TS*(p.star?1.4:1)*(0.5+a*0.5);
@@ -261,7 +262,7 @@ function drawHUD(){
   // Sterne
   for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; icStar(cx,x,y,s*0.46,!!L.stars[i],"rgba(255,255,255,.3)"); }
   // Leben
-  if(L.lives!=null) for(let i=0;i<3;i++) heartPath(cx,m+s*0.45+i*s*0.85,my+s*1.55,s*0.34,i<L.lives);
+  if(L.lives!=null) for(let i=0;i<(coOn()?CO_H:3);i++) heartPath(cx,m+s*0.45+i*s*0.85,my+s*1.55,s*0.34,i<L.lives);
   // Buttons oben rechts
   const b=hudButtons();
   roundBtn(b.pause.x,b.pause.y,b.pause.s,s2=>{cx.fillRect(-s2*0.16,-s2*0.2,s2*0.11,s2*0.4);cx.fillRect(s2*0.05,-s2*0.2,s2*0.11,s2*0.4);},0.8);

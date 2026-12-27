@@ -228,7 +228,7 @@ function arenaLockFind(b){ const gy=Math.round(b.sy??b.y); const sol=(x,y)=>SOLI
   for(let c=Math.floor(b.sx??b.x)-1;c>0;c--){ if(sol(c,gy-1)&&sol(c,gy-2)&&sol(c,gy-3)&&(sol(c,gy)||tch(c,gy)==="L")){ let top=gy-1; while(top>0&&sol(c,top-1)) top--; return {x:c,top}; } } return null; }
 function arenaUnlock(){ if(L&&L.lock&&L.lock.cells){ for(const [x,y] of L.lock.cells) if(tch(x,y)==="B") setTile(x,y,"."); L.lock.cells=null; L.lock.on=false; } }
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(typeof L==="undefined"||!L) return; arenaUnlock(); L.lock=arenaLockFind(b); if(L.lock) L.lock.on=false; };
-  const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.lock||MP.inGame) return; const b=L.boss, k=L.lock;
+  const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.lock||mpA()||coOn()&&L.fort) return; const b=L.boss, k=L.lock;
     if(b&&b.alive&&!L.bossDead&&!k.on&&!P.dead&&P.x>k.x+1.7){ k.on=true; k.cells=[]; for(let y=0;y<k.top;y++) if(tch(k.x,y)==="."){ setTile(k.x,y,"B"); k.cells.push([k.x,y]); }
       trauma=Math.min(1,trauma+0.4); SFX.slam(); for(let i=0;i<14;i++) parts.push({x:k.x+0.5,y:k.top-1-Math.random()*8,vx:(Math.random()-.5)*4,vy:Math.random()*3,t:0,life:0.6,c:"#ffffff",r:0.08}); }
     if(k.on&&(L.bossDead||(b&&!b.alive))) arenaUnlock(); }; }
@@ -240,7 +240,7 @@ function arenaCrumbleFind(b){ if(!L.lock||bossW(b)===3) return []; const gy=Math
   return runs; }
 { const prevSetup=bossSetup; bossSetup=function(b){ if(typeof L!=="undefined"&&L&&L.crumble) for(const r of L.crumble) if(r.st==="gone") for(let x=r.x0;x<=r.x1;x++) setTile(x,r.y,r.ch);
     prevSetup(b); if(typeof L==="undefined"||!L) return; L.crumble=L.lock?arenaCrumbleFind(b):[]; };
-  const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.crumble||!L.crumble.length) return; const b=L.boss; if(!b||!b.alive||L.bossDead||!(L.lock&&L.lock.on||MP.inGame)) return;
+  const prevPre=mechPre; mechPre=function(){ prevPre(); if(!L||!L.crumble||!L.crumble.length) return; const b=L.boss; if(!b||!b.alive||L.bossDead||!(L.lock&&L.lock.on||mpA())) return;
     const lim=[0,1.6,1.25,0.95][bossPhase(b)]||1.2;
     for(const r of L.crumble){ r.t+=0;
       if(r.st==="solid"){ const on=(P.ground&&!P.dead&&Math.abs(P.y-r.y)<0.05&&P.x>r.x0-0.3&&P.x<r.x1+1.3); r.t=on?r.t+TICK:Math.max(0,r.t-TICK*0.5); if(r.t>lim){ r.st="shake"; r.t=0; SFX.crack(); } }

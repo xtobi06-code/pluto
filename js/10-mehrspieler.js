@@ -23,7 +23,7 @@ function mpMode(){ return MP.cfg?MP.cfg.m:"party"; }
 const MP_SERVER=(()=>{ try{ const q=new URLSearchParams(location.search).get("server"); if(q&&/^ws:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)) return q; }catch(e){} return "wss://pluto.xtobi06.workers.dev"; })();
 /* Geheimer Schlüssel dieses Geräts: Damit ist man nach App-Wechsel oder Neuladen wieder derselbe Spieler. Ein zweiter Tab bekommt einen eigenen */
 const MP_KEY=(()=>{ const mk0=()=>{ const a=new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,"0")).join(""); }; let k=null; try{ k=sessionStorage.getItem("pluto_key"); if(!k){ const q=JSON.parse(localStorage.getItem("pluto_key")||"null"); if(q&&/^[0-9a-f]{32}$/.test(q.k)&&Date.now()-q.t>2500) k=q.k; } if(!k) k=mk0(); sessionStorage.setItem("pluto_key",k); }catch(e){ k=k||mk0(); } return k; })();
-function mpKeyBeat(){ try{ localStorage.setItem("pluto_key",JSON.stringify({k:MP_KEY,t:Date.now()})); if(MP.room&&MP.code&&!PT.solo) localStorage.setItem("pluto_room",JSON.stringify({c:MP.code,t:Date.now(),g:MP.inGame?1:0})); }catch(e){} }
+function mpKeyBeat(){ try{ localStorage.setItem("pluto_key",JSON.stringify({k:MP_KEY,t:Date.now()})); if(MP.room&&MP.code&&!PT.solo) localStorage.setItem("pluto_room",JSON.stringify({c:MP.code,t:Date.now(),g:MP.inGame||coRoom()?1:0})); }catch(e){} }
 function mpWsRoom(name){
   const R={my:{},myPeer:null,others:new Map(),arr:Object.freeze([]),handlers:new Set(),ws:null,open:false,closed:false,raf:0,beat:0,tries:0,bye:new Set(),lastIn:0};
   const rebuild=()=>{ const a=[]; if(R.myPeer) a.push(Object.freeze({peer:R.myPeer,sameTab:true,isMe:true,guest:false,presence:R.my}));
@@ -82,12 +82,12 @@ async function mpEnterRoom(code,asHost){
   const api=await mpApi(); if(!api){ mpRenderUI(); return; }
   if(MP.room) await mpLeaveRoom(true);
   MP.code=code; MP.host=!!asHost; MP.he=0; MP.lastHostSeen=performance.now(); MP.lastSeq=-1; MP.remotes.clear(); MP.cfg=null; MP.myPeer=null; MP.hostPeer=null;
-  MP.hcfg=asHost?{m:"party",l:"A1",en:0,seq:0,ph:"lobby"}:null;
+  MP.hcfg=asHost?{m:CO.want?"coop":"party",l:"A1",en:0,seq:0,ph:"lobby"}:null;
   let r=null;
   try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
   catch(e){ MP.fallback=true; r={presence:p=>api.presence({rm:code,gm:p}),peers:()=>api.peers().filter(p=>p.presence&&p.presence.rm===code).map(p=>({peer:p.peer,sameTab:p.sameTab,isMe:p.isMe,guest:p.guest,presence:p.presence.gm||{}})),
       onPeers:fn=>api.onPeers(()=>fn()),leave:()=>api.presence({rm:null,gm:null})}; }
-  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ if(m[0]===9e9){ ptBotMoves(peer,m); return; } const q=MP.remotes.get(peer); /* noch aus dem vorigen Minispiel: gehört nicht in diese Arena */ if(m[8]&&ptOn()&&PT.cur&&m[8]!==PT.cur.s%1e6) return; if(q) mpPush(q,m,true); }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
+  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ if(m[0]===9e9){ ptBotMoves(peer,m); return; } if(m[0]===8e9){ coGot(peer,m); return; } const q=MP.remotes.get(peer); /* noch aus dem vorigen Minispiel: gehört nicht in diese Arena */ if(m[8]&&ptOn()&&PT.cur&&m[8]!==PT.cur.s%1e6) return; if(q){ mpPush(q,m,true); const z=q.buf[q.buf.length-1]; if(z&&z.t===m[7]){ z.pl=m[9]; z.px=m[10]; } } }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
   mpSendPresence(true); MP.ui="room"; mpRenderUI();
 }
 async function mpLeaveRoom(silent){
@@ -168,7 +168,7 @@ function mpBuildPresence(){
   const p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,k:MP.cfg?1:0,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sk:curSkin(),gn:curBlaster(),bu:COSM.buddy.cur(),jt:COSM.jet.cur(),rk:COSM.rocket.cur()};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
-    const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0);
+    const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win&&!coOn()?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0)|(P.coB?1024:0);
     p.s=[Math.round(P.x*100)/100,Math.round(P.y*100)/100,P.face,fl,Math.round(P.walk*100)/100,Math.round(P.vx*10)/10,Math.round(P.vy*10)/10]; p.t=Math.round(performance.now());
     
   }
@@ -182,9 +182,9 @@ function mpSendPresence(force){
 
 /* Bewegung läuft getrennt vom übrigen Zustand: 30-mal je Sekunde, bei Sprung, Landung oder Richtungswechsel sofort */
 function mpSendMove(force){ if(!MP.inGame||!P||!L||!MP.room||!MP.room.canMove||!MP.room.canMove()||CLK.off==null) return; const now=performance.now(), key=(P.ground?1:0)|(P.dead?2:0)|(P.hidden?4:0)|(P.vx>0.5?8:P.vx<-0.5?16:0)|(P.vy<-1?32:0)|(P.airJumps?64:0)|(P.face>0?128:0), gap=now-(MP.moveT||0); if(!force&&gap<(key!==MP.moveKey?14:33)) return; if(force&&gap<14) return;
-  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx+(PT.kx||0)),r2(P.vy)];
+  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win&&!coOn()?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0)|(P.coB?1024:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx+(PT.kx||0)),r2(P.vy)];
   /* wer still steht, meldet sich nur noch als Lebenszeichen: Beim Lesen und Warten liefen sonst 30 gleiche Nachrichten je Sekunde über den Server */ const still=!m[5]&&!m[6]&&MP.moveL&&MP.moveR===MP.room&&m.every((v,i)=>v===MP.moveL[i]); if(still&&gap<300) return;
-  MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock()),ptOn()&&PT.cur?PT.cur.s%1e6:0]); }
+  MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock()),ptOn()&&PT.cur?PT.cur.s%1e6:0,...(coOn()&&P.plat&&P.ground&&P.plat.id!=null?[P.plat.id,Math.round((P.x-P.plat.x)*100)/100]:[])]); }
 // ---- Host -------------------------------------------------------
 function mpHostSet(patch){ if(!MP.host) return; const old=MP.hcfg; MP.hcfg=Object.assign({},MP.hcfg,patch); MP.cfg=MP.hcfg; mpCfgChanged(old); mpSendPresence(true); }
 /* Start und Leitung übernehmen die Spielarten (51-party.js, 70-modi.js) */
@@ -198,6 +198,9 @@ function mpCfgChanged(old){
   else if(c.ph==="lobby"&&MP.inGame){ MP.inGame=false; MP.over=false; MP.ui="room"; mpRenderUI(); }
 }
 function mpBeginGame(c,count){}
+/* Kampagne zu zweit (81-koop.js). mpA: Mehrspieler in einer Arena, also ohne die Regeln der Kampagne */
+function coOn(){ return MP.inGame&&!!MP.cfg&&MP.cfg.m==="coop"; }
+function mpA(){ return MP.inGame&&!coOn(); }
 // pro Bild
 function mpTick(dt){
   mpClockTick(); if(!MP.room) return; if(!MP.host&&performance.now()-(MP.elT||0)>1000){ MP.elT=performance.now(); if(MP.cfg&&MP.myPeer&&!MP.fallback) mpElectHost(); } if(performance.now()-(MP.kbT||0)>1000){ MP.kbT=performance.now(); mpKeyBeat(); if(!(MP.inGame&&mpMode()==="party")) for(const [k,r] of [...MP.remotes]) if(!r.isBot&&r.away&&performance.now()-r.away>12000) MP.remotes.delete(k); }

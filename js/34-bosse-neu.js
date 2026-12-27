@@ -48,7 +48,7 @@ function knight(g,o){ const {pose,t=0,ph=1}=o, ph3=ph>2, dash=pose==="dash", wk=
 const KN_K=0.88, KN_R=0.62;
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==1) return; b.w=1.5; b.h=2.1; b.phaseHp=[4,2]; b.phaseN=null; b.kn=0; b.combo=0; b.turnT=0; b.upK=0; b.st="walk"; b.t=0; b.shY=null; b.ax0=null; golemArena(b,Math.floor((b.sy??b.y)-3.5)); if(L.lock) b.ax0=Math.max(b.ax0,L.lock.x+1); };
   const pX=bossExtra; bossExtra=function(b){ return bossW(b)===1?(b.shY||0):pX(b); }; const pA=bossExtraApply; bossExtraApply=function(b,v){ if(bossW(b)===1){ b.shY=v||null; return; } return pA(b,v); };
-  /* Schaden erst, wenn die Arena zu ist: kein Beschuss aus dem Eingang */ { const pD=hitBoss; hitBoss=function(e,dmg,shot){ if(e.type==="boss"&&L.lock&&!L.lock.on&&!MP.inGame&&P.x<=L.lock.x+1.7){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#ffffff",3); e.binv=0.2; } return; } return pD(e,dmg,shot); }; }
+  /* Schaden erst, wenn die Arena zu ist: kein Beschuss aus dem Eingang */ { const pD=hitBoss; hitBoss=function(e,dmg,shot){ if(e.type==="boss"&&L.lock&&!L.lock.on&&!mpA()&&P.x<=L.lock.x+1.7){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#ffffff",3); e.binv=0.2; } return; } return pD(e,dmg,shot); }; }
   const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===1&&shot&&e.binv<=0&&e.hp>0.01&&e.st==="walk"&&bossPhase(e)<3&&(P.x<e.x?-1:1)===(e.dir<0?-1:1)){ SFX.bump(); sparkle(e.x+(e.dir<0?-1:1)*0.9,e.y-0.8,"#ffe27a",3); e.binv=0.05; return; } return prevHB(e,dmg,shot); }; }
 /* Wurfschild: Bahn folgt allein aus der Zeit im Zustand, daher bei allen Mitspielern gleich */
 const KN_T0=0.7, KN_T1=0.85;
@@ -363,9 +363,9 @@ kuiper(g,u,o){ const K=fortKit(g,u), C=["#c8a8ff","#6a48d8","#2a1878"], D=["#8a6
   m2Castle=function(g,u,x,top,G,P){ m2Pillar(g,u,x,top,G+u*0.35,u*8.6,77,P); draw(g,u,x,top,P); }; m2Station=function(g,u,x,top,P){ M2.lights=[]; draw(g,u,x,top,P); }; }
 /* Münzen für besiegte Gegner: 1 leicht, 2 mittel, 3 schwer; Bosse beim ersten Sieg 100 (Welt 1) bis 275 (Welt 8), danach 20 bis 55.
    Nur Gegner aus dem Level zählen, von Bossen gerufene nicht (sonst könnte man sie endlos ernten). Im Mehrspieler bleibt alles wie bisher. */
-function foeWorth(e){ if(e.type==="boss"){ const w=bossW(e), id=lvlIdx>=0&&LEVELS[lvlIdx]&&LEVELS[lvlIdx].id; return id&&!idDone(id)?75+25*w:15+5*w; } if(e.type==="icicle"||e.type==="fireball") return 0; if(e.type==="glorp"||e.type==="hopper") return 1; return e.type==="spiky"||e.type==="blink"||e.type==="bat"||e.hard?3:2; }
-{ const pS=startLevel; startLevel=function(){ const r=pS.apply(this,arguments); if(L&&!MP.inGame) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.worth=foeWorth(e); L.coinsTotal+=e.worth; } return r; };
-  const pK=killEnemy; killEnemy=function(e,flip){ const n=!MP.inGame&&e.alive&&e.worth||0, x=e.x, y=e.y-(e.h||0.8); e.worth=0; const r=pK(e,flip);
+function foeWorth(e){ if(e.type==="boss"){ const w=bossW(e), id=lvlIdx>=0&&LEVELS[lvlIdx]&&LEVELS[lvlIdx].id; return id&&!(coOn()?CO.fb:idDone(id))?75+25*w:15+5*w; } if(e.type==="icicle"||e.type==="fireball") return 0; if(e.type==="glorp"||e.type==="hopper") return 1; return e.type==="spiky"||e.type==="blink"||e.type==="bat"||e.hard?3:2; }
+{ const pS=startLevel; startLevel=function(){ const r=pS.apply(this,arguments); if(L&&!mpA()) for(const e of ents) if(e.k==="enemy"&&e.alive){ e.worth=foeWorth(e); L.coinsTotal+=e.worth; } return r; };
+  const pK=killEnemy; killEnemy=function(e,flip){ const n=!mpA()&&e.alive&&e.worth||0, x=e.x, y=e.y-(e.h||0.8); e.worth=0; const r=pK(e,flip);
     if(n&&L){ L.coins+=n; if(e.type!=="boss") SFX.coin(); const m=Math.min(n,24); for(let i=0;i<m;i++){ const a=m>1?(i/(m-1)-0.5)*2:0, big=e.type==="boss"; pops.push({x:x+a*(big?1.2:0.25),y:y-(big?(i%3)*0.4:0),vx:a*(big?6:1.6),vy:-9-(big?(i%4)*1.6:0),t:big?-0.12*(i%4):0}); } } return r; }; }
 { const pH=hitBoss; hitBoss=function(e){ if(bossSleeps(e)) return; if(!e.seen&&!MP.inGame&&e.alive){ /* Beschuss aus der Ferne weckt ihn */ e.seen=true; SFX.bossIntro(); trauma=0.4; } return pH.apply(this,arguments); }; }
 /* Abgeschossener Eiszapfen zerspringt sofort, statt noch durchs Bild zu fallen */

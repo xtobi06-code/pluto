@@ -33,7 +33,7 @@ function mechPre(){ if(!L) return;
     for(const x of new Set(fx)){ const c=tch(x,fy);
       if(c===">"||c==="<"){ const ox=P.x; P.x+=(c===">"?1:-1)*3*TICK/ (new Set(fx)).size; if(overlapSolid(P.x,P.y,PW,PH)) P.x=ox; }
       if((c==="D"||c==="O")&&!L.crumb[x+","+fy]) L.crumb[x+","+fy]={c,t:0,gone:false}; } }
-  if(MP.inGame) for(const q of mpRemoteFeet()){ if(!q.ground) continue; const fy=Math.floor(q.y+0.05); for(const x of new Set([Math.floor(q.x-PW/2+0.05),Math.floor(q.x),Math.floor(q.x+PW/2-0.05)])){ const c=tch(x,fy); if((c==="D"||c==="O")&&!L.crumb[x+","+fy]) L.crumb[x+","+fy]={c,t:0,gone:false}; } }
+  if(mpA()) for(const q of mpRemoteFeet()){ if(!q.ground) continue; const fy=Math.floor(q.y+0.05); for(const x of new Set([Math.floor(q.x-PW/2+0.05),Math.floor(q.x),Math.floor(q.x+PW/2-0.05)])){ const c=tch(x,fy); if((c==="D"||c==="O")&&!L.crumb[x+","+fy]) L.crumb[x+","+fy]={c,t:0,gone:false}; } }
   for(const k in L.crumb){ const o=L.crumb[k], [x,y]=k.split(",").map(Number); o.t+=TICK;
     if(!o.gone){ const lim=o.c==="D"?0.45:0.7; if(tick%4===0) parts.push({x:x+Math.random(),y:y+0.1,vx:0,vy:1,t:0,life:0.3,c:o.c==="D"?"#e0b080":"#dff6ff",r:0.05});
       if(o.t>lim){ o.gone=true; o.t=0; setTile(x,y,"."); SFX[o.c==="D"?"bump":"shatter"](); for(let i=0;i<6;i++) parts.push({x:x+Math.random(),y:y+0.5,vx:(Math.random()-.5)*3,vy:Math.random()*3,t:0,life:0.6,c:o.c==="D"?"#c89060":"#bfe8ff",r:0.09,g:20}); } }
