@@ -270,6 +270,7 @@ function drawHUD(){
     else {cx.beginPath();cx.arc(s2*0.08,0,s2*0.14,-0.8,0.8);cx.stroke();}},0.8);
   if(b.edit) roundBtn(b.edit.x,b.edit.y,b.edit.s,s2=>drawPencil(s2),0.8);
   mpDrawHUD();
+  if(P.win) return; /* die Rakete fliegt von selbst: Knöpfe weg */
   // Touch-Buttons (in der Party nicht über Ansage und Ergebnis)
   if(ptOn()&&PT.cur&&(ptPhase()==="res"||PT.cur.me.out!=null&&(!PT.cur.G.re||PT.cur.me.out===-1)||ptPhase()==="intro"&&PT.T<-3||srOn()&&(PT.T<srGo()-1.6||PT.cur.me.out!=null))) return;
   const g=ctrlGeom(); const inp=readInput();
