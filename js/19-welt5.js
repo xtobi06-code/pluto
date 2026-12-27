@@ -41,7 +41,7 @@ Object.assign(THEME_COL,{wolken:["#ffe0b8","#b0602a"],sturmburg:["#ffdcb8","#ac3
   const prevUnder=drawMechUnder;
   drawMechUnder=function(ox,oy,t){ prevUnder(ox,oy,t); if(!L.zone) return; const T=TS;
     for(const k in L.zone){ if(L.zone[k]!=="x") continue; const [x,y]=k.split(",").map(Number), sx=(x-ox)*T, sy=(y-oy)*T; if(sx<-T||sx>SW||sy<-T||sy>SH) continue;
-      cx.fillStyle="rgba(255,235,210,.10)"; cx.fillRect(sx,sy,T,T); cx.strokeStyle="rgba(255,240,220,.45)"; cx.lineWidth=T*0.04;
+      zoneTile(k,x,y,sx,sy,"255,235,210",0.16); cx.strokeStyle="rgba(255,240,220,.45)"; cx.lineWidth=T*0.04;
       const a=t*6+hash(x,y)*6; cx.beginPath(); cx.arc(sx+T*0.5,sy+T*(1-((t*1.8+hash(x,y))%1)),T*0.28,a,a+2.4); cx.stroke(); } }; }
 function updateBolt(e){ const c=(levelTime/3.6+e.ph)%1; e.warn=c>0.62&&c<0.86; e.on=c>=0.86&&c<0.95; e.y1=floorBelow(e.x,e.y0+1);
   if(e.on&&!e.zap){ e.zap=true; if(Math.abs(e.x-cam.x-VIEW_W/2)<VIEW_W/2+1) SFX2.zap(); /* nur ein Einschlag direkt neben Pluto lässt das Bild beben, nicht jeder im Level */ if(Math.abs(P.x-e.x)<3&&!L.bossDead) trauma=Math.min(1,trauma+0.2); } if(!e.on) e.zap=false;

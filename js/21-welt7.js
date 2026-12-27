@@ -39,7 +39,7 @@ Object.assign(THEME_COL,{eisriese:["#c8f0ff","#2a6aa0"],diamantburg:["#e0f0ff","
 { const prevInit=mechInit; mechInit=function(){ prevInit(); if(!L.zone) return; const Z=L.zone;
     for(let pass=0;pass<3;pass++){ const add=[];
       for(let y=0;y<L.H;y++) for(let x=0;x<L.W;x++){ const k=x+","+y; if(Z[k]||SOLID.has(tch(x,y))) continue;
-        for(const c of ["t","w"]){ const n=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].map(([a,b])=>Z[a+","+b]===c?2:(SOLID.has(tch(a,b))?1:0));
+        for(const c of ["t","w","l","x","h","a","e"]){ const n=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].map(([a,b])=>Z[a+","+b]===c?2:(SOLID.has(tch(a,b))?1:0));
           const nc=n.filter(v=>v===2).length; if(nc>=2&&nc+n.filter(v=>v===1).length>=3){ add.push([k,c]); break; } } }
       if(!add.length) break; for(const [k,c] of add) Z[k]=c; } }; }
 function windDir(){ return Math.floor(levelTime/4)%2?-1:1; }
