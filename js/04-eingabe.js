@@ -16,7 +16,7 @@ function ctrlGeom(){const r=Math.min(SH*0.088,SW*0.058);const m=r*0.45+(cssSafe(
   return {r, mr, lx:ml+mr, rx:ml+mr*3.75, y:SH-mr-mv, jx, jy, jr, fx:jx-jr*1.85, fy:jy-jr*0.35, fr:r*0.85};}
 let SAFE=0, SAFE_T=0, SAFE_B=0;
 function cssSafe(){return 8+SAFE;}
-function roleFor(x,y){ if(x<SW*0.42) return "move"; const g=ctrlGeom(); if(P&&P.blaster&&Math.hypot(x-g.fx,y-g.fy)<g.fr*1.25) return "fire"; return "jump"; }
+function roleFor(x,y){ if(ctMove(x)) return "move"; const g=ctrlGeom(); if(P&&P.blaster&&Math.hypot(x-g.fx,y-g.fy)<g.fr*1.25) return "fire"; return "jump"; }
 function updateMoveFromPointers(){
   input.left=false; input.right=false; let jumpHeld=false; const g=ctrlGeom(); const mid=(g.lx+g.rx)/2;
   for(const p of pointers.values()){ if(p.role==="move"){ /* genau auf der Grenze soll die Richtung nicht hin und her springen; bei zwei Daumen links gilt der letzte */ const e=p.x-mid; if(!p.d||Math.abs(e)>g.r*0.14) p.d=e<0?-1:1; input.left=p.d<0; input.right=p.d>0; } if(p.role==="jump") jumpHeld=true; }
@@ -48,7 +48,7 @@ function onTouchInner(e){ if(e.type==="touchcancel") DIAG.cancel++; if(e.type===
     } else if(state==="solar"){ if(e.type==="touchmove") solMove(x,y,id); else solUp(x,y,id); }
     else if(state==="map"){ if(e.type==="touchmove") mapMove(x,y,id); else mapUp(x,y,id); }
     else if(state==="hangar"){ if(e.type==="touchmove") hgMove(x,y,id); else if(e.type==="touchend") hgUp(x,y,id); else HG.drag=null; }
-    else if(e.type==="touchmove"){ const p=pointers.get(id); if(p){p.x=x;p.y=y;} else if(state==="play"&&!paused&&input.hud!==id&&x<SW*0.42&&y>SH*0.3) pointers.set(id,{x,y,role:"move"}); /* Daumen lag schon vor dem Start oder nach der Pause auf dem Glas */ }
+    else if(e.type==="touchmove"){ const p=pointers.get(id); if(p){p.x=x;p.y=y;} else if(state==="play"&&!paused&&input.hud!==id&&ctMove(x)&&y>SH*0.3) pointers.set(id,{x,y,role:"move"}); /* Daumen lag schon vor dem Start oder nach der Pause auf dem Glas */ }
     else{ pointers.delete(id); if(input.hud===id) input.hud=null; }
   }
   // verwaiste Finger entfernen (iOS verschluckt manchmal touchend)

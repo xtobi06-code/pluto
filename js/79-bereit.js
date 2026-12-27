@@ -22,8 +22,8 @@ addEventListener("keydown",e=>{ if((e.code==="Enter"||e.code==="Space")&&!e.repe
 
 // ---- Münzen nach jeder Runde (Mix-Party) -------------------------
 const MIXC=[3,2,1]; /* Platz 1 bis 3; nur wer mitspielt und nicht allein ist */
-function rdPay(){ const pa=MP.cfg&&MP.cfg.pa; if(!pa||!pa.res||pa.k!=="mix"||PT.paid===pa.s) return; PT.paid=pa.s; if(pa.r===0) PT.earn=0; const q=pa.res.find(z=>z[0]===ptMe()), n=q&&pa.res.length>1?MIXC[q[1]]||0:0; PT.last=n; PT.earn=(PT.earn||0)+n; if(n){ save.coins=wallet()+n; persist(); } }
+function rdPay(){ const pa=MP.cfg&&MP.cfg.pa; if(!pa||!pa.res||pa.k!=="mix"||PT.paid===pa.s) return; PT.paid=pa.s; if(pa.r===0) PT.earn=0; const q=pa.res.find(z=>z[0]===ptMe()), n=q&&pa.res.length>1?MIXC[q[1]]||0:0; PT.last=n; PT.earn=(PT.earn||0)+n; if(n){ earn(n); persist(); } }
 { const p=mpTick; mpTick=function(dt){ p(dt); if(ptOn()&&PT.cur) rdPay(); }; }
 { const p=ptResult; ptResult=function(pa,ps){ p(pa,ps); if(pa.k!=="mix"||PT.paid!==pa.s||!PT.last) return; const S=SH, e=(ptClock()-(pa.te-5200))/1000, a=clamp((e-0.9)/0.3,0,1); if(a<=0) return; const n=Math.min(pa.res.length,8), qh=S*0.17+Math.min(S*0.098,S*0.58/n)*n+S*0.03, y=S*0.53+qh/2+S*0.055, z=S*0.055; cx.save(); cx.globalAlpha=a; cx.font=font(z,900); const t="You earn "+PT.last, w=cx.measureText(t).width; cx.fillStyle="rgba(16,26,82,.85)"; hullPath(cx,SW/2-w/2-z*1.15,y-z*0.78,w+z*2.5,z*1.56,z*0.28); cx.fill(); hgText(t,SW/2-z*0.5,y,z,"#ffe27a","center",900); cx.drawImage(SPR.coin[0],SW/2+w/2-z*0.35,y-z*0.55,z*1.1,z*1.1); cx.restore(); }; }
 /* am Ende wird bei Mix-Partys nichts mehr obendrauf gezahlt, nur die Summe gezeigt */
-{ const p=ptPodium; ptPodium=function(){ const c=MP.cfg, mix=c&&c.pa&&c.pa.k==="mix"&&!c.bd&&!c.sr; if(!mix) return p(); const w=wallet(); p(); if(save.coins!==w){ save.coins=w; persist(); } PT.gain=PT.earn||0; }; }
+{ const p=ptPodium; ptPodium=function(){ const c=MP.cfg, mix=c&&c.pa&&c.pa.k==="mix"&&!c.bd&&!c.sr; if(!mix) return p(); const w=wallet(); p(); if(wallet()!==w){ earn(w-wallet()); persist(); } PT.gain=PT.earn||0; }; }

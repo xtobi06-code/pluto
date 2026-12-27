@@ -283,7 +283,7 @@ function drawHUD(){
   cx.lineWidth=2.5*DPR;cx.strokeStyle="rgba(255,255,255,.55)";cx.stroke();cx.globalAlpha=jf;cx.fillStyle="#fff";cx.beginPath();
   cx.moveTo(g.jx,g.jy-g.jr*0.38);cx.lineTo(g.jx+g.jr*0.34,g.jy+g.jr*0.12);cx.lineTo(g.jx+g.jr*0.12,g.jy+g.jr*0.12);cx.lineTo(g.jx+g.jr*0.12,g.jy+g.jr*0.36);
   cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.36);cx.lineTo(g.jx-g.jr*0.12,g.jy+g.jr*0.12);cx.lineTo(g.jx-g.jr*0.34,g.jy+g.jr*0.12);cx.closePath();cx.fill();cx.restore();
-  if(P.blaster||G1&&G1.btn&&G1.btn(PT.cur.S)){ const on=[...pointers.values()].some(p=>p.role==="fire"); cx.save(); cx.globalAlpha=on?0.85:0.5; cx.fillStyle=on?"rgba(255,150,60,.75)":"rgba(24,36,110,.55)"; cx.beginPath(); cx.arc(g.fx,g.fy,g.fr,0,7); cx.fill();
+  if(P.blaster||G1&&G1.btn&&G1.btn(PT.cur.S)){ const on=[...pointers.values()].some(p=>p.role==="fire"); cx.save(); cx.globalAlpha=on?0.85:Math.min(1,0.5*CT.a); cx.fillStyle=on?"rgba(255,150,60,.75)":"rgba(24,36,110,.55)"; cx.beginPath(); cx.arc(g.fx,g.fy,g.fr,0,7); cx.fill();
     cx.lineWidth=2.5*DPR; cx.strokeStyle="rgba(255,255,255,.55)"; cx.stroke(); cx.globalAlpha=1; if(G1&&G1.btn) G1.btn(PT.cur.S,g.fx,g.fy,g.fr); else drawItem("blaster",g.fx,g.fy,0); cx.restore(); }
   { let px0=m+s*3.4+L.starTotal*s+s*0.4; const pw=[]; if(P.shield) pw.push(["shield",1]); if(P.mega>0) pw.push(["mega",P.mega/12]); if(P.nova>0) pw.push(["nova",P.nova/9]); if(P.shoes>0) pw.push(["shoes",P.shoes/15]);
     for(const [t2,f] of pw){ cx.save(); cx.translate(px0+s*0.5,my+s*0.5); cx.scale(s/TS*1.25,s/TS*1.25); drawItem(t2,0,0,performance.now()/1000); cx.restore();

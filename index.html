@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="pluto-version" content="223">
+<meta name="pluto-version" content="224">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -60,7 +60,7 @@
 <canvas id="c"></canvas>
 <div id="ui"></div>
 <div id="rot"><div class="ph"></div>Rotate your phone to landscape</div>
-<script id="lader">/* Dateiliste nie aus dem Zwischenspeicher, sonst mischen sich alte und neue Spielteile */
-fetch("js/boot.js?t="+Date.now(),{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const s=document.createElement("script"); s.textContent=t; document.body.append(s); }).catch(()=>{ const s=document.createElement("script"); s.src="js/boot.js"; document.body.append(s); });</script>
+<script id="lader">/* Dateiliste passend zur Fassung dieser Seite; nie aus dem Browser-Zwischenspeicher, sonst mischen sich alte und neue Spielteile (ohne Netz liefert sie sw.js) */
+{ const v=document.querySelector('meta[name="pluto-version"]').content; fetch("js/boot.js?v="+v+"&t="+Date.now(),{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(t=>{ const s=document.createElement("script"); s.textContent=t; document.body.append(s); }).catch(()=>{ const s=document.createElement("script"); s.src="js/boot.js?v="+v; document.body.append(s); }); }</script>
 </body>
 </html>

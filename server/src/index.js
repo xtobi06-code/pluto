@@ -81,7 +81,7 @@ async function accountRoute(req, env, url) {
   const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return json({ err: "method" }, 405, h);
-  const op = url.pathname.slice(5); if (!["register", "login", "sync", "logout", "delete"].includes(op)) return json({ err: "unknown" }, 404, h);
+  const op = url.pathname.slice(5); if (!["register", "login", "sync", "board", "logout", "delete"].includes(op)) return json({ err: "unknown" }, 404, h);
   let body; try { const t = await req.text(); if (t.length > MAX_SAVE + 2000) return json({ err: "too_big" }, 413, h); body = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
   const user = String(body.user || ""); if (!USER_RE.test(user)) return json({ err: "bad_user" }, 400, h);
   const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + user.toLowerCase()));
@@ -121,15 +121,19 @@ async function pbkdf2(pass, saltHex) { const key = await crypto.subtle.importKey
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITER }, key, 256)); }
 async function sha(s) { return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); }
 function same(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
-// Bestes aus beiden Spielständen: geschafft, Sterne einzeln, kürzeste Bestzeit. Karte/Skin vom neueren Gerät.
+// Bestes aus beiden Spielständen: geschafft, Sterne einzeln, kürzeste Bestzeit. Karte/Skin vom Stand, der zuletzt geändert wurde ("at").
+// Zählwerke "k_<Gerät>" schreibt nur ihr Gerät, je Feld gilt der höchste Wert: So geht auch nach langem Spielen ohne Netz nichts verloren.
+const DEV_KEY = /^k_[a-z0-9]{4,8}$/, num = v => typeof v === "number" && Number.isFinite(v);
+function mergeCount(x, y) { x = x && typeof x === "object" ? x : {}; y = y && typeof y === "object" ? y : {}; const o = {}; for (const k of [...new Set([...Object.keys(x), ...Object.keys(y)])].slice(0, 400)) { if (!/^[\w.-]{1,32}$/.test(k)) continue; const v = [x[k], y[k]].filter(num); if (v.length) o[k] = k === "t0" ? Math.min(...v) : Math.max(...v); } return o; }
 function mergeSave(a, b) { a = a && typeof a === "object" ? a : { levels: {} }; b = b && typeof b === "object" ? b : { levels: {} };
-  const out = { ...a, ...b, levels: {} }; const la = a.levels || {}, lb = b.levels || {};
+  const ta = num(a.at) ? a.at : 0, tb = num(b.at) ? b.at : 0, late = tb >= ta || !tb; const out = late ? { ...a, ...b, levels: {} } : { ...b, ...a, levels: {} }; if (ta || tb) out.at = Math.min(Date.now() + 6e4, Math.max(ta, tb)); for (const k of Object.keys(out)) if (DEV_KEY.test(k)) out[k] = mergeCount(a[k], b[k]); const la = a.levels || {}, lb = b.levels || {};
   const coins = [a.coins, b.coins].filter(v => Number.isFinite(v) && v >= 0); if (coins.length) out.coins = Math.floor(Math.max(...coins)); else delete out.coins;
-  const shop = {}; for (const s of [a.shop, b.shop]) if (s && typeof s === "object") for (const [id, v] of Object.entries(s).slice(0, 200)) if (/^[\w-]{1,24}$/.test(id) && Number.isFinite(v) && v >= 0) shop[id] = Math.min(shop[id] ?? Infinity, Math.floor(v)); if (Object.keys(shop).length) out.shop = shop; else delete out.shop;
+  const shop = {}; for (const s of [a.shop, b.shop]) if (s && typeof s === "object") for (const [id, v] of Object.entries(s).slice(0, 500)) if (/^[\w-]{1,24}$/.test(id) && Number.isFinite(v) && v >= 0) shop[id] = Math.min(shop[id] ?? Infinity, Math.floor(v)); if (Object.keys(shop).length) out.shop = shop; else delete out.shop;
   for (const id of new Set([...Object.keys(la), ...Object.keys(lb)])) { if (!/^[\w-]{1,24}$/.test(id)) continue; const x = la[id] || {}, y = lb[id] || {};
     const st = []; for (let i = 0; i < 3; i++) st.push(!!((x.stars || [])[i] || (y.stars || [])[i]));
     const bt = [x.bestTime, y.bestTime].filter(v => typeof v === "number" && v > 0);
-    out.levels[id] = { ...x, ...y, done: !!(x.done || y.done), stars: st }; if (bt.length) out.levels[id].bestTime = Math.min(...bt); else delete out.levels[id].bestTime; }
+    out.levels[id] = { ...x, ...y, done: !!(x.done || y.done), stars: st }; if (bt.length) out.levels[id].bestTime = Math.min(...bt); else delete out.levels[id].bestTime;
+    if (num(x.rt) && num(y.rt) && x.rv === y.rv) out.levels[id].rt = Math.min(x.rt, y.rt); } // Rekord: nur innerhalb derselben Fassung des Levels vergleichbar
   return out; }
 const FR_MAX = 60, kk = u => "@" + String(u || "").toLowerCase().replace(/^@/, ""); // "@" davor, damit Namen wie "constructor" nichts treffen
 export class PlutoAccount {
@@ -149,6 +153,7 @@ export class PlutoAccount {
   // Aufrufe von anderen Konten; von außen nicht erreichbar, weil accountRoute nur feste Namen durchlässt
   async inner(op, b) { const st = this.state.storage, acc = await st.get("acc"); if (!acc) return { err: "no_user" }; const f = await this.fr(), k = kk(b.u);
     if (op === "peek") return { ok: true, n: acc.name, s: this.status(), sk: await this.skin() };
+    if (op === "times") { if (!f.l[k]) return { err: "gone" }; const sv = (await st.get("save")) || {}, t = {}; let s = 0, d = 0; for (const [id, l] of Object.entries(sv.levels || {})) { if (!l || !/^\d{1,2}-[1-6F]$/.test(id)) continue; if (num(l.rt) && l.rt >= 3 && l.rt < 36e3 && typeof l.rv === "string") t[id] = [Math.round(l.rt * 100) / 100, l.rv.slice(0, 12)]; s += (l.stars || []).filter(Boolean).length; if (l.done) d++; } return { ok: true, u: acc.name, sk: await this.skin(), t, s, d }; }
     if (op === "on") { if (f.l[k]) this.tell({ t: "on", u: f.l[k].n, s: b.s, sk: b.sk }); return { ok: true }; }
     if (op === "req") { if (f.l[k]) return { ok: true, n: acc.name, friends: true }; if ((f.b[k] || 0) > Date.now()) return { ok: true, n: acc.name }; // kürzlich abgelehnt: still verwerfen
       if (f.o[k]) { if (Object.keys(f.l).length >= FR_MAX) return { err: "full" }; delete f.o[k]; f.l[k] = { n: b.u }; await st.put("fr", f); await this.refreshSoon(); return { ok: true, n: acc.name, friends: true }; } // beide wollten
@@ -215,6 +220,7 @@ export class PlutoAccount {
       const f = await this.fr(); await Promise.all([...new Set([...Object.keys(f.l), ...Object.keys(f.i), ...Object.keys(f.o)])].map(u => this.call(u, "del", { u: acc.name }))); for (const w of this.state.getWebSockets()) try { w.close(4001, "weg"); } catch {}
       await st.deleteAll(); return json({ ok: true });
     }
+    if (op === "board") { const f = await this.fr(), l = await Promise.all(Object.keys(f.l).slice(0, FR_MAX).map(u => this.call(u, "times", { u: acc.name }))); return json({ ok: true, l: l.filter(p => p && p.ok).map(({ u, sk, t, s, d }) => ({ u, sk, t, s, d })) }); } // Bestzeiten der Freunde; nur wer beidseitig befreundet ist, steht drin
     if (op === "sync") { const save = mergeSave(await st.get("save"), b.save); await st.put("save", save); return json({ ok: true, user: acc.name, save }); }
     return json({ err: "unknown" }, 404);
   }

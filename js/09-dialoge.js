@@ -71,7 +71,9 @@ try{ if(save.map&&Number.isInteger(save.map.w)){ MAP.w=clamp(save.map.w,0,13); M
 let mapPending=null;
 
 /* Münzkonto: alle je eingenommenen Münzen. Startguthaben = bisherige Bestwerte. */
-function wallet(){ if(typeof save.coins!=="number") save.coins=Object.values(save.levels||{}).reduce((n,l)=>n+(l.bestCoins||0),0); return save.coins; }
+/* Guthaben = Grundstock + was jedes Gerät seitdem verdient hat. So geht beim Spielen auf zwei Geräten ohne Netz keine Münze verloren */
+function earn(n){ wallet(); if(n) bzAdd("cg",n); }
+function wallet(){ if(typeof save.coins!=="number") save.coins=Object.values(save.levels||{}).reduce((n,l)=>n+(l.bestCoins||0),0); return save.coins+bzSum("cg"); }
 function idDone(id){ const s=save.levels[id]; return !!(s&&s.done); }
 function idStars(id){ const s=save.levels[id]; return s?s.stars:[false,false,false]; }
 function idBuilt(id){ return LV_BY_ID[id]!==undefined; }
@@ -81,8 +83,9 @@ function setDev(v){ DEV=!!v; try{ localStorage.setItem("pluto_dev",DEV?"1":"0");
 function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"})); UI.dataset.dismiss="1"; if(!UI.dataset.dl){ UI.dataset.dl="1"; UI.addEventListener("pointerdown",ev=>{ if(ev.target===UI&&UI.dataset.dismiss==="1") hideUI(); }); }
   const tog=el("button",{class:DEV?"pri":"ghost",style:"font-size:12px;padding:6px 12px;min-height:0",textContent:"Dev",on:{click:()=>{ if(DEV){ setDev(false); showSettings(); } else devAsk(showSettings); }}});
   /* Schalter: ganze Zeile antippbar */ const sw=(t,on,fn)=>{ const b=el("button",{class:"sw"+(on?" on":""),role:"switch",on:{click:()=>{ const v=!b.classList.contains("on"); b.classList.toggle("on",v); b.setAttribute("aria-checked",v); fn(v); }}},el("span",{textContent:t}),el("i",{})); b.setAttribute("aria-checked",!!on); return b; };
+  const go=(t,s,fn)=>{ const b=el("button",{class:"sw",on:{click:fn}},el("span",{},el("div",{textContent:t}),el("div",{textContent:s,style:"font-size:12px;font-weight:700;color:#b9c6ff"})),el("span",{textContent:"›",style:"font-size:24px;line-height:1"})); return b; };
   const snd=sw("Sound effects",!muted,v=>setSound(v)), mus=sw("Menu music",musicOn,v=>{ setMusic(v); audioUnlock(); });
-  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"sws"},snd,mus), el("div",{class:"bar",style:"justify-content:space-between;margin-top:14px"}, el("div",{class:"bar",style:"margin:0"},tog,el("span",{class:"ver",textContent:VERSION?"Version "+VERSION:""})), el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
+  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Game"}), el("div",{class:"sws"},snd,mus,go("Touch controls","Move and resize the buttons",()=>showControls()),go("Offline play",offlLine(),()=>showOffline())), el("div",{class:"bar",style:"justify-content:space-between;margin-top:14px"}, el("div",{class:"bar",style:"margin:0"},tog,el("span",{class:"ver",textContent:VERSION?"Version "+VERSION:""})), el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
 function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
 function slotOpen(w,k){ const id=WORLDS[w].ids[k]; if(!idBuilt(id)||!worldOpen(w)) return false; return DEV||k===0||idDone(WORLDS[w].ids[k-1]); }
 /* Sterne je Level nur einmal zählen: Hangar, Shop, Sonnensystem und Weltkarte fragen in jedem Bild danach */
@@ -136,7 +139,7 @@ function drawMap(dt){
     cx.save(); cx.fillStyle="rgba(20,32,92,.85)"; hullPath(cx,px,py,pw,ph,ph*0.17); cx.fill(); 
     cx.textAlign="left"; cx.textBaseline="middle"; cx.fillStyle="#fff"; cx.font=font(ph*0.27,900); cx.fillText(lv?lv.n.replace(/\s+/," "):id,px+ph*0.35,py+ph*0.36);
     cx.font=font(ph*0.19,600); cx.fillStyle="#cfdcff"; const nS=lvStarCount(id);
-    cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}`:"Not cleared yet",px+ph*0.35,py+ph*0.7); cx.restore();
+    cx.fillText(sv&&sv.done?`Cleared · Best ${fmtT(sv.bestTime)} · Stars ${sv.stars.slice(0,nS).filter(Boolean).length}/${nS}${rbHint(id)&&" · "+rbHint(id)}`:"Not cleared yet",px+ph*0.35,py+ph*0.7,pw*0.63); cx.restore();
     const bw=ph*1.5, bh=ph*0.62; if(coRoom()) coMapGo(px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,ph); else { const nx=MAP.sel===6&&MAP.cur===6&&!MAP.travel&&sv&&sv.done&&MAP.w<WORLDS.length-1&&worldOpen(MAP.w+1); button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),!nx); /* nach der Festung direkt weiter zum nächsten Planeten */ if(nx){ const x1=px+pw+SH*0.03, w1=Math.min(SH*0.5,SW-SH*0.03-x1); button("Next world",x1+w1/2,py+ph/2,w1,bh,()=>mapNext(),true); } mapEditBtn(px,py,pw,ph); } }
   else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("New level unlocked!",SW/2,SH*0.9); cx.restore(); }
   if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#1c0f4a"; cx.fillRect(0,0,SW,SH); cx.restore(); }

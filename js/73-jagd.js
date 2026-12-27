@@ -77,7 +77,7 @@ BIG.chase={id:"chase",n:"Comet Chase",tip:"",fit:23.6,len:75,free:true,fire:true
 /* Flugzeit einer Rakete zum Ziel */
 const jFly=(S,b)=>{ if(b.f==null){ const q=b.to===ptMe()?P:(r=>r&&(r.bot||r.cur))(MP.remotes.get(b.to)); b.f=clamp(0.55+(q?Math.hypot(q.x-b.x,q.y-b.y):6)*0.045,0.6,1.5); } return b.f; };
 { const p=fire; fire=function(){ if(ptOn()&&PT.cur&&PT.cur.G.use){ PT.cur.G.use(PT.cur.S,PT.T); return; } return p(); }; }
-{ const p=roleFor; roleFor=function(x,y){ if(ptOn()&&PT.cur&&PT.cur.G.use&&x>=SW*0.42){ const g=ctrlGeom(); return Math.hypot(x-g.fx,y-g.fy)<g.fr*1.3?"fire":"jump"; } return p(x,y); }; }
+{ const p=roleFor; roleFor=function(x,y){ if(ptOn()&&PT.cur&&PT.cur.G.use&&!ctMove(x)){ const g=ctrlGeom(); return Math.hypot(x-g.fx,y-g.fy)<g.fr*1.3?"fire":"jump"; } return p(x,y); }; }
 { const p=updateCam; updateCam=function(){ p(); const C=ptOn()&&PT.cur, c=C&&C.G.camAt&&C.S&&C.G.camAt(C.S); if(!c) return; cam.x=clamp(c[0]-VIEW_W/2,0,Math.max(0,L.W-VIEW_W)); cam.y=clamp(c[1]-VIEW_H/2,camLow(),camHigh()); cam.ay=cam.ly=cam.y; cam.vy=0; }; }
 
 // ---- Zeichnen ----------------------------------------------------

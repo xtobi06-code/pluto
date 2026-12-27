@@ -446,7 +446,7 @@ function updateSpecial(e){
 function startWin(r){ P.win=true; winT=0; L.endT=levelTime; /* die Uhr läuft für Lifte und Figuren weiter, gezählt wird bis hierher */ P.vx=0; P.rocket=r; r.fly=0; r.ign=0; r.x0=P.x; r.y0=P.y; r.y1=r.y; r.gr0=P.ground; P.walk=0; if(Math.abs(r.x-P.x)>0.1) P.face=r.x>P.x?1:-1; SFX.win();
   if(playOpts.idx==null||playOpts.idx<0) return;
   const skinsBefore=unlockedSkinIds(); setTimeout(()=>skinCheckNew(skinsBefore),0);
-  save.coins=wallet()+L.coins; /* vor dem neuen Bestwert, sonst zählt das Startguthaben doppelt */
+  earn(L.coins); /* vor dem neuen Bestwert, sonst zählt das Startguthaben doppelt */
   const k=LEVELS[lvlIdx].id, prev=save.levels[k]||{stars:[false,false,false],done:false,bestTime:null,bestCoins:0};
   const wi=WORLDS.findIndex(w=>w.ids.includes(k)), ki=wi>=0?WORLDS[wi].ids.indexOf(k):0;
   mapPending={w:Math.max(0,wi),k:ki,unlock:!prev.done}; save.map={w:Math.max(0,wi),cur:ki};

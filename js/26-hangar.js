@@ -1,12 +1,12 @@
 // ---------- Hangar: Ausrüsten, Star Path, Boss-Skins, Shop ----------
-/* Freigeschaltet wird auf Star Path / Bosses / Shop, angezogen nur unter Equip. */
+/* Der Hangar hat Equip und Shop. Star Path, Badges, Records und Stats gehören zum Logbuch (89-logbuch.js), laufen aber auf derselben Bühne. */
 const PATH_COINS=[[5,30],[18,40],[43,50],[80,60],[120,70],[135,80],[160,90]];
 function pathCoins(){ const n=starsTotal()[0]; return PATH_COINS.reduce((s,[k,v])=>s+(n>=k?v:0),0); }
 let PATH_STOPS=null; function pathStops(){ if(PATH_STOPS) return PATH_STOPS; const m=starsTotal()[1], out=PATH_COINS.map(([n,c])=>({n,c})); for(const k in COSM) for(const s of COSM[k].list()) if(s.stars) out.push({n:s.stars==="all"?m:s.stars,s,kind:k}); return PATH_STOPS=out.sort((a,b)=>a.n-b.n); }
 function hangarNews(){ return starsTotal()[0]>(save.pathSeen||0); }
-const HG_TABS=[["equip","Equip"],["path","Star Path"],["boss","Bosses"],["badge","Badges"],["shop","Shop"]];
+const HG_AREAS={hangar:[["equip","Equip"],["shop","Shop"]],log:[["path","Star Path"],["badge","Badges"],["rec","Records"],["stat","Stats"]]}, hgTabs=()=>HG_AREAS.log.some(q=>q[0]===HG.tab)?HG_AREAS.log:HG_AREAS.hangar;
 const HG={tab:"equip",slot:"skin",hint:null,hintT:0,cat:"skin",shop:{},ly:0,lv:0,lk:null,lh:null,list:null,dt:0,armed:false,shake:0,flash:0,pos:0,from:0,flyT:0,cam:null,drag:null,vel:0,goto:null,sx:0,pops:[],bg:null};
-function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; HG.ret=[]; hgTab(tab||(hangarNews()?"path":bzNews()?"badge":"equip")); }
+function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; HG.ret=[]; hgTab(tab||"equip"); }
 function hgTab(t){ if(HG.tab===t) return; HG.tab=t; HG.armed=false; HG.flash=0; HG.hint=null; HG.drag=null; HG.pops=[]; HG.cam=null; HG.vel=0; HG.goto=null;
   if(t==="path"){ const n=starsTotal()[0]; HG.from=HG.pos=HG.sx=Math.min(save.pathSeen||0,n); HG.flyT=0; if(n!==(save.pathSeen||0)){ save.pathSeen=n; persist(); } } }
 /* Von einer Karte in einen anderen Reiter gesprungen: Zurück führt erst wieder dorthin (gleiche Stelle), dann aus dem Hangar */
@@ -57,10 +57,10 @@ function drawHangar(dt){ titleT+=dt; HG.list=null; HG.dt=dt; const S=SH, m=S*0.0
   if(HG.tab==="equip") hgRoom(); else drawMenuBG(titleT);
   uiButtons.push({x:m,y:my,w:bs,h:bs,act:hgBack}); // zuerst, damit Zurück immer gewinnt
   const wallet0=balance(), [sn]=starsTotal(), fs=S*0.048; let rx=SW-m; rx-=hgPrice(wallet0,rx,my+bs/2,fs,"#fff")+S*0.03; rx-=hgText(sn,rx,my+bs/2,fs,"#fff","right",900)+S*0.032; hgStar(rx,my+bs/2,S*0.025); rx-=S*0.05;
-  const x0=m+bs+S*0.03, nT=HG_TABS.length, tw=Math.min(S*0.27,(rx-x0)/nT), bx=clamp(SW/2-tw*nT/2,x0,Math.max(x0,rx-tw*nT)); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,bx,my,tw*nT,bs,bs*0.24); cx.fill();
-  HG_TABS.forEach(([id,n],i)=>{ const x=bx+i*tw, on=HG.tab===id; if(on){ plateBtn(cx,x+S*0.008,my+S*0.006,tw-S*0.016,bs-S*0.02,bs*0.2,true,S*0.006); } hgText(n,x+tw/2,my+bs/2,S*0.044,on?"#ffffff":"rgba(225,234,255,.72)","center",900,tw*0.88); if(id==="badge"&&!on&&bzNews()) sOval(cx,x+tw-S*0.022,my+S*0.024,S*0.013,S*0.013,"#e2483d"); uiButtons.push({x,y:my,w:tw,h:bs,act:()=>{ SFX.click(); HG.ret=[]; hgTab(id); }}); });
+  const x0=m+bs+S*0.03, HT=hgTabs(), nT=HT.length, tw=Math.min(S*(nT<3?0.34:0.3),(rx-x0)/nT), bx=clamp(SW/2-tw*nT/2,x0,Math.max(x0,rx-tw*nT)); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,bx,my,tw*nT,bs,bs*0.24); cx.fill();
+  HT.forEach(([id,n],i)=>{ const x=bx+i*tw, on=HG.tab===id; if(on){ plateBtn(cx,x+S*0.008,my+S*0.006,tw-S*0.016,bs-S*0.02,bs*0.2,true,S*0.006); } hgText(n,x+tw/2,my+bs/2,S*0.044,on?"#ffffff":"rgba(225,234,255,.72)","center",900,tw*0.88); if(!on&&(id==="badge"&&bzNews()||id==="path"&&hangarNews())) sOval(cx,x+tw-S*0.022,my+S*0.024,S*0.013,S*0.013,"#e2483d"); uiButtons.push({x,y:my,w:tw,h:bs,act:()=>{ SFX.click(); HG.ret=[]; hgTab(id); }}); });
   const A={m,top:my+bs+S*0.025,bot:S-S*0.035}; A.h=A.bot-A.top; A.w=SW-2*m;
-  if(HG.tab==="equip") hgEquip(A); else if(HG.tab==="path") hgPath(A,dt); else if(HG.tab==="boss") hgBoss(A); else if(HG.tab==="badge") hgBadges(A,dt); else hgShop(A);
+  if(HG.tab==="equip") hgEquip(A); else if(HG.tab==="path") hgPath(A,dt); else if(HG.tab==="badge") hgBadges(A,dt); else if(HG.tab==="rec") hgRecords(A,dt); else if(HG.tab==="stat") hgStats(A); else hgShop(A);
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();}); }
 
 // ---- Equip: Pluto steht auf der Plattform, rechts die Auswahl zum angetippten Teil ----
@@ -93,7 +93,7 @@ function hgEquip(A){ const S=SH*hgZ(), wx=Math.max(HG.bg.wx,A.m+S*0.46), fy=SH*0
     else if(s.fort) hgText("Beat "+s.fort,x+cw/2,y+ch*0.885,z,"#ffdcb4","center",800,cw*0.92); else if(price){ const w=hgPrice(price,-9999,0,z*1.1); hgPrice(price,x+cw/2+w/2,y+ch*0.885,z*1.1); }
     else { const n=s.stars==="all"?starsTotal()[1]:s.stars; hgStar(x+cw/2-z*0.95,y+ch*0.88,z*0.58); hgText(n,x+cw/2-z*0.1,y+ch*0.885,z*1.1,"#fff","left",900); }
     if(!own) hgText("🔒",x+cw-z*0.95,y+z*1.05,z*1.05,"#fff"); else if(on) hgText("✓",x+cw-z*0.95,y+z*1.05,z*1.4,"#6fe08a","center",900); });
-    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ if(own){ if(!on){ save[kind]=s.id; persist(); if(kind==="skin"||kind==="buddy") SFX.coin(); else SFX.preview(kind,s.id); HG.flash=0.5; } return; } SFX.click(); hgJump(); if(s.fort) hgTab("boss"); else if(price){ hgTab("shop"); HG.cat=kind; HG.shop[kind]=C.key(s); } else { hgTab("path"); HG.flyT=1; HG.pos=HG.from=starsTotal()[0]; HG.sx=HG.pos; HG.cam=HG.pos; HG.goto=s.stars==="all"?starsTotal()[1]:s.stars; } }}); }); }); }
+    uiButtons.push({x,y,w:cw,h:ch,act:()=>{ if(own){ if(!on){ save[kind]=s.id; persist(); if(kind==="skin"||kind==="buddy") SFX.coin(); else SFX.preview(kind,s.id); HG.flash=0.5; } return; } SFX.click(); hgJump(); if(s.fort){ hgTab("badge"); BZS.sel="w:"+s.id; BZS.seek=1; } else if(price){ hgTab("shop"); HG.cat=kind; HG.shop[kind]=C.key(s); } else { hgTab("path"); HG.flyT=1; HG.pos=HG.from=starsTotal()[0]; HG.sx=HG.pos; HG.cam=HG.pos; HG.goto=s.stars==="all"?starsTotal()[1]:s.stars; } }}); }); }); }
 function hgGoEquip(slot,id){ SFX.click(); hgJump(); hgTab("equip"); HG.slot=slot; HG.hint=id; HG.hintT=3; }
 
 /* eine Karte / Vorschau für jede Art: x/y = Mitte, w/h = verfügbarer Platz */
@@ -131,12 +131,6 @@ function hgShip(x,y,rot,R,fly){ const rk=cosmById("rocket",COSM.rocket.cur()), f
   cx.fillStyle=rk.a; for(const q of [-1,1]){ cx.beginPath(); cx.moveTo(-R*0.7,q*R*0.4); cx.lineTo(-R*1.9,q*R*1.12); cx.lineTo(-R*1.4,q*R*0.2); cx.fill(); }
   const g=cx.createLinearGradient(0,-R*0.7,0,R*0.8); g.addColorStop(0,rk.b[0]); g.addColorStop(1,rk.b[1]); cx.fillStyle=g; cx.beginPath(); cx.moveTo(-R*1.5,-R*0.45); cx.quadraticCurveTo(0,-R*0.75,R*1.1,-R*0.5); cx.quadraticCurveTo(R*1.8,-R*0.2,R*2.1,0.08*R); cx.quadraticCurveTo(R*1.6,R*0.6,R*0.6,R*0.75); cx.quadraticCurveTo(-R*0.6,R*0.85,-R*1.5,R*0.45); cx.closePath(); cx.fill();
   cx.save(); cx.clip(); cx.fillStyle=rk.a; cx.fillRect(R*1.15,-R,R*2,R*2); cx.restore(); cx.fillStyle="#5fd2ff"; for(const q of [-0.7,0,0.7]){ cx.beginPath(); cx.arc(q*R,R*0.14,R*0.17,0,7); cx.fill(); } cx.restore(); }
-
-// ---- Bosses ----
-function hgBoss(A){ const S=SH, F=SKINS.filter(s=>s.fort), gp=S*0.022, n=F.length>12?5:4, w=(A.w-gp*(n-1))/n, h=(A.h-gp*2)/3, cs=curSkin();
-  F.forEach((s,i)=>{ const x=A.m+(i%n)*(w+gp), y=A.top+((i/n)|0)*(h+gp), got=skinUnlocked(s), on=cs===s.id; hgCard(x,y,w,h,on,S*0.035,rarity("skin",s)); const px=x+w*(n>4?0.25:0.28); cx.fillStyle=got?"#c98f2e":"#33434e"; rr(cx,px-w*0.17,y+h*0.8,w*0.34,h*0.1,h*0.03); cx.fill(); cx.fillStyle=got?"#ffd45a":"#4d616e"; rr(cx,px-w*0.14,y+h*0.74,w*0.28,h*0.07,h*0.02); cx.fill();
-    hgSkin(s.id,px,y+h*0.74,Math.min(h*0.6,w*0.55),{a:got?1:0.38,blink:((titleT*60+i*37)|0)%200<6}); const tx=x+w*(n>4?0.47:0.52), mw=w*(n>4?0.5:0.45); hgText("World "+(i+1),tx,y+h*0.3,S*0.034,"rgba(225,234,255,.65)","left",700,mw); hgText(s.name,tx,y+h*0.45,S*0.04,"#fff","left",900,mw); hgText(got?(on?"Equipped ✓":"Unlocked"):"Beat "+s.fort,tx,y+h*0.62,S*0.034,got?"#6fe08a":"#ffdcb4","left",800,mw);
-    uiButtons.push({x,y,w,h,act:()=>{ if(got) hgGoEquip("skin",s.id); else SFX.bump(); }}); }); }
 
 // ---- Shop ----
 function hgShopItems(kind){ const C=COSM[kind]; return rarSort(kind,C.list().filter(s=>C.price(s))).map(s=>({key:C.key(s),slot:kind,id:s.id,name:s.name,price:C.price(s),s})); }
