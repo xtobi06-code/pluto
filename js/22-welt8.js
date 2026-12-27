@@ -43,11 +43,11 @@ function litAt(x,y){ if((x-P.x)**2+(y-(P.y-0.7))**2<LIGHT_P*LIGHT_P) return true
 // ---- Dunkelheit ----
 let darkCv=null, darkCx=null;
 { const prevOver=drawMechOver; drawMechOver=function(ox,oy,t){ prevOver(ox,oy,t); if(!L||!(L.dark>0)) return;
-    const W=Math.ceil(SW), H=Math.ceil(SH); if(!darkCv){ darkCv=document.createElement("canvas"); darkCx=darkCv.getContext("2d"); }
+    /* Dunkelheit hat nur weiche Übergänge: in einem Drittel der Auflösung sieht sie gleich aus und kostet kaum etwas */ const DQ=1/3, W=Math.ceil(SW*DQ), H=Math.ceil(SH*DQ); if(!darkCv){ darkCv=document.createElement("canvas"); darkCx=darkCv.getContext("2d"); }
     if(darkCv.width!==W||darkCv.height!==H){ darkCv.width=W; darkCv.height=H; }
-    const d=darkCx, T=TS; d.globalCompositeOperation="source-over"; d.clearRect(0,0,W,H); d.fillStyle=`rgba(2,2,12,${L.dark})`; d.fillRect(0,0,W,H);
+    const d=darkCx, T=TS; d.setTransform(1,0,0,1,0,0); d.globalCompositeOperation="source-over"; d.clearRect(0,0,W,H); d.fillStyle=`rgba(2,2,12,${L.dark})`; d.fillRect(0,0,W,H); d.setTransform(DQ,0,0,DQ,0,0);
     d.globalCompositeOperation="destination-out";
-    const hole=(x,y,r,a=1)=>{ const X=(x-ox)*T, Y=(y-oy)*T, R=r*T; if(X<-R||X>W+R||Y<-R||Y>H+R) return; const g=d.createRadialGradient(X,Y,0,X,Y,R);
+    const hole=(x,y,r,a=1)=>{ const X=(x-ox)*T, Y=(y-oy)*T, R=r*T; if(X<-R||X>SW+R||Y<-R||Y>SH+R) return; const g=d.createRadialGradient(X,Y,0,X,Y,R);
       g.addColorStop(0,`rgba(0,0,0,${a})`); g.addColorStop(0.6,`rgba(0,0,0,${a*0.92})`); g.addColorStop(1,"rgba(0,0,0,0)"); d.fillStyle=g; d.beginPath(); d.arc(X,Y,R,0,7); d.fill(); };
     const px=P.ox+(P.x-P.ox)*renderAlpha(), py=P.oy+(P.y-P.oy)*renderAlpha();
     hole(px,py-0.7,LIGHT_P*(1+0.03*Math.sin(t*5)));
@@ -61,7 +61,7 @@ let darkCv=null, darkCx=null;
       case "item": hole(e.x,e.y,1,0.7); break;
       case "enemy": if(e.st==="eclipse"&&e.type==="boss"){ hole(e.x+0.3*(e.dir<0?-1:1),e.y-4.6,2.6,0.8); break; } if(e.alive!==false&&!e.hidden) hole(e.x,e.y-(e.h||0.8)/2,e.type==="boss"?2.6:e.type==="bat"?1.5:0.9,e.type==="boss"?0.75:e.type==="bat"?0.8:0.45); break; } }
     if(MP.inGame) for(const q of MP.remotes.values()) if(q.vis&&isFinite(q.x)) hole(q.x,q.y-0.7,LIGHT_P*0.8,0.8);
-    cx.drawImage(darkCv,0,0,SW,SH);
+    cx.imageSmoothingEnabled=true; cx.drawImage(darkCv,0,0,W/DQ,H/DQ);
     { const X=(px-ox)*T, Y=(py-0.7-oy)*T, R=LIGHT_P*T; const g=cx.createRadialGradient(X,Y,R*0.55,X,Y,R); g.addColorStop(0,"rgba(150,220,255,0)"); g.addColorStop(0.8,"rgba(150,220,255,.07)"); g.addColorStop(1,"rgba(150,220,255,0)"); cx.fillStyle=g; cx.beginPath(); cx.arc(X,Y,R,0,7); cx.fill(); } }; }
 function renderAlpha(){ return typeof RALPHA==="number"?RALPHA:1; }
 
