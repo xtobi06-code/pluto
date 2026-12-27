@@ -85,7 +85,8 @@ function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"})); UI
   box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"sws"},snd,mus), el("div",{class:"bar",style:"justify-content:space-between;margin-top:14px"}, el("div",{class:"bar",style:"margin:0"},tog,el("span",{class:"ver",textContent:VERSION?"Version "+VERSION:""})), el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
 function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
 function slotOpen(w,k){ const id=WORLDS[w].ids[k]; if(!idBuilt(id)||!worldOpen(w)) return false; return DEV||k===0||idDone(WORLDS[w].ids[k-1]); }
-function lvStarCount(id){ const i=LV_BY_ID[id]; return i===undefined?0:(rleDec(LEVELS[i].d).match(/\*/g)||[]).length; }
+/* Sterne je Level nur einmal zählen: Hangar, Shop, Sonnensystem und Weltkarte fragen in jedem Bild danach */
+const LV_STARS=new Map(); function lvStarCount(id){ const i=LV_BY_ID[id]; if(i===undefined) return 0; const d=LEVELS[i].d, c=LV_STARS.get(id); if(c&&c[0]===d) return c[1]; const n=(rleDec(d).match(/\*/g)||[]).length; LV_STARS.set(id,[d,n]); return n; }
 function starsTotal(){ let n=0,m=0; LEVELS.forEach(l=>{ const c=lvStarCount(l.id); m+=c; n+=idStars(l.id).slice(0,c).filter(Boolean).length; }); return [n,m]; }
 
 function goMap(){
