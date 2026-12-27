@@ -225,12 +225,12 @@ function mpDrawRemotes(ox,oy){
     const sx=(q.x-ox)*TS, sy=(q.y-oy)*TS; r.vis=sx>-TS&&sx<SW+TS&&sy>-TS*0.2&&sy<SH+TS*1.2; if(!r.vis) continue;
     const it=c&&c.m==="tag"&&c.it===r.peer&&performance.now()-MP.itSince>2000;
     if(it){ const gl=cx.createRadialGradient(sx,sy-TS*0.66,0,sx,sy-TS*0.66,TS*1.05); gl.addColorStop(0,"rgba(255,60,60,.55)"); gl.addColorStop(1,"rgba(255,60,60,0)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*1.05,0,7); cx.fill(); }
-    if(r.pres){ drawBuddyWorld(r.pres.bu,r.bud||(r.bud={}),q.x,q.y,q.f,!!(q.fl&2),ox,oy); if(q.fl&128&&r.pres.jt) jetEmit(r.pres.jt,q.x,q.y,q.f,1,r.peer); }
+    if(r.pres){ if(!(q.sy<0.6)) drawBuddyWorld(r.pres.bu,r.bud||(r.bud={}),q.x,q.y,q.f,!!(q.fl&2),ox,oy); if(q.fl&128&&r.pres.jt) jetEmit(r.pres.jt,q.x,q.y,q.f,1,r.peer); }
     cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
-    drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,jet:r.pres&&r.pres.jt,big:true,face:q.f,sqx:1,sqy:1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),gun:r.pres&&r.pres.gn,mega:!!(q.fl&512),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:mpTagCol(r)});
+    drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,jet:r.pres&&r.pres.jt,big:true,face:q.f,sqx:q.sx||1,sqy:q.sy||1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),gun:r.pres&&r.pres.gn,mega:!!(q.fl&512),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:mpTagCol(r)});
     cx.restore();
     if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
-    mpNameTag(sx,sy-TS*1.42,r.n,mpTagCol(r),it?"IT":null);
+    if(!q.sx) mpNameTag(sx,sy-TS*1.42,r.n,mpTagCol(r),it?"IT":null);
   }
   if(c&&c.m==="tag"&&c.it===MP.myPeer&&P&&!P.hidden){ const ix=lerp(P.ox,P.x,1), sx=(ix-ox)*TS, sy=(P.y-oy)*TS; cx.strokeStyle=`rgba(255,70,70,${0.6+0.3*Math.sin(t*8)})`; cx.lineWidth=TS*0.07; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.92,0,7); cx.stroke(); }
 }

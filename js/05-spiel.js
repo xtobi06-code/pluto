@@ -454,20 +454,23 @@ function startWin(r){ P.win=true; winT=0; L.endT=levelTime; /* die Uhr l채uft f�
   prev.done=true; prev.stars=prev.stars.map((s,i)=>s||L.stars[i]); prev.bestCoins=Math.max(prev.bestCoins||0,L.coins);
   prev.bestTime=prev.bestTime?Math.min(prev.bestTime,levelTime):levelTime; save.levels[k]=prev; persist(); }
 /* Einstieg: ducken, in die offene Luke springen, Luke zu, Z체ndung, Start */
-const HATCH={saucer:0.98}, rkNow=()=>P&&P.rocket&&P.rocket.rk||COSM.rocket.cur(), hatchH=()=>HATCH[rkNow()]||1.35;
+const HATCH={saucer:0.98}, rkNow=()=>P&&P.rocket&&P.rocket.rk||COSM.rocket.cur(), hatchH=r=>HATCH[r&&r.rk||rkNow()]||1.35;
 function winTimes(r){ const t0=r.gr0?0.18:0, tin=t0+0.52; return {t0,tin,ign:tin+0.3,go:tin+0.78}; }
 function updateWin(){
   winT+=TICK; const r=P.rocket, W=winTimes(r), h=hatchH(); P.ox=P.x; P.oy=P.y;
   if(winT<W.t0){ P.sqy=1-0.2*Math.sin(Math.PI*winT/W.t0); P.sqx=2-P.sqy; }
   else if(winT<W.tin){ if(!r.hop){ r.hop=true; SFX.jump(); } const u=(winT-W.t0)/0.52, e=u*u*(3-2*u), z=clamp((u-0.4)/0.6,0,1), sc=1-0.68*z*z; P.ground=false; P.sqx=P.sqy=P.winS=sc; P.x=lerp(r.x0,r.x,e); P.y=lerp(r.y0,r.y-h+0.7*sc,u)-Math.sin(Math.PI*u)*Math.max(0.55,1.5-(r.y-r.y0)*0.5); }
   else { if(!P.hidden){ P.hidden=true; SFX.bump(); sparkle(r.x,r.y-h,"#fff3b0",10); }
-    if(winT>W.ign){ if(!r.ign){ r.ign=0.01; SFX.launch(); } r.ign=Math.min(1,r.ign+TICK*2.4); if(winT<W.go) trauma=Math.max(trauma,0.3); /* nur bei der Z체ndung, nicht w채hrend des ganzen Flugs */
-      if(r.y>r.y1-2.5) for(const s of [-1,1]) if(Math.random()<0.8) parts.push({x:r.x+s*(0.1+Math.random()*0.35),y:r.y1-0.12,vx:s*(2+Math.random()*5.5),vy:-0.2-Math.random()*1.1,t:0,life:0.7+Math.random()*0.5,c:Math.random()<0.5?"rgba(235,240,255,.75)":"rgba(196,206,240,.7)",r:0.2+Math.random()*0.2}); }
-    if(winT>W.go){ r.fly+=TICK; r.vy=(r.vy||0)-TICK*(7+r.fly*24); r.y+=r.vy*TICK;
-      if(r.y<r.y1-2.6) for(let i=0;i<2;i++) parts.push({x:r.x+(Math.random()-.5)*0.4,y:r.y+0.5+Math.random()*0.4,vx:(Math.random()-.5)*1.6,vy:1.5+Math.random()*2,t:0,life:0.65,c:Math.random()<.45?"#ffc861":"rgba(225,232,255,.7)",r:0.2}); } }
+    if(winT>W.ign&&!r.ign) SFX.launch(); rkFly(r,W); }
   if(winT>3.2&&state==="play"&&!playOpts.mp){ state="complete"; }
   updateCam();
 }
+/* Z체ndung und Flug einer Rakete */
+function rkFly(r,W){
+    if(winT>W.ign){ r.ign=Math.min(1,(r.ign||0.01)+TICK*2.4); if(winT<W.go) trauma=Math.max(trauma,0.3); /* nur bei der Z체ndung, nicht w채hrend des ganzen Flugs */
+      if(r.y>r.y1-2.5) for(const s of [-1,1]) if(Math.random()<0.8) parts.push({x:r.x+s*(0.1+Math.random()*0.35),y:r.y1-0.12,vx:s*(2+Math.random()*5.5),vy:-0.2-Math.random()*1.1,t:0,life:0.7+Math.random()*0.5,c:Math.random()<0.5?"rgba(235,240,255,.75)":"rgba(196,206,240,.7)",r:0.2+Math.random()*0.2}); }
+    if(winT>W.go){ r.fly+=TICK; r.vy=(r.vy||0)-TICK*(7+r.fly*24); r.y+=r.vy*TICK;
+      if(r.y<r.y1-2.6) for(let i=0;i<2;i++) parts.push({x:r.x+(Math.random()-.5)*0.4,y:r.y+0.5+Math.random()*0.4,vx:(Math.random()-.5)*1.6,vy:1.5+Math.random()*2,t:0,life:0.65,c:Math.random()<.45?"#ffc861":"rgba(225,232,255,.7)",r:0.2}); } }
 
 // ---------- Partikel -------------------------------------------
 function jetPuff(x,y,n=9){ for(let i=0;i<n;i++){const a=Math.PI/2+(Math.random()-.5)*0.6,s=5+Math.random()*4; parts.push({x:x-P.face*0.27,y:y-0.32,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:0.3+Math.random()*0.2,c:i%3?"#8fe9ff":"#ffb347",r:0.09+Math.random()*0.07});} }
