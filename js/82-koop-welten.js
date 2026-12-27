@@ -14,7 +14,7 @@ function coLava(k){ const r=L.rise, V=CO.lv; if(!r||!V) return; const lead=clamp
   if(!r.on){ if((MP.host||coAlone())&&!(V.t>k)&&!P.dead&&(coAlone()||coMateUp())){ const a=coUps(); if(a.length>=(coAlone()?1:2)&&a.every(q=>q.x>r.trig)){ V.t=k+lead; coSay(24,V.t); coLavaOn(V.t); } } return; }
   if(L.bossDead||P.win) return; r.y=Math.max(r.lim,r.y-V.sp*TICK); if(k%6===0){ V.h.set(k,r.y); for(const q of V.h.keys()) if(q<k-240) V.h.delete(q); }
   if((MP.host||coAlone())&&k%18===0){ const a=coUps(), low=a.length?Math.max(...a.map(q=>q.y)):null, gap=low==null?0:r.y-low, sp=gap>9?3.2:gap>5?1.35:0.95, T=k+lead; coQuick(104,T,sp,k,Math.round(r.y*1e4)/1e4); CO.at.push([T,()=>{ V.sp=sp; }]); }
-  if(!P.dead&&!P.win&&!(P.coB>0)&&P.y-0.3>r.y&&P.x>r.x0&&P.x<r.x1) die(false,true); }
+  if(!P.dead&&!P.win&&P.y-0.3>r.y&&P.x>r.x0&&P.x<r.x1) die(false,true); }
 function coLavaOn(T){ CO.at.push([T,()=>{ const r=L.rise; if(!r||r.on) return; r.on=true; r.y=r.y0; CO.lv.sp=0.95; CO.lv.h.clear(); trauma=Math.min(1,trauma+0.3); SFX.slam(); }]); }
 function coLavaOff(){ const r=L.rise; if(!r) return; r.on=false; r.y=r.y0; CO.lv.t=0; CO.lv.h.clear(); }
 

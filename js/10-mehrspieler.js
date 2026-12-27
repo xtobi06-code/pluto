@@ -158,7 +158,7 @@ function mpGlide(a,q,dt){ if(!a) return q; const m=0.027*Math.max(4,dt), x=q.x-a
 function mpRemotePos(r,now){
   // Vorausschätzung aus dem letzten Paket, weich nachgeführt → Mitspieler erscheinen fast dort, wo sie wirklich sind
   const b=r.buf; if(!b.length) return null; const c=b[b.length-1];
-  const age=c.abs?clamp((mpClock()-c.t)/1000,0,0.25):clamp((now-r.off-c.t)/1000+0.04,0,0.15), [tx,ty]=mpFore(c,age);
+  const age=c.abs?clamp((mpClock()-c.t)/1000+0.02,0,0.27):clamp((now-r.off-c.t)/1000+0.04,0,0.15), [tx,ty]=mpFore(c,age);
   /* Vorhergesagte Stelle plus Restfehler, der nach jedem neuen Paket schnell ausklingt: kein Nachhinken bei gleichmäßiger Bewegung, kein Ruckeln bei Korrekturen */
   const d=r.disp, dt=clamp(now-(r.dt0||now),0,100); r.dt0=now; /* nur beim Ausscheiden und Wiedereinsteigen darf die Figur den Ort sofort wechseln */ const neu=!d||(c.fl^(r.lfl||0))&6; if(neu){ r.ex=r.ey=0; } else if(c!==r.lc){ const a=mpAhead(d,r,dt); r.ex=a[0]-tx; r.ey=a[1]-ty; if(c.fl&256&&!(r.lfl&256)) r.ey*=0.5; } r.lc=c; r.lfl=c.fl; /* große Abweichungen gleiten etwas länger, statt in einem Bild zu springen */ const k=Math.exp(-dt/(45+28*Math.min(2.5,Math.hypot(r.ex||0,r.ey||0)))); r.ex=(r.ex||0)*k; r.ey=(r.ey||0)*k;
   r.pv=[tx,ty]; r.disp=mpGlide(neu?null:d,{x:tx+r.ex,y:ty+r.ey},dt); r.ex=r.disp.x-tx; r.ey=r.disp.y-ty;
@@ -168,7 +168,7 @@ function mpBuildPresence(){
   const p={v:1,n:MP.name||"Player",c:mpSkinCol(curSkin()),h:MP.host?1:0,he:MP.host?(MP.he|0):null,k:MP.cfg?1:0,st:"lobby",cfg:MP.host?MP.hcfg:null,s:null,t:null,sk:curSkin(),gn:curBlaster(),bu:COSM.buddy.cur(),jt:COSM.jet.cur(),rk:COSM.rocket.cur()};
   if(MP.inGame&&P&&L){
     p.st=P.win?"done":"play";
-    const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win&&!coOn()?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0)|(P.coB?1024:0);
+    const fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win&&!coOn()?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0);
     p.s=[Math.round(P.x*100)/100,Math.round(P.y*100)/100,P.face,fl,Math.round(P.walk*100)/100,Math.round(P.vx*10)/10,Math.round(P.vy*10)/10]; p.t=Math.round(performance.now());
     
   }
@@ -182,7 +182,7 @@ function mpSendPresence(force){
 
 /* Bewegung läuft getrennt vom übrigen Zustand: 30-mal je Sekunde, bei Sprung, Landung oder Richtungswechsel sofort */
 function mpSendMove(force){ if(!MP.inGame||!P||!L||!MP.room||!MP.room.canMove||!MP.room.canMove()||CLK.off==null) return; const now=performance.now(), key=(P.ground?1:0)|(P.dead?2:0)|(P.hidden?4:0)|(P.vx>0.5?8:P.vx<-0.5?16:0)|(P.vy<-1?32:0)|(P.airJumps?64:0)|(P.face>0?128:0), gap=now-(MP.moveT||0); if(!force&&gap<(key!==MP.moveKey?14:33)) return; if(force&&gap<14) return;
-  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win&&!coOn()?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0)|(P.coB?1024:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx+(PT.kx||0)),r2(P.vy)];
+  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win&&!coOn()?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx+(PT.kx||0)),r2(P.vy)];
   /* wer still steht, meldet sich nur noch als Lebenszeichen: Beim Lesen und Warten liefen sonst 30 gleiche Nachrichten je Sekunde über den Server */ const still=!m[5]&&!m[6]&&MP.moveL&&MP.moveR===MP.room&&m.every((v,i)=>v===MP.moveL[i]); if(still&&gap<300) return;
   MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock()),ptOn()&&PT.cur?PT.cur.s%1e6:0,...(coOn()&&P.plat&&P.ground&&P.plat.id!=null?[P.plat.id,Math.round((P.x-P.plat.x)*100)/100]:[])]); }
 // ---- Host -------------------------------------------------------

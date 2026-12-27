@@ -174,7 +174,7 @@ function step(){
   if(!P.ground){ P.plat=null; if(P.vy>=0) for(const e of ents){ if(e.k!=="plat") continue;
       if(P.x+PW/2>e.x&&P.x-PW/2<e.x+e.w&&feetBefore<=e.y+0.05+Math.max(0,e.dy)&&P.y>=e.y-0.001){ P.y=e.y; P.vy=0; P.ground=true; P.plat=e; break; } } }
   else P.plat=null;
-  if(P.hitHead){ const ty=P.hitHead.ty, cxT=Math.floor(P.x); bumpBlock(solidAt(cxT,ty)?cxT:P.hitHead.tx,ty); }
+  /* wer dauerhaft gegen die Decke gedrückt wird, stößt nur einmal an */ if(P.hitHead){ const neu=!(tick-P.hhT<10&&tick>=P.hhT); P.hhT=tick; const ty=P.hitHead.ty, cxT=Math.floor(P.x); if(neu) bumpBlock(solidAt(cxT,ty)?cxT:P.hitHead.tx,ty); }
   if(P.ground&&!wasGround){ const imp=clamp(vyBefore/MAX_FALL,0,1); if(P.airT>0.12){ if(tick-P.lastPress>BUFFER) P.sqT=0.93-0.07*imp; dust(P.x,P.y,2+imp*5|0);} }
   if(P.ground&&tick-P.lastPress<=BUFFER&&tick-P.lastPress>0){ P.vy=-V_JUMP; P.lastPress=-999; P.lastGround=-999; P.ground=false; P.plat=null; P.airJumps=1; P.sqT=1.1; SFX.jump(); dust(P.x,P.y,4); onJump(); DIAG.jAt=performance.now(); }
   P.airT=P.ground?0:P.airT+TICK;
@@ -454,7 +454,7 @@ function startWin(r){ P.win=true; winT=0; L.endT=levelTime; /* die Uhr läuft f�
   prev.done=true; prev.stars=prev.stars.map((s,i)=>s||L.stars[i]); prev.bestCoins=Math.max(prev.bestCoins||0,L.coins);
   prev.bestTime=prev.bestTime?Math.min(prev.bestTime,levelTime):levelTime; save.levels[k]=prev; persist(); }
 /* Einstieg: ducken, in die offene Luke springen, Luke zu, Zündung, Start */
-const HATCH={saucer:0.98}, hatchH=()=>HATCH[COSM.rocket.cur()]||1.35;
+const HATCH={saucer:0.98}, rkNow=()=>P&&P.rocket&&P.rocket.rk||COSM.rocket.cur(), hatchH=()=>HATCH[rkNow()]||1.35;
 function winTimes(r){ const t0=r.gr0?0.18:0, tin=t0+0.52; return {t0,tin,ign:tin+0.3,go:tin+0.78}; }
 function updateWin(){
   winT+=TICK; const r=P.rocket, W=winTimes(r), h=hatchH(); P.ox=P.x; P.oy=P.y;

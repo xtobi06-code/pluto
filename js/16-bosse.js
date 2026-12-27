@@ -177,17 +177,17 @@ function updateWdecoy(d){ const e=d.boss; d.t+=TICK; if(!e||!e.alive){ d.gone=tr
 { const prevUpd=updateMech; updateMech=function(e){ if(e.k==="wdecoy") return updateWdecoy(e); return prevUpd(e); };
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="wdecoy"){ cx.save(); cx.translate(sx,sy); drawWorm(cx,e,TS); cx.restore(); return; } return prevEnt(e,sx,sy,t,ox,oy); }; }
 // ---- Mothership: Schildplatten unterm Rumpf abschießen → Traktorstrahl hebt dich aufs Schiff → Kuppel zertreten ----
-// Phase 2: Drohnen-Eskorte, höher. Phase 3: das Schiff stürzt ab und wird zum Wrack, Kuppel öffnet sich nur zeitweise, Trümmerwellen.
+// Phase 2: Drohnen-Eskorte, höher. Phase 3: das Schiff stürzt ab, schleudert Funken, rutscht auf Pluto los und bleibt danach mit offener Kuppel liegen.
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==4) return; const gY=b.sy??b.y; b.gY=gY; b.hoverY=gY-3.4; b.y=b.oy=b.hoverY; b.phaseHp=[4,2]; b.phaseN=null; b.panels=[-1.6,0,1.6].map(dx=>({dx,on:true}));
     if(typeof ents!=="undefined"){ for(const o of ents) if(o.k==="gen") o.alive=false; ents=ents.filter(o=>!(o.type==="drone"&&o.boss)); } };
   const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===4?!!e.domeHit:prevVul(e); };
   const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==4) return prevHurt(e); trauma=Math.min(1,trauma+0.5); SFX2.zap(); SFX.bossHurt();
     for(let i=0;i<18;i++) parts.push({x:e.x+(Math.random()-.5)*2,y:e.y-1.4,vx:(Math.random()-.5)*8,vy:-2-Math.random()*6,t:0,life:0.6,c:i%2?"#ff7ae0":"#c8a8ff",r:0.09,g:16});
-    if(e.st!=="wreck"){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; } };
+    if(e.st!=="wreck"){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; } else { e.wm="flak"; e.wt=-0.5; e.fl=0; e.domeOpen=false; } };
   const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===4&&shot){ if(e.st==="hover"||e.st==="laser"){ const al=e.panels.filter(p=>p.on); if(al.length&&e.binv<=0){ const side=P.x<e.x?-1:1; al.sort((a,b)=>side*(b.dx-a.dx)); al[0].on=false; e.binv=0.15; SFX.shatter(); sparkle(e.x+al[0].dx,e.y,"#7ff3ff",12); trauma=Math.min(1,trauma+0.12);
           if(!e.panels.some(p=>p.on)){ /* wer sich den Aufstieg verdient hat, wird dabei nicht noch von einem alten Laser getroffen */ for(const o of ents) if(o.k==="laser"&&o.t<o.warn) o.gone=true; e.fired=false; e.st="lift"; e.t=0; SFX2.beam(); } return; } } sparkle(e.x,e.y-0.8,"#c8a8ff",3); return; } return prevHB(e,dmg,shot); }; }
 function updateShip(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.6, hi=e.ax1-2.6, bob=Math.sin(levelTime*1.6)*0.12, gY=e.gY;
-  if(bossPhaseCheck(e)&&ph>=3){ e.st="crash"; e.t=0; e.sx0=e.x; SFX.bossRoar(); }
+  if(bossPhaseCheck(e)&&ph>=3){ e.st="crash"; e.t=0; e.sx0=e.x; e.wx=shipFree(e,e.x); e.wm=null; SFX.bossRoar(); }
   const hoverY=gY-(ph>=2?3.8:3.4), move=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.5,-s,s); e.x+=e.vx*TICK; };
   switch(e.st){
     case "hover": move([0,2.4,3.2,3.2][ph]); e.y=hoverY+bob;
@@ -200,12 +200,21 @@ function updateShip(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.6, hi=e.ax1-2.
     case "beam": e.vx=0; e.y=hoverY+bob;
       if(e.t>2.4&&!e.blast){ e.blast=true; SFX2.laser(); trauma=Math.min(1,trauma+0.3); ents.push({k:"laser",x:e.x,y0:e.y,t:0,warn:0,fire:0.5,wide:1}); }
       if(e.t>3.0){ e.st="hover"; e.t=0; e.blast=false; } break;
-    case "lift": e.vx=0; e.y=hoverY+bob; if(e.t>[0,6,5,5][ph]){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; sparkle(e.x,e.y,"#7ff3ff",10); } break;
-    case "crash": { const k=Math.min(1,e.t/1.1); e.y=hoverY+(gY-0.6-hoverY)*k*k; e.x=e.sx0+Math.sin(e.t*20)*0.1*(1-k); if(k>=1){ e.st="wreck"; e.t=0; trauma=1; SFX.slam(); dust(e.x-2,gY,12); dust(e.x+2,gY,12); } break; }
-    case "wreck": { e.y=gY-0.6; const cyc=e.t%3.4; e.domeOpen=cyc>2.0; if(Math.floor(e.t/1.7)!==Math.floor((e.t-TICK)/1.7)){ for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*2.6,y:gY,dir:d,life:2.6,ox:e.x+d*2.6,oy:gY}); SFX.slam(); } break; }
+    case "lift": /* wartet nie halb in einer Plattform */ if(e.t<TICK*1.5) e.wx=shipFree(e,e.x); e.vx=clamp((e.wx-e.x)*3,-4,4); e.x+=e.vx*TICK; e.y=hoverY+bob; if(e.t>[0,6,5,5][ph]){ e.st="hover"; e.t=0; for(const p of e.panels) p.on=true; sparkle(e.x,e.y,"#7ff3ff",10); } break;
+    case "crash": { const k=Math.min(1,e.t/1.1); e.y=hoverY+(gY+0.12-hoverY)*k*k; e.x=lerp(e.sx0,e.wx??e.sx0,k*k*(3-2*k))+Math.sin(e.t*20)*0.1*(1-k); if(k>=1){ e.st="wreck"; e.t=0; trauma=1; SFX.slam(); dust(e.x-2,gY,12); dust(e.x+2,gY,12); } break; }
+    case "wreck": { if(!e.wm){ e.wm="flak"; e.wt=-0.2; e.fl=0; } e.wt+=TICK; e.vx=0; e.y=gY+0.12; e.domeOpen=false; const u=e.wt, last=e.hp<=1.01, to=m=>{ e.wm=m; e.wt=0; e.fl=0; };
+      if(e.wm==="flak"){ /* glühende Trümmer im Bogen, einer davon zielt genau */ const n=last?5:4; if(u>0.4+e.fl*0.26&&e.fl<n){ const T2=0.95, tx=clamp(tg.x+[0,-2.6,2.6,-5,5][e.fl],e.ax0+0.4,e.ax1-0.4), hx=e.x, hy=e.y-1.7; e.fl++; SFX.spit(); monShot(hx,hy,(tx-hx)/T2,((gY-0.3-hy)-0.5*24*T2*T2)/T2,24,1.6,"lava"); } if(u>0.4+n*0.26+0.35){ to("warn"); e.wx=shipDash(e,tg.x); e.sx0=e.x; e.dir=e.wx<e.x?-1:1; SFX2.laserWarn(); } }
+      else if(e.wm==="warn"){ e.x=e.sx0+Math.sin(u*55)*0.07-e.dir*0.35*Math.min(1,u/0.5); if(tick%2===0) parts.push({x:e.x-e.dir*(1.8+Math.random()*0.5),y:e.y+0.2,vx:-e.dir*(4+Math.random()*5),vy:-1-Math.random()*2.5,t:0,life:0.4,c:Math.random()<0.5?"#ffd45a":"#ff8a4a",r:0.1,g:14}); if(u>(last?0.62:0.8)){ to("dash"); e.sx0=e.x; SFX.jump(); trauma=Math.min(1,trauma+0.2); } }
+      else if(e.wm==="dash"){ const D=clamp(Math.abs(e.wx-e.sx0)/(last?12.5:10.5),0.45,2.2), k=Math.min(1,u/D), q=k<0.15?k*k/0.3*1.081:Math.min(1,(k-0.075)*1.081), x=lerp(e.sx0,e.wx,q); e.vx=(x-e.x)/TICK; e.x=x; e.y=gY+0.12-0.5*Math.abs(Math.sin(u*7)); if(tick%2===0) parts.push({x:e.x-e.dir*2,y:gY-0.1,vx:-e.dir*3,vy:-2-Math.random()*3,t:0,life:0.45,c:Math.random()<0.5?"#ffd45a":"#c8a8ff",r:0.1,g:12}); if(k>=1){ to("open"); e.vx=0; trauma=Math.min(1,trauma+0.45); SFX.slam(); dust(e.x-2,gY,8); dust(e.x+2,gY,8); for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*2.6,y:gY,dir:d,life:1.8,ox:e.x+d*2.6,oy:gY}); } }
+      else { e.domeOpen=u>0.2; if(tick%5===0) parts.push({x:e.x+(Math.random()-.5)*1.4,y:e.y-1.5,vx:(Math.random()-.5),vy:-2.5-Math.random(),t:0,life:0.6,c:"rgba(214,206,240,.7)",r:0.15}); if(u>(last?2.1:2.5)) to("flak"); } break; }
     default: e.st="hover"; e.t=0;
   }
   bossContact(e); }
+/* Plätze, an denen über dem Schiff nichts im Weg ist: Dort bleibt es liegen, sonst käme man kaum auf die Kuppel */
+function shipSpots(e){ const l=[]; for(let x=e.ax0+2.6;x<=e.ax1-2.6;x+=0.5){ let ok=true; for(let c=Math.floor(x-2.2);c<=Math.floor(x+2.2)&&ok;c++) for(let y=Math.round(e.gY)-8;y<e.gY;y++){ const q=tch(c,y); if(SOLID.has(q)||q==="-"){ ok=false; break; } } if(ok) l.push(x); } return l.length?l:[(e.ax0+e.ax1)/2]; }
+function shipFree(e,x){ return shipSpots(e).reduce((a,q)=>Math.abs(q-x)<Math.abs(a-x)?q:a); }
+/* Rutschpartie: quer durch Plutos Standort und ein Stück weiter */
+function shipDash(e,px){ const l=shipSpots(e), d=px<e.x?-1:1, z=px+d*4.5, f=l.filter(q=>Math.abs(q-e.x)>4); return (f.length?f:l).reduce((a,q)=>Math.abs(q-z)<Math.abs(a-z)?q:a); }
 /* Oberkante des Schiffs an dieser Stelle: in der Mitte die Kuppel, außen der Rumpf */
 function shipTop(dx){ dx=Math.abs(dx); return Math.max(dx<1?0.9+Math.sqrt(1-dx*dx)*0.95:0,dx<2.3?0.72+0.42*Math.sqrt(1-(dx/2.3)*(dx/2.3)):0); }
 function shipContact(e){ if(P.dead) return; const top=e.y-shipTop(P.x-e.x);
@@ -215,7 +224,7 @@ function shipContact(e){ if(P.dead) return; const top=e.y-shipTop(P.x-e.x);
     /* Auf der offenen Kuppel landen zählt als Treffer und federt ab. Überall sonst steht man ganz normal auf dem Rumpf und fährt mit */
     const dome=Math.abs(P.x-e.x)<1.1&&(e.st==="lift"||(e.st==="wreck"&&e.domeOpen))&&P.vy>3;
     P.y=top; P.airJumps=1; if(dome&&e.binv<=0){ P.vy=-V_JUMP*0.85; P.sqT=0.88; e.domeHit=true; hitBoss(e,1); e.domeHit=false; return; }
-    if(P.vy>6) P.sqT=0.9; P.vy=0; P.ground=true; const nx=P.x+(e.vx||0)*TICK*(e.st==="hover"||e.st==="laser"?1:0); if(!overlapSolid(nx,P.y-0.02,PW,PH)) P.x=nx; return; }
+    /* das kaputte Schiff federt: Oben ausruhen geht nicht */ if(e.st==="wreck"&&!e.domeOpen){ P.vy=-V_JUMP*0.62; P.sqT=0.9; SFX.bump(); return; } if(P.vy>6) P.sqT=0.9; P.vy=0; P.ground=true; const nx=P.x+(e.vx||0)*TICK*(e.st==="hover"||e.st==="laser"||e.st==="lift"?1:0); if(!overlapSolid(nx,P.y-0.02,PW,PH)) P.x=nx; return; }
   if(e.st==="wreck"&&!(P.nova>0)&&Math.abs(P.x-e.x)<e.w/2-0.3&&P.y>top+0.4&&P.y-PH<e.y) hurt(); }
 { const prevDS=drawShip; drawShip=function(g,e,T){ const st0=e.st; if(st0==="lift"||st0==="wreck") e.st=st0==="lift"?"down":"down"; const open=st0==="lift"||(st0==="wreck"&&e.domeOpen);
     if(st0==="lift"){ const len=T*(e.gY-e.y+1), gr=g.createLinearGradient(0,0,0,len); gr.addColorStop(0,"rgba(150,255,220,.5)"); gr.addColorStop(1,"rgba(150,255,220,.05)"); g.fillStyle=gr; for(const [q,a] of [[1.5,0.3],[1.3,0.45],[1.08,0.6]]){ g.globalAlpha=a; g.beginPath(); g.moveTo(-T*q*0.8,0); g.lineTo(T*q*0.8,0); g.lineTo(T*q,len*0.35); g.lineTo(T*q,len); g.lineTo(-T*q,len); g.lineTo(-T*q,len*0.35); g.closePath(); g.fill(); } g.globalAlpha=1;

@@ -50,7 +50,7 @@ const ROCKET_SND={
  quasar:q=>{ thrust(q,{vol:0.26,hi:1500,trem:7}); for(const f of [110,110.9]) syn(f,1.7*q,{to:f*5,vol:0.05,type:"triangle",at:0.25*q,hold:0.6*q,lp:1300}); },
  eclipse:q=>{ thrust(q,{vol:0.46,lo:140,hi:800,sub:40,subTo:66,subVol:0.28}); for(const f of [147,220,294]) syn(f,2.1*q,{to:f*0.94,vol:0.045,type:"triangle",at:0.5*q,hold:0.5*q,lp:600}); }};
 const rocketSnd=(id,q)=>(ROCKET_SND[id]||ROCKET_SND.std)(q);
-SFX.launch=()=>rocketSnd(COSM.rocket.cur(),1);
+SFX.launch=()=>rocketSnd(rkNow(),1);
 SFX.flight=()=>rocketSnd(COSM.rocket.cur(),0.38);
 /* Im Hangar und Shop hört man beim Auswählen gleich, wie es klingt */
 SFX.preview=(kind,id)=>{ if(kind==="blaster"){ SFX.blast(id); setTimeout(()=>SFX.blast(id),240); } else if(kind==="jet") SFX.jet(id); else if(kind==="rocket") rocketSnd(id,0.45); else SFX.click(); };

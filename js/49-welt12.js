@@ -77,4 +77,4 @@ SKIN_DRAW.prisma=function(g,T,o,p){ const L2=skinLegs(g,T,p.sw,p.air,"#c078f4","
   /* Krone */ for(const [x,h] of [[-0.12,0.14],[0.02,0.22],[0.16,0.14]]){ P2("#ffd23a",x-0.06,-0.27,x,-0.27-h,x+0.06,-0.27); P2("#fffbe0",x-0.06,-0.27,x,-0.27-h,x,-0.27); } g.restore(); };
 
 // ---- Die ersten Bosse haben weniger Leben, die Phasen rücken mit ----
-{ const p=bossSetup; bossSetup=function(b){ p(b); const h=b.maxHp||6; if(h<6) b.phaseHp=[h*2/3,h/3]; }; }
+{ const p=bossSetup; bossSetup=function(b){ p(b); const h=b.maxHp||6; if(h<6) b.phaseHp=bossW(b)===4?[h*2/3,2] /* das abgestürzte Mutterschiff hält noch zwei Treffer aus */:[h*2/3,h/3]; }; }
