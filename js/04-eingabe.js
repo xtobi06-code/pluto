@@ -1,7 +1,7 @@
 // ---------- Eingabe ---------------------------------------------
 const input={left:false,right:false,jump:false,jumpEdge:false};
 const keys={};
-addEventListener("keydown",e=>{ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(state==="editor"){ edKey(e); return; } if(e.repeat){return;} keys[e.code]=true; audioInit();
+addEventListener("keydown",e=>{ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if(state==="editor"){ edKey(e); return; } if(e.repeat){return;} keys[e.code]=true; if(["ArrowLeft","KeyA"].includes(e.code)) input.kd=-1; if(["ArrowRight","KeyD"].includes(e.code)) input.kd=1; audioInit();
   if(["Space","ArrowUp","KeyW"].includes(e.code)) input.jumpEdge=true;
   if(["KeyX","KeyJ","ShiftLeft","ShiftRight"].includes(e.code)) input.fireEdge=true;
   if(e.code==="Escape"||e.code==="KeyP") togglePause();
@@ -19,7 +19,7 @@ function cssSafe(){return 8+SAFE;}
 function roleFor(x,y){ if(x<SW*0.42) return "move"; const g=ctrlGeom(); if(P&&P.blaster&&Math.hypot(x-g.fx,y-g.fy)<g.fr*1.25) return "fire"; return "jump"; }
 function updateMoveFromPointers(){
   input.left=false; input.right=false; let jumpHeld=false; const g=ctrlGeom(); const mid=(g.lx+g.rx)/2;
-  for(const p of pointers.values()){ if(p.role==="move"){ if(p.x<mid) input.left=true; else input.right=true; } if(p.role==="jump") jumpHeld=true; }
+  for(const p of pointers.values()){ if(p.role==="move"){ /* genau auf der Grenze soll die Richtung nicht hin und her springen; bei zwei Daumen links gilt der letzte */ const e=p.x-mid; if(!p.d||Math.abs(e)>g.r*0.14) p.d=e<0?-1:1; input.left=p.d<0; input.right=p.d>0; } if(p.role==="jump") jumpHeld=true; }
   input.touchJump=jumpHeld;
 }
 cv.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch") return; e.preventDefault(); audioInit(); const x=e.clientX*DPR,y=e.clientY*DPR;
@@ -43,13 +43,13 @@ function onTouchInner(e){ if(e.type==="touchcancel") DIAG.cancel++; if(e.type===
       if(state==="solar"){ solDown(x,y,id); continue; }
       if(state==="hangar"){ hgDown(x,y,id); continue; }
       if(state!=="play"||paused){ uiTap(x,y); continue; }
-      if(hudTap(x,y)) continue;
+      if(hudTap(x,y)){ input.hud=id; continue; }
       const role=roleFor(x,y); pointers.set(id,{x,y,role}); if(role==="jump") input.jumpEdge=true; if(role==="fire") input.fireEdge=true;
     } else if(state==="solar"){ if(e.type==="touchmove") solMove(x,y,id); else solUp(x,y,id); }
     else if(state==="map"){ if(e.type==="touchmove") mapMove(x,y,id); else mapUp(x,y,id); }
     else if(state==="hangar"){ if(e.type==="touchmove") hgMove(x,y,id); else if(e.type==="touchend") hgUp(x,y,id); else HG.drag=null; }
-    else if(e.type==="touchmove"){ const p=pointers.get(id); if(p){p.x=x;p.y=y;} }
-    else pointers.delete(id);
+    else if(e.type==="touchmove"){ const p=pointers.get(id); if(p){p.x=x;p.y=y;} else if(state==="play"&&!paused&&input.hud!==id&&x<SW*0.42&&y>SH*0.3) pointers.set(id,{x,y,role:"move"}); /* Daumen lag schon vor dem Start oder nach der Pause auf dem Glas */ }
+    else{ pointers.delete(id); if(input.hud===id) input.hud=null; }
   }
   // verwaiste Finger entfernen (iOS verschluckt manchmal touchend)
   const live=new Set([...e.touches].map(t=>"t"+t.identifier)); for(const k of [...pointers.keys()]) if(k[0]==="t"&&!live.has(k)) pointers.delete(k);
@@ -64,5 +64,5 @@ addEventListener("blur",()=>{ if(ED){ if(ED.stroke) edStrokeEnd(); ED.touches.cl
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&state==="play") paused=true; if(!document.hidden) acTry=0; });
 function readInput(){
   const kl=keys.ArrowLeft||keys.KeyA, kr=keys.ArrowRight||keys.KeyD, kj=keys.Space||keys.ArrowUp||keys.KeyW;
-  return {left:input.left||kl, right:input.right||kr, jumpHeld:input.touchJump||kj};
+  const b=kl&&kr; return {left:input.left||kl&&!(b&&input.kd>0), right:input.right||kr&&!(b&&input.kd<0), jumpHeld:input.touchJump||kj};
 }
