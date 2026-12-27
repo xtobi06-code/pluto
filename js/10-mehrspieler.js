@@ -87,7 +87,7 @@ async function mpEnterRoom(code,asHost){
   try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
   catch(e){ MP.fallback=true; r={presence:p=>api.presence({rm:code,gm:p}),peers:()=>api.peers().filter(p=>p.presence&&p.presence.rm===code).map(p=>({peer:p.peer,sameTab:p.sameTab,isMe:p.isMe,guest:p.guest,presence:p.presence.gm||{}})),
       onPeers:fn=>api.onPeers(()=>fn()),leave:()=>api.presence({rm:null,gm:null})}; }
-  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ if(m[0]===9e9){ ptBotMoves(peer,m); return; } const q=MP.remotes.get(peer); if(q) mpPush(q,m,true); }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
+  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ if(m[0]===9e9){ ptBotMoves(peer,m); return; } const q=MP.remotes.get(peer); /* noch aus dem vorigen Minispiel: gehört nicht in diese Arena */ if(m[8]&&ptOn()&&PT.cur&&m[8]!==PT.cur.s%1e6) return; if(q) mpPush(q,m,true); }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
   mpSendPresence(true); MP.ui="room"; mpRenderUI();
 }
 async function mpLeaveRoom(silent){
@@ -145,17 +145,18 @@ function mpSample(r,pr,now){
   // Münzen anderer Spieler (Münzjagd)
 }
 /* ein Bewegungspunkt; abs: Zeit in der gemeinsamen Uhr, dann ist die Laufzeit genau bekannt */
-function mpPush(r,s,abs){ const b=r.buf, l=b[b.length-1], q={t:+s[7]||0,abs,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0,vx:clamp(+s[5]||0,-40,40),vy:clamp(+s[6]||0,-40,40)}; if(l&&l.abs===abs&&q.t<l.t) return; b.push(q); if(b.length>8) b.shift(); }
+function mpPush(r,s,abs){ const b=r.buf, l=b[b.length-1], q={t:+s[7]||0,abs,x:+s[0]||0,y:+s[1]||0,f:s[2]<0?-1:1,fl:s[3]|0,w:+s[4]||0,vx:clamp(+s[5]||0,-40,40),vy:clamp(+s[6]||0,-40,40)}; if(l&&l.abs===abs&&q.t<l.t) return; b.push(q); if(b.length>24) b.shift(); if(abs){ /* wie alt Nachrichten dieses Spielers hier ankommen */ const a=clamp((mpClock()-q.t)/1000,0,1); r.lag=r.lag==null?a:r.lag+(a-r.lag)*(a>r.lag?0.25:0.02); } }
 /* wo die Figur ohne das neue Paket jetzt stünde */
 function mpAhead(d,r,dt){ const l=r.lc; return l?[d.x+l.vx*dt/1000,d.y]:[d.x,d.y]; }
+/* Wo steht die Figur s Sekunden nach dem letzten Paket? Gerechnet wird Schritt für Schritt mit der Physik des Spiels. Mit bloßer Geschwindigkeit mal Zeit fiel sie bei
+   Verzögerung durch schwebende Plattformen und sprang danach mehrere Felder zurück */
+function mpFore(c,s){ if(!L||c.fl&6||s<=0) return [c.x,c.y]; const v=Math.abs(c.vx), d=v>0.3?Math.sign(c.vx):0, q={x:c.x,y:c.y,vx:c.vx,vy:c.vy,ground:!!(c.fl&256),jumps:0}; for(let t=s;t>1e-4;t-=TICK){ ptSim(q,d,false,Math.min(TICK,t),d?v:RUN); /* wer läuft, bleibt oben: An der Kante springen fast alle ab, ein vorhergesagter Sturz müsste gleich wieder zurückgenommen werden */ if(c.fl&256){ q.y=c.y; q.vy=0; q.ground=true; } } return [q.x,q.y]; }
 function mpRemotePos(r,now){
-  // Vorausschätzung: letzte Position + Geschwindigkeit × Alter (max. 0,15 s), weich nachgeführt → Mitspieler erscheinen fast dort, wo sie wirklich sind
+  // Vorausschätzung aus dem letzten Paket, weich nachgeführt → Mitspieler erscheinen fast dort, wo sie wirklich sind
   const b=r.buf; if(!b.length) return null; const c=b[b.length-1];
-  const age=c.abs?clamp((mpClock()-c.t)/1000,0,0.2):clamp((now-r.off-c.t)/1000+0.04,0,0.15), air=!(c.fl&256);
-  let tx=c.x+c.vx*age, ty=c.y+(air?c.vy*age+0.5*(c.vy>0?G_FALL:G_RISE)*age*age:0);
-  if(Math.abs(c.vx)>0.01&&overlapSolid(tx,c.y-0.05,PW*0.9,PH*0.9)) tx=c.x; if(air&&overlapSolid(c.x,ty,PW*0.9,PH*0.9)) ty=c.y;
+  const age=c.abs?clamp((mpClock()-c.t)/1000,0,0.25):clamp((now-r.off-c.t)/1000+0.04,0,0.15), [tx,ty]=mpFore(c,age);
   /* Vorhergesagte Stelle plus Restfehler, der nach jedem neuen Paket schnell ausklingt: kein Nachhinken bei gleichmäßiger Bewegung, kein Ruckeln bei Korrekturen */
-  const d=r.disp, dt=clamp(now-(r.dt0||now),0,100); r.dt0=now; if(!d||Math.abs(d.x-tx)>4||Math.abs(d.y-ty)>4){ r.ex=r.ey=0; } else if(c!==r.lc){ const a=mpAhead(d,r,dt); r.ex=a[0]-tx; r.ey=a[1]-ty; if(c.fl&256&&!(r.lfl&256)) r.ey*=0.5; } r.lc=c; r.lfl=c.fl; const k=Math.exp(-dt/45); r.ex=(r.ex||0)*k; r.ey=(r.ey||0)*k;
+  const d=r.disp, dt=clamp(now-(r.dt0||now),0,100); r.dt0=now; if(!d||Math.abs(d.x-tx)>6||Math.abs(d.y-ty)>6||(c.fl^(r.lfl||0))&6){ r.ex=r.ey=0; } else if(c!==r.lc){ const a=mpAhead(d,r,dt); r.ex=a[0]-tx; r.ey=a[1]-ty; if(c.fl&256&&!(r.lfl&256)) r.ey*=0.5; } r.lc=c; r.lfl=c.fl; /* große Abweichungen gleiten etwas länger, statt in einem Bild zu springen */ const k=Math.exp(-dt/(45+28*Math.min(2.5,Math.hypot(r.ex||0,r.ey||0)))); r.ex=(r.ex||0)*k; r.ey=(r.ey||0)*k;
   r.pv=[tx,ty]; r.disp={x:tx+r.ex,y:ty+r.ey};
   return {x:r.disp.x,y:r.disp.y,f:c.f,fl:c.fl,w:c.w}; }
 // ---- eigene Presence --------------------------------------------
@@ -177,9 +178,9 @@ function mpSendPresence(force){
 
 /* Bewegung läuft getrennt vom übrigen Zustand: 30-mal je Sekunde, bei Sprung, Landung oder Richtungswechsel sofort */
 function mpSendMove(force){ if(!MP.inGame||!P||!L||!MP.room||!MP.room.canMove||!MP.room.canMove()||CLK.off==null) return; const now=performance.now(), key=(P.ground?1:0)|(P.dead?2:0)|(P.hidden?4:0)|(P.vx>0.5?8:P.vx<-0.5?16:0)|(P.vy<-1?32:0)|(P.airJumps?64:0)|(P.face>0?128:0), gap=now-(MP.moveT||0); if(!force&&gap<(key!==MP.moveKey?14:33)) return; if(force&&gap<14) return;
-  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx),r2(P.vy)];
+  const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx+(PT.kx||0)),r2(P.vy)];
   /* wer still steht, meldet sich nur noch als Lebenszeichen: Beim Lesen und Warten liefen sonst 30 gleiche Nachrichten je Sekunde über den Server */ const still=!m[5]&&!m[6]&&MP.moveL&&MP.moveR===MP.room&&m.every((v,i)=>v===MP.moveL[i]); if(still&&gap<300) return;
-  MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock())]); }
+  MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock()),ptOn()&&PT.cur?PT.cur.s%1e6:0]); }
 // ---- Host -------------------------------------------------------
 function mpHostSet(patch){ if(!MP.host) return; const old=MP.hcfg; MP.hcfg=Object.assign({},MP.hcfg,patch); MP.cfg=MP.hcfg; mpCfgChanged(old); mpSendPresence(true); }
 /* Start und Leitung übernehmen die Spielarten (51-party.js, 70-modi.js) */

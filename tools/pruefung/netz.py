@@ -4,7 +4,8 @@ Anna gründet, Ben spielt mit, Cleo stößt später dazu, Ben hält an, Anna geh
 Verglichen werden Runde, Uhr, Punkte, wer ausgeschieden ist und wo die Figuren stehen."""
 import http.server, threading, functools, time
 from gemeinsam import *
-PORT=8098
+from leitung import netz
+PORT=int(os.environ.get("PLUTO_PORT","8098")); LAG=[int(q) for q in os.environ.get("PLUTO_LAG","45,45").split(",")] # Verzögerung und Schwankung je Richtung in ms
 class Still(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1",PORT),functools.partial(Still,directory=os.path.dirname(SEITE))).serve_forever,daemon=True).start()
@@ -15,7 +16,7 @@ async def main():
     m=sys.argv[1]; dauer=int(sys.argv[2]) if len(sys.argv)>2 else 90; pkt=int(sys.argv[3]) if len(sys.argv)>3 else 0; bauen(); schlecht=[]; abst=[]; uhr=[]
     async with Lauf(844,390) as L:
         async def gerät(n):
-            c=await L.b.new_context(viewport={"width":640,"height":300}); g=await c.new_page(); g.on("pageerror",lambda e:L.fehler.append(n+": "+str(e)[:220])); await g.goto(f"http://127.0.0.1:{PORT}/{os.path.basename(SEITE)}?server=ws://127.0.0.1:8787"); await g.wait_for_timeout(900)
+            c=await L.b.new_context(viewport={"width":640,"height":300}); await c.add_init_script(netz(*LAG)); g=await c.new_page(); g.on("pageerror",lambda e:L.fehler.append(n+": "+str(e)[:220])); await g.goto(f"http://127.0.0.1:{PORT}/{os.path.basename(SEITE)}?server=ws://127.0.0.1:8787"); await g.wait_for_timeout(900)
             await g.evaluate(VOR.replace("window.requestAnimationFrame=()=>0;","")); await g.evaluate(SPIELER); await g.evaluate("n=>{ MP.name=n; showParty(); }",n); return g
         A=await gerät("Anna"); B=await gerät("Ben"); await A.evaluate("()=>{ PT.bl=[ptNewBot(1),ptNewBot(2)]; ptInviteCard(); }"); await A.wait_for_timeout(1500); code=await A.evaluate("()=>MP.code"); await B.evaluate("c=>mpEnterRoom(c,false)",code); await A.wait_for_timeout(1500)
         await A.evaluate("([m,p])=>{ ptClose(); showModes(); if(BIG[m]){ srOpen(m); if(p) PT.gv[m]=p; } else { showParty(); PT.mode=m; if(p) PT.rounds=PT.turns=p; } }",[m,pkt]); await A.wait_for_timeout(1300); print("Lobby bei Ben:",await B.evaluate("()=>[state,PT.view,MP.cfg&&JSON.stringify(MP.cfg.pv).slice(0,60)]")); await B.screenshot(path=f"{BILDER}/netz-{m}-lobby.png")

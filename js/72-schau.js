@@ -44,7 +44,7 @@ BIG.show={id:"show",n:"Showdown",tip:"",fit:LW,len:52,free:true,fire:true,def:10
  prep:r=>r===0?17:14, map(){ const M=shMap(); return ptArena(LW,LH,M.th,M.fn); },
  make(s,ids){ const x=srSt().x, S={s,ids,rd:new Set(),of:new Map(),c:new Map(),st:new Map(),hp:new Map(),b:[],m:[],sh:new Map(),slow:new Map(),inv:new Map(),lh:new Map(),lk:new Map(),lc:new Map(),ko:new Map(),bo:[],pk:new Map(),fx:[]}; for(const id of ids){ const l=(x.c[id]||[]).slice(); S.c.set(id,l); this.set(S,id); if(x.w===id) S.rd.add(id); } S.w0=x.w; return S; },
  set(S,id){ const s=shStat(S.c.get(id)||[]); S.st.set(id,s); S.hp.set(id,s.hp); S.sh.set(id,s.sh?-99:1e9); },
- start(k,n){ return shSpots()[k]||shSpots()[0]; },
+ start(k,n){ return shSpots()[ptPerm(k,n)]||shSpots()[0]; },
  fix(S,T){ return T<srGo(); }, grab(){ return PT.T<srGo()&&ptIn(ptMe()); }, hit:(S,T,x,y)=>y>LH+0.7, hpOf:(S,id)=>[Math.max(0,S.hp.get(id)||0),(S.st.get(id)||{hp:3}).hp],
  run(S,id){ const s=S.st.get(id); return s?s.run*(PT.T<(S.slow.get(id)||0)?0.55:1):1; },
  phys(S,s,h,oy,T,id){ const q=S.st.get(id); if(!q) return; if(s.ground&&q.j){ if(s.airJumps!=null) s.airJumps=Math.max(s.airJumps,1+q.j); else s.jumps=Math.max(s.jumps,1+q.j); } if(q.feather&&!s.ground&&s.vy>4.4) s.vy=4.4; },

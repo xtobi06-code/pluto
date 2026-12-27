@@ -47,7 +47,7 @@ const PT_GAMES=[
   map(s){ const r=ptRnd(s+7); return ptArena(22,72,"glut",A=>{ for(let y=68;y<72;y++) A.row(0,21,y,"#"); let x=11; for(let y=65.4;y>7;y-=2.6){ const w=4+((r()*2)|0); let nx=x+(r()<0.5?-1:1)*(2+r()*2.8); if(nx<2.5||nx>18.5) nx=2*x-nx; x=clamp(nx,2.5,18.5); A.row(Math.round(x-w/2),Math.round(x-w/2)+w-1,Math.round(y),"-"); if(r()<0.55){ const x2=x<11?x+7+r()*3:x-7-r()*3; A.row(Math.round(x2-1),Math.round(x2+1),Math.round(y),"-"); } } A.row(5,16,5,"-"); }); },
   make(){ return {}; }, lava:T=>71-Math.max(0,T-1.5)*lerp(1.2,1.95,clamp(T/30,0,1)),
   tick(G,T){ if(P.ground&&!P.dead&&P.y<PT.off+5.1&&PT.cur.me.done==null){ PT.cur.me.done=T; SFX.win(); sparkle(P.x,P.y-0.6,"#ffe27a",20); } },
-  hit(G,T,x,y){ return y>PT.off+Math.max(6.4,this.lava(T))+0.35; }, start:i=>({x:5+i*2.4,y:68}),
+  hit(G,T,x,y){ return y>PT.off+Math.max(6.4,this.lava(T))+0.35; }, same:11,
   ai(G,T,b){ const y=Math.round(b.y); if(b.ground&&(b.ty==null||b.y!==b.ly||T>b.lt)){ b.ly=b.y; b.lt=T+1.5; b.ty=null; let best=1e9; for(let q=y-1;q>=y-(b.skill>2?4:4)&&q>0;q--) for(let x=0;x<22;x++) if(tch(x,q)==="-"){ const c=Math.abs(x+0.5-b.x)+(b.skill>2?(q-y+4)*2.2:Math.abs(q-(y-3))*1.2)+(tch(x-1,q)==="-"&&tch(x+1,q)==="-"?0:1.4); if(c<best){ best=c; b.tx=x+0.5; b.ty=q; } } } if(b.ty==null) return {d:0,j:false}; const dx=b.tx-b.x; if(b.ground) return {d:Math.abs(dx)>1.7?Math.sign(dx):0,j:Math.abs(dx)<3.4&&Math.random()<[0.1,0.16,0.3,1][b.skill]}; return {d:Math.abs(dx)<0.2?0:Math.sign(dx),j:b.vy>0.5&&b.jumps>0&&b.y>b.ty-0.2}; },
   draw(G,T,X,Y){ const y=Y(PT.off+Math.max(6.4,this.lava(T))); if(y<SH+TS){ const q=cx.createLinearGradient(0,y,0,y+TS*4); q.addColorStop(0,"#ffd45a"); q.addColorStop(0.12,"#ff8a2a"); q.addColorStop(1,"#a81c14"); cx.fillStyle=q; cx.beginPath(); cx.moveTo(0,SH); for(let i=0;i<=24;i++) cx.lineTo(SW*i/24,y+Math.sin(T*2.4+i*0.9)*TS*0.1+Math.sin(T*1.3+i*2)*TS*0.06); cx.lineTo(SW,SH); cx.fill(); const h=cx.createLinearGradient(0,y-TS*2.4,0,y); h.addColorStop(0,"rgba(255,120,40,0)"); h.addColorStop(1,"rgba(255,140,50,.4)"); cx.fillStyle=h; cx.fillRect(0,y-TS*2.4,SW,TS*2.4); } const ty=Y(PT.off+5); if(ty>-TS){ const w=TS*12/10; for(let i=0;i<10;i++) for(let j=0;j<2;j++){ cx.fillStyle=(i+j)%2?"#fff6e0":"#24307c"; cx.fillRect(X(5)+i*w,ty+j*TS*0.16,w,TS*0.16); } } }},
  {id:"spot",n:"Spotlight",tip:"Stay in the light. Every second counts.",dur:32,theme:"nebel",score:"s",
@@ -76,6 +76,11 @@ const PT_ROCK=new Map();
 function ptRock(R){ R=Math.max(6,R); let c=PT_ROCK.get(R); if(c) return c; if(PT_ROCK.size>40) PT_ROCK.clear(); c=mk(R*2+4,R*2+4); const g=c.getContext("2d"); g.translate(R+2,R+2); const q=[]; for(let i=0;i<10;i++){ const a=i/10*6.283, z=R*(0.8+0.2*hash(i,9)); q.push(Math.cos(a)*z,Math.sin(a)*z); } wPoly(g,"#8a4a34",q); g.beginPath(); for(let i=0;i<q.length;i+=2) g.lineTo(q[i],q[i+1]); g.clip(); wPoly(g,"#c87a4c",[-R,-R,R*0.4,-R,-R*0.1,-R*0.1,-R*0.6,R*0.5,-R,R]); wPoly(g,"#5a2a24",[R,-R*0.3,R*0.3,R*0.15,-R*0.1,R*0.8,R,R]); sOval(g,-R*0.25,-R*0.3,R*0.2,R*0.15,"#8a4a34"); sOval(g,R*0.25,R*0.2,R*0.15,R*0.12,"#5a2a24"); PT_ROCK.set(R,c); return c; }
 
 // ---- Ablauf -----------------------------------------------------
+/* Reihenfolge der Plätze, aus dem Startwert gelost und auf allen Geräten gleich */
+function ptPerm(k,n){ const C=PT.cur; if(!C.pm||C.pm.length!==n){ const r=ptRnd(C.s+23), a=Array.from({length:n},(_,i)=>i); for(let i=n-1;i>0;i--){ const j=(r()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } C.pm=a; } return C.pm[k]; }
+const ptPair=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+/* stehen die zwei noch vom Start her ineinander? */
+function ptGhost(a,b,dx,dy){ const g=PT.cur.gh; if(!g||!g.size) return false; const k=ptPair(a,b); if(!g.has(k)) return false; if(Math.abs(dx)>0.68||Math.abs(dy)>1.05){ g.delete(k); return false; } return true; }
 function ptOrder(){ return mpParticipants().map(p=>p.peer).sort(); }
 const ptMe=()=>MP.myPeer||"me", ptIn=id=>!PT.cur||!PT.cur.ids||PT.cur.ids.includes(id);
 /* Farbe je Spieler, in der ganzen Party gleich und nie doppelt */ function ptCol(id){ const c=MP.cfg, l=c&&(c.bd&&c.bd.o||c.pa&&c.pa.ps), i=(l?l.slice().sort():ptOrder()).indexOf(id); return MP_COLORS[Math.max(0,i)%8]; }
@@ -93,9 +98,11 @@ function ptBack1(q,G){ const c=[cam.x,cam.y,cam.px,cam.py,cam.ay,cam.ly,cam.vy];
 const ptGun=G=>!!G.fire&&!G.use;
 function ptLoad(pa){ const G=pa.k==="sr"&&BIG[pa.m]||PT_GAMES[pa.g]; setFit(G.fit||23.6); const src=G.map(pa.s), pad=padTop; padTop=q=>q; try{ startLevel(src,{mp:true,idx:-1}); } finally{ padTop=pad; } banner=0; L.starTotal=0; PT.off=L.H-src.h; PT.off0=0; ents=ents.filter(e=>e.k==="plat");
   PT.cur={r:pa.r,t0:pa.t0,G,s:pa.s,ids:pa.ps&&pa.ps.length?pa.ps:ptOrder(),me:{out:null,sc:0,done:null,b:[],c:[],log:[],n:0},snd:-9}; const ids=PT.cur.ids, n=ids.length, W=src.w; PT.cur.S=G.make(pa.s,ids);
-  const spot=k=>{ if(G.start){ const q=G.start(k,n,ids[k]); return {x:clamp(q.x,1,W-1),y:q.y+PT.off}; } /* alle nebeneinander in der Mitte */ const x=W/2+(k-(n-1)/2)*Math.min(2.4,(W-4)/n); let y=1; if(G.topStart) while(y<L.H-1&&!solidAt(Math.floor(x),y)) y++; else { y=L.H-1; while(y>1&&!solidAt(Math.floor(x),y)) y--; while(y>1&&solidAt(Math.floor(x),y-1)) y--; } return {x:Math.floor(x)+0.5,y}; };
+  /* Niemand hat einen Startvorteil: Wo der Weg zum Ziel zählt, stehen alle auf demselben Punkt (G.same). Sonst werden die Plätze jede Runde neu verlost */
+  const spot=k=>{ if(G.same==null&&!G.start) k=ptPerm(k,n); if(G.start){ const q=G.start(k,n,ids[k]); return {x:clamp(q.x,1,W-1),y:q.y+PT.off}; } /* alle nebeneinander in der Mitte */ const x=G.same!=null?G.same:W/2+(k-(n-1)/2)*(G.even?(W-1)/n:Math.min(G.gap||2.4,(W-4)/n)); let y=1; if(G.topStart) while(y<L.H-1&&!solidAt(Math.floor(x),y)) y++; else { y=L.H-1; while(y>1&&!solidAt(Math.floor(x),y)) y--; while(y>1&&solidAt(Math.floor(x),y-1)) y--; } return {x:Math.floor(x)+0.5,y}; };
+  /* wer auf demselben Punkt anfängt, geht durch die anderen hindurch, bis sie einmal auseinander waren */ PT.cur.gh=new Set(); { const q=ids.map((_,i)=>spot(i)); for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) if(Math.abs(q[i].x-q[j].x)<0.65&&Math.abs(q[i].y-q[j].y)<1) PT.cur.gh.add(ptPair(ids[i],ids[j])); }
   const mi=ids.indexOf(ptMe()); spawnPlayer(spot(Math.max(0,mi))); P.blaster=ptGun(G)&&mi>=0; P.ground=true; P.face=P.x>W/2?-1:1; if(mi<0){ PT.cur.me.out=-1; P.dead=true; P.hidden=true; deadT=-1e9; } PT.kx=0; input.fireEdge=false; input.jumpEdge=false;
-  for(const r of MP.remotes.values()){ r.ln=0; r.lpb=r.lpc=null; }
+  /* nichts aus dem vorigen Spiel mitnehmen: weder die alte Stelle noch den alten Schwung */ for(const r of MP.remotes.values()){ r.ln=0; r.lpb=r.lpc=null; r.vw=r.cur=r.disp=null; r.hist=[]; const bi=ids.indexOf(r.peer), q=bi<0?null:spot(bi); r.buf=q?[{t:mpClock()-1,abs:true,x:q.x,y:q.y,f:q.x>W/2?-1:1,fl:256,w:0,vx:0,vy:0}]:[]; r.lc=null; }
   for(const r of MP.remotes.values()) if(r.bot){ const bi=ids.indexOf(r.peer), q=spot(Math.max(0,bi)), b=r.bot; Object.assign(b,{x:q.x,y:q.y,vx:0,vy:0,ground:true,jumps:1,out:bi<0?-1:null,sc:0,done:null,face:q.x>W/2?-1:1,kx:0,re:0,cd:0,plan:null,home:q.x,tx:null,ty:null,tk:null,dir:0,gone:bi<0,w1:Math.random()*2-1,w2:(Math.random()-0.5)*2.4,ly:null,lt:0,nt:0,hold:0,log:[],n:0,pb:[],pc:[],pl2:null,lc:null,sk:false}); r.disp=null; ptBotPres(r); }
   MP.game={fin:null,ft:0,t0:null,et:0}; MP.countT=0; acc=0; /* Zeit sofort auf das neue Spiel stellen, sonst rechnet das erste Bild noch mit der alten */ PT.T=(ptClock()-pa.t0)/1000; trauma=0; freeze=0; parts.length=0; }
 function ptPhase(){ const pa=MP.cfg&&MP.cfg.pa; if(!pa) return "wait"; if(pa.res) return "res"; return PT.T<0?"intro":"play"; }
@@ -135,13 +142,13 @@ function ptWatch(){ const C=PT.cur; if(C.G.fix&&C.G.fix(C.S,PT.T)) MP.spec={x:L.
   if(srOn()&&T<srGo()&&C.me.out==null&&(P.dead||P.y>L.H-0.2)){ /* vor dem Start fällt niemand heraus */ const q=G.start(C.ids.indexOf(ptMe()),C.ids.length,ptMe()); ptBack1({x:q.x,y:q.y+PT.off},G); P.blaster=ptGun(G); P.ground=true; P.hidden=false; }
   if(C.me.out==null&&C.me.done==null&&P.dead&&!G.re) C.me.out=T; if(G.tick) G.tick(C.S,T);
   if(!P.dead&&C.me.done==null&&C.me.out==null&&T>0.3&&!(srOn()&&T<srGo())&&G.hit(C.S,T,P.x,P.y)) ptOut(T);
-  for(const r of MP.remotes.values()) if(r.bot) ptBot(r,T); }; }
+  for(const r of MP.remotes.values()) if(r.bot&&ptIn(r.peer)) ptBot(r,T); }; }
 function ptOut(T){ const C=PT.cur; if(C.me.out!=null||P.dead) return; P.shield=false; P.inv=0; P.nova=0; die(false); if(C.G.nb) parts.length=0; if(!C.G.re) C.me.out=T; mpSendMove(true); PT.push=1; }
 
 // ---- Computer-Gegner: gleiche Lauf- und Sprungwerte wie Pluto ----
 
 function ptBotPres(r){ const b=r.bot; r.pres=Object.assign({},r.pres,{st:"play",pa:[PT.cur?PT.cur.s:0,b.out,b.sc,b.done,PT.cur&&PT.cur.G.prog?PT.cur.G.prog(b):b.y-PT.off]}); }
-function ptBot(r,T){ const b=r.bot, C=PT.cur, G=C.G; if(b.re>0){ b.re-=TICK; b.vy+=G_RISE*0.9*TICK; b.y+=b.vy*TICK; if(b.re<=0){ const q=G.re(C.S,b); Object.assign(b,{x:q.x,y:q.y,vx:0,vy:0,ground:true,jumps:1}); r.disp=null; } return; }
+function ptBot(r,T){ const b=r.bot, C=PT.cur, G=C.G; if(b.re>0){ b.re-=TICK; b.vy+=G_RISE*0.9*TICK; b.y+=b.vy*TICK; if(b.re<=0){ const q=G.re(C.S,b); Object.assign(b,{x:q.x,y:q.y,vx:0,vy:0,ground:true,jumps:1,in:null,hold:0,lc:null,sk:false,ov:null,bo:0}); r.disp=null; } return; }
   if(b.out!=null||b.done!=null){ if(b.out!=null&&!b.gone){ b.vy+=G_RISE*0.9*TICK; b.y+=b.vy*TICK; if(b.y>L.H+3) b.gone=true; } return; }
   if(--b.hold<=0){ b.hold=0; b.in=ptThink(C.S,T,b,r.peer,G)||{d:0}; if(!(b.hold>0)) b.hold=b.in.j||G.snap?1:1; }
   const rk=RUN*(G.run?G.run(C.S,r.peer):1), blog=e=>{ b.log.push(e); b.n++; if(b.log.length>16) b.log.shift(); if(G.on) G.on(C.S,r.peer,e); }; if(b.in.f&&G.fire&&T>b.cd){ b.cd=T+0.31+Math.max(0,2-b.skill)*0.25; b.face=b.in.f; G.shoot(C.S,T,b.x,b.y,b.face,blog); } if(G.foe) G.foe(C.S,T,b,r.peer,blog); if(b.out!=null||b.done!=null) return; if(G.fix&&G.fix(C.S,T)) b.in={d:0,j:false};

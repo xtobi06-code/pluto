@@ -25,7 +25,7 @@ const ONE={ hv:[0.86,0.9,0.92,0.86,0.9,0.92], hs:[1.7,1.5,1.2,2.4,2.2,2], ht:[15
 const ptZ=(k,S)=>ONE[k][clamp(S.ids.length-3,0,5)];
 PT_GAMES.push(
  {id:"hunt",n:"Big Hunt",tip:"Giants hunt everyone else. Their landings shake the ground!",dur:30,team:true,one:true,theme:"krater",hit:ptNo,snap:true,free:true,
-  map:()=>ptArena(26,15,"krater",A=>{ ptTiles(15,12)(A); A.row(2,6,9,"-"); A.row(19,23,9,"-"); A.row(10,15,9,"-"); A.row(5,9,6,"-"); A.row(16,20,6,"-"); }), start(i,n,id){ if(ptIsB(id)) return {x:ptBoss()[0]===id?3:23,y:12}; const l=ptNoB(PT.cur.ids); return {x:ptBoss().length>1?13+(l.indexOf(id)-(l.length-1)/2)*1.4:13+l.indexOf(id)*1.8,y:12}; },
+  map:()=>ptArena(26,15,"krater",A=>{ ptTiles(15,12)(A); A.row(2,6,9,"-"); A.row(19,23,9,"-"); A.row(10,15,9,"-"); A.row(5,9,6,"-"); A.row(16,20,6,"-"); }), start(i,n,id){ if(ptIsB(id)) return {x:ptBoss()[0]===id?3:23,y:12}; /* alle Gejagten gleich weit weg */ return {x:ptBoss().length>1?13:16,y:12}; },
   make(s,ids){ this.dur=ptZ("ht",{ids}); return {ids,out:new Map(),hp:new Map(),lim:this.dur,sl:new Map(),sm:[],wb:new Map()}; }, run:(S,id)=>ptIsB(id)?(PT.T<(S.sl.get(id)??-9)?0.3:ptZ("hv",S)):PT.T<(S.wb.get(id)??-9)?0.55:1, end:(S,T)=>T>S.lim||T>1&&ptRun1(S).every(q=>S.out.has(q)),
   on(S,who,e){ if(e[0]==="o"){ S.hp.set(who,+e[1]); S.sl.set(e[2],+e[1]+ptZ("hs",S)); SFX.hurt(); } else if(e[0]==="x"&&!S.out.has(who)){ S.out.set(who,+e[1]); S.sl.set(e[2],+e[1]+ptZ("hs",S)*0.75); SFX.stomp(); trauma=Math.min(0.5,trauma+0.25); } else if(e[0]==="s"&&ptIsB(who)){ S.sm.push({t:+e[1],x:+e[2],y:+e[3],by:new Set()}); if(S.sm.length>6) S.sm.shift(); SFX.stomp(); trauma=Math.min(0.35,trauma+0.12); } }, sc(S,id){ const all=ptRun1(S).every(q=>S.out.has(q)); return ptIsB(id)?(all?1:0):all?0:1; }, txt:ptOneTxt, show:(S,id)=>ptIsB(id)?S.out.size+"/"+ptNoB(S.ids).length:"", lives:(S,id)=>ptIsB(id)?null:S.out.has(id)?0:S.hp.has(id)?1:2,
   /* 0 nichts, 1 erster Treffer, 2 raus */ hit1(S,T,id,x,y){ if(T<1.5||!ptHitB(S,T,x,y,0.3)) return 0; const h=S.hp.get(id); return h==null?1:T>h+1.8?2:0; },
@@ -64,6 +64,8 @@ PT_GAMES.push(
   hud(S,T){ ptBig(S,T,1.75); const S0=SH, w=S0*0.44, x=SW/2-w/2, y=S0*0.165; cx.fillStyle="rgba(16,26,82,.8)"; rr(cx,x,y,w,S0*0.05,S0*0.025); cx.fill(); cx.fillStyle="#ff8ad8"; rr(cx,x,y,Math.max(S0*0.05,w*Math.min(1,this.cnt(S)/S.goal)),S0*0.05,S0*0.025); cx.fill(); hgText(this.cnt(S)+" of "+S.goal+" crystals",SW/2,y+S0*0.027,S0*0.034,"#fff","center",900); ptRole(S,T,ptBoss().length>1?"You two are the guards. Protect the crystals!":"You are the guard. Protect the crystals!","Grab the crystals together!"); }}
 );
 for(const k of ["hunt","rocks","heist"]) ptG(k).stay=true;
+/* Startplätze ohne Vorteil: ein gemeinsamer Punkt, wo ein festes Ziel wartet; eng in der Mitte, wo überall etwas auftaucht; gleichmäßig verteilt, wo jeder sein Revier braucht */
+for(const k of ["spot","star","order"]) ptG(k).same=13; for(const [k,g] of [["king",1],["coins",1.2],["color",1.4]]) ptG(k).gap=g; for(const k of ["paint","ice","zap"]) ptG(k).even=true;
 Object.assign(PT_ICO,{
  hunt(g,r){ sOval(g,-r*0.18,r*0.05,r*0.42,r*0.46,"#e2483d"); sOval(g,-r*0.04,-r*0.06,r*0.24,r*0.18,"#1a1040"); sOval(g,r*0.48,r*0.34,r*0.16,r*0.18,"#cfeaff"); sOval(g,r*0.52,r*0.3,r*0.09,r*0.07,"#1a1040"); },
  rocks(g,r){ g.fillStyle="#dbe4ff"; g.fillRect(-r*0.6,-r*0.36,r*1.2,r*0.1); sOval(g,0,-r*0.52,r*0.18,r*0.16,"#e2483d"); for(const [x,y,z] of [[-0.35,0.05,0.16],[0.05,0.38,0.2],[0.4,0.02,0.14]]) sOval(g,x*r,y*r,z*r,z*r,"#c87a4c"); },
