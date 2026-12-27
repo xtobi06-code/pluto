@@ -16,7 +16,7 @@ function fortCamX(x,px){ const f=L&&L.fort; if(!f) return x; const z=fortZone(px
 { const p=camView; camView=function(px,py,face){ const v=p(px,py,face), x=fortCamX(v.x,px); if(x!==v.x){ v.x=x; v.y=clamp(camTargetY(x,py,px),camLow(),camHigh()); } return v; }; const u=updateCam; updateCam=function(){ u(); cam.x=fortCamX(cam.x,(MP.spec||P).x); }; }
 
 // ---- Durch die Tore gehen ----
-function fortGo(out){ const f=L.fort, y=out?f.ry:Math.round(f.ex.y); P.x=P.ox=out?f.r0+4.5:f.h0+HG_X; let yy=out?y:Math.round(L.boss?(L.boss.sy??L.boss.y):y); while(yy>1&&solidAt(Math.floor(P.x),yy-1)) yy--; while(yy<L.H-1&&!solidAt(Math.floor(P.x),yy)) yy++; P.y=P.oy=yy; if(!out){ f.iy=yy; f.back=1; f.fall=0; fortLock(); } P.vx=P.vy=0; P.face=1; P.plat=null; P.ground=true; P.hidden=false; P.sqx=P.sqy=1; P.inv=out?Math.max(P.inv,0.7):0;
+function fortGo(out){ const f=L.fort, y=out?f.ry:Math.round(f.ex.y); P.x=P.ox=out?f.r0+4.5:f.h0+HG_X; let yy=out?y:Math.round(L.boss?(L.boss.sy??L.boss.y):y); while(yy>1&&solidAt(Math.floor(P.x),yy-1)) yy--; while(yy<L.H-1&&!solidAt(Math.floor(P.x),yy)) yy++; P.y=P.oy=yy; if(!out){ f.iy=yy; f.back=1; f.fall=0; fortLock(); if(L.world<=4&&!MP.inGame) P.shield=true; /* in den ersten Welten verzeiht der Bosskampf den ersten Treffer */ } P.vx=P.vy=0; P.face=1; P.plat=null; P.ground=true; P.hidden=false; P.sqx=P.sqy=1; P.inv=out?Math.max(P.inv,0.7):0;
   const v=camView(P.x,P.y,1); cam.x=cam.px=v.x; cam.y=cam.py=v.y; cam.look=VIEW_W*0.08; cam.dn=null; cam.dnT=0; ents=ents.filter(e=>e.k!=="shot"); }
 const HG_X=2.4; /* Tor im Saal: so weit neben der linken Wand */
 /* Die Saalwand ist von Anfang an zu, das Tor dahinter fällt sichtbar herunter */
@@ -36,6 +36,8 @@ const FT_IN=0.62, FT_END=1.25, FT_FALL=1.15, FT_HALL=1.5; /* hinein: Blende auf,
     p(); if(!L||L.fort!==f||state!=="play") return; if(!P.dead&&!P.win&&!MP.inGame){ if(fortZone(P.x)==="out"&&P.x>f.h0-0.5){ P.x=f.h0-0.5; if(P.vx>0) P.vx=0; } if(P.x>f.h1&&P.x<f.r0+0.4){ P.x=f.r0+0.4; if(P.vx<0) P.vx=0; } }
     /* wer noch die Laufrichtung vom Eintreten hält, bleibt stehen, bis das Tor zu ist: sonst liefe man blind weiter, in Festung 3 in die Lava */ if(f.hold){ const m=readInput(); if(!(m.left||m.right)||!f.back||P.dead||fortZone(P.x)!=="hall") f.hold=false; else { P.x=P.ox; P.vx=0; } }
     if(f.back&&fortZone(P.x)==="hall") fortFall(f);
+    /* Das Tor ist selbst der Speicherpunkt: Wer im Saal stirbt, steht wieder direkt davor. Eine Flagge kurz davor braucht es dadurch nicht */
+    if(!f.sv&&!P.dead&&!P.win&&Math.abs(P.x-f.in.x)<1.6&&P.ground&&Math.abs(P.y-f.in.y)<0.3){ f.sv=true; let x=f.in.x-2.6; if(!solidAt(Math.floor(x),Math.round(f.in.y))||solidAt(Math.floor(x),Math.round(f.in.y)-1)) x=f.in.x; L.check={x,y:f.in.y}; SFX.check(); for(const d of [-1.3,1.3]) sparkle(f.in.x+d,f.in.y-2.6,"#7affd4",10); }
     if(!MP.inGame&&!P.dead){ const e=f.in, go=fortZone(P.x)==="out"&&Math.abs(P.x-e.x)<6.5&&Math.abs(P.y-e.y)<9; if(go&&e.open===0) SFX.gateUp(); e.open=clamp(e.open+(go?1.25:-1.25)*TICK,0,1); }
     if(!MP.inGame&&fortZone(P.x)==="hall"&&P.x<f.h0+1.36){ P.x=f.h0+1.36; if(P.vx<0) P.vx=0; }
     for(const e of [f.in,f.ex]){ if(e.out&&L.bossDead&&e.open<1){ if(!e.open){ SFX.gateOpen(); trauma=Math.max(trauma,0.3); } e.open=Math.min(1,e.open+TICK*0.9); } if(!e.out||e.open>=1) fortGate(e); } }; }

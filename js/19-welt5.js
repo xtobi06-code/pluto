@@ -81,7 +81,7 @@ function drawRod(r,sx,sy,t){ const T=TS, e=r.boss, ph=e?bossPhase(e):1, top=sy-T
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="rod") return drawRod(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
 function stormFireBolts(e,tg,ph){ SFX2.laserWarn(); const offs=ph>=3?[-4.2,-1.4,1.4,4.2]:ph>=2?[-3.6,0,3.6]:[-3,0,3]; let xs=offs.map(o=>clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6));
   /* Ableiter in der Nähe ziehen einen Blitz an; fährt der Ableiter weiter, wandert der Blitz mit (sonst ging er ab Phase 2 fast immer daneben) */ const rs=[]; for(const r of stormRods()){ if(Math.abs(r.x-tg.x)<4){ let bi=0; xs.forEach((x,i)=>{ if(Math.abs(x-r.x)<Math.abs(xs[bi]-r.x)) bi=i; }); xs[bi]=r.x; rs[bi]=r; } }
-  for(const [i,x] of xs.entries()){ const b={k:"laser",rod:rs[i],x,y0:e.y-0.4,t:0,warn:ph>=3?0.75:0.9,fire:0.35,storm:true}; ents.push(b); e.bolts.push(b); } }
+  for(const [i,x] of xs.entries()){ const b={k:"laser",rod:rs[i],x,y0:e.y-0.4,t:0,warn:ph>=3?0.95:1.05,fire:0.35,storm:true}; ents.push(b); e.bolts.push(b); } }
 function updateStorm(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.5, hi=e.ax1-2.5, bob=Math.sin(levelTime*1.8)*0.2; bossPhaseCheck(e);
   const follow=s=>{ e.vx=clamp((clamp(tg.x,lo,hi)-e.x)*1.4,-s,s); e.x+=e.vx*TICK; };
   /* Blitzeinschläge prüfen */ for(const b of e.bolts){ if(b.rod&&b.t<b.warn) b.x=b.rod.x; if(!b.done&&b.t>=b.warn){ b.done=true; for(const r of stormRods()){ if(Math.abs(b.x-r.x)<0.6){ r.fl=1; if(ph>=3&&r.ch<=0){ sparkle(r.x,r.y-2.7,"#8a8aa0",6); continue; }
@@ -92,8 +92,8 @@ function updateStorm(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.5, hi=e.ax1-2
     case "bolts": follow(0.9); e.y=e.hoverY+bob; if(!e.fired){ e.fired=true; stormFireBolts(e,tg,ph); }
       if(e.t>1.6){ e.st="hover"; e.t=0; e.fired=false; } break;
     case "gust": e.vx=0; e.y=e.hoverY+bob; e.gdir=e.gdir||(tg.x<e.x?-1:1); if(e.t>2.6){ e.st="hover"; e.t=0; e.gdir=0; } break;
-    case "dive": { if(e.t<0.35){ e.x+=(e.dx-e.x)*0.12; e.y=e.hoverY-Math.sin(e.t/0.35*Math.PI)*0.6; }
-      else { e.y=e.hoverY+(e.downY-e.hoverY)*Math.min(1,(e.t-0.35)/0.35); } if(e.t>0.7){ e.st="slam"; e.t=0; e.y=e.downY; trauma=Math.min(1,trauma+0.6); SFX.slam(); dust(e.x-1.2,e.y,8); dust(e.x+1.2,e.y,8);
+    case "dive": { if(e.t<0.6){ e.x+=(e.dx-e.x)*0.12; e.y=e.hoverY-Math.sin(e.t/0.6*Math.PI)*0.7; }
+      else { e.y=e.hoverY+(e.downY-e.hoverY)*Math.min(1,(e.t-0.6)/0.35); } if(e.t>0.95){ e.st="slam"; e.t=0; e.y=e.downY; trauma=Math.min(1,trauma+0.6); SFX.slam(); dust(e.x-1.2,e.y,8); dust(e.x+1.2,e.y,8);
         for(const d of [-1,1]) ents.push({k:"wave",x:e.x+d*1.6,y:e.y,dir:d,life:2.2,ox:e.x+d*1.6,oy:e.y}); } break; }
     case "slam": e.y=e.downY; if(e.t>0.8){ e.st="rise"; e.t=0; } break;
     case "zap": e.y=e.hoverY+bob+Math.sin(e.t*50)*0.08; if(e.t>1.0){ e.st="hover"; e.t=0; } break;

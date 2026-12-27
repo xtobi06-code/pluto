@@ -238,7 +238,7 @@ function bossSplit(){} /* früher: Schleim teilt sich */
 // Frost Golem (Welt 2): stampft heran, nimmt Anlauf und rast los. Wer drüberspringt, lässt ihn gegen die Wand krachen → benommen, dann verwundbar.
 function golemArena(e,gy){ if(e.ax0!=null) return; let a=Math.floor(e.x), b=a; gy=gy??Math.floor(e.y-0.5); const wall=c=>SOLID.has(c)&&c!=="X"; while(a>0&&!wall(tch(a-1,gy))) a--; while(b<L.W-1&&!wall(tch(b+1,gy))) b++; e.ax0=a; e.ax1=b+1; }
 function golemIcicles(e,tx,n){ golemArena(e); for(let i=0;i<n;i++){ const x=clamp(tx+(i-(n-1)/2)*2.6+(Math.random()-.5)*0.8,e.ax0+1,e.ax1-1), c=mkEnemy("icicle",Math.floor(x),Math.floor(e.y-8.5));
-    c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.25-i*0.18; c.temp=true; c.gy=e.y;
+    c.x=c.sx=x; c.sy=c.y; c.st="shake"; c.t=-0.5-i*0.18; c.temp=true; c.gy=e.y;
     for(let y=Math.floor(c.y)+1;y<e.y;y++){ const q=tch(Math.floor(x),y); if(SOLID.has(q)||q==="-"){ c.gy=y; c.t-=0.3; break; } } /* Plattform darunter: Schatten dort, und mehr Zeit zum Ausweichen, weil der Fallweg kürzer ist */
     ents.push(c); } }
 function golemThrow(e){ const ph2=e.hp<=(e.maxHp||4)/2+1e-6, x=e.x+e.dir*0.6, y=e.y-2.6, tx=P.x+aimErr(e); SFX.bossHurt();
@@ -261,12 +261,12 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2
       e.dir=face; e.vx=e.dir*(ph2?1.6:1.2); if(Math.floor(e.t*2.2)!==Math.floor((e.t-TICK)*2.2)){ trauma=Math.min(1,trauma+0.12); SFX.slam(); dust(e.x,e.y,3); }
       if(tg.y<e.y-2.6&&e.t>1.2){ e.st="jumpWind"; e.t=0; break; }
       if(e.t>(ph2?0.5:0.75)){ e.atk=((e.atk|0)+1)%3; e.t=0; e.dir=face; if(e.atk===2&&tg.d>3){ e.st="throwWind"; } else { e.st="chargeWind"; SFX.bossRoar(); } } break;
-    case "throwWind": e.vx=0; e.dir=face; if(e.t>(ph2?0.55:0.75)){ golemThrow(e); if(ph>=3&&!e.thrown2){ e.thrown2=true; e.t=0.1; } else { e.thrown2=false; e.st="land"; e.t=0.15; } } break;
+    case "throwWind": e.vx=0; e.dir=face; if(e.t>(ph2?0.72:0.9)){ golemThrow(e); if(ph>=3&&!e.thrown2){ e.thrown2=true; e.t=0.1; } else { e.thrown2=false; e.st="land"; e.t=0.15; } } break;
     case "chargeWind": e.vx=0; e.dir=e.t<0.25?face:e.dir; e.squash=Math.min(0.7,e.t*1.4); if(tick%3===0) parts.push({x:e.x-e.dir*0.9,y:e.y-0.05,vx:-e.dir*(2+Math.random()*3),vy:-1-Math.random()*2,t:0,life:0.4,c:"#e8fbff",r:0.08,g:10});
-      if(e.t>(ph2?0.65:0.95)){ e.st="charge"; e.t=0; SFX.jump(); } break;
+      if(e.t>(ph2?0.85:1.1)){ e.st="charge"; e.t=0; SFX.jump(); } break;
     case "charge": e.vx=e.dir*(ph2?12.5:11); if(tick%2===0) parts.push({x:e.x-e.dir*0.8,y:e.y-0.1-Math.random()*0.3,vx:-e.dir*3,vy:-Math.random()*2,t:0,life:0.35,c:"#cfefff",r:0.07});
       if(e.hitX&&e.t<0.25){ e.st="land"; e.t=0.2; e.bounced=false; trauma=Math.min(1,trauma+0.2); SFX.slam(); break; } // zu kurzer Anlauf: nur abprallen
-      if(e.hitX||e.t>6){ if(e.hitX&&ph2&&!e.bounced&&(ph>=3||Math.random()<0.4)){ e.bounced=true; golemCrash(e,tg,true); e.vx=-e.dir*2; e.vy=-3; e.dir=-e.dir; e.st="chargeWind"; e.t=0.3; }
+      if(e.hitX||e.t>6){ if(e.hitX&&ph2&&!e.bounced&&(ph>=3||Math.random()<0.4)){ e.bounced=true; golemCrash(e,tg,true); e.vx=-e.dir*2; e.vy=-3; e.dir=-e.dir; e.st="chargeWind"; e.t=0.15; /* der zweite Anlauf braucht genug Vorwarnung */ }
         else if(e.hitX){ e.bounced=false; e.st="stun"; e.t=0; e.vx=-e.dir*2.5; e.vy=-4; e.stunDmg=0; golemCrash(e,tg); } else { e.bounced=false; e.st="land"; e.t=0; } } break;
     case "stun": e.vx*=0.9; if(e.t>[0,2.8,2.4,2.0][ph]){ e.st="land"; e.t=0.3; } break;
     case "jumpWind": e.vx=0; e.squash=Math.min(1,e.t/0.5); if(e.t>0.5){ e.st="jump"; e.t=0; e.vy=-9; e.vx=0; SFX.jump(); } break;
@@ -367,7 +367,7 @@ function updateEnt(e){
     if(!P.dead&&Math.abs(P.x-e.x)<e.r+PW/2-0.1&&P.y>e.y-e.r*2&&P.y-PH<e.y){ if(P.vy>0&&P.oy<=e.y-e.r*2+0.35){ P.vy=-V_JUMP*0.8; P.airJumps=1; kill(); } else hurt(); }
     break; }
   case "wave": {
-    e.ox=e.x; e.oy=e.y; if(e.delay>0){ e.delay-=TICK; break; } e.life-=TICK; e.x+=e.dir*7.5*TICK;
+    e.ox=e.x; e.oy=e.y; if(e.delay>0){ e.delay-=TICK; break; } e.life-=TICK; e.x+=e.dir*(L.world<=4?6.2:7.5)*TICK;
     const ahead=Math.floor(e.x+e.dir*0.3), gnd=tch(ahead,Math.floor(e.y+0.05));
     if(e.life<=0||solidAt(ahead,Math.floor(e.y-0.3))||!(SOLID.has(gnd)||gnd==="-")){ e.gone=true; break; }
     if(tick%3===0) parts.push({x:e.x,y:e.y-0.1,vx:-e.dir*1.5,vy:-2,t:0,life:0.35,c:"#d9cfee",r:0.1,g:4});

@@ -1,4 +1,4 @@
-"""Bosse wirklich besiegen, nur mit ihrer Mechanik und den echten Tasten: python3 bosskampf.py [2-F 5-F 6-F] [Läufe]
+"""Bosse wirklich besiegen, nur mit ihrer Mechanik und den echten Tasten: python3 bosskampf.py [2-F 4-F 5-F 6-F] [Läufe]
 Der Testspieler weicht aus, lockt und trifft wie ein Mensch. Treffer, die er einsteckt, werden gezählt, werfen ihn aber nicht aus dem Kampf."""
 from gemeinsam import *
 KOPF=r"""()=>{ window.TAKT={}; const A=window.TAKT, wellen=()=>ents.some(w=>w.k==='wave'&&!w.gone&&!(w.delay>0)&&Math.abs(w.x-P.x)<2.3&&(P.x-w.x)*w.dir>0&&Math.abs(w.y-P.y)<1);
@@ -9,6 +9,10 @@ KOPF=r"""()=>{ window.TAKT={}; const A=window.TAKT, wellen=()=>ents.some(w=>w.k=
   if(b.st==='charge'){ const zu=d*b.dir>0; if(zu&&Math.abs(d)<3.6&&P.ground) return {d:-b.dir,j:true,h:true}; if(!P.ground) return {d:-b.dir,h:true,j:zu&&P.vy>-2&&P.airJumps>0&&P.y>b.y-3.6}; return {d:zu?0:b.dir}; }
   for(const o of ents) if(o.k==='boulder'&&!o.gone&&Math.abs(o.x-P.x)<2.4&&(P.x-o.x)*o.vx>0&&P.ground&&o.y>P.y-2.2) return {d:0,j:true,h:true}; for(const o of ents) if(o.type==='icicle'||o.k==='enemy'&&o.t==='icicle') if(Math.abs(o.x-P.x)<0.9) return {d:P.x<o.x?-1:1};
   /* gut 6 Felder Abstand, mit dem Rücken zur nahen Wand */ const s=d===0?1:Math.sign(d), z=clamp(b.x+s*6.5,b.ax0+2.2,b.ax1-2.2); if(Math.abs(z-b.x)<4&&P.ground&&Math.abs(d)<3.2) return {d:-s,j:true,h:true}; if(!P.ground&&Math.abs(d)<2.5) return {d:Math.sign(P.vx)||-s,h:true,j:P.vy>0&&P.airJumps>0}; return {d:lauf(z,0.5)}; };
+ /* Mothership: Platten abschießen, Lasern ausweichen, unter den Strahl stellen und auf die Kuppel fallen */
+ A[4]=(b,m)=>{ if(wellen()&&P.ground) return {d:0,j:true}; const B=ents.filter(o=>o.k==='laser'&&!o.gone&&o.t<o.warn+o.fire&&o.t>0.25), nah=B.some(q=>Math.abs(q.x-P.x)<0.95); if(nah){ let g=P.x, bd=99; for(let x=b.ax0+0.8;x<b.ax1-0.8;x+=0.2) if(B.every(q=>Math.abs(q.x-x)>1.1)&&Math.abs(x-P.x)<bd){ bd=Math.abs(x-P.x); g=x; } return {d:lauf(g,0.1)}; }
+  const top=b.y-b.h; if(b.st==='lift') return {d:lauf(b.x,0.15)}; if(b.st==='wreck'){ const d=P.x<b.x?-1:1; if(P.y<=top+0.3) return {d:lauf(b.x,0.15),j:b.domeOpen&&P.ground}; const dx=Math.abs(P.x-b.x); if(b.domeOpen||b.t%3.4>1.5){ return {d:-d,j:dx<3.6&&(P.ground||P.vy>-3),h:true}; } return {d:dx<4.5?d:dx>6?-d:0}; }
+  if(b.st==='beam'){ const d=P.x<b.x?-1:1; return {d}; } const dx=Math.abs(P.x-b.x); if(P.y<=top+0.3) return {d:P.x<b.x?-1:1}; if(dx>6) return {d:Math.sign(b.x-P.x)}; if(dx<2.6) return {d:P.x<b.x?-1:1}; const s=P.x<b.x?1:-1; if(P.face!==s) return {d:s}; if(P.ground) return {d:0,j:true,h:true}; const y=P.y-0.55; return {d:0,h:true,f:y>b.y-1.2&&y<b.y+0.4}; };
  /* Storm Eye: neben einen Ableiter stellen, bis das Auge darüber ist, dann den Blitzen ausweichen */
  A[5]=(b,m)=>{ const ph=bossPhase(b), R=ents.filter(o=>o.k==='rod'); if(wellen()&&P.ground) return {d:0,j:true}; const B=ents.filter(o=>o.k==='laser'&&!o.gone&&o.t<o.warn+o.fire), frei=x=>B.every(q=>Math.abs(q.x-x)>1.05); if(b.st==='dive'||b.st==='slam'){ const s=P.x<b.x?-1:1; if(Math.abs(P.x-b.x)<3.4) return {d:P.x<b.ax0+1.5?1:P.x>b.ax1-1.5?-1:s,j:P.ground&&(P.x<b.ax0+1.5||P.x>b.ax1-1.5)}; return {d:0}; }
   if(B.length){ let g=null, bd=99; for(let x=b.ax0+0.7;x<b.ax1-0.6;x+=0.2) if(frei(x)&&Math.abs(x-P.x)<bd){ bd=Math.abs(x-P.x); g=x; } return {d:g==null?0:lauf(g,0.1)}; }
@@ -20,7 +24,7 @@ LAUF=r"""([id,sek])=>{ startLevel(decodeLevel(LEVELS[LV_BY_ID[id]]),{idx:LV_BY_I
   let autsch=0, tot=0; const h0=hurt; hurt=()=>{ if(!(P.inv>0)){ autsch++; P.inv=1.2; } }; const m={}, ab=[]; let hp=b.hp, i=0, rt=0, err='', weg=0, da=0; P.blaster=true; try{ for(;i<60*sek&&b.alive&&!L.bossDead;i++){ if(P.dead){ tot++; P.dead=false; P.hidden=false; P.x=P.ox=(b.ax0+b.ax1)/2; P.y=P.oy=(b.sy??b.y)-2; P.vy=0; } P.blaster=true; P.shield=true; if(i%3===0){ const r=TAKT[w](b,m)||{d:0}; /* Hindernis im Weg: drüberspringen */ m.st=r.d&&Math.abs(P.x-(m.px??-9))<0.03?(m.st||0)+1:0; m.px=P.x; if(m.st>1){ r.j=P.ground||P.vy>-1; r.h=true; } input.left=r.d<0; input.right=r.d>0; if(r.j){ input.jumpEdge=true; } input.jumpHeld=!!(r.j||r.h); if(r.f) input.fireEdge=true; } fr(); if(b.seen&&!P.dead){ da++; if(b.x+b.w/2<cam.x||b.x-b.w/2>cam.x+VIEW_W) weg++; } if(b.hp<hp-1e-6){ ab.push(+(i/60).toFixed(0)); hp=b.hp; } if(i%60===0) bild(0.03); } }catch(e){ err=String(e.stack||e).slice(0,200); } finally{ hurt=h0; input.left=input.right=input.jumpHeld=false; }
   return {ok:!b.alive||!!L.bossDead,zeit:Math.round(i/60),treffer:ab,hp:b.hp,autsch,tot,err,weg:Math.round(100*weg/Math.max(1,da))}; }"""
 async def main():
-    a=sys.argv[1:]; n=int(a.pop()) if a and a[-1].isdigit() else 3; ids=a or ["2-F","5-F","6-F"]; bauen()
+    a=sys.argv[1:]; n=int(a.pop()) if a and a[-1].isdigit() else 3; ids=a or ["2-F","4-F","5-F","6-F"]; bauen()
     async with Lauf(844,390) as L:
         pg=await L.seite(); await pg.evaluate(KOPF)
         for id in ids:

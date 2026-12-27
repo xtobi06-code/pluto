@@ -51,7 +51,7 @@ const KN_K=0.88, KN_R=0.62;
   /* Schaden erst, wenn die Arena zu ist: kein Beschuss aus dem Eingang */ { const pD=hitBoss; hitBoss=function(e,dmg,shot){ if(e.type==="boss"&&L.lock&&!L.lock.on&&!MP.inGame&&P.x<=L.lock.x+1.7){ if(e.binv<=0){ SFX.crack(); sparkle(e.x,e.y-e.h*0.6,"#ffffff",3); e.binv=0.2; } return; } return pD(e,dmg,shot); }; }
   const prevHB=hitBoss; hitBoss=function(e,dmg,shot){ if(bossW(e)===1&&shot&&e.binv<=0&&e.hp>0.01&&e.st==="walk"&&bossPhase(e)<3&&(P.x<e.x?-1:1)===(e.dir<0?-1:1)){ SFX.bump(); sparkle(e.x+(e.dir<0?-1:1)*0.9,e.y-0.8,"#ffe27a",3); e.binv=0.05; return; } return prevHB(e,dmg,shot); }; }
 /* Wurfschild: Bahn folgt allein aus der Zeit im Zustand, daher bei allen Mitspielern gleich */
-const KN_T0=0.5, KN_T1=0.8;
+const KN_T0=0.7, KN_T1=0.85;
 function knightShield(e){ if(e.st!=="kthrow") return null; const k=(e.t-KN_T0)/KN_T1; if(k<=0||k>=2) return null; const d=e.dir<0?-1:1, x0=e.x+d*0.9, x1=clamp(e.x+d*8.5,e.ax0+0.7,e.ax1-0.7), q=k<1?1-(1-k)*(1-k):1-(k-1)*(k-1); const y0=e.y-0.62; return {x:x0+(x1-x0)*q,y:y0+((e.shY||y0)-y0)*q}; } /* fliegt auf Höhe des Ziels: Stufen und Plattformen sind kein Versteck */
 function updateKnight(e,tg,face){ const ph=bossPhase(e), wave=(d,o=1.2)=>ents.push({k:"wave",x:e.x+d*o,y:e.y,dir:d,life:2.2,ox:e.x+d*o,oy:e.y}), go=s=>{ e.st=s; e.t=0; };
   if(bossPhaseCheck(e)&&ph===3) knightBreak(e);
@@ -59,7 +59,7 @@ function updateKnight(e,tg,face){ const ph=bossPhase(e), wave=(d,o=1.2)=>ents.pu
     case "walk": if(face!==e.dir){ e.turnT=(e.turnT||0)+TICK; if(e.turnT>[0,0.55,0.4,0.2][ph]){ e.dir=face; e.turnT=0; } } else e.turnT=0;
       e.vx=(tg.d>1.7||face!==e.dir)?e.dir*[0,1.3,1.9,2.6][ph]*(e.spdK||1):0;
       if(e.t>[0,1.7,1.35,1.0][ph]&&e.ground){ e.vx=0; e.dir=face; e.kn=(e.kn|0)+1; if(ph===2&&e.kn%2===1){ e.shY=clamp(tg.y-0.62,e.y-7,e.y-0.62); go("kthrow"); } else { e.combo=0; go("kwind"); } } break;
-    case "kwind": e.vx=0; if(e.t>[0,0.8,0.65,e.combo?0.35:0.55][ph]){ const up=clamp(e.y-tg.y,0,5); e.dir=face; if(ph>=3&&up<1){ go("kdash"); SFX.shot(); } else { /* Sprung zum Ziel, auch auf Stufen hinauf */ const g0=G_RISE*0.8, v=up>0.5?Math.sqrt(2*g0*(up+1)):9, T2=(v+Math.sqrt(Math.max(0,v*v-2*g0*up)))/g0; go("kleap"); e.vy=-v; e.vx=clamp((tg.x+aimErr(e)*(up>0.5?0.4:1)-e.x)/T2,-9,9); e.leapV=up>0.5&&Math.abs(e.vx)<3?face*3:e.vx; SFX.jump(); } } break;
+    case "kwind": e.vx=0; if(e.t>[0,1.0,0.85,e.combo?0.5:0.75][ph]){ const up=clamp(e.y-tg.y,0,5); e.dir=face; if(ph>=3&&up<1){ go("kdash"); SFX.shot(); } else { /* Sprung zum Ziel, auch auf Stufen hinauf */ const g0=G_RISE*0.8, v=up>0.5?Math.sqrt(2*g0*(up+1)):9, T2=(v+Math.sqrt(Math.max(0,v*v-2*g0*up)))/g0; go("kleap"); e.vy=-v; e.vx=clamp((tg.x+aimErr(e)*(up>0.5?0.4:1)-e.x)/T2,-9,9); e.leapV=up>0.5&&Math.abs(e.vx)<3?face*3:e.vx; SFX.jump(); } } break;
     case "kleap": e.vx=e.leapV||0; /* an der Stufe nicht hängen bleiben */ if(e.ground&&e.t>0.12){ knightPlant(e); wave(e.dir); if(ph===2) wave(-e.dir); } break;
     case "kdash": e.vx=e.dir*9.5; if(tick%3===0) dust(e.x-e.dir*0.6,e.y,1); if(e.t>0.55||e.hitX){ e.vx=0; if(!e.combo){ e.combo=1; go("kwind"); } else { e.combo=0; knightPlant(e); wave(1); wave(-1); } } break;
     case "kstuck": e.vx=0; if(e.t>[0,2.2,1.9,1.9][ph]) go("walk"); break;
