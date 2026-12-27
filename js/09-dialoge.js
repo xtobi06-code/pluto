@@ -80,9 +80,9 @@ let DEV=false, DEVKEY=""; try{ DEV=localStorage.getItem("pluto_dev")==="1"; DEVK
 function setDev(v){ DEV=!!v; try{ localStorage.setItem("pluto_dev",DEV?"1":"0"); }catch(e){} }
 function showSettings(){ const box=openUI(el("h2",{textContent:"Settings"})); UI.dataset.dismiss="1"; if(!UI.dataset.dl){ UI.dataset.dl="1"; UI.addEventListener("pointerdown",ev=>{ if(ev.target===UI&&UI.dataset.dismiss==="1") hideUI(); }); }
   const tog=el("button",{class:DEV?"pri":"ghost",style:"font-size:12px;padding:6px 12px;min-height:0",textContent:"Dev",on:{click:()=>{ if(DEV){ setDev(false); showSettings(); } else devAsk(showSettings); }}});
-  const snd=el("button",{class:muted?"":"pri",textContent:"Sound: "+(muted?"OFF":"ON"),on:{click:()=>{ setSound(muted); showSettings(); }}});
-  const mus=el("button",{class:musicOn?"pri":"",textContent:"Menu music: "+(musicOn?"ON":"OFF"),on:{click:()=>{ setMusic(!musicOn); audioUnlock(); showSettings(); }}});
-  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"bar"},snd,mus), el("div",{class:"bar",style:"justify-content:space-between;margin-top:16px"}, tog, el("button",{class:"warn",textContent:"Close",on:{click:()=>hideUI()}}))); }
+  /* Schalter: ganze Zeile antippbar */ const sw=(t,on,fn)=>{ const b=el("button",{class:"sw"+(on?" on":""),role:"switch",on:{click:()=>{ const v=!b.classList.contains("on"); b.classList.toggle("on",v); b.setAttribute("aria-checked",v); fn(v); }}},el("span",{textContent:t}),el("i",{})); b.setAttribute("aria-checked",!!on); return b; };
+  const snd=sw("Sound effects",!muted,v=>setSound(v)), mus=sw("Menu music",musicOn,v=>{ setMusic(v); audioUnlock(); });
+  box.append(el("h3",{textContent:"Account"}), accSection(), el("h3",{textContent:"Audio"}), el("div",{class:"sws"},snd,mus), el("div",{class:"bar",style:"justify-content:space-between;margin-top:14px"}, el("div",{class:"bar",style:"margin:0"},tog,el("span",{class:"ver",textContent:VERSION?"Version "+VERSION:""})), el("button",{textContent:"Close",on:{click:()=>hideUI()}}))); }
 function worldOpen(w){ return DEV||w===0||worldDone(w-1); }
 function slotOpen(w,k){ const id=WORLDS[w].ids[k]; if(!idBuilt(id)||!worldOpen(w)) return false; return DEV||k===0||idDone(WORLDS[w].ids[k-1]); }
 function lvStarCount(id){ const i=LV_BY_ID[id]; return i===undefined?0:(rleDec(LEVELS[i].d).match(/\*/g)||[]).length; }
@@ -148,4 +148,3 @@ const VERSION=+((document.querySelector('meta[name="pluto-version"]')||{}).conte
 const updOk=()=>(["title","solar","map","hangar","modes"].includes(state)||state==="party"&&PT.view==="menu")&&UI.style.display!=="flex"&&!MP.inGame&&!MP.room;
 async function updateCheck(){ try{ if(!/github\.io$|^127\.|^localhost$/.test(location.hostname)||!updOk()) return; const t=await (await fetch("index.html?t="+Date.now(),{cache:"no-store"})).text(), m=/pluto-version" content="(\d+)/.exec(t); if(!m||+m[1]<=VERSION||!updOk()) return; if(sessionStorage.getItem("pluto_upd")===m[1]) return; sessionStorage.setItem("pluto_upd",m[1]); persist(); location.replace(location.pathname+"?v="+m[1]); }catch(e){} }
 setTimeout(updateCheck,1500); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(updateCheck,400); });
-{ const prev=showSettings; showSettings=function(){ const r=prev.apply(this,arguments); if(VERSION&&UI.firstElementChild) UI.firstElementChild.append(el("p",{style:"opacity:.5;font-size:12px;margin:.6em 0 0",textContent:"Version "+VERSION})); return r; }; }
