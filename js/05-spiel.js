@@ -371,7 +371,7 @@ function updateEnt(e){
     const ahead=Math.floor(e.x+e.dir*0.3), gnd=tch(ahead,Math.floor(e.y+0.05));
     if(e.life<=0||solidAt(ahead,Math.floor(e.y-0.3))||!(SOLID.has(gnd)||gnd==="-")){ e.gone=true; break; }
     if(tick%3===0) parts.push({x:e.x,y:e.y-0.1,vx:-e.dir*1.5,vy:-2,t:0,life:0.35,c:"#d9cfee",r:0.1,g:4});
-    if(Math.abs(P.x-e.x)<0.5&&P.y>e.y-0.75&&P.y<=e.y+0.1) hurt(); break; }
+    /* baut sich erst auf: wer direkt daneben steht, hat noch Zeit zum Springen */ e.a=(e.a||0)+TICK; if(e.a>0.2&&Math.abs(P.x-e.x)<0.5&&P.y>e.y-0.75&&P.y<=e.y+0.1) hurt(); break; }
   case "shot": {
     e.ox=e.x; e.oy=e.y; e.life-=TICK; e.x+=e.vx*TICK; e.y+=(e.vy||0)*TICK;
     { const hx=Math.floor(e.x+Math.sign(e.vx)*0.15), hy=Math.floor(e.y-0.18); if(tch(hx,hy)==="W"){ e.gone=true; meltHit(hx,hy); break; } }

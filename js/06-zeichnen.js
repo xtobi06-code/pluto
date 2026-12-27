@@ -205,7 +205,7 @@ function drawWorld(alpha){
     else if(e.k==="sbeam"||e.k==="geyser"||e.k==="firebar"||e.k==="gate"||e.k==="tele"||e.k==="bolt"||e.k==="diarain"||e.k==="dia"||e.k==="lantern"||e.k==="disc"||e.k==="rod"||e.k==="gice"||e.k==="wdecoy"||e.k==="thorn"||e.k==="cogp"||e.k==="mine"||e.k==="lbeam"||e.k==="dspike"||e.k==="ember") drawMechEnt(e,sx,sy,t,ox,oy);
     else if(e.k==="gen") drawGen(e,sx,sy,t);
     else if(e.k==="boulder"){ drawIceBoulder(cx,sx,sy-e.r*TS,e.r*TS,e.rot||0); }
-    else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75, w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
+    else if(e.k==="wave"){ if(e.delay>0) continue; const h=TS*0.75*(e.a==null?1:0.25+0.75*Math.min(1,e.a/0.2)), w=TS*0.55; const gr=cx.createLinearGradient(0,sy-h,0,sy); gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(1,"rgba(220,210,255,.9)");
       cx.fillStyle=gr; cx.beginPath(); cx.moveTo(sx-w,sy); cx.quadraticCurveTo(sx-e.dir*w*0.2,sy-h*1.3,sx+w,sy); cx.closePath(); cx.fill(); }
     else if(e.k==="item"){ const sc=1.3*(e.emerge>0?0.45+0.55*(1-e.emerge/0.5):1); cx.save(); cx.translate(sx,sy-TS*0.4); cx.scale(sc,sc); drawItem(e.type,0,0,t); cx.restore(); }
     else if(e.k==="shot"){ const r=TS*0.17; cx.save(); cx.translate(sx,sy-r-(e.mo||0)*TS); cx.scale(e.vx<0?-r:r,r); if(e.vy) cx.rotate(Math.atan2(e.vy,Math.abs(e.vx)||1)); blasterById(e.gun).shot(cx,!!e.pierce,performance.now()/1000); cx.restore(); }
