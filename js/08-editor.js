@@ -175,7 +175,7 @@ function drawToolIcon(c,x,y,s,t){ // Kachel/Objekt in ein Quadrat (x,y,s) zeichn
   else drawEntIcon(c,0,TS*(c==="*"?0.65:c==="S"?0.66:0.5),t);
   cx.restore();
 }
-function edIconBtn(b,draw,on){ cx.save(); plateBtn(cx,b.x,b.y,b.w,b.h,b.h*0.2,on,b.h*0.06); cx.translate(b.x+b.w/2,b.y+b.h/2); cx.fillStyle="#fff"; cx.strokeStyle="#fff"; cx.lineWidth=b.h*0.08; cx.lineCap="round"; cx.lineJoin="round"; draw(b.h); cx.restore(); }
+function edIconBtn(b,draw,on){ cx.save(); plateBtn(cx,b.x,b.y,b.w,b.h,b.h*0.2,on,b.h*0.06); cx.translate(b.x+b.w/2,b.y+b.h/2); cx.fillStyle=cx.strokeStyle=on?PAL.tint:"#fff"; cx.lineWidth=b.h*0.08; cx.lineCap="round"; cx.lineJoin="round"; draw(b.h); cx.restore(); }
 function drawEditor(dt){
   const t=performance.now()/1000, z=ED.z, ts=TS*z, vw=SW/ts, vh=SH/ts, L2=ED.L;
   if(ED.msgT>0) ED.msgT-=dt;
@@ -205,7 +205,7 @@ function drawEditor(dt){
   cx.restore();
   // Leisten
   const Lo=edLayout();
-  cx.fillStyle="rgba(16,26,82,.72)"; cx.fillRect(0,0,SW,Lo.top); cx.fillRect(0,Lo.palTop,SW,SH-Lo.palTop);
+  cx.fillStyle="rgba(20,50,60,.72)"; cx.fillRect(0,0,SW,Lo.top); cx.fillRect(0,Lo.palTop,SW,SH-Lo.palTop);
   const B=id=>Lo.btns.find(b=>b.id===id);
   edIconBtn(B("back"),s=>{cx.beginPath();cx.moveTo(s*0.12,-s*0.2);cx.lineTo(-s*0.12,0);cx.lineTo(s*0.12,s*0.2);cx.stroke();});
   edIconBtn(B("undo"),s=>{cx.beginPath();cx.arc(s*0.02,s*0.04,s*0.18,Math.PI*1.1,Math.PI*0.4,false);cx.stroke();cx.beginPath();cx.moveTo(-s*0.24,-s*0.12);cx.lineTo(-s*0.17,s*0.02);cx.lineTo(-s*0.04,-s*0.07);cx.stroke();});
@@ -213,16 +213,16 @@ function drawEditor(dt){
   edIconBtn(B("frame"),s=>{cx.lineWidth=s*0.06;cx.beginPath();cx.ellipse(0,0,s*0.26,s*0.15,0,0,7);cx.stroke();cx.beginPath();cx.arc(0,0,s*0.08,0,7);cx.fill();},!!ED.view);
   edIconBtn(B("settings"),s=>{cx.lineWidth=s*0.07;cx.beginPath();cx.arc(0,0,s*0.12,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;cx.beginPath();cx.moveTo(Math.cos(a)*s*0.17,Math.sin(a)*s*0.17);cx.lineTo(Math.cos(a)*s*0.25,Math.sin(a)*s*0.25);cx.stroke();}});
   if(B("export")) edIconBtn(B("export"),s=>{cx.beginPath();cx.moveTo(0,s*0.12);cx.lineTo(0,-s*0.2);cx.moveTo(-s*0.11,-s*0.09);cx.lineTo(0,-s*0.2);cx.lineTo(s*0.11,-s*0.09);cx.moveTo(-s*0.2,s*0.02);cx.lineTo(-s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.02);cx.stroke();});
-  const lbl=(b,txt,pri)=>{ edIconBtn(b,s=>{},pri); cx.save(); cx.fillStyle="#fff"; let z=b.h*0.36; cx.font=font(z,800); const tw=cx.measureText(txt).width, mx=b.w*0.84; if(tw>mx) cx.font=font(z*mx/tw,800); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(txt,b.x+b.w/2,b.y+b.h/2); cx.restore(); };
+  const lbl=(b,txt,pri)=>{ edIconBtn(b,s=>{},pri); cx.save(); cx.fillStyle=pri?PAL.tint:"#fff"; let z=b.h*0.36; cx.font=font(z,800); const tw=cx.measureText(txt).width, mx=b.w*0.84; if(tw>mx) cx.font=font(z*mx/tw,800); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(txt,b.x+b.w/2,b.y+b.h/2); cx.restore(); };
   lbl(B("here"),"▶\uFE0E Here"); lbl(B("test"),"▶\uFE0E Start",!ED.lv); if(B("boss")) lbl(B("boss"),"▶\uFE0E Boss"); if(B("save")) lbl(B("save"),"Save",!!ED.dirty); ED_CATS.forEach((q,i)=>lbl(B("cat"+i),q[0],(ED.cat||0)===i));
   cx.save(); cx.fillStyle="#fff"; cx.font=font(Lo.bs*0.4,800); cx.textAlign="left"; cx.textBaseline="middle";
   let nm=ED.name; while(nm.length>3&&cx.measureText(nm+" ✎").width>Lo.nameMax) nm=nm.slice(0,-2)+"…";
   cx.fillText(nm+" ✎",Lo.nameX,Lo.m+Lo.bs/2); cx.restore();
   /* die Leiste läuft bis zum Bildrand durch, auch neben der Aussparung: kein abgeschnittener Streifen */
-  for(const tl of Lo.tools){ if(tl.x+tl.w<0||tl.x>SW) continue; const on=ED.tool===tl.c; cx.save(); cx.fillStyle=on?"rgba(255,150,80,.9)":"rgba(255,255,255,.08)"; rr(cx,tl.x,tl.y,tl.w,tl.h,tl.w*0.18); cx.fill();
+  for(const tl of Lo.tools){ if(tl.x+tl.w<0||tl.x>SW) continue; const on=ED.tool===tl.c; cx.save(); cx.fillStyle=on?"rgba(255,208,78,.85)":"rgba(255,255,255,.08)"; rr(cx,tl.x,tl.y,tl.w,tl.h,tl.w*0.18); cx.fill();
     if(on){ cx.strokeStyle="#fff"; cx.lineWidth=2*DPR; cx.stroke(); } cx.restore(); drawToolIcon(tl.c,tl.x+tl.w*0.1,tl.y+tl.h*0.1,tl.w*0.8,t); }
   if(Lo.scroll){ const fw=Lo.bs*0.6; for(const [x0,dir,show] of [[Lo.palL,1,ED.palX>2],[Lo.palR,-1,ED.palX<Lo.maxX-2]]){ if(!show) continue; 
     cx.fillStyle="#fff"; cx.beginPath(); const yy=Lo.tools[0].y-fw*0.42; cx.moveTo(x0+dir*fw*0.15,yy); cx.lineTo(x0+dir*fw*0.45,yy-fw*0.25); cx.lineTo(x0+dir*fw*0.45,yy+fw*0.25); cx.fill(); } }
   if(ED.msgT>0){ cx.save(); cx.globalAlpha=Math.min(1,ED.msgT*2); cx.font=font(SH*0.045,700); const w=cx.measureText(ED.msg).width+SH*0.08, y=Lo.top+SH*0.03;
-    cx.fillStyle="rgba(16,26,82,.85)"; rr(cx,SW/2-w/2,y,w,SH*0.08,SH*0.04); cx.fill(); cx.fillStyle="#fff"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(ED.msg,SW/2,y+SH*0.04); cx.restore(); }
+    cx.fillStyle="rgba(20,50,60,.85)"; rr(cx,SW/2-w/2,y,w,SH*0.08,SH*0.04); cx.fill(); cx.fillStyle="#fff"; cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(ED.msg,SW/2,y+SH*0.04); cx.restore(); }
 }

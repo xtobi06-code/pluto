@@ -234,7 +234,7 @@ function mpDrawRemotes(ox,oy){
 /* Punkt im Namensschild: in der Party die Spielerfarbe, in Teamspielen die Farbe der Mannschaft */
 function mpTagCol(r){ if(!ptOn()||!PT.cur) return MP_COLORS[(r?r.c:MP.color)||0]; const id=r?r.peer:ptMe(); return PT.cur.G.team?PT_TEAM[ptTeam(id)]:ptCol(id); }
 function mpNameTag(x,y,n,col,extra){ cx.save(); cx.font=font(TS*0.3,800); cx.textAlign="center"; cx.textBaseline="middle"; const w=cx.measureText(n).width+TS*0.36;
-  cx.fillStyle="rgba(16,26,82,.62)"; rr(cx,x-w/2,y-TS*0.2,w,TS*0.4,TS*0.2); cx.fill(); cx.fillStyle=col; cx.beginPath(); cx.arc(x-w/2+TS*0.17,y,TS*0.07,0,7); cx.fill();
+  cx.fillStyle="rgba(19,49,60,.62)"; rr(cx,x-w/2,y-TS*0.2,w,TS*0.4,TS*0.2); cx.fill(); cx.fillStyle=col; cx.beginPath(); cx.arc(x-w/2+TS*0.17,y,TS*0.07,0,7); cx.fill();
   cx.fillStyle="#fff"; cx.fillText(n,x+TS*0.06,y+TS*0.01);
   if(extra){ cx.font=font(TS*0.24,900); cx.fillStyle="#ff6060"; cx.fillText(extra,x,y-TS*0.36); } cx.restore(); }
 function mpDrawHUD(){}
