@@ -281,6 +281,7 @@ function updateGolem(e,tg,face){ const mh=e.maxHp||4, ph=bossPhase(e), ph2=ph>=2
   bossContact(e); }
 const BOSS2={}; /* Bosse ab Welt 9: {setup,update,contact,draw,vul,hurt,cup} */
 function updateBoss(e){ // Kampf je Welt: 1 in 34, 2 hier, 3/4 in 16, 5–8 in 19–22
+  if(!e.seen&&!MP.inGame&&Math.abs(P.x-e.x)>=VIEW_W*0.55){ e.ox=e.x; e.oy=e.y; return; } /* bis man sich begegnet, bleibt er an seinem Platz: sonst zieht er ungesehen davon und bleibt außerhalb des Bildes stehen */
   e.t+=TICK; if(e.binv>0) e.binv-=TICK; const tg={x:P.x,y:P.y,d:Math.abs(P.x-e.x)}; const mh=e.maxHp||3, rage=Math.min(2,(e.rageBase||0)+Math.floor((mh-Math.ceil(e.hp))*3/mh)), face=tg.x<e.x?-1:1;
   if(!e.seen&&tg.d<VIEW_W*0.55){ e.seen=true; SFX.bossIntro(); trauma=0.4; }
   if(MP.inGame&&!e.seen){ if(bossW(e)<3){ e.vx=0; e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL); moveBody(e,e.w,e.h,TICK,false); } return; }

@@ -34,7 +34,7 @@ Object.assign(THEME_COL,{ringe:["#f4ecd8","#8a7a6a"],ringburg:["#e8e0d0","#5a547
 
 // ---- Boss: Ring Warden ----
 { const prevSetup=bossSetup; bossSetup=function(b){ prevSetup(b); if(bossW(b)!==6) return; b.w=1.8; b.h=2.0; const gY=b.sy??b.y; b.ax0=null; golemArena(b,Math.floor(gY-2));
-    b.ocx=(b.ax0+b.ax1)/2; b.ocy=gY-4.6; b.orx=(b.ax1-b.ax0)/2-3; b.ory=1.4; b.downY=gY; b.oa=-Math.PI/2; b.x=b.ocx; b.y=b.oy=b.ocy; b.st="orbit"; b.t=0; b.throws=0;
+    b.ocx=(b.ax0+b.ax1)/2; b.ocy=gY-4.6; b.orx=Math.min(9,(b.ax1-b.ax0)/2-3); b.ory=1.4; b.downY=gY; b.oa=-Math.PI/2; b.x=b.ocx; b.y=b.oy=b.ocy; b.st="orbit"; b.t=0; b.throws=0;
     b.phaseHp=[4,2]; b.shield=0; b.phaseN=null; b.hintStart=false; if(typeof ents!=="undefined") ents=ents.filter(o=>o.k!=="disc"); };
   const prevVul=bossVulnerable; bossVulnerable=function(e){ return bossW(e)===6?!!e.discHit:prevVul(e); };
   const prevHurt=bossHurtFx; bossHurtFx=function(e){ if(bossW(e)!==6) return prevHurt(e); trauma=Math.min(1,trauma+0.45); SFX.bossHurt(); e.st="reel"; e.t=0; if(bossPhase(e)>=3) e.shield=1;
@@ -45,7 +45,7 @@ function wardenThrow(e,tg,n){ SFX.spit(); for(let i=0;i<n;i++){ const T2=0.9+i*0
 function updateWarden(e,tg,face){ const ph=bossPhase(e); if(bossPhaseCheck(e,WARDEN_HINTS)&&ph>=3) e.shield=2;
   const discs=ents.filter(o=>o.k==="disc"&&o.st!=="dead").length;
   switch(e.st){
-    case "orbit": { e.oa+=[0,0.45,0.6,0.75][ph]*TICK; const nx=e.ocx+Math.cos(e.oa)*e.orx, ny=e.ocy+Math.sin(e.oa)*e.ory; e.vx=(nx-e.x)/TICK; e.x=nx; e.y=ny; e.dir=face;
+    case "orbit": { /* die Bahn zieht mit dem Spieler mit, damit er immer im Bild ist */ e.ocx+=clamp((clamp(tg.x,e.ax0+3+e.orx,e.ax1-3-e.orx)-e.ocx)*0.9,-5,5)*TICK; e.oa+=[0,0.45,0.6,0.75][ph]*TICK; const nx=e.ocx+Math.cos(e.oa)*e.orx, ny=e.ocy+Math.sin(e.oa)*e.ory; e.vx=(nx-e.x)/TICK; e.x=nx; e.y=ny; e.dir=face;
       if(e.t>[0,2.6,2.3,2.2][ph]&&e.seen){ e.t=0; if(discs<2){ wardenThrow(e,tg,1); e.throws++; }
         if(e.throws>=[0,5,4,4][ph]){ e.throws=0; e.st="land"; e.t=0; e.lx=clamp(tg.x,e.ax0+2,e.ax1-2); e.sy0=e.y; e.sx0=e.x; SFX.bossRoar(); } } break; }
     case "land": { const k=Math.min(1,e.t/0.8); e.x=e.sx0+(e.lx-e.sx0)*k; e.y=e.sy0+(e.downY-e.sy0)*k*k; if(k>=1){ e.st="slam"; e.t=0; trauma=Math.min(1,trauma+0.5); SFX.slam(); dust(e.x,e.y,10);
