@@ -50,7 +50,11 @@ function coDoW(e,mine){ const [t,a,b,c]=e, g=CO.ids.get(a); switch(t){
   case 17: CO.at.push([a,()=>{ CO.st[coNr(mine)]=b?c:null; }]); break;
   case 20: if(g&&g.alive&&!mine&&!(g.own==="me"&&MP.host)){ g.own="his"; g.on=true; g.tr=[]; g.n=0; } break;
   case 21: { for(const o of ents) if(o.k==="dia"&&Math.abs(o.x-a)<0.02) o.gone=true; if(L.dias) for(const d of L.dias) if(d.x===Math.floor(a)&&d.t<1&&tch(d.x,d.y)==="Y"){ setTile(d.x,d.y,"."); d.gone=true; } break; }
+  case 25: if(g&&!g.on&&g.k==="check"){ g.on=true; g.mine=g.his=1; if(!L.check||g.x>L.check.x) L.check={x:g.x,y:g.y}; } break;
   case 22: coFlip(a); break;
   case 23: if(L.pop){ const q=a+"_"+b; (CO.pop||(CO.pop=new Set())).add(q); L.pop[q]=1; } break;
   case 24: coLavaOn(a); break; } }
 function coFastW(e){ if(e[0]===104&&CO.lv&&L.rise){ const [,T,sp,k,y]=e, V=CO.lv, h=V.h.get(k); if(h!=null&&L.rise.on&&Math.abs(h-y)>0.01){ L.rise.y+=y-h; V.h.clear(); CO.lvd=(CO.lvd||0)+1; } CO.at.push([T,()=>{ V.sp=sp; }]); } }
+
+/* War einer kurz weg, hat der andere die Zwischenflagge vielleicht allein gehisst: nach der Rückkehr gilt sie für beide */
+{ const p=coPost; coPost=function(){ p(); const al=coAlone(); if(CO.al0&&!al) for(const e of ents) if(e.k==="check"&&e.on&&e.id!=null) coSay(25,e.id); CO.al0=al; }; }

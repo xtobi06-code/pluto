@@ -396,12 +396,12 @@ function updateEnt(e){
       if(!(SOLID.has(b)||b==="-")||SOLID.has(w)) e.dir*=-1; e.vy=-11; }
     e.vy=Math.min(e.vy+G_RISE*0.8*TICK,MAX_FALL);
     if(e.sun&&e.ground){ const tx=P.x; e.dir=tx<e.x?-1:1; if(Math.random()<0.02){ e.vy=-7.5; } }
-    const sp=e.type==="boss"?e.spd:e.sun?2.2:e.type==="hopper"?1.1:e.type==="spiky"?1.2:1.5; e.vx=e.dir*sp;
+    walkFree(e); const d0=e.dir; if(e.rest>0) e.rest--; const sp=e.rest>0&&!e.sun?0:e.type==="boss"?e.spd:e.sun?2.2:e.type==="hopper"?1.1:e.type==="spiky"?1.2:1.5; e.vx=e.dir*sp;
     moveBody(e,e.w,e.h,TICK,false);
     if(e.hitX) e.dir=-e.hitX;
     // Kante erkennen (am Boden umdrehen statt runterfallen)
     if(e.ground){ const ax=Math.floor(e.x+e.dir*(e.w/2+0.05)), ay=Math.floor(e.y+0.05); const below=tch(ax,ay);
-      if(!(SOLID.has(below)||below==="-")) e.dir*=-1; }
+      if(!(SOLID.has(below)||below==="-")) e.dir*=-1; } if(e.rest>0) e.dir=d0; else walkTurn(e,d0);
     if(e.y>L.H+2||tch(Math.floor(e.x),Math.floor(e.y-0.2))==="L"){e.gone=true;sparkle(e.x,e.y-0.3,"#ffb347",8);break;}
     // Spieler-Kontakt
     if(!P.dead&&Math.abs(P.x-e.x)<(PW+e.w)/2-0.05 && P.y>e.y-e.h && P.y-PH<e.y){
@@ -421,7 +421,7 @@ function updateSpecial(e){
   if(e.type==="icicle"){ // Eiszapfen: hängt, wackelt, fällt, zerspringt, wächst nach
     switch(e.st){
       case "hang": e.x=e.sx; e.y=e.sy; if(Math.abs(P.x-e.x)<3.2&&P.y>e.y-0.2&&P.y<e.y+12&&(MP.inGame||e.y-0.7>cam.y)){ /* fällt nie, solange er oben aus dem Bild ragt */ e.st="shake"; e.t=0; SFX.crack(); } break;
-      case "shake": e.x=e.sx+Math.sin(e.t*70)*0.05; if(e.t>0.35){ e.st="fall"; e.t=0; e.x=e.sx; e.vy=0; } break;
+      case "shake": e.x=e.sx+Math.sin(e.t*70)*0.05; if(e.t>0.5){ e.st="fall"; e.t=0; e.x=e.sx; e.vy=0; } break;
       case "fall": e.vy=Math.min(e.vy+42*TICK,24); e.y+=e.vy*TICK; { const c=tch(Math.floor(e.x),Math.floor(e.y-0.05));
         if(SOLID.has(c)||c==="-"||c==="L"||e.y>L.H+1){ e.st="broken"; e.hidden=true; e.t=0; if(hear(e.x,e.y)) SFX.shatter(); for(let i=0;i<10;i++) parts.push({x:e.x+(Math.random()-.5)*0.4,y:Math.floor(e.y-0.05)-0.05,vx:(Math.random()-.5)*6,vy:-2-Math.random()*4,t:0,life:0.5,c:i%2?"#e8fbff":"#8fd8ff",r:0.07,g:20}); } } break;
       case "broken": if(e.temp){ e.gone=true; break; } if(e.t>3.2){ e.st="grow"; e.t=0; e.x=e.sx; e.y=e.sy; e.hidden=false; } break;

@@ -29,9 +29,8 @@ Object.assign(THEME_COL,{eisriese:["#c8f0ff","#2a6aa0"],diamantburg:["#e0f0ff","
     cx.beginPath(); cx.moveTo(sx+T*0.5,sy); cx.lineTo(sx+T,sy+T*0.4); cx.lineTo(sx+T*0.5,sy+T); cx.lineTo(sx,sy+T*0.4); cx.closePath(); cx.fill(); cx.strokeStyle="#2a5aa0"; cx.lineWidth=T*0.04; cx.stroke(); return true; };
   const prevUnder=drawMechUnder; drawMechUnder=function(ox,oy,t){ prevUnder(ox,oy,t); if(!L.zone) return; const T=TS, d=windDir(), ph=(levelTime%4)/4;
     for(const k in L.zone){ const z=L.zone[k]; if(z!=="t"&&z!=="w") continue; const [x,y]=k.split(",").map(Number), sx=(x-ox)*T, sy=(y-oy)*T; if(sx<-T||sx>SW||sy<-T||sy>SH) continue;
-      if(z==="t"){ const top=L.zone[x+","+(y-1)]!=="t"; const x0=Math.round(sx), y0=Math.round(sy); cx.fillStyle="rgba(40,170,200,.42)"; cx.fillRect(x0,y0,Math.round(sx+T)-x0,Math.round(sy+T)-y0);
-        if(top){ cx.fillStyle="rgba(200,255,255,.55)"; cx.beginPath(); cx.moveTo(sx,sy+T*0.1); for(let i=0;i<=4;i++) cx.lineTo(sx+i*T/4,sy+T*0.1+Math.sin(t*3+x*1.3+i)*T*0.06); cx.lineTo(sx+T,sy+T*0.2); cx.lineTo(sx,sy+T*0.2); cx.closePath(); cx.fill(); } }
-      else { if(hash(x,y*7)>0.13) continue; const warn=ph>0.8, f=((t*0.9*d+hash(y,x))%1+1)%1; cx.globalAlpha=Math.sin(f*Math.PI);
+      if(z==="t") continue; /* 95-eisriese.js */
+      { if(hash(x,y*7)>0.13) continue; const warn=ph>0.8, f=((t*0.9*d+hash(y,x))%1+1)%1; cx.globalAlpha=Math.sin(f*Math.PI);
         cx.strokeStyle=warn?"rgba(255,220,120,.85)":"rgba(210,245,255,.55)"; cx.lineWidth=T*0.05; cx.lineCap="round"; const xx=sx+T*(f*3-1)*d, yy=sy+T*(0.3+0.4*hash(x+3,y));
         cx.beginPath(); cx.moveTo(xx,yy); cx.lineTo(xx+d*T*1.1,yy); cx.moveTo(xx+d*T*0.4,yy+T*0.18); cx.lineTo(xx+d*T*1.2,yy+T*0.18); cx.stroke(); cx.globalAlpha=1; cx.lineCap="butt"; } } };
 }

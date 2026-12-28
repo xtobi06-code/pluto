@@ -8,7 +8,7 @@ function drawTile(c,x,y,sx,sy,t){
   else if(c==="E") cx.drawImage(SPR.E,sx,sy);
   else if(c==="?"||ITEM_OF[c]){ cx.drawImage(SPR.Q,sx,sy); const a=0.18+0.12*Math.sin(t*4+x); cx.fillStyle=`rgba(255,255,255,${a})`; cx.fillRect(sx+TS*0.1,sy+TS*0.1,TS*0.8,TS*0.12); }
   else if(c==="-") cx.drawImage(SPR.plat,sx,sy+Math.round(Math.sin(t*2+x*0.5)*TS*0.03));
-  else if(c==="^") cx.drawImage(SPR.spike,sx,sy);
+  else if(c==="^") cx.drawImage(SPR.spikeV?SPR.spikeV[(hash(x*3+1,y)*4)|0]:SPR.spike,sx,sy);
   else if(c==="I") cx.drawImage(SPR.I,sx,sy);
   else if(c==="X"){ const top=tch(x,y-1)!=="X", bot=tch(x,y+1)!=="X"; const gr=cx.createLinearGradient(sx,0,sx+TS,0); gr.addColorStop(0,"#f4fdff"); gr.addColorStop(0.5,"#a8dcff"); gr.addColorStop(1,"#5fa8e0");
     cx.fillStyle=gr; cx.fillRect(sx+TS*0.1,sy,TS*0.8,TS); cx.strokeStyle="#2d6f9c"; cx.lineWidth=TS*0.05; cx.strokeRect(sx+TS*0.1,sy,TS*0.8,TS);

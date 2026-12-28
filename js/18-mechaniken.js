@@ -88,7 +88,7 @@ function drawMechUnder(ox,oy,t){ if(!L.zone) return; const T=TS; if(L.flows) dra
   for(const k in L.zone){ const [x,y]=k.split(",").map(Number), sx=(x-ox)*T, sy=(y-oy)*T; if(sx<-T||sx>SW||sy<-T||sy>SH) continue; const z=L.zone[k];
     if(z==="l"){ zoneTile(k,x,y,sx,sy,"130,152,245",0.1); if(hash(x,y)<0.3){ cx.fillStyle="rgba(204,213,251,.7)"; cx.beginPath(); cx.arc(sx+T*hash(y,x),sy+T*((t*0.2+hash(x,y))%1),T*0.04,0,7); cx.fill(); } }
     else if(z==="h"){ /* drawFlows zeichnet jede Säule am Stück */ }
-    else { const d=z==="a"?1:-1; cx.strokeStyle="rgba(255,255,255,.25)"; cx.lineWidth=T*0.03; const xx=sx+T*(((t*2*d+hash(x,y))%1+1)%1); cx.beginPath(); cx.moveTo(xx,sy+T*0.4); cx.lineTo(xx+d*T*0.35,sy+T*0.4); cx.stroke(); } } }
+    else if(z==="a"||z==="e"){ const d=z==="a"?1:-1; cx.strokeStyle="rgba(255,255,255,.25)"; cx.lineWidth=T*0.03; const xx=sx+T*(((t*2*d+hash(x,y))%1+1)%1); cx.beginPath(); cx.moveTo(xx,sy+T*0.4); cx.lineTo(xx+d*T*0.35,sy+T*0.4); cx.stroke(); } } }
 function drawMechEnt(e,sx,sy,t,ox,oy){ const T=TS;
   if(e.k==="sbeam"){ let up=0; const cxl=Math.floor(e.x); while(up<4&&!SOLID.has(tch(cxl,e.y0-up-1))) up++; const y0=(e.y0-up-oy)*T, y1=(e.y1-oy)*T, im=sbeamImg(T), fy=Math.min(y1,y0+T*Math.max(1.2,up*0.9)); if(fy>y0) cx.drawImage(im.f,sx-T*0.6,y0,T*1.2,fy-y0); if(y1>fy) cx.drawImage(im.s,sx-T*0.6,fy,T*1.2,y1-fy);
     cx.fillStyle="rgba(255,220,120,.5)"; cx.beginPath(); cx.ellipse(sx,y1,T*0.6,T*0.12,0,0,7); cx.fill(); return; }

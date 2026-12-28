@@ -24,12 +24,12 @@ async def main():
             for _ in range(60):
                 await A.wait_for_timeout(100)
                 if await B.evaluate("id=>coOn()&&CO.on&&CO.k>5&&MP.cfg.co.id===id",id): break
-            for g in G: await g.evaluate("()=>{ REC.clear(); LG.length=0; window.Km=null; window.KF=''; CO.dv=0; CO.la=[]; coHearts=()=>{ if(L) L.lives=4; }; }")
+            for g in G: await g.evaluate("()=>{ REC.clear(); LGT.length=0; window.Km=null; window.KF=''; CO.dv=0; CO.la=[]; coHearts=()=>{ if(L) L.lives=4; }; }")
             t0=time.time()
             while time.time()-t0<d:
                 await A.wait_for_timeout(500)
                 if await A.evaluate("()=>!!L.bossDead"): await A.wait_for_timeout(1500); break
-            r=[json.loads(await g.evaluate("()=>JSON.stringify([Object.fromEntries(REC),[],[],[CO.k,CO.dv,CO.fd||0,CO.d,L.coins,state,(CO.la||[]).concat([[coLead(),+(coMate().lag||0).toFixed(3)]]),!!L.bossDead,L.boss&&L.boss.hp],LG])")) for g in G]
+            r=[json.loads(await g.evaluate("()=>JSON.stringify([Object.fromEntries(REC),[],[],[CO.k,CO.dv,CO.fd||0,CO.d,L.coins,state,(CO.la||[]).concat([[coLead(),+(coMate().lag||0).toFixed(3)]]),!!L.bossDead,L.boss&&L.boss.hp],LGT])")) for g in G]
             n,s,b,we,gr=vergleich(r[0][0],r[1][0]); x,y=r[0][0],r[1][0]; D={}; F=None
             for k in sorted(x,key=int):
                 if k in y:
