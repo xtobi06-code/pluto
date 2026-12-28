@@ -81,7 +81,7 @@ async function accountRoute(req, env, url) {
   const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return json({ err: "method" }, 405, h);
-  const op = url.pathname.slice(5); if (!["register", "login", "sync", "board", "logout", "delete"].includes(op)) return json({ err: "unknown" }, 404, h);
+  const op = url.pathname.slice(5); if (!["register", "login", "sync", "board", "ghput", "ghget", "logout", "delete"].includes(op)) return json({ err: "unknown" }, 404, h);
   let body; try { const t = await req.text(); if (t.length > MAX_SAVE + 2000) return json({ err: "too_big" }, 413, h); body = JSON.parse(t); } catch { return json({ err: "bad_json" }, 400, h); }
   const user = String(body.user || ""); if (!USER_RE.test(user)) return json({ err: "bad_user" }, 400, h);
   const stub = env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + user.toLowerCase()));
@@ -156,6 +156,7 @@ export class PlutoAccount {
   async inner(op, b) { const st = this.state.storage, acc = await st.get("acc"); if (!acc) return { err: "no_user" }; const f = await this.fr(), k = kk(b.u);
     if (op === "peek") return { ok: true, n: acc.name, s: this.status(), sk: await this.skin() };
     if (op === "times") { if (!f.l[k]) return { err: "gone" }; const sv = (await st.get("save")) || {}, t = {}; let s = 0, d = 0; for (const [id, l] of Object.entries(sv.levels || {})) { if (!l || !/^\d{1,2}-[1-6F]$/.test(id)) continue; if (num(l.rt) && l.rt >= 3 && l.rt < 36e3 && typeof l.rv === "string") t[id] = [Math.round(l.rt * 100) / 100, l.rv.slice(0, 12)]; s += (l.stars || []).filter(Boolean).length; if (l.done) d++; } const q = Object.fromEntries(Object.entries(sv.dq || {}).sort((x, y) => y[0] - x[0]).slice(0, 100)); const g = Object.fromEntries(Object.entries(sv.dd || {}).sort((x, y) => y[0] - x[0]).slice(0, 100)); return { ok: true, u: acc.name, sk: await this.skin(), t, s, d, q, g }; }
+    if (op === "ghost") { if (!f.l[k]) return { err: "gone" }; return (await st.get("g:" + b.id)) || { err: "none" }; } // Geist eines Laufs: nur für Freunde
     if (op === "on") { if (f.l[k]) this.tell({ t: "on", u: f.l[k].n, s: b.s, sk: b.sk }); return { ok: true }; }
     if (op === "req") { if (f.l[k]) return { ok: true, n: acc.name, friends: true }; if ((f.b[k] || 0) > Date.now()) return { ok: true, n: acc.name }; // kürzlich abgelehnt: still verwerfen
       if (f.o[k]) { if (Object.keys(f.l).length >= FR_MAX) return { err: "full" }; delete f.o[k]; f.l[k] = { n: b.u }; await st.put("fr", f); await this.refreshSoon(); return { ok: true, n: acc.name, friends: true }; } // beide wollten
@@ -223,6 +224,11 @@ export class PlutoAccount {
       await st.deleteAll(); return json({ ok: true });
     }
     if (op === "board") { const f = await this.fr(), l = await Promise.all(Object.keys(f.l).slice(0, FR_MAX).map(u => this.call(u, "times", { u: acc.name }))); return json({ ok: true, l: l.filter(p => p && p.ok).map(({ u, sk, t, s, d, q, g }) => ({ u, sk, t, s, d, q, g })) }); } // Bestzeiten der Freunde; nur wer beidseitig befreundet ist, steht drin
+    // Geister: der Lauf zur Bestzeit, je Level einer. Aufbau siehe js/98-geist.js
+    if (op === "ghput" || op === "ghget") { const id = String(b.id || ""); if (!/^\d{1,2}-[1-6]$/.test(id)) return json({ err: "bad_id" }, 400);
+      if (op === "ghget") { const u = String(b.f || ""), g = u ? USER_RE.test(u) ? await this.call(u, "ghost", { u: acc.name, id }) : { err: "bad_user" } : (await st.get("g:" + id)) || { err: "none" }; return json(g.d ? { ok: true, v: g.v, t: g.t, d: g.d } : { err: g.err || "none" }); }
+      const v = String(b.v || "").slice(0, 12), t = b.t, d = b.d; if (!v || !num(t) || t < 3 || t > 300 || typeof d !== "string" || d.length > 20000 || !/^[%-w~]+$/.test(d)) return json({ err: "bad" }, 400);
+      const old = await st.get("g:" + id); if (!old || old.v !== v || t < old.t) await st.put("g:" + id, { v, t, d }); return json({ ok: true }); }
     if (op === "sync") { const save = mergeSave(await st.get("save"), b.save); await st.put("save", save); return json({ ok: true, user: acc.name, save }); }
     return json({ err: "unknown" }, 404);
   }

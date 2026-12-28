@@ -34,4 +34,4 @@ async def main():
         await C.goto(URL); await C.wait_for_timeout(5000); await C.evaluate(LAUF,['1-2',33,5]); await C.wait_for_timeout(4500); await C.evaluate("()=>accSync()"); await A.evaluate("()=>rbLoad(true)"); await C.evaluate("()=>rbLoad(true)"); print('Bestenliste A',await A.evaluate("()=>JSON.stringify([rbRank('1-2'),rbTotal().map(q=>[q.u,q.c,q.s])])")); print('Bestenliste C',await C.evaluate("()=>JSON.stringify([rbRank('1-1'),L&&L.rb])")); print('Rätsel des Freundes',await C.evaluate("()=>JSON.stringify(rbFriends().map(f=>f.q))")); print('Fremde sehen nichts',await C.evaluate("async()=>{ const r=await fetch(ACC_URL+'/acc/board',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:'"+u+"',token:'falsch'})}); return [r.status,await r.text()]; }"))
         print('Fehler',f[:5]); await b.close()
     w.kill(); aus(s)
-asyncio.run(main())
+if __name__=="__main__": asyncio.run(main())
