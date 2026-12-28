@@ -466,7 +466,7 @@ function updateWin(){
   updateCam();
 }
 /* Zündung und Flug einer Rakete */
-function rkFly(r,W){
+function rkFly(r,W){ r.ox=r.x; r.oy=r.y; /* vorige Stelle für die Zwischenbilder; ohne das springt die Rakete */
     if(winT>W.ign){ r.ign=Math.min(1,(r.ign||0.01)+TICK*2.4); if(winT<W.go) trauma=Math.max(trauma,0.3); /* nur bei der Zündung, nicht während des ganzen Flugs */
       if(r.y>r.y1-2.5) for(const s of [-1,1]) if(Math.random()<0.8) parts.push({x:r.x+s*(0.1+Math.random()*0.35),y:r.y1-0.12,vx:s*(2+Math.random()*5.5),vy:-0.2-Math.random()*1.1,t:0,life:0.7+Math.random()*0.5,c:Math.random()<0.5?"rgba(235,240,255,.75)":"rgba(196,206,240,.7)",r:0.2+Math.random()*0.2}); }
     if(winT>W.go){ r.fly+=TICK; r.vy=(r.vy||0)-TICK*(7+r.fly*24); r.y+=r.vy*TICK;

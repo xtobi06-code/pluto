@@ -3,7 +3,7 @@
 
 /* fester, freier Platz neben der Rakete, auch eine Stufe höher oder tiefer; auf beiden Geräten derselbe */
 function rkSpot(r){ const j=Math.floor(r.y+0.1); for(const d of [2.4,-2.4,2,-2]) for(const h of [0,1,-1]){ let ok=true; for(const q of [-0.6,0,0.6]){ const c=Math.floor(r.x+d+q); if(!SOLID.has(tch(c,j+h))) ok=false; for(let i=1;i<=3;i++) if(SOLID.has(tch(c,j+h-i))) ok=false; } if(ok) return {x:r.x+d,y:r.y+h}; } return null; }
-function coPair(){ CO.w2=null; const a=ents.find(e=>e.k==="rocket"), s=a&&rkSpot(a); if(!a) return; a.sd=0; if(s) ents.push({k:"rocket",sd:1,x:s.x,y:s.y,ox:s.x,oy:s.y}); }
+function coPair(){ CO.w2=null; const a=ents.find(e=>e.k==="rocket"), s=a&&rkSpot(a); if(!a) return; a.sd=0; if(s) ents.push({k:"rocket",sd:1,x:s.x,y:s.y}); }
 /* Wer hat das Spiel gestartet? Ihm gehört die vordere. Nach dem Neuladen eines Geräts bleibt die Verteilung gleich */
 function coRkNr(){ if(CO.nr!=null) return CO.nr; const h=MP.cfg&&MP.cfg.co&&MP.cfg.co.h, r=coMate(); if(!h||h===MP.myPeer) return CO.nr=0; if(!r) return 0; return CO.nr=h===r.peer?1:0; }
 const coRk=n=>ents.find(e=>e.k==="rocket"&&e.sd===n)||ents.find(e=>e.k==="rocket");
