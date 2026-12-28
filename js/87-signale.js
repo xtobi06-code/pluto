@@ -7,7 +7,8 @@
 const SG=[["Here!","#3a8cf4","#1c56b8"],["Wait!","#ff9a2e","#c85a10"],["Go!","#2fbf68","#167a42"],["Help!","#f2465e","#a81c3c"],["Nice!","#a566f5","#6430b8"],["Oops!","#1fb2be","#0e6f80"]];
 const SGS={open:0,at:0,a:0,me:null,he:null,got:null,peer:null,out:null,press:-1,pt:0,ox:0,oy:0}, SG_LIFE=2500;
 /* überall, wo man zu zweit ist: Level, Karte, Ergebnis */
-const sgOn=()=>coRoom()&&!!coMate()&&!coAlone()&&!paused&&(state==="map"&&!MP.inGame||coOn()&&CO.on&&(state==="play"&&!P.win||state==="complete"));
+/* nur im laufenden Level: nicht auf der Karte, im Ergebnis, beim Auf- und Zublenden */
+const sgOn=()=>coRoom()&&!!coMate()&&!coAlone()&&!paused&&state==="play"&&coOn()&&CO.on&&!!P&&!P.win&&!IRIS&&CO.k*TICK>0.7&&UI.style.display!=="flex";
 
 // ---- Zeichen, weiß, passend in einen Kreis mit Radius 1 ----------
 function sgIcon(g,i,x,y,r,t,bg){ g.save(); g.translate(x,y); g.scale(r,r); g.fillStyle=g.strokeStyle="#ffffff"; g.lineCap=g.lineJoin="round";
@@ -58,9 +59,5 @@ function sgButton(){ const now=performance.now(), S=SH, b=sgGeom(), dt=clamp((no
   if(SGS.he&&c){ let x=(c.x-SGS.ox)*TS, y=(c.y-1.62-SGS.oy)*TS; const x0=(c.x-SGS.ox)*TS, y0=(c.y-0.6-SGS.oy)*TS; if(!(c.fl&6)&&(x0<-TS*0.4||x0>SW+TS*0.4||y0<-TS*0.4||y0>SH+TS*0.4)){ /* über dem Kopf im Pfeil am Rand */ const m=S*0.085+SAFE*DPR; x=clamp(x0,m,SW-m); y=clamp(y0,S*0.3,x>SW*0.8?S*0.43:S*0.66)-S*0.075; } sgBubble(SGS.he,X(x),Y(y),1.08); }
   if(SGS.me) sgBubble(SGS.me,X((lerp(P.ox,P.x,SGS.al)-SGS.ox)*TS),Y((lerp(P.oy,P.y,SGS.al)-1.5-SGS.oy)*TS),0.92);
   if(sgOn()) sgButton(); }; }
-// ---- Karte und Ergebnis ------------------------------------------
-function sgMenu(){ if(!sgOn()){ SGS.open=0; return; } sgButton(); const b=sgGeom(); if(SGS.open){ sgChips().forEach((q,i)=>uiButtons.unshift({x:q.x,y:q.y,w:q.w,h:q.h,co:1,act:()=>sgSend(i)})); } uiButtons.unshift({x:b.x-b.r*1.2,y:b.y-b.r*1.2,w:b.r*2.4,h:b.r*2.4,co:1,act:()=>{ SGS.open=SGS.open?0:performance.now(); SFX.click(); }}); }
-{ const p=drawMap; drawMap=function(dt){ p(dt); if(!coRoom()||MP.inGame) return; if(CO.mp) for(const [me,x,y,u] of CO.mp){ const q=me?SGS.me:SGS.he; if(q) sgBubble(q,clamp(x,SH*0.1,SW-SH*0.1),Math.max(SH*0.2,y-u*1.5),me?0.92:1.08); } sgMenu(); }; }
-{ const p=drawComplete; drawComplete=function(){ p(); if(!coOn()) return; const S=SH, w=Math.min(SW-2*SAFE*DPR-S*0.08,S*1.56), lw=w*0.35, mx=SW/2-w/2+lw*0.52, y=S*0.05+S*0.7*0.84-Math.min(S*0.28,lw*0.52)-S*0.05; if(SGS.me) sgBubble(SGS.me,mx-lw*0.17,y,0.92); if(SGS.he) sgBubble(SGS.he,mx+lw*0.17,y-(SGS.me&&performance.now()-SGS.me.t<SG_LIFE?S*0.1:0),1.08); sgMenu(); }; }
 addEventListener("keydown",e=>{ if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!sgOn()) return; if(/^Digit[1-6]$/.test(e.code)) sgSend(+e.code[5]-1); else if(e.code==="KeyT") SGS.open=SGS.open?0:performance.now(); });
 { const p=coBegin; coBegin=function(c){ p(c); SGS.open=0; SGS.me=SGS.he=null; if((save.sgN|0)<3){ save.sgN=(save.sgN|0)+1; persist(); } }; }

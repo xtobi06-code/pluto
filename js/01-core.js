@@ -32,11 +32,12 @@ const PW = 0.66, PH = 0.92;                   // Spieler-Hitbox
 
 // ---------- Canvas / Skalierung ---------------------------------
 const cv = document.getElementById("c"); let cx = cv.getContext("2d");
+let PIC_MAX = 2; /* Stromsparen senkt das: 97-ton-bild.js */
 let DPR = 0, SW = 0, SH = 0, TS = 32, VIEW_W = 20;
 const DIAG={resize:0,rebuild:0,vv:0,cancel:0,long:0,touch:0,lastLong:0,tAt:-1e9,tMax:0,longT:0,jAt:-1e9,longJ:0,longM:0};
 function resize(){
   DIAG.resize++;
-  const nd=Math.min(window.devicePixelRatio||1, 2), nw=Math.round((cv.clientWidth||innerWidth)*nd), nh=Math.round((cv.clientHeight||innerHeight)*nd);
+  const nd=Math.min(window.devicePixelRatio||1, PIC_MAX), nw=Math.round((cv.clientWidth||innerWidth)*nd), nh=Math.round((cv.clientHeight||innerHeight)*nd);
   if(nw===SW&&nh===SH&&nd===DPR) return;          // iOS meldet oft „Größe geändert“, obwohl nichts passiert ist
   DIAG.rebuild++; DPR=nd; SW=nw; SH=nh;
   cv.width = SW; cv.height = SH;
