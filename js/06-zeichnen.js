@@ -262,7 +262,7 @@ function drawHUD(){
   // Sterne
   for(let i=0;i<L.starTotal;i++){ const x=m+s*3.4+i*s*1.0, y=my+s*0.5; icStar(cx,x,y,s*0.46,!!L.stars[i],"rgba(255,255,255,.3)"); }
   // Leben
-  if(L.lives!=null) for(let i=0;i<(coOn()?CO_H:3);i++) heartPath(cx,m+s*0.45+i*s*0.85,my+s*1.55,s*0.34,i<L.lives);
+  if(L.lives!=null) for(let i=0;i<heartsMax();i++) heartPath(cx,m+s*0.45+i*s*0.85,my+s*1.55,s*0.34,i<L.lives);
   // Buttons oben rechts
   const b=hudButtons();
   roundBtn(b.pause.x,b.pause.y,b.pause.s,s2=>{cx.fillRect(-s2*0.16,-s2*0.2,s2*0.11,s2*0.4);cx.fillRect(s2*0.05,-s2*0.2,s2*0.11,s2*0.4);},0.8);

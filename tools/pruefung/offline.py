@@ -6,7 +6,7 @@ def web(): return subprocess.Popen([sys.executable,'-m','http.server',str(PORT),
 def srv(): return subprocess.Popen('npx wrangler dev --port 8787 --ip 127.0.0.1',shell=True,cwd=REPO+'/server',stdout=open('/tmp/wr.txt','w'),stderr=subprocess.STDOUT,preexec_fn=os.setsid)
 def aus(p): os.killpg(os.getpgid(p.pid),signal.SIGKILL); subprocess.run('pkill -9 workerd',shell=True)
 LAUF="""(n)=>{ const i=LEVELS.findIndex(l=>l.id===n[0]); hideUI(); startLevel(decodeLevel(LEVELS[i]),{idx:i}); state='play'; P.wait=false; P.inv=99; levelTime=n[1]; L.coins=n[2]; const r=ents.find(e=>e.k==='rocket'); P.x=P.ox=r.x-0.3; P.y=P.oy=r.y; }"""
-STAND="()=>JSON.stringify({w:balance(),dq:save.dq,cg:bzSum('cg'),lv:LEVELS.filter(l=>idDone(l.id)).map(l=>l.id).join(),rt:Object.entries(save.levels).filter(q=>q[1].rt).map(q=>q[0]+'='+q[1].rt).join(),skin:save.skin,bad:NET.bad,warte:syWait().map(q=>q.join(' ')).join(', '),kl:Object.keys(save).filter(k=>k.startsWith('k_')).length})"
+STAND="()=>JSON.stringify({w:balance(),dq:save.dq,dd:save.dd,cg:bzSum('cg'),lv:LEVELS.filter(l=>idDone(l.id)).map(l=>l.id).join(),rt:Object.entries(save.levels).filter(q=>q[1].rt).map(q=>q[0]+'='+q[1].rt).join(),skin:save.skin,bad:NET.bad,warte:syWait().map(q=>q.join(' ')).join(', '),kl:Object.keys(save).filter(k=>k.startsWith('k_')).length})"
 async def main():
     w=web(); s=srv(); await asyncio.sleep(9); f=[]
     async with async_playwright() as p:
@@ -24,7 +24,7 @@ async def main():
         for g in (A,B): await g.evaluate("()=>accSync()"); await g.wait_for_timeout(2600); await g.goto(URL); await g.wait_for_timeout(6500)
         print('ohne Netz geladen',await A.evaluate("()=>[state,LEVELS.length,NET.bad,!!navigator.serviceWorker.controller]"),await B.evaluate("()=>[state,LEVELS.length,NET.bad]")); await A.screenshot(path='/tmp/ohne.png')
         await A.evaluate(LAUF,['1-2',40,25]); await B.evaluate(LAUF,['1-2',35,30]); await A.wait_for_timeout(4500); await B.evaluate(LAUF,['1-3',50,12]); await B.evaluate("()=>{ save.skin='cat'; persist(); }"); await B.wait_for_timeout(4500)
-        await A.evaluate("()=>{ state='title'; save.dq={20261220:2,20261227:13}; persist(); }"); await B.evaluate("()=>{ state='title'; save.dq={20261220:11,20261221:3}; persist(); }"); print('offline A',await A.evaluate(STAND)); print('offline B',await B.evaluate(STAND)); await A.goto(URL); await A.wait_for_timeout(5500); print('A neu geladen',await A.evaluate(STAND))
+        await A.evaluate("()=>{ state='title'; save.dq={20261220:2,20261227:13}; save.dd={20261220:1,20261227:18}; persist(); }"); await B.evaluate("()=>{ state='title'; save.dq={20261220:11,20261221:3}; save.dd={20261220:36,20261221:2}; persist(); }"); print('offline A',await A.evaluate(STAND)); print('offline B',await B.evaluate(STAND)); await A.goto(URL); await A.wait_for_timeout(5500); print('A neu geladen',await A.evaluate(STAND))
         # Party gegen Roboter ohne Netz
         print('Party',await A.evaluate("async()=>{ showParty(); PT.bl=[ptNewBot(0)]; PT.mode='mix'; ptSoloStart(); await new Promise(r=>setTimeout(r,2500)); const r=[state,MP.inGame,!!PT.cur]; mpLeaveRoom(true); state='title'; return r; }"))
         # Netz wieder da

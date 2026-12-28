@@ -5,7 +5,7 @@
 // ================================================================
 const RBS={l:[],at:0,u:"",busy:0,err:0,w:0,k:-1,sy:0}, RB_KEY="pluto_board";
 try{ const q=JSON.parse(localStorage.getItem(RB_KEY)||"null"); if(q&&Array.isArray(q.l)){ RBS.l=rbClean(q.l); RBS.at=+q.at||0; RBS.u=String(q.u||""); } }catch(e){}
-function rbClean(l){ return l.slice(0,60).map(q=>{ const u=frName(String(q&&q.u||"")); if(!u) return null; const t={}; for(const id in q.t||{}){ const v=q.t[id]; if(LV_BY_ID[id]!==undefined&&Array.isArray(v)&&v[0]>=3&&v[0]<36e3) t[id]=[+v[0],String(v[1])]; } return {u,sk:frSkin(q.sk),t,s:q.s|0,d:q.d|0,q:q.q&&typeof q.q==="object"?q.q:{}}; }).filter(Boolean); }
+function rbClean(l){ return l.slice(0,60).map(q=>{ const u=frName(String(q&&q.u||"")); if(!u) return null; const t={}; for(const id in q.t||{}){ const v=q.t[id]; if(LV_BY_ID[id]!==undefined&&Array.isArray(v)&&v[0]>=3&&v[0]<36e3) t[id]=[+v[0],String(v[1])]; } return {u,sk:frSkin(q.sk),t,s:q.s|0,d:q.d|0,q:q.q&&typeof q.q==="object"?q.q:{},g:q.g&&typeof q.g==="object"?q.g:{}}; }).filter(Boolean); }
 /* Kennung der Levelfassung */ const RB_H=new Map(); function rbVer(id){ const l=LEVELS[LV_BY_ID[id]]; if(!l) return ""; const c=RB_H.get(id); if(c&&c[0]===l.d) return c[1]; let h=2166136261; const s=l.w+"x"+l.h+l.d; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } const v=(h>>>0).toString(36); RB_H.set(id,[l.d,v]); return v; }
 const rbMine=id=>{ const s=save.levels[id]; return s&&s.rt&&s.rv===rbVer(id)?s.rt:null; }, rbHis=(f,id)=>{ const v=f.t[id]; return v&&v[1]===rbVer(id)?v[0]:null; };
 const rbFriends=()=>ACC&&RBS.u===ACC.user?RBS.l:[], rbName=()=>ACC?ACC.user:"You";

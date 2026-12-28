@@ -1,14 +1,14 @@
-// Tägliche Rätsel: jedes ist lösbar, und die schon ausgegebenen bleiben für immer gleich. Aufruf: node tools/pruefung/raetsel.js [Tage]
-const fs = require("fs"), path = require("path"), code = fs.readFileSync(path.join(__dirname, "../../js/93-raetsel.js"), "utf8");
-const A = new Function(code + ";return {DQ_START,DQ_W,DQ_H,dqNum,dqKey,dqKind,dqHard,dqGet,dqSlide,dqDriftSolve,dqBeamAll,dqBits,dqBeamRun,dqRadarSolve};")();
-const tage = +process.argv[2] || 420, st = {}, bad = []; let max = 0, sum = "";
-for (let i = 0; i < tage; i++) { const k = A.dqKey(A.dqNum(A.DQ_START) + i), t = process.hrtime.bigint(), q = A.dqGet(k), ms = Number(process.hrtime.bigint() - t) / 1e6, p = q.p; max = Math.max(max, ms); const s = st[q.kind + q.hard] = st[q.kind + q.hard] || { n: 0, par: {}, ms: 0 }; s.n++; s.ms += ms;
-  if (!p) { bad.push([k, q.kind, "kein Rätsel"]); continue; } s.par[p.par] = (s.par[p.par] || 0) + 1;
-  if (q.kind === "drift") { const l = A.dqDriftSolve(p, p.p, 0); if (!l || l.length !== p.par) bad.push([k, "drift"]); }
-  if (q.kind === "beam") { const l = A.dqBeamAll(p); if (!l.length || Math.min(...l.map(c => A.dqBits(c ^ p.k))) !== p.par) bad.push([k, "beam"]); s.sol = (s.sol || 0) + l.length; }
-  if (q.kind === "radar") { const K = A.dqRadarSolve(p, null, q.hard), al = [...K].filter(e => e[1]).map(e => e[0]).sort((a, b) => a - b); if (al.join() !== p.a.join()) bad.push([k, "radar"]); s.zahlen = (s.zahlen || 0) + p.z.filter(v => v >= 0).length; }
-  if (i < 90) sum += JSON.stringify(p); }
-let h = 2166136261; for (let i = 0; i < sum.length; i++) h = Math.imul(h ^ sum.charCodeAt(i), 16777619); h = (h >>> 0).toString(16);
-for (const k in st) { const s = st[k]; console.log(k, "Tage", s.n, "Züge", JSON.stringify(s.par), "ms", (s.ms / s.n).toFixed(1), s.sol ? "Lösungen " + (s.sol / s.n).toFixed(1) : "", s.zahlen ? "Zahlen " + (s.zahlen / s.n).toFixed(1) : ""); }
-const SOLL = "bda61ec9";
-console.log("längste Rechenzeit", max.toFixed(0), "ms; Fehler", bad.length, bad.slice(0, 5)); console.log("Prüfsumme der ersten 90 Tage", h, tage < 90 ? "" : h === SOLL ? "unverändert" : "ANDERS ALS " + SOLL); process.exit(bad.length ? 1 : 0);
+// Tägliche Aufgaben: jede ist lösbar, genau in den angegebenen Zügen, und schon ausgegebene bleiben für immer gleich. Aufruf: node tools/pruefung/raetsel.js [Auswahl.json]
+const fs = require("fs"), path = require("path"), J = f => fs.readFileSync(path.join(__dirname, "../../js/" + f), "utf8");
+const A = new Function(J("93-tagesvorrat.js") + J("93-raetsel.js") + ";return {DQ_START,TAG_RUN,TAG_DRIFT,TAG_BEAM,dqNum,dqKey,dqHard,dqWeek,dqGet,drSlide,drSolve,bmRun,bmAll,bmSolve,bmOk,dqBits};")();
+const bad = [], st = {}, soll = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2])) : null, N = Math.max(A.TAG_RUN.length, A.TAG_DRIFT.length, A.TAG_BEAM.length); let sum = "", tmax = 0;
+for (let n = 0; n < N + 30; n++) { const k = A.dqKey(A.dqNum(A.DQ_START) + n), h = A.dqHard(k); if (A.dqNum(k) !== A.dqNum(A.DQ_START) + n) bad.push([k, "Datum"]);
+  for (let i = 0; i < 3; i++) { const q = A.dqGet(k, i), L = [A.TAG_RUN, A.TAG_DRIFT, A.TAG_BEAM][i], s = st[["Level", "Drift", "Beam"][i] + " " + h] = st[["Level", "Drift", "Beam"][i] + " " + h] || { n: 0, par: {} }; if (n >= L.length) { const a = n % (L.length - L.length % 7); if ((a + 6) % 7 !== A.dqWeek(k)) bad.push([k, "Wochentag nach dem Ende"]); continue; } s.n++;
+    if (i === 0) { const R = q.rows, W = R[0].length; if (R.some(r => r.length !== W) || R.join("").split("S").length !== 2 || R.join("").split("F").length !== 2) bad.push([k, "Level kaputt"]); if (soll && soll.run[n].rows.join("") !== R.join("")) bad.push([k, "Level anders als geprüft"]); }
+    else { s.par[q.par] = (s.par[q.par] || 0) + 1; const t = performance.now(), p = q.p; if (i === 1) { const l = A.drSolve(p, p.p, 0); if (!l || l.length !== q.par) bad.push([k, "drift", l && l.length, q.par]); } else { const b = A.bmSolve(p, p.k); if (!b || b[0] !== q.par || A.bmOk(p, A.bmRun(p, p.k))) bad.push([k, "beam", b && b[0], q.par]); } tmax = Math.max(tmax, performance.now() - t); } } }
+for (const i of [0, 1, 2]) { const L = [A.TAG_RUN, A.TAG_DRIFT, A.TAG_BEAM][i]; if (new Set(L).size !== L.length) bad.push(["doppelt", i]); }
+const H = l => { let h = 2166136261; for (const s of l) for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(16); };
+for (const k of Object.keys(st).sort()) console.log(k, "Tage", st[k].n, "Züge", JSON.stringify(st[k].par));
+/* Der Vorrat darf nur länger werden: Prüfsummen über den schon ausgelieferten Teil [Länge, Summe] */
+const FEST = JSON.parse(fs.readFileSync(path.join(__dirname, "raetsel_fest.json"), "utf8")), ist = [A.TAG_RUN, A.TAG_DRIFT, A.TAG_BEAM].map((l, i) => [l.length, H(l), FEST[i] ? H(l.slice(0, FEST[i][0])) === FEST[i][1] : null]);
+if (ist.some(q => q[2] === false)) bad.push(["ausgelieferter Vorrat verändert"]); console.log("Vorrat", ist.map(q => q[0]), "letzter Tag", ist.map(q => A.dqKey(A.dqNum(A.DQ_START) + q[0] - 1)), "Summen", JSON.stringify(ist.map(q => q.slice(0, 2)))); console.log("Löser höchstens", tmax.toFixed(0), "ms; Fehler", bad.length, bad.slice(0, 5)); process.exit(bad.length ? 1 : 0);
