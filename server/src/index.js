@@ -16,8 +16,8 @@ export default {
       if (!cors(req)) return new Response("Nicht erlaubt", { status: 403 });
       return env.ACCOUNTS.get(env.ACCOUNTS.idFromName("u:" + me[1].toLowerCase())).fetch(new Request("https://acc/me", req)); }
     if (url.pathname === "/levels") { const h = cors(req); if (!h) return new Response("Nicht erlaubt", { status: 403 });
-      const r = await levelStore(env).fetch("https://acc/lvget", { method: "POST", body: JSON.stringify({ v: Number(url.searchParams.get("v")) || 0, lock: !!(env.DEV_PASSWORD || env.DEV_CHECK) }) });
-      return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "no-store", ...h } }); }
+      /* Level stehen nur im Projekt. Hier erfährt das Spiel, ob der Server da ist und ob der Developer Mode ein Passwort braucht; v und levels lesen noch ältere Fassungen */
+      return new Response(JSON.stringify({ v: 0, levels: {}, lock: !!(env.DEV_PASSWORD || env.DEV_CHECK) }), { headers: { "content-type": "application/json", "cache-control": "no-store", ...h } }); }
     const m = url.pathname.match(/^\/room\/([a-z0-9][a-z0-9_.-]{0,47})$/);
     if (!m) return new Response("Pluto-Server läuft", { headers: { "content-type": "text/plain; charset=utf-8" } });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket erwartet", { status: 426 });
@@ -107,14 +107,9 @@ async function devRoute(req, env, url) {
     return json({ ok: true, key }, 200, h); }
   if (!same(await sha("k:" + String(b.key || "")), check)) return json({ err: "bad_key" }, 401, h);
   if (url.pathname === "/dev/check") return json({ ok: true }, 200, h);
-  if (url.pathname !== "/dev/level") return json({ err: "unknown" }, 404, h);
-  if (!/^(?:[1-9]|1[0-4])-[1-6F]$/.test(b.id) || (b.level !== null && !levelOk(b.level))) return json({ err: "bad_level" }, 400, h);
-  const l = b.level; return pass(await ask("lvset", { id: b.id, level: l && { n: l.n, t: l.t, w: l.w, h: l.h, d: l.d, ...(typeof l.b === "string" && /^[a-z0-9]{1,8}$/.test(l.b) ? { b: l.b } : {}) } }));
+  return json({ err: "unknown" }, 404, h);
 }
 const levelStore = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName("lv:levels")); // Konten heißen "u:…", kann also nie kollidieren
-function levelOk(l) { if (!l || typeof l !== "object" || typeof l.n !== "string" || l.n.length > 60 || !/^\w{1,20}$/.test(l.t) || !Number.isInteger(l.w) || !Number.isInteger(l.h) || l.w < 20 || l.w > 400 || l.h < 10 || l.h > 60) return false;
-  if (typeof l.d !== "string" || l.d.length > 30000 || !/^[\x21-\x7e\xa1-\xff]+$/.test(l.d) || /\d{5}/.test(l.d) || /\d$/.test(l.d)) return false;
-  let n = 0; const c = {}; for (const m of l.d.matchAll(/(\d*)(\D)/g)) { const k = m[1] ? +m[1] : 1; n += k; c[m[2]] = (c[m[2]] || 0) + k; } return n === l.w * l.h && c.S === 1 && c.F === 1; }
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 async function pbkdf2(pass, saltHex) { const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
   const salt = new Uint8Array(saltHex.match(/../g).map(x => parseInt(x, 16)));
@@ -190,11 +185,8 @@ export class PlutoAccount {
     if (path === "/me") { if (!(await this.state.storage.get("acc"))) return new Response("Kein Konto", { status: 404 }); if (this.state.getWebSockets().length >= 8) { const ok = this.socks(), w = this.state.getWebSockets().find(q => !ok.includes(q)); if (!w) return new Response("Zu viele", { status: 429 }); try { w.close(4000, "ersetzt"); } catch {} } /* nur Unangemeldete verdrängen */ const [client, server] = Object.values(new WebSocketPair()); this.state.acceptWebSocket(server); server.serializeAttachment({}); return new Response(null, { status: 101, webSocket: client }); }
     if (path.startsWith("/i/")) return json(await this.inner(path.slice(3), await req.json()));
     const op = new URL(req.url).pathname.slice(1), b = await req.json(), st = this.state.storage;
-    if (op === "lvget") { const v = (await st.get("v")) || 0; if (v && v === b.v) return json({ v, same: true, lock: b.lock }); const levels = {}; for (const [k, o] of await st.list({ prefix: "l:" })) levels[k.slice(2)] = o; return json({ v, levels, lock: b.lock }); }
     if (op === "devtry" || op === "devfail") { const k = "f:" + b.ip, f = (await st.get(k)) || { n: 0, until: 0 }; if (op === "devtry") return f.until > Date.now() ? json({ err: "locked" }, 429) : json({ ok: true });
       f.n++; if (f.n >= 6) { f.n = 0; f.until = Date.now() + 15 * 60000; } await st.put(k, f); return json({ ok: true }); }
-    if (op === "lvset") { const k = "l:" + b.id, old = (await st.get(k)) || null, hist = (await st.get("h:" + b.id)) || []; hist.unshift({ at: Date.now(), level: old }); await st.put("h:" + b.id, hist.slice(0, 10)); // letzte 10 Fassungen bleiben
-      if (b.level) await st.put(k, b.level); else await st.delete(k); const v = Date.now(); await st.put("v", v); return json({ ok: true, v }); }
     const acc = await st.get("acc");
     if (op === "register") {
       if (acc) return json({ err: "taken" }, 409);

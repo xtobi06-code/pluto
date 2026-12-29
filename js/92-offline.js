@@ -7,7 +7,7 @@
 const NET={bad:!navigator.onLine,at:0,t:0,busy:0,saved:"",got:0,msg:null,had:false}, SY_KEY="pluto_synced";
 const netUse=()=>accAvailable(), netOff=()=>netUse()&&NET.bad;
 /* eine kurze Frage an den Server; irgendeine Antwort genügt */
-async function netProbe(){ if(!netUse()||NET.busy) return; NET.busy=1; NET.t=performance.now(); let ok=false; if(navigator.onLine!==false) try{ const c=new AbortController(), t=setTimeout(()=>c.abort(),6000); await fetch(ACC_URL+"/levels?v="+(LIVE&&LIVE.v||0),{cache:"no-store",signal:c.signal}); clearTimeout(t); ok=true; }catch(e){} NET.busy=0; netSet(!ok); }
+async function netProbe(){ if(!netUse()||NET.busy) return; NET.busy=1; NET.t=performance.now(); let ok=false; if(navigator.onLine!==false) try{ const c=new AbortController(), t=setTimeout(()=>c.abort(),6000); await fetch(ACC_URL+"/levels",{cache:"no-store",signal:c.signal}); clearTimeout(t); ok=true; }catch(e){} NET.busy=0; netSet(!ok); }
 function netSet(bad){ if(bad===NET.bad) return; NET.bad=bad; if(bad){ NET.had=true; NET.off=Date.now(); return; } /* wieder da: abgleichen, Freunde, Bestzeiten, Level */ FR.next=0; frConnect(); if(ACC) accSync().then(()=>rbLoad(true)); liveFetch(); updateCheck(); if(!ACC&&NET.had) netSay("Back online",""); }
 addEventListener("online",()=>netProbe()); addEventListener("offline",()=>netSet(true));
 setInterval(()=>{ if(document.hidden||!netUse()) return; const n=performance.now(); if(NET.bad&&n-NET.t>9000) netProbe(); else if(!NET.bad&&NET.ask){ NET.ask=0; netProbe(); } },1000);

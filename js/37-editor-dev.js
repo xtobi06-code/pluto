@@ -1,29 +1,27 @@
 // ================================================================
-//  LEVEL LIVE BEARBEITEN (nur Developer Mode)
-//  Karte → „Edit“ öffnet das echte Level. Entwurf liegt auf dem Gerät, „Save“ gilt über den Server für alle.
-//  Zugang per Passwort (Secret DEV_PASSWORD auf dem Server). Solange keins gesetzt ist, geht der Modus ohne, aber Speichern für alle nicht.
+//  ECHTE LEVEL BEARBEITEN (nur Developer Mode)
+//  Karte → „Edit“ öffnet das echte Level. Der Entwurf bleibt auf dem Gerät. „Copy code“ gibt ihn als Text aus; fest eingebaut wird er mit tools/uebernehmen.py.
+//  Einen Weg, vom Gerät aus für alle zu speichern, gibt es absichtlich nicht: Die Level stehen nur an einer Stelle, im Projekt.
+//  Zugang per Passwort (Prüfwert auf dem Server).
 // ================================================================
-const LIVE_KEY="pluto_live_v1", DRAFT_KEY="pluto_draft_v1", LV_PARTS=["n","t","w","h","d"];
+const DRAFT_KEY="pluto_draft_v1", LV_PARTS=["n","t","w","h","d"];
 const lvPick=o=>{ const r={}; for(const k of LV_PARTS) r[k]=o[k]; return r; };
 const LV_ORIG=LEVELS.map(lvPick);
-let LIVE={v:0,levels:{}}, liveAt=0;
+let liveAt=0; try{ localStorage.removeItem("pluto_live_v1"); }catch(e){}
 function lvOk(o){ try{ if(!o||!THEMES[o.t]||!(o.w>=20&&o.w<=400&&o.h>=10&&o.h<=60)||typeof o.d!=="string"||o.d.length>30000||/\d{5}/.test(o.d)) return false; const s=rleDec(o.d); return s.length===o.w*o.h&&s.includes("S")&&s.includes("F"); }catch(e){ return false; } }
-/* Fingerabdruck des eingebauten Levels. Wurde es seit dem Speichern im Spiel selbst erneuert (dann stecken die Änderungen schon darin), gilt wieder das eingebaute */
-function lvPrint(o){ let h=2166136261; const s=o.w+"x"+o.h+":"+rleDec(o.d); for(let i=0;i<s.length;i++) h=Math.imul(h^s.charCodeAt(i),16777619)>>>0; return h.toString(36); }
-function liveApply(j){ LIVE=j; LEVELS.forEach((l,i)=>{ const o=j.levels[l.id]; Object.assign(l,LV_ORIG[i],o&&lvOk(o)&&(!o.b||o.b===lvPrint(LV_ORIG[i]))?lvPick(o):{}); }); }
-try{ const j=JSON.parse(localStorage.getItem(LIVE_KEY)); if(j&&j.levels) liveApply(j); }catch(e){}
-async function liveFetch(){ if(!accAvailable()) return; liveAt=Date.now(); try{ const r=await fetch(ACC_URL+"/levels?v="+LIVE.v), j=await r.json(); if(j&&j.lock&&DEV&&!DEVKEY){ setDev(false); } if(j&&j.levels&&j.v!==LIVE.v){ liveApply(j); try{ localStorage.setItem(LIVE_KEY,JSON.stringify(j)); }catch(e){} } }catch(e){} }
+/* Ist auf dem Server ein Passwort gesetzt, geht der Developer Mode nur mit Schlüssel */
+async function liveFetch(){ if(!accAvailable()) return; liveAt=Date.now(); try{ const r=await fetch(ACC_URL+"/levels"), j=await r.json(); if(j&&j.lock&&DEV&&!DEVKEY) setDev(false); }catch(e){} }
 setTimeout(liveFetch,300);
 { const p=goMap; goMap=function(){ if(Date.now()-liveAt>60000) liveFetch(); p(); }; }
 
 // ---- Developer Mode: Passwort ----
 async function devReq(op,body){ try{ const r=await fetch(ACC_URL+"/dev/"+op,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); return await r.json(); }catch(e){ return {err:"net"}; } }
 function devStore(k){ DEVKEY=k||""; try{ if(k) localStorage.setItem("pluto_devkey",k); else localStorage.removeItem("pluto_devkey"); }catch(e){} }
-const DEV_ERR={wrong_pass:"Wrong password.",locked:"Too many attempts – try again in 15 minutes.",net:"No connection to the server.",not_set:"No password is set on the server yet.",bad_key:"The password was changed. Please enter the new one.",bad_level:"The server didn’t accept this level."};
+const DEV_ERR={wrong_pass:"Wrong password.",locked:"Too many attempts – try again in 15 minutes.",net:"No connection to the server.",not_set:"No password is set on the server yet.",bad_key:"The password was changed. Please enter the new one."};
 /* then = wohin nach dem Einschalten; force = auch fragen, wenn der Modus schon an ist (zum Speichern) */
 async function devAsk(then,force){ if(!accAvailable()){ setDev(true); then(); return; }
   if(DEVKEY&&!force){ const r=await devReq("check",{key:DEVKEY}); if(r.ok||r.err==="net"){ setDev(true); then(); return; } devStore(""); }
-  const p=el("input",{type:"password",maxLength:100,placeholder:"Password",autocomplete:"current-password"}), msg=el("p",{class:"muted",textContent:"Developer mode opens every level, multiplayer and the level editor. Levels you save there change for everyone."});
+  const p=el("input",{type:"password",maxLength:100,placeholder:"Password",autocomplete:"current-password"}), msg=el("p",{class:"muted",textContent:"Developer mode opens every level, multiplayer and the level editor."});
   const go=async()=>{ msg.textContent="…"; const r=await devReq("login",{pass:p.value}); if(r.ok){ devStore(r.key); setDev(true); then(); return; } if(r.err==="not_set"&&!force){ setDev(true); then(); return; } msg.textContent=DEV_ERR[r.err]||"Something went wrong."; };
   p.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); openUI(el("h2",{textContent:"Developer mode"}),msg,p,el("div",{class:"bar end"},el("button",{class:"ghost",textContent:"Back",on:{click:()=>then(true)}}),el("button",{class:"pri",textContent:"Unlock",on:{click:go}}))); setTimeout(()=>p.focus(),50); }
 
@@ -65,9 +63,9 @@ const edDiffList=d=>{ const t=d.txt.slice(0,5); if(d.txt.length>5) t.push("… a
 function edOpenLevel(id,quiet){ const i=LV_BY_ID[id]; if(i==null) return; const cur=lvPick(LEVELS[i]), dr=draftAll()[id], had=dr&&lvOk(dr), d=had?edDiff(cur,lvPick(dr)):null; if(d&&!d.txt.length){ draftSet(id,null); return edOpenLevel(id,quiet); }
   edOpen(had?dr:cur,"lv-"+id,id); if(!had) return; ED.dirty=true; if(d.ch&&d.ch.length){ ED.undo.push(d.ch); const c=d.ch.find(q=>q[2]!==".")||d.ch[0]; ED.x=c[0]%dr.w-SW/(TS*ED.z)/2; edClampView(); } if(quiet) return;
   openUI(el("h2",{textContent:"Unsaved changes in "+id}),el("p",{textContent:"You changed this level earlier without saving it:"}),...edDiffList(d),el("div",{class:"bar end"},el("button",{class:"warn",textContent:"Discard changes",on:{click:()=>{ draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Back to the saved level"); }}}),el("button",{class:"pri",textContent:"Keep editing",on:{click:()=>hideUI()}}))); }
-/* Verlassen mit Änderungen: abbrechen, verwerfen, behalten oder speichern */
-function edLeave(){ edSave(); const out=()=>{ hideUI(); ED=null; goMap(); }; if(!ED.dirty) return out(); const id=ED.lv, d=edDiff(lvPick(LEVELS[LV_BY_ID[id]]),lvPick(edEncode()));
-  openUI(el("h2",{textContent:"Save your changes?"}),...edDiffList(d),el("div",{class:"bar end"},el("button",{class:"ghost",textContent:"Cancel",on:{click:()=>hideUI()}}),el("button",{class:"warn",textContent:"Discard",on:{click:()=>{ draftSet(id,null); out(); }}}),el("button",{class:"ghost",textContent:"Keep as draft",on:{click:out}}),el("button",{class:"pri",textContent:"Save for everyone",on:{click:()=>{ hideUI(); edSaveTap(true); }}}))); }
+/* Verlassen mit Änderungen: abbrechen, verwerfen oder als Entwurf behalten; der Code lässt sich vorher kopieren */
+function edLeave(){ edSave(); const out=()=>{ hideUI(); ED=null; goMap(); }; if(!ED.dirty) return out(); const id=ED.lv, d=edDiff(lvPick(LEVELS[LV_BY_ID[id]]),lvPick(edEncode())), st=el("span",{class:"muted"});
+  openUI(el("h2",{textContent:"Leave the editor?"}),...edDiffList(d),el("p",{class:"muted",textContent:"The draft stays on this device. Copy the code to have it built into the game."}),el("div",{class:"bar end"},st,el("button",{class:"ghost",textContent:"Cancel",on:{click:()=>hideUI()}}),el("button",{class:"warn",textContent:"Discard",on:{click:()=>{ draftSet(id,null); out(); }}}),el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>edCopy(st)}}),el("button",{class:"pri",textContent:"Keep draft",on:{click:out}}))); }
 const edWorld=()=>ED&&ED.lv?parseInt(ED.lv)||1:1;
 { const p=edSave; edSave=function(){ if(!ED.lv) return p(); const o=lvPick(edEncode()), cur=lvPick(LEVELS[LV_BY_ID[ED.lv]]); ED.dirty=JSON.stringify(o)!==JSON.stringify(cur); if(!draftSet(ED.lv,ED.dirty?o:null)) edMsg("Can’t keep the draft (browser storage full or blocked)"); }; }
 /* Boss, Tor und Kampfraum so ausmessen, wie es das Spiel beim Start tut */
@@ -78,23 +76,18 @@ function edChecks(){ const hard=[], soft=[], fort=/F$/.test(ED.lv||""); if(!edCo
   if(fort){ if(!edCount("Z")) hard.push("The boss is missing."); else { const a=edArena(); if(!a.k) hard.push("The boss room can’t close: place a Boss gate or a wall at least 3 blocks high left of the boss."); if(a.x1>=ED.L.W) soft.push("There is no wall on the right side of the boss room."); if(a.x1-a.x0<12) soft.push("The boss room is very narrow ("+(a.x1-a.x0)+" blocks)."); }
     const o=rleDec(LV_ORIG[LV_BY_ID[ED.lv]].d); for(const c of "XGctQ") if(o.includes(c)&&!edCount(c)) soft.push("The boss fight needs: "+TOOLS.find(t=>t.c===c).n+"."); }
   if(edCount("p")%2) soft.push("Teleporters only work in pairs."); if(edCount("*")!==3) soft.push("The level has "+edCount("*")+" of 3 stars."); return {hard,soft}; }
-async function edPublish(reset){ const id=ED.lv, o=reset?null:lvPick(edEncode()); if(o) o.b=lvPrint(LV_ORIG[LV_BY_ID[id]]); edMsg("Saving …"); ED.msgT=20; const r=await devReq("level",{key:DEVKEY,id,level:o}); if(r.err==="bad_key"||r.err==="wrong_pass") devStore("");
-  if(!r.ok){ openUI(el("h2",{textContent:"Not saved"}),el("p",{textContent:(DEV_ERR[r.err]||"Something went wrong.")+" Your draft stays on this device."}),el("div",{class:"bar end"},el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); if(ED) ED.msgT=0; return; }
-  const j={v:r.v,levels:{...LIVE.levels}}; if(o) j.levels[id]=o; else delete j.levels[id]; liveApply(j); try{ localStorage.setItem(LIVE_KEY,JSON.stringify(j)); }catch(e){} draftSet(id,null);
-  if(ED&&ED.lv===id){ if(!reset&&ED.leave){ ED=null; goMap(); return; } if(reset) edOpenLevel(id); else edSave(); edMsg(reset?"Original restored for everyone ✓":"Saved for everyone ✓"); } }
-function edSaveTap(leave){ edSave(); ED.leave=leave===true; if(!ED.dirty){ edMsg("Nothing changed"); return; } const c=edChecks(), back=el("button",{class:"ghost",textContent:"Back",on:{click:()=>hideUI()}});
-  if(c.hard.length){ openUI(el("h2",{textContent:"Can’t save yet"}),...c.hard.map(t=>el("p",{textContent:t})),el("div",{class:"bar end"},el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); return; }
-  if(!accAvailable()){ openUI(el("h2",{textContent:"Can’t save here"}),el("p",{textContent:"Saving for everyone works at xtobi06-code.github.io/pluto. Your draft stays on this device."}),el("div",{class:"bar end"},back)); return; }
-  if(!DEVKEY){ devAsk(q=>{ hideUI(); if(!q) edSaveTap(leave); },true); return; }
-  if(c.soft.length){ openUI(el("h2",{textContent:"Save anyway?"}),...c.soft.map(t=>el("p",{textContent:t})),el("div",{class:"bar end"},back,el("button",{class:"pri",textContent:"Save for everyone",on:{click:()=>{ hideUI(); edPublish(); }}}))); return; }
-  edPublish(); }
+/* Erste Zeile sagt, welches Level es ist und auf welcher Fassung des Spiels es beruht */
+const edCodeText=()=>"Pluto "+ED.lv+" (v"+VERSION+")\n"+levelCode(edEncode());
+function edCopy(st,ta){ const t=edCodeText(), hand=()=>{ if(ta){ ta.focus(); ta.select(); st.textContent="Please copy it by hand"; } else edCopyTap(); }; try{ navigator.clipboard.writeText(t).then(()=>{ st.textContent="Copied ✓"; },hand); }catch(e){ hand(); } }
+function edCopyTap(){ edSave(); const c=edChecks(), W=[...c.hard,...c.soft], d=edDiff(lvPick(LEVELS[LV_BY_ID[ED.lv]]),lvPick(edEncode())), ta=el("textarea",{value:edCodeText(),readOnly:true,rows:3}), st=el("span",{class:"muted"});
+  openUI(el("h2",{textContent:"Code for "+ED.lv}),...(ED.dirty?edDiffList(d):[el("p",{class:"muted",textContent:"Nothing changed yet: this is the level as it is in the game."})]),...W.map(t=>el("p",{class:"warnt",textContent:t})),ta,el("div",{class:"bar end"},st,el("button",{class:"ghost",textContent:"Close",on:{click:()=>hideUI()}}),el("button",{class:"pri",textContent:"Copy code",on:{click:()=>edCopy(st,ta)}}))); }
 function edTestBoss(){ const a=edArena(); if(!a){ edMsg("Place a boss first"); return; } const S=c=>c!==null&&(SOLID.has(c)||c==="H"||c==="J"||c==="k"||c==="n"), free=c=>c!==null&&!S(c)&&c!=="^"&&c!=="L"; let sp=null; for(const [lo,hi] of [[a.b.y-1,a.b.y+1],[a.b.y-9,a.b.y+1]]) for(let x=a.x0+1;x<a.x1-1&&!sp;x++) for(let y=hi;y>lo;y--) if(free(edGet(x,y-1))&&free(edGet(x,y-2))&&(S(edGet(x,y))||edGet(x,y)==="-")){ sp={x:x+0.5,y}; break; }
   if(!sp){ edMsg("No ground to stand on in the boss room"); return; } edSave(); startLevel(decodeLevel(edEncode()),{test:true,spawn:sp,lvIdx:LV_BY_ID[ED.lv]}); }
-{ const p=edAction; edAction=function(id){ if(/^cat\d/.test(id)){ ED.cat=+id[3]; ED.palX=0; return; } if(id==="save") return edSaveTap(); if(id==="boss") return edTestBoss(); if(id==="back"&&ED.lv) return edLeave(); return p(id); }; }
+{ const p=edAction; edAction=function(id){ if(/^cat\d/.test(id)){ ED.cat=+id[3]; ED.palX=0; return; } if(id==="code") return edCopyTap(); if(id==="boss") return edTestBoss(); if(id==="back"&&ED.lv) return edLeave(); return p(id); }; }
 { const p=edSet; edSet=function(x,y,c){ if(c===ED_X) c="x"; if(c==="Z"||c==="("){ const L2=ED.L, cc=c.charCodeAt(0), i=y*L2.W+x; if(x>=0&&y>=0&&x<L2.W&&y<L2.H) for(let j=0;j<L2.grid.length;j++) if(L2.grid[j]===cc&&j!==i){ edRec(j,c,"."); L2.grid[j]=46; } } return p(x,y,c); }; }
 { const p=edResize; edResize=function(w,h){ p(w,h); ED.L.world=edWorld(); }; }
 { const p=showEdSettings; showEdSettings=function(){ p(); if(!ED.lv) return; const box=UI.querySelector(".box"), two=(txt,fn)=>{ let a=false; const b=el("button",{class:"ghost",textContent:txt,on:{click:()=>{ if(!a){ a=true; b.textContent="Sure?"; b.className="warn"; return; } hideUI(); fn(); }}}); return b; };
-    box.append(el("label",{textContent:"This level"}),el("div",{class:"bar"},two("Discard changes",()=>{ const id=ED.lv; draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Back to the saved level"); }),LIVE.levels[ED.lv]&&DEVKEY&&accAvailable()?two("Restore original for everyone",()=>edPublish(true)):null,el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>showEdExport()}}))); }; }
+    box.append(el("label",{textContent:"This level"}),el("div",{class:"bar"},two("Discard changes",()=>{ const id=ED.lv; draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Back to the saved level"); }),el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>edCopyTap()}}))); }; }
 
 // ---- Vorschau von Tor und Kampfraum im Editor ----
 function edDrawArena(ox,oy,t){ if((ED.arT=(ED.arT||0)-1)<=0){ ED.arT=12; ED.ar=edArena(); } const a=ED.ar; if(!a) return; const T=TS, gy=a.b.y; cx.save(); cx.fillStyle="rgba(255,150,60,.10)"; cx.fillRect((a.x0-ox)*T,(-oy)*T,(a.x1-a.x0)*T,gy*T); cx.strokeStyle="rgba(255,170,90,.8)"; cx.lineWidth=T*0.06; cx.setLineDash([T*0.3,T*0.2]); cx.strokeRect((a.x0-ox)*T,-oy*T,(a.x1-a.x0)*T,gy*T); cx.setLineDash([]);

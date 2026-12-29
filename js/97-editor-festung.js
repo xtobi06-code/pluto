@@ -18,5 +18,3 @@ function edBossLabel(sx,sy){ cx.save(); cx.fillStyle="#101a52e0"; hullPath(cx,sx
     cx.setLineDash([T*0.3,T*0.2]); cx.strokeStyle="rgba(255,190,110,.8)"; cx.lineWidth=2*DPR/ED.z; for(const x of [f.h0+0.5,f.h1]){ cx.beginPath(); cx.moveTo((x-ox)*T,top); cx.lineTo((x-ox)*T,(f.gy-oy)*T); cx.stroke(); } cx.setLineDash([]); cx.restore(); }; }
 /* Stehen Tor, Saal und Rakete falsch, fehlt im Spiel die Festung: das sagt der Editor vorher */
 { const p=edChecks; edChecks=function(){ const r=p(); if(/F$/.test(ED.lv||"")&&edCount("{")===1&&edCount("}")===1&&!r.hard.length){ ED.foT=0; if(!edFort()) r.hard.push("The order has to be: gate, hall wall, boss, exit, wall, rocket (at least 5 blocks after the exit)."); } return r; }; }
-/* Gespeicherte Level erst jetzt anwenden: Beim ersten Versuch in 37-editor-dev.js fehlen noch die Hintergründe der Welten 9 bis 14 */
-if(LIVE.v) liveApply(LIVE);

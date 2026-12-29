@@ -36,7 +36,7 @@ function showEdSettings(){
         if(w!==L2.W||h!==L2.H) edResize(w,h); edSave(); hideUI(); }}})));
 }
 function levelCode(o){ const j=JSON.stringify({n:o.n,t:o.t,w:o.w,h:o.h,d:o.d}); return "PLUTO1:"+btoa(unescape(encodeURIComponent(j))); }
-function parseCode(code){ try{ code=code.trim(); if(!code.startsWith("PLUTO1:")) return null; const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));
+function parseCode(code){ try{ code=(String(code).match(/PLUTO1:[\w+\/=]+/)||[""])[0]; if(!code) return null; const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));
   if(!(o.w>=10&&o.w<=1000&&o.h>=6&&o.h<=100&&typeof o.d==="string")) return null; if(rleDec(o.d).length!==o.w*o.h) return null; return o; }catch(e){ return null; } }
 function showEdExport(){
   const w=edValidate(); const code=levelCode(edEncode());
