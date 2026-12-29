@@ -28,6 +28,10 @@ def schweber(R):
 def alle(z, R): return [(x, y) for y, l in enumerate(R) for x, c in enumerate(l) if c == z]
 def main():
     mind = int(sys.argv[1]) if len(sys.argv) > 1 else 3; lv = laden(); print("Level:", len(lv))
+    print("\n0. Sprungfelder, über denen etwas hängt (6 Felder hoch müssen frei sein):")
+    for i, R in lv:
+        for x, y in alle("m", R):
+            if any(y-k >= 0 and R[y-k][x] in FEST for k in range(1, 7)): print("  ", i, (x, y))
     print("\n1. Flaggen näher als 25 Felder (Weg quer + hoch):")
     for i, R in lv:
         c = sorted(alle("C", R))
