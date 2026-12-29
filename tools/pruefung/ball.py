@@ -3,7 +3,7 @@
 3. Tore, Schüsse und Siege der Roboter.  4. Hängt er irgendwo fest?"""
 from gemeinsam import *
 LAUF="""([n,lv,sd])=>{ const o={tore:[],schuss:0,rest:0,ruck:[],tief:[],fest:0,sieg:[0,0,0],bild:0,sek:0}; let seed=sd; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
- for(let k=0;k<n;k++){ PT.bl=[lv[1],lv[0],lv[1]].map(q=>ptNewBot(q)); PT.free=null; PT.mode='mix'; ptSoloStart(); const g=PT_GAMES.findIndex(q=>q.id==='ball'), pa=ptNext(0,3,{},900+sd+k*37); mpHostSet({pa:Object.assign(pa,{g,r:0})}); let still=0, lp=null;
+ for(let k=0;k<n;k++){ PT.bl=[lv[1],lv[0],lv[1]].map(q=>ptNewBot(q)); PT.free=null; PT.mode='mix'; ptSoloStart(); const g=PT_GAMES.findIndex(q=>q.id==='ball'), pa=ptNext(0,3,{},900+sd+k*37); mpHostSet({pa:Object.assign(pa,{g,r:0,t0:Math.round(ptClock()+300)})}); let still=0, lp=null;
   const kick0=PT_GAMES[g].kick; 
   for(let i=0;i<70*60;i++){ const dt=(1/60)*(0.85+rnd()*0.3); mpTick(dt); if(state==='play'&&PT.cur&&PT.cur.G.id==='ball'){ if(!P.wait&&window.spielIch) spielIch(lv[0]); acc+=dt; while(acc>=TICK){ step(); acc-=TICK; } const C=PT.cur, S=C.S, T=PT.T; if(MP.cfg.pa.res) break; if(T<=0.3) continue; o.bild++; o.sek+=dt;
     let b; const m=sOval; let first=null; const tr=[]; b=S&&C.G.at(S,T); const fig=[{x:P.x+0*P.vx,y:P.y}].concat([...MP.remotes.values()].filter(r=>r.bot).map(r=>r.bot)); let t0=9; for(const f of fig){ /* Abstand Ballrand zum sichtbaren Körper (0,33 breit je Seite, 1,3 hoch) */ const cy=Math.max(f.y-0.97,Math.min(f.y-0.33,b.y)); t0=Math.min(t0,Math.hypot(b.x-f.x,b.y-cy)-0.83); } if(t0<-0.05) o.tief.push(-t0);
