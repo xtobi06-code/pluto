@@ -1,0 +1,8 @@
+// ---- Beitreten ohne Aufblitzen -----------------------------------
+/* Ob drüben Koop oder eine Party läuft, weiß man erst, wenn der Gastgeber sich gemeldet hat. Bis dahin steht nur der Sternenhimmel da, nicht schon das Party-Menü. */
+const JN={t:0,f:0};
+const jnOn=()=>{ if(!JN.t) return false; const n=performance.now(); if(MP.room&&!JN.r) JN.r=n; if(MP.cfg||MP.host||JN.r&&(!MP.room||n-JN.r>7000)){ if(MP.cfg&&!MP.host) JN.f=n; JN.t=0; } return !!JN.t; };
+{ const p=mpEnterRoom; mpEnterRoom=async function(code,asHost){ if(asHost){ JN.t=0; return p(code,asHost); } const t=JN.t=performance.now(); JN.r=0; JN.f=0; try{ return await p(code,asHost); } finally{ if(JN.t===t&&!MP.room) JN.t=0; } }; }
+{ const p=drawParty; drawParty=function(dt){ if(PT.view!=="menu"||!jnOn()) return p(dt); PT.vt+=dt; titleT+=dt; drawMenuBG(titleT); uiButtons=[]; const a=clamp((performance.now()-JN.t-450)/250,0,1); if(!a) return; /* nur wenn es länger dauert */ const S=SH, m=S*0.04+SAFE*DPR, my=S*0.035+SAFE_T*DPR, bs=Math.min(S*0.105,64*DPR); cx.save(); cx.globalAlpha=a; hgRocket("std",SW/2,S*0.53+Math.sin(titleT*3)*S*0.012,S*0.2); hgText("Joining your friend",SW/2,S*0.62,S*0.055,"#fff","center",900); edIconBtn({x:m,y:my,w:bs,h:bs},q=>{ cx.beginPath(); cx.moveTo(q*0.12,-q*0.2); cx.lineTo(-q*0.12,0); cx.lineTo(q*0.12,q*0.2); cx.stroke(); }); cx.restore(); uiButtons.push({x:m,y:my,w:bs,h:bs,act:()=>{ JN.t=0; ptBack(); }}); }; }
+/* danach weich in die Karte oder die Party */
+{ const p=frameIn; frameIn=function(now){ p(now); jnOn(); if(!JN.f) return; const u=(performance.now()-JN.f)/280; if(u>=1||!MENU_BG){ JN.f=0; return; } cx.save(); cx.setTransform(1,0,0,1,0,0); cx.globalAlpha=1-u*u; cx.drawImage(MENU_BG.c,0,0,SW,SH); cx.restore(); }; }
