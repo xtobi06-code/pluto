@@ -48,5 +48,5 @@ def lf():
     L.on(8, '¥'); L.pit(14, 44); L.blk(15, 17, G-2, Y); L.blk(20, 22, G-4, X); L.put(28, 7, 'à'); L.blk(34, 36, G-4, Y); L.blk(39, 41, G-2, X); L.star(21, 9); L.coins(34, 36, 11)
     L.on(49, '¥'); L.on(54, 'C'); L.box(60, 82, 2, 10, 'B'); L.row(62, 80, G-1, '^'); L.blk(62, 65, G-3, Y); L.blk(68, 71, G-3, X); L.blk(74, 77, G-3, Y); L.star(75, 12); L.on(88, 's'); L.on(93, 'C')
     L.pit(98, 134); L.isl(101, 102, G-1, 5); L.put(101, G-2, 'ò'); L.blk(107, 109, 9, Y); L.blk(112, 114, 9, X); L.put(121, 11, 'ì'); L.blk(129, 131, G-2, 'é'); L.put(110, 5, 'u'); L.coins(107, 114, 7, 2)
-    L.on(139, '¥'); L.on(146, '¥'); L.tail(154, plats=[(49, 51, G-4, '-'), (57, 61, G-7, '-'), (67, 69, G-4, '-')]); L.star(154+59, G-9); return "Nova Throne", L
+    L.on(139, '¥'); L.on(146, '¥'); L.tail(154, plats=[]); L.star(154+59, G-9); return "Nova Throne", L
 if __name__ == "__main__": save(12, "prisma", "novaburg", [l1, l2, l3, l4, l5, l6, lf])
