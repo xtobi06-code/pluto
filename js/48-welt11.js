@@ -4,7 +4,7 @@
 /* ¤ Pufferling: schwebt auf und ab, bläst sich zur Stachelkugel auf; nur klein lässt er sich zertreten */
 /* Im Wasser schwimmt er frei, in der Luft in einer schwebenden Wasserblase. Trifft man sie, platzt sie: Er fällt und zappelt am Boden, bis er eine neue geblasen hat.
    Zwischendurch bläst er sich auf und schießt Stacheln zur Seite und nach unten */
-const puffWet=e=>e.wet??(e.wet=e.sx==null||[[0,-1],[-1,0],[1,0]].some(([a,b])=>zoneAt(e.sx+a,e.sy-0.4+b)==="t")), PF_LIE=3.2;
+const puffWet=e=>e.wet??(e.wet=e.sx==null||[[0,-1],[-1,0],[1,0]].some(([a,b])=>L.zone&&L.zone[Math.floor(e.sx+a)+","+Math.floor(e.sy-0.4+b)]==="t")), PF_LIE=3.2;
 addMon("pufferl",{c:"¤",n:"Pufferling (swims in a water bubble)",w:0.8,h:0.62,fly:1.1},(e,near)=>{ if(e.pt!=null&&e.t<e.pt) e.pt=null; const wet=puffWet(e);
   if(e.pt!=null){ const v=e.t-e.pt; e.bub=false; e.warn=false; e.w=0.8; e.h=0.62; if(v<PF_LIE){ /* zappelt am Boden */ if(e.ground&&v>0.3&&Math.floor(v/0.55)!==e.zp){ e.zp=Math.floor(v/0.55); e.vy=-4.6; e.ground=false; e.dir=hash(e.zp,Math.floor(e.sx))<0.5?-1:1; if(near) SFX.bump(); } monWalk(e,e.ground?0:1.3); if(tch(Math.floor(e.x),Math.floor(e.y-0.2))==="^"){ e.pt-=1; killEnemy(e,true); return; } if(v>0.3||P.vy<0) monTouch(e); return; }
     /* neue Blase, zurück an seinen Platz */ const k=Math.min(1,(v-PF_LIE)/1.3); if(e.fx==null){ e.fx=e.x; e.fy=e.y; if(near) SFX.bubIn(); } e.x=lerp(e.fx,e.sx,k*k*(3-2*k)); e.y=lerp(e.fy,e.sy,k*k*(3-2*k)); e.vy=0; e.gr=k; if(k>=1){ e.pt=e.fx=null; e.gr=1; e.t=Math.ceil(e.t/3.4)*3.4; } monTouch(e); return; }

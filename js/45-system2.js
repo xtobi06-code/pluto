@@ -138,7 +138,7 @@ const BEAT=2.0, BUB={per:2.6,v:2.5,h:9};
 const vineA=v=>0.85*Math.sin(levelTime*v.w+v.ph), vineEnd=v=>{ const a=vineA(v); return [v.x+Math.sin(a)*v.len,v.y+Math.cos(a)*v.len,a]; };
 /* Blase n der Quelle: Alter in s oder -1 */
 const bubNow=(v,j)=>{ const q=(levelTime+v.ph*BUB.per)/BUB.per; return {id:Math.floor(q)-j,age:(q-Math.floor(q)+j)*BUB.per}; };
-const bubPos=(v,b)=>[v.x+Math.sin(b.age*2.1+v.ph*9)*0.22,v.y-0.5-b.age*BUB.v];
+let bubPos=(v,b)=>[v.x+Math.sin(b.age*2.1+v.ph*9)*0.22,v.y-0.5-b.age*BUB.v];
 function ventTop(v){ if(v.top==null){ let y=Math.floor(v.y)-1, n=0; while(n<v.h&&y>0&&!SOLID.has(tch(Math.floor(v.x),y-1))){ y--; n++; } v.top=y+0.6; } return v.top; }
 /* Blöcke, die erscheinen, warten, bis niemand darin steht */
 function syncTiles(l,on,solid,ghost){ for(const s of l){ const w=on(s.g), cur=tch(s.x,s.y), want=w?solid[s.g]:ghost[s.g]; if(cur===want) continue; if(w&&!P.dead&&P.x+PW/2>s.x-0.02&&P.x-PW/2<s.x+1.02&&P.y>s.y+0.02&&P.y-PH<s.y+1) continue; setTile(s.x,s.y,want); } }
@@ -146,7 +146,7 @@ const beatOn=g=>Math.floor(levelTime/BEAT)%2===g;
 { const p=mechPre; mechPre=function(){ p(); if(!L) return; if(P.holdCd>0) P.holdCd-=TICK; if(L.beats) syncTiles(L.beats,beatOn,"èé","êë"); if(L.flips) syncTiles(L.flips,g=>(L.flip?1:0)===g?true:false,"óô","õö");
     if(P.dead||P.win){ P.vine=P.bub=0; return; } if(P.vine||P.bub||P.holdCd>0||P.ground) return;
     if(L.vines) for(let i=0;i<L.vines.length;i++){ const v=L.vines[i]; if(Math.abs(v.x-P.x)>7) continue; const [bx,by]=vineEnd(v); if(Math.abs(P.x-bx)<0.75&&Math.abs(P.y-0.8-by)<0.9){ P.vine=i+1; P.sqT=0.92; SFX.vine(); return; } }
-    if(L.vents&&P.vy>-6) for(let i=0;i<L.vents.length;i++){ const v=L.vents[i]; if(Math.abs(v.x-P.x)>1.4) continue; for(let j=0;j<4;j++){ const b=bubNow(v,j); if(b.id<0||L.pop&&L.pop[i+"_"+b.id]) continue; const [bx,by]=bubPos(v,b); if(by<ventTop(v)||b.age<0.25) continue; if(Math.abs(P.x-bx)<0.8&&Math.abs(P.y-0.5-by)<0.85){ P.bub=(i+1)*1e6+b.id; P.sqT=0.94; SFX.bubIn(); return; } } } }; }
+    if(L.vents&&P.vy>-6) for(let i=0;i<L.vents.length;i++){ const v=L.vents[i]; if(Math.abs(v.x-P.x)>(v.dx?28:1.4)) continue; for(let j=0;j<4;j++){ const b=bubNow(v,j); if(b.id<0||L.pop&&L.pop[i+"_"+b.id]) continue; const [bx,by]=bubPos(v,b); if(by<ventTop(v)||b.age<0.25) continue; if(Math.abs(P.x-bx)<0.8&&Math.abs(P.y-0.5-by)<0.85){ P.bub=(i+1)*1e6+b.id; P.sqT=0.94; SFX.bubIn(); return; } } } }; }
 { const p=mechInit; mechInit=function(){ p(); L.flip=0; L.pop={}; if(P) P.vine=P.bub=P.holdCd=0; }; const r=mechReset; mechReset=function(){ r(); L.flip=0; L.pop={}; if(P) P.vine=P.bub=P.holdCd=0; }; }
 onJump=function(){ if(L&&L.flips){ L.flip^=1; SFX.flip(L.flip); } };
 function holdOff(cd){ P.vine=P.bub=0; P.holdCd=cd; P.lastPress=-999; P.airJumps=1; P.boost=0; P.ground=false; }
@@ -170,7 +170,7 @@ function drawBubble(X,Y,r,t,a=1){ const g=cx, w=1+0.04*Math.sin(t*5+X*0.01); g.s
     if(L.vines) L.vines.forEach((v,i)=>{ if(v.x-ox>-7&&v.x-ox<VIEW_W+7) drawVine(v,ox,oy,P.vine===i+1); });
     if(L.vents) for(const v of L.vents){ const sx=(v.x-ox)*TS, sy=(v.y-oy)*TS, T=TS; if(sx<-T*2||sx>SW+T*2) continue; for(const [dx,h,w] of [[-0.24,0.24,0.14],[0.24,0.2,0.13],[0,0.36,0.17]]){ cx.fillStyle=sL(cx,sx+(dx-w)*T,0,sx+(dx+w)*T,0,"#ffc4b0","#f0708c","#8a2c74"); cx.beginPath(); cx.moveTo(sx+(dx-w*1.2)*T,sy); cx.lineTo(sx+(dx-w)*T,sy-h*T); cx.lineTo(sx+(dx+w)*T,sy-h*T); cx.lineTo(sx+(dx+w*1.2)*T,sy); cx.fill(); sOval(cx,sx+dx*T,sy-h*T,w*T,w*T*0.4,"#ffe0d0"); sOval(cx,sx+dx*T,sy-h*T,w*T*0.6,w*T*0.22,"#6a1c5c"); } } }; }
 { const p=drawMechOver; drawMechOver=function(ox,oy,t){ p(ox,oy,t); if(!L) return; const T=TS;
-    if(L.vents) L.vents.forEach((v,i)=>{ if(v.x-ox<-2||v.x-ox>VIEW_W+2) return; for(let j=0;j<5;j++){ const b=bubNow(v,j); if(b.id<0||L.pop[i+"_"+b.id]) continue; const [bx,by]=bubPos(v,b); if(by<ventTop(v)) continue; const me=P.bub===(i+1)*1e6+b.id, k=Math.min(1,b.age/0.4); drawBubble(((me?P.x:bx)-ox)*T,((me?P.y-0.5:by)-oy)*T,T*0.76*k*(me?1.06:1),t); } });
+    if(L.vents) L.vents.forEach((v,i)=>{ if(v.x-ox<(v.dx?-28:-2)||v.x-ox>VIEW_W+(v.dx?28:2)) return; for(let j=0;j<5;j++){ const b=bubNow(v,j); if(b.id<0||L.pop[i+"_"+b.id]) continue; const [bx,by]=bubPos(v,b); if(by<ventTop(v)) continue; const me=P.bub===(i+1)*1e6+b.id, k=Math.min(1,b.age/0.4); drawBubble(((me?P.x:bx)-ox)*T,((me?P.y-0.5:by)-oy)*T,T*0.76*k*(me?1.06:1),t); } });
     /* kurz vor dem Wechsel blitzen die Taktblöcke */ if(L.beats){ const u=levelTime%BEAT, k=u>BEAT-0.55?0.5+0.5*Math.sin((u-BEAT+0.55)*34):0; if(k>0) for(const s of L.beats){ const sx=Math.round((s.x-ox)*T), sy=Math.round((s.y-oy)*T); if(sx<-T||sx>SW||sy<-T||sy>SH) continue; cx.fillStyle=`rgba(255,250,220,${(beatOn(s.g)?0.55:0.3)*k})`; rr(cx,sx+T*0.05,sy+T*0.05,T*0.9,T*0.9,T*0.14); cx.fill(); } } }; }
 { const p=drawMechTile, col={"è":["#ffe0a0","#f09a3a","#a04a20"],"é":["#c8fff4","#3ab8b4","#10606c"],"ó":["#ffe0fa","#ff7acc","#a82a8c"],"ô":["#e0fdff","#4ad0f4","#1a6cb8"]}, gh={"ê":"è","ë":"é","õ":"ó","ö":"ô"};
   drawMechTile=function(c,x,y,sx,sy,t){ const T=TS, g=cx, G=gh[c], C=col[G||c]; if(!C) return p(c,x,y,sx,sy,t);
