@@ -61,11 +61,5 @@ ROOFS.dornenburg=(g,u)=>K=>{ const {S,M,O,G,B}=PZ, sh=(x,h,w,C,q)=>{ pzStem(K,g,
   pzStem(K,g,u,RH,0.03,1.02,2.0,S); K.win(RH-0.62,-1.55,0.15,0.3,"#ffd84a"); K.win(RH+0.62,-1.55,0.15,0.3,"#ffd84a"); pzCap(K,g,u,RH,-1.95,1.85,1.35,M,7);
   sh(0.15,2.5,0.95,O,0.36); sh(12.7,2.7,1.0,G,0.38); sh(13.7,1.7,0.7,M,0.28); };
 
-// ---- Skin für den Sieg: Mycelia ----
-SKINS.splice(SKINS.findIndex(s=>s.id==="voidwalker")+1,0,{id:"mycelia",name:"Mycelia",fort:"9-F"});
-SKIN_DRAW.mycelia=function(g,T,o,p){ const L2=skinLegs(g,T,p.sw,p.air,"#8a5a94","#4a2860"); L2.back(); const sway=Math.sin(p.at*2)*0.02, bx=T*0.03;
-  /* Blattumhang */ for(const [x,r,c] of [[-0.26,-0.45,"#1c6a4c"],[-0.2,-0.15,"#4caa4c"]]){ g.save(); g.translate(x*T,-T*0.62); g.rotate(r+sway*3); g.fillStyle=c; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(-T*0.24,T*0.26,-T*0.05,T*0.52); g.quadraticCurveTo(T*0.17,T*0.26,0,0); g.fill(); g.restore(); }
-  g.fillStyle=sL(g,-T*0.24,0,T*0.24,0,"#c8f47a","#5cae4c","#1c6a4c"); rr(g,-T*0.22,-T*0.68,T*0.44,T*0.44,T*0.13); g.fill(); g.fillStyle="#fff0dc"; for(let i=0;i<4;i++){ g.beginPath(); g.moveTo((-0.2+i*0.1)*T,-T*0.3); g.lineTo((-0.15+i*0.1)*T,-T*0.18); g.lineTo((-0.1+i*0.1)*T,-T*0.3); g.fill(); } sOval(g,T*0.05,-T*0.5,T*0.055,T*0.055,"#ffd84a");
-  L2.front(); skinArm(g,T,p.sw,p.air,p.still,"#e4ff9a","#3f8a4c"); const hy=-T*0.86; g.fillStyle=sL(g,-T*0.24,0,T*0.24,0,"#fff8ec","#f4d8bc","#c08c90"); g.beginPath(); g.ellipse(bx,hy,T*0.25,T*0.24,0,0,7); g.fill();
-  if(p.blink){ g.strokeStyle="#4a2040"; g.lineWidth=T*0.03; for(const x of [0.05,0.2]){ g.beginPath(); g.moveTo((x-0.035)*T,hy+T*0.07); g.lineTo((x+0.035)*T,hy+T*0.07); g.stroke(); } } else for(const x of [0.05,0.2]){ sOval(g,x*T,hy+T*0.07,T*0.04,T*0.055,"#4a2040"); sOval(g,(x-0.012)*T,hy+T*0.048,T*0.015,T*0.018,"#fff"); } sOval(g,T*0.13,hy+T*0.155,T*0.03,T*0.018,"#c05a78");
-  g.save(); g.translate(bx,hy-T*0.11); g.rotate(-0.06+sway); g.fillStyle=sR(g,0,-T*0.12,T*0.46,"#ffc4ec","#e84aa0","#8a1c64"); g.beginPath(); g.moveTo(-T*0.45,T*0.02); g.bezierCurveTo(-T*0.44,-T*0.44,T*0.44,-T*0.44,T*0.45,T*0.02); g.quadraticCurveTo(0,T*0.13,-T*0.45,T*0.02); g.fill(); for(const [x,y,r] of [[-0.24,-0.12,0.065],[0.0,-0.23,0.075],[0.24,-0.1,0.055],[0.03,-0.05,0.04]]) sOval(g,x*T,y*T,r*T*1.15,r*T*0.85,"#fff2dc"); sGloss(g,-T*0.2,-T*0.25,T*0.09,T*0.028,-0.4,0.7); g.restore(); };
+// ---- Skin für den Sieg: Thorn Knight (Zeichnung in 68-boss-skins.js) ----
+SKINS.splice(SKINS.findIndex(s=>s.id==="voidwalker")+1,0,{id:"mycelia",name:"Thorn Knight",fort:"9-F"});
