@@ -3,7 +3,7 @@
 //  BOSS-HALLE: Reiter "Bosses" im Logbuch. Große Tafeln zum Durchwischen, jeder echte Boss steht vor seiner Welt.
 //  Noch nicht besiegt = Schattenriss. Zeiten und Ähnliches stehen unter Records.
 // ================================================================
-const BH={p:null,to:null,E:{},S:new Map(),R:{},t:0}, BH_FLY={4:1,5:1,6:1,8:1,11:1}, BH_ST={3:"walk",7:"spray"};
+const BH={p:null,to:null,E:{},S:new Map(),R:{},t:0}, BH_FLY={4:1,5:1,6:1,8:1,11:1}, BH_ST={3:"walk",7:"spray",13:"rev"};
 const bhList=()=>lgBosses().slice().sort((a,b)=>parseInt(a.fort)-parseInt(b.fort)), bhW=s=>parseInt(s.fort), bhGot=s=>bzDev(()=>skinUnlocked(s));
 /* Boss in einer leeren Bühne; das laufende Level bleibt unberührt */
 function bhWith(w,fn){ const a=[L,P,ents,tick,state,cx,parts]; const o=BH.E[w]||(BH.E[w]={L:null,b:null}); try{ if(!o.L){ const g=new Uint8Array(1200).fill(46); for(let x=0;x<60;x++) for(let y=12;y<20;y++) g[y*60+x]=35; o.L={W:60,H:20,grid:g,bumps:new Map(),world:w,crumb:{},melt:{},start:{x:5,y:12},stars:[],hasBoss:true}; } L=o.L; ents=[]; parts=[]; P=Object.assign({},a[1]||{},{x:22,y:12,ox:22,oy:12,vx:0,vy:0,dead:false,nova:0,inv:0}); tick=Math.floor(titleT*60); if(!o.b){ const b=mkEnemy("boss",30,11); b.world=w; L.boss=b; b.hp=b.maxHp=5; b.sx=b.x; b.sy=b.y; if(w===2){ b.w=2; b.h=2.1; } try{ bossSetup(b); }catch(e){} b.st=BH_ST[w]||b.st; b.x=b.ox=b.bx=30.5; b.y=b.oy=12; b.dir=-1; b.ground=true; b.seen=true; o.b=b; } return fn(o.b); } catch(e){ return null; } finally{ [L,P,ents,tick,state,cx,parts]=a; } }
