@@ -14,7 +14,7 @@ addMon("cogr",{c:"¢",n:"Cog Roller (rides a gear and hops)",w:0.8,h:0.98},(e,ne
    /* Birne wippt */ const bx=-d*T*(0.03+(J?0.05:0)), by=y-T*(0.42-(W?0.05:0)); g.strokeStyle="#a8683c"; g.lineWidth=T*0.05; g.beginPath(); g.moveTo(0,y-T*0.27); g.lineTo(bx,by); g.stroke(); sHalo(g,bx,by,T*0.24,"255,220,120",W?1:0.55); sOval(g,bx,by,T*0.075,T*0.075,sR(g,bx,by,T*0.08,"#ffffff","#ffe27a","#ff9a2a")); sGloss(g,-T*0.13,y-T*0.17,T*0.07,T*0.03,-0.6,0.8); g.restore(); },3);
 
 // ---- Boss: Colossus Cog ----
-// Läuft, stampft und wirft Zahnräder. Nach jeder Runde überhitzt der Kessel: Klappe auf, dann von oben drauf.
+// Läuft, stampft und wirft Zahnräder. Nach jeder Runde überhitzt der Kessel: Er läuft rot an und sackt zusammen, dann von oben drauf.
 // Phase 2: Zahnräder fallen von der Decke. Phase 3: ein Angriff mehr, alles schneller. Wer zu lange stehen bleibt, bekommt den Dampf ab.
 BOSS_CALL[10]=()=>{ for(let i=0;i<3;i++) clank(150+i*22,0.16,0.05,i*0.13,1100); hiss(0.4,{vol:0.05,lp:1500,lpTo:500,at:0.05,delay:0.36}); };
 BOSS2[10]={cols:["#ffe08a","#e88a3c","#a8d4d8"],vul:e=>e.st==="hot",
