@@ -1,4 +1,4 @@
-"""Geister: Lauf aufnehmen, speichern, wieder laden, Freund jagen, fremde Konten sehen nichts. Startet den Server selbst (wie offline.py)"""
+"""Geister: Lauf aufnehmen, speichern, wieder laden, fremde Konten sehen nichts. Startet den Server selbst (wie offline.py)"""
 import asyncio, sys, time; from offline import web, srv, aus, URL; from playwright.async_api import async_playwright
 LAUF="""([id,v])=>{ hideUI(); const i=LV_BY_ID[id]; if(!save.levels[id]){ save.levels[id]={stars:[false,false,false],done:true}; } startLevel(decodeLevel(LEVELS[i]),{idx:i}); state='play'; P.wait=false; const r=ents.find(e=>e.k==='rocket'), x0=P.x; ents=ents.filter(e=>e.k!=='enemy'); let n=0; while(P.x<r.x-1.2&&n++<9000){ P.inv=9; P.x=P.ox=P.x+v; let y=2; for(let k=2;k<L.H;k++) if(SOLID.has(tch(Math.floor(P.x),k))){ y=k; break; } P.y=P.oy=y; P.vy=0; step(); if(P.win) break; } if(!P.win){ P.x=r.x; P.y=r.y; startWin(r); } return [L.endT,!!GEI.rec]; }"""
 async def main():

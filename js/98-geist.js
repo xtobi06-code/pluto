@@ -1,8 +1,8 @@
 "use strict";
 // ================================================================
-//  GEISTER: Der eigene beste Lauf eines Levels läuft halb durchsichtig mit, oder der eines Freundes, der knapp schneller war.
+//  GEISTER: Der eigene beste Lauf eines Levels läuft halb durchsichtig mit.
 //  Nur allein und nur in Leveln, die schon geschafft sind. Aufgenommen wird zehnmal je Sekunde; gespeichert zur Bestzeit (gleiche Regeln
-//  wie 90-bestzeiten.js: je Fassung des Levels). Eigene Läufe liegen auf dem Gerät und im Konto, die der Freunde kommen vom Server.
+//  wie 90-bestzeiten.js: je Fassung des Levels). Die Läufe liegen auf dem Gerät und im Konto.
 // ================================================================
 const GEI={on:1,rec:null,g:null,id:"",F:new Map(),t0:0,dl:null}, GH_STEP=6, GH_MAX=2400, GH_K="pluto_gh_"; try{ GEI.on=localStorage.getItem("pluto_geist")==="0"?0:1; }catch(e){}
 /* Ein Punkt: Unterschied zum vorigen in Sechzehnteln als je ein Zeichen (Mitte = "N"), dazu die Lage; große Sprünge (Neubeginn, Teleport) als "~" und zwei Zahlen */
@@ -16,11 +16,10 @@ const ghSolo=()=>state==="play"&&bzReal()&&!MP.inGame;
 // ---- Auswahl, Speichern, Laden -----------------------------------
 function ghLoad(id){ try{ const q=JSON.parse(localStorage.getItem(GH_K+id)||"null"); return q&&q.v===rbVer(id)&&q.d?q:null; }catch(e){ return null; } }
 async function ghFetch(u,id){ const key=(u||"")+"|"+id, c=GEI.F.get(key), v=rbVer(id); if(c&&(c.w||c.v===v&&performance.now()-c.at<3e5)) return c.q||null; GEI.F.set(key,{w:1}); const r=await accReq("ghget",{user:ACC.user,token:ACC.token,f:u||"",id}); const q=r&&r.ok&&r.v===v&&typeof r.d==="string"?{v,t:+r.t,d:r.d}:null; GEI.F.set(key,{q,v,at:performance.now()}); return q; }
-/* wen jagen? Den Freund, der am knappsten vor mir liegt, sonst mich selbst */
-function ghRival(id){ const m=rbMine(id); if(!m) return null; const f=rbFriends().map(q=>[q,rbHis(q,id)]).filter(q=>q[1]&&q[1]<m).sort((a,b)=>b[1]-a[1])[0]; return f?{u:f[0].u,sk:f[0].sk,t:f[1]}:{me:1,sk:curSkin(),t:m}; }
+function ghRival(id){ const m=rbMine(id); return m?{me:1,sk:curSkin(),t:m}:null; }
 function ghSet(q,w){ const l=q&&ghOpen(q.d); if(!l) return false; GEI.g={l,u:w.u||"",sk:w.sk,t:w.me?q.t:w.t,me:w.me}; GEI.t0=performance.now(); return true; }
 function ghStart(){ GEI.rec=null; GEI.g=null; GEI.dl=null; if(!L||!playOpts||!bzReal()||MP.inGame) return; const id=LEVELS[lvlIdx].id; GEI.id=id; if(!L.fort) GEI.rec={l:[],n:0}; if(!GEI.on||L.fort||!save.levels[id]||!save.levels[id].done) return; const w=ghRival(id), own=ghLoad(id), me=L; if(!w) return; const selbst=()=>own&&ghSet(own,{me:1,sk:curSkin()});
-  if(w.me){ if(!selbst()&&ACC) ghFetch("",id).then(q=>{ if(q&&L===me) ghSet(q,w); }); return; } selbst(); if(ACC) ghFetch(w.u,id).then(q=>{ if(q&&L===me&&levelTime<4) ghSet(q,w); }); }
+  if(!selbst()&&ACC) ghFetch("",id).then(q=>{ if(q&&L===me) ghSet(q,w); }); }
 { const p=startLevel; startLevel=function(){ p.apply(this,arguments); ghStart(); }; }
 /* neue Bestzeit: diesen Lauf behalten. Läuft nach dem Eintragen in 90-bestzeiten.js */
 { const p=startWin; startWin=function(r){ const R=GEI.rec, id=GEI.id, vor=R&&rbMine(id); p(r); GEI.rec=null; if(!R||!ghSolo()||LEVELS[lvlIdx].id!==id||R.l.length<20) return; const t=rbMine(id); if(!t||vor&&t>=vor&&ghLoad(id)) return; if(Math.abs(t-Math.round(L.endT*100)/100)>0.02) return; const q={v:rbVer(id),t,d:ghPack(R.l)}; try{ localStorage.setItem(GH_K+id,JSON.stringify(q)); }catch(e){} GEI.F.delete("|"+id); if(ACC&&accAvailable()) setTimeout(()=>accReq("ghput",{user:ACC&&ACC.user,token:ACC&&ACC.token,id,...q}),1200); }; }
@@ -32,5 +31,5 @@ function ghAt(l,t){ const u=t/(GH_STEP*TICK), i=Math.floor(u); if(i<0||i>=l.leng
 function ghPass(x){ const G=GEI.g; if(!G) return null; for(let i=0;i<G.l.length;i++) if(G.l[i][0]>=x) return i*GH_STEP*TICK; return null; }
 { const p=updateEnt; updateEnt=function(e){ const v=e.k==="check"&&e.on; p(e); if(e.k==="check"&&e.on&&!v&&GEI.g&&ghSolo()){ const t=ghPass(e.x); if(t!=null) GEI.dl={d:levelTime-t,t:performance.now()}; } }; }
 { const p=drawHUD; drawHUD=function(){ p(); const G=GEI.g; if(!G||!GEI.on||state!=="play"||P.win||MP.inGame) return; const S=SH, n=performance.now(), D=GEI.dl, chip=(s,y,c,a)=>{ if(a<=0) return; cx.save(); cx.globalAlpha=a; const z=S*0.042; cx.font=font(z,900); const w=cx.measureText(s).width+S*0.06; cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,SW/2-w/2,y-S*0.036,w,S*0.072,S*0.014); cx.fill(); hgText(s,SW/2,y+S*0.003,z,c,"center",900); cx.restore(); };
-  if(D){ const u=(n-D.t)/1000; if(u<2.2) chip(`${D.d<0?"−":"+"}${Math.abs(D.d).toFixed(2)} s`,S*0.09+SAFE_T*DPR,D.d<0?"#8dffb0":"#ffb49a",Math.min(1,u*6,(2.2-u)*3)); } else { const u=(n-GEI.t0)/1000; if(u<3.6&&levelTime<8) chip(G.me?`Your best: ${rbT(G.t)}`:`Race ${G.u}: ${rbT(G.t)}`,S*0.09+SAFE_T*DPR,"#fff",Math.min(1,u*5,(3.6-u)*2.5)); } }; }
+  if(D){ const u=(n-D.t)/1000; if(u<2.2) chip(`${D.d<0?"−":"+"}${Math.abs(D.d).toFixed(2)} s`,S*0.09+SAFE_T*DPR,D.d<0?"#8dffb0":"#ffb49a",Math.min(1,u*6,(2.2-u)*3)); } else { const u=(n-GEI.t0)/1000; if(u<3.6&&levelTime<8) chip(`Your best: ${rbT(G.t)}`,S*0.09+SAFE_T*DPR,"#fff",Math.min(1,u*5,(3.6-u)*2.5)); } }; }
 function ghToggle(v){ GEI.on=v?1:0; if(!v) GEI.g=null; try{ localStorage.setItem("pluto_geist",v?"1":"0"); }catch(e){} }

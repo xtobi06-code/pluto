@@ -1,10 +1,10 @@
 // ---------- Hangar: Ausrüsten, Star Path, Boss-Skins, Shop ----------
-/* Der Hangar hat Equip und Shop. Star Path, Badges, Records und Stats gehören zum Logbuch (89-logbuch.js), laufen aber auf derselben Bühne. */
+/* Der Hangar hat Equip und Shop. Star Path, Badges und Stats gehören zum Logbuch (89-logbuch.js), laufen aber auf derselben Bühne. */
 const PATH_COINS=[[5,30],[18,40],[43,50],[80,60],[120,70],[135,80],[160,90]];
 function pathCoins(){ const n=starsTotal()[0]; return PATH_COINS.reduce((s,[k,v])=>s+(n>=k?v:0),0); }
 let PATH_STOPS=null; function pathStops(){ if(PATH_STOPS) return PATH_STOPS; const m=starsTotal()[1], out=PATH_COINS.map(([n,c])=>({n,c})); for(const k in COSM) for(const s of COSM[k].list()) if(s.stars) out.push({n:s.stars==="all"?m:s.stars,s,kind:k}); return PATH_STOPS=out.sort((a,b)=>a.n-b.n); }
 function hangarNews(){ return starsTotal()[0]>(save.pathSeen||0); }
-const HG_AREAS={hangar:[["equip","Equip"],["shop","Shop"]],log:[["path","Star Path"],["boss","Bosses"],["badge","Badges"],["rec","Records"],["stat","Stats"]]}, hgTabs=()=>HG_AREAS.log.some(q=>q[0]===HG.tab)?HG_AREAS.log:HG_AREAS.hangar;
+const HG_AREAS={hangar:[["equip","Equip"],["shop","Shop"]],log:[["path","Star Path"],["boss","Bosses"],["badge","Badges"],["stat","Stats"]]}, hgTabs=()=>HG_AREAS.log.some(q=>q[0]===HG.tab)?HG_AREAS.log:HG_AREAS.hangar;
 const HG={tab:"equip",slot:"skin",hint:null,hintT:0,cat:"skin",shop:{},ly:0,lv:0,lk:null,lh:null,list:null,dt:0,armed:false,shake:0,flash:0,pos:0,from:0,flyT:0,cam:null,drag:null,vel:0,goto:null,sx:0,pops:[],bg:null};
 function showHangar(tab){ hideUI(); state="hangar"; HG.tab=null; HG.ret=[]; hgTab(tab||"equip"); }
 function hgTab(t){ if(HG.tab===t) return; HG.tab=t; HG.armed=false; HG.flash=0; HG.hint=null; HG.drag=null; HG.pops=[]; HG.cam=null; HG.vel=0; HG.goto=null;
@@ -60,7 +60,7 @@ function drawHangar(dt){ titleT+=dt; HG.list=null; HG.dt=dt; const S=SH, m=S*0.0
   const x0=m+bs+S*0.03, HT=hgTabs(), nT=HT.length, tw=Math.min(S*(nT<3?0.34:0.3),(rx-x0)/nT), bx=clamp(SW/2-tw*nT/2,x0,Math.max(x0,rx-tw*nT)); cx.fillStyle="rgba(16,26,82,.8)"; hullPath(cx,bx,my,tw*nT,bs,bs*0.24); cx.fill();
   const fz=(()=>{ cx.font=font(S*0.044,900); return S*0.044*Math.min(1,...HT.map(q=>tw*0.86/cx.measureText(q[1]).width)); })(); HT.forEach(([id,n],i)=>{ const x=bx+i*tw, on=HG.tab===id; if(on){ plateBtn(cx,x+S*0.008,my+S*0.006,tw-S*0.016,bs-S*0.02,bs*0.2,true,S*0.006); } hgText(n,x+tw/2,my+bs/2,fz,on?"#ffffff":"rgba(225,234,255,.72)","center",900,tw*0.88); if(!on&&(id==="badge"&&bzNews()||id==="path"&&hangarNews())) sOval(cx,x+tw-S*0.022,my+S*0.024,S*0.013,S*0.013,"#e2483d"); uiButtons.push({x,y:my,w:tw,h:bs,act:()=>{ SFX.click(); HG.ret=[]; hgTab(id); }}); });
   const A={m,top:my+bs+S*0.025,bot:S-S*0.035}; A.h=A.bot-A.top; A.w=SW-2*m;
-  if(HG.tab==="equip") hgEquip(A); else if(HG.tab==="path") hgPath(A,dt); else if(HG.tab==="badge") hgBadges(A,dt); else if(HG.tab==="boss") hgBosses(A,dt); else if(HG.tab==="rec") hgRecords(A,dt); else if(HG.tab==="stat") hgStats(A); else hgShop(A);
+  if(HG.tab==="equip") hgEquip(A); else if(HG.tab==="path") hgPath(A,dt); else if(HG.tab==="badge") hgBadges(A,dt); else if(HG.tab==="boss") hgBosses(A,dt); else if(HG.tab==="stat") hgStats(A); else hgShop(A);
   edIconBtn({x:m,y:my,w:bs,h:bs},q=>{cx.beginPath();cx.moveTo(q*0.12,-q*0.2);cx.lineTo(-q*0.12,0);cx.lineTo(q*0.12,q*0.2);cx.stroke();}); }
 
 // ---- Equip: Pluto steht auf der Plattform, rechts die Auswahl zum angetippten Teil ----
