@@ -48,8 +48,15 @@ const ED_ZONE={a:["#8fe0ff",0],e:["#8fe0ff",2],w:["#5fd0e8",9],l:["#c79bff",8],h
 { const p=drawToolIcon; drawToolIcon=function(c,x,y,s,t){ if(!"XWDO><my".includes(c)) return p(c,x,y,s,t); /* echte Kacheln */ cx.save(); cx.beginPath(); cx.rect(x,y,s,s); cx.clip(); const k=s/(TS*1.15); cx.translate(x+s/2,y+s/2); cx.scale(k,k); drawTile(c,-9,-9,-TS/2,-TS/2,t); cx.restore(); }; }
 
 // ---- Öffnen, Entwurf, Speichern ----
-const draftAll=()=>{ try{ return JSON.parse(localStorage.getItem(DRAFT_KEY))||{}; }catch(e){ return {}; } };
+let DRAFTS=null; /* Ein Entwurf darf unfertig sein (Start oder Rakete fehlen gerade), nur seine Maße müssen stimmen */
+const draftOk=o=>{ try{ return !!o&&!!THEMES[o.t]&&o.w>=10&&o.h>=6&&rleDec(o.d).length===o.w*o.h; }catch(e){ return false; } };
+/* Entwürfe, die inzwischen genau so im Spiel stehen, fallen weg */
+function draftAll(){ if(DRAFTS) return DRAFTS; let d={}; try{ d=JSON.parse(localStorage.getItem(DRAFT_KEY))||{}; }catch(e){} for(const id in d){ const l=LEVELS[LV_BY_ID[id]]; if(!l||!draftOk(d[id])||["n","t","w","h"].every(k=>l[k]===d[id][k])&&rleDec(l.d)===rleDec(d[id].d)) delete d[id]; } return DRAFTS=d; }
 function draftSet(id,o){ const d=draftAll(); if(o) d[id]=o; else delete d[id]; try{ localStorage.setItem(DRAFT_KEY,JSON.stringify(d)); return true; }catch(e){ return false; } }
+/* Entwurf eines Levels, wie ihn Karte und „Go!“ im Developer Mode benutzen (nicht im Koop) */
+const mapDraft=id=>DEV&&!coRoom()&&draftAll()[id]||null;
+{ const p=loadLevel; loadLevel=function(i){ const id=LEVELS[i].id, d=MP.inGame?null:mapDraft(id); if(!d||!lvOk(d)) return p(i); startLevel(decodeLevel(d),{test:true,lvIdx:i,draft:id}); }; }
+{ const p=edResume; edResume=function(){ const id=playOpts&&playOpts.draft; if(!id) return p(); hideUI(); paused=false; pointers.clear(); updateMoveFromPointers(); for(const k in keys) keys[k]=false; edOpenLevel(id); }; }
 /* Was unterscheidet zwei Fassungen?  ch = einzelne Felder (für Rückgängig), txt = in Worten */
 function edDiff(a,b){ const txt=[], ch=[]; if(a.n!==b.n) txt.push("Name: “"+a.n+"” → “"+b.n+"”"); if(a.t!==b.t) txt.push("Background: "+THEMES[a.t].name+" → "+THEMES[b.t].name);
   if(a.w!==b.w||a.h!==b.h){ txt.push("Size: "+a.w+" × "+a.h+" → "+b.w+" × "+b.h); return {txt,ch:null}; }
@@ -59,13 +66,12 @@ function edDiff(a,b){ const txt=[], ch=[]; if(a.n!==b.n) txt.push("Name: “"+a.
     txt.push(nm(c)+": "+[add?add+" added":"",rem?rem+" removed":""].filter(Boolean).join(", ")); }
   return {txt,ch}; }
 const edDiffList=d=>{ const t=d.txt.slice(0,5); if(d.txt.length>5) t.push("… and "+(d.txt.length-5)+" more"); return t.map(x=>el("p",{class:"muted",style:"margin:4px 0",textContent:"• "+x})); };
-/* Offener Entwurf: erst zeigen, was anders ist, dann weitermachen oder verwerfen. Rückgängig nimmt den ganzen alten Entwurf als einen Schritt zurück */
-function edOpenLevel(id,quiet){ const i=LV_BY_ID[id]; if(i==null) return; const cur=lvPick(LEVELS[i]), dr=draftAll()[id], had=dr&&lvOk(dr), d=had?edDiff(cur,lvPick(dr)):null; if(d&&!d.txt.length){ draftSet(id,null); return edOpenLevel(id,quiet); }
-  edOpen(had?dr:cur,"lv-"+id,id); if(!had) return; ED.dirty=true; if(d.ch&&d.ch.length){ ED.undo.push(d.ch); const c=d.ch.find(q=>q[2]!==".")||d.ch[0]; ED.x=c[0]%dr.w-SW/(TS*ED.z)/2; edClampView(); } if(quiet) return;
-  openUI(el("h2",{textContent:"Unsaved changes in "+id}),el("p",{textContent:"You changed this level earlier without saving it:"}),...edDiffList(d),el("div",{class:"bar end"},el("button",{class:"warn",textContent:"Discard changes",on:{click:()=>{ draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Back to the saved level"); }}}),el("button",{class:"pri",textContent:"Keep editing",on:{click:()=>hideUI()}}))); }
-/* Verlassen mit Änderungen: abbrechen, verwerfen oder als Entwurf behalten; der Code lässt sich vorher kopieren */
-function edLeave(){ edSave(); const out=()=>{ hideUI(); ED=null; goMap(); }; if(!ED.dirty) return out(); const id=ED.lv, d=edDiff(lvPick(LEVELS[LV_BY_ID[id]]),lvPick(edEncode())), st=el("span",{class:"muted"});
-  openUI(el("h2",{textContent:"Leave the editor?"}),...edDiffList(d),el("p",{class:"muted",textContent:"The draft stays on this device. Copy the code to have it built into the game."}),el("div",{class:"bar end"},st,el("button",{class:"ghost",textContent:"Cancel",on:{click:()=>hideUI()}}),el("button",{class:"warn",textContent:"Discard",on:{click:()=>{ draftSet(id,null); out(); }}}),el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>edCopy(st)}}),el("button",{class:"pri",textContent:"Keep draft",on:{click:out}}))); }
+/* Ein Entwurf öffnet sich einfach weiter. Rückgängig nimmt ihn als einen Schritt zurück */
+function edOpenLevel(id){ const i=LV_BY_ID[id]; if(i==null) return; const cur=lvPick(LEVELS[i]), dr=draftAll()[id]; edOpen(dr||cur,"lv-"+id,id); if(!dr) return; ED.dirty=true; const d=edDiff(cur,lvPick(dr)); if(d.ch&&d.ch.length){ ED.undo.push(d.ch); const c=d.ch.find(q=>q[2]!==".")||d.ch[0]; ED.x=c[0]%dr.w-SW/(TS*ED.z)/2; edClampView(); } edMsg("Your draft"); }
+/* Verlassen speichert immer als Entwurf, ohne Nachfrage. Die Karte zeigt ihn an */
+function edLeave(){ edSave(); hideUI(); ED=null; goMap(); }
+/* Zurück zum eingebauten Level: vorher zeigen, was dabei verloren geht */
+function edBackOrig(){ edSave(); const id=ED.lv; if(!ED.dirty){ edMsg("This is the original"); return; } const d=edDiff(lvPick(LEVELS[LV_BY_ID[id]]),lvPick(edEncode())); openUI(el("h2",{textContent:"Back to the original?"}),el("p",{class:"muted",textContent:"Your changes to "+id+" will be deleted:"}),...edDiffList(d),el("div",{class:"bar end"},el("button",{class:"ghost",textContent:"Cancel",on:{click:()=>hideUI()}}),el("button",{class:"warn",textContent:"Back to original",on:{click:()=>{ const x=ED.x, y=ED.y, z=ED.z; draftSet(id,null); ED=null; edOpenLevel(id); Object.assign(ED,{x,y,z}); edClampView(); edMsg("Back to the original"); }}}))); }
 const edWorld=()=>ED&&ED.lv?parseInt(ED.lv)||1:1;
 { const p=edSave; edSave=function(){ if(!ED.lv) return p(); const o=lvPick(edEncode()), cur=lvPick(LEVELS[LV_BY_ID[ED.lv]]); ED.dirty=JSON.stringify(o)!==JSON.stringify(cur); if(!draftSet(ED.lv,ED.dirty?o:null)) edMsg("Can’t keep the draft (browser storage full or blocked)"); }; }
 /* Boss, Tor und Kampfraum so ausmessen, wie es das Spiel beim Start tut */
@@ -83,11 +89,11 @@ function edCopyTap(){ edSave(); const c=edChecks(), W=[...c.hard,...c.soft], d=e
   openUI(el("h2",{textContent:"Code for "+ED.lv}),...(ED.dirty?edDiffList(d):[el("p",{class:"muted",textContent:"Nothing changed yet: this is the level as it is in the game."})]),...W.map(t=>el("p",{class:"warnt",textContent:t})),ta,el("div",{class:"bar end"},st,el("button",{class:"ghost",textContent:"Close",on:{click:()=>hideUI()}}),el("button",{class:"pri",textContent:"Copy code",on:{click:()=>edCopy(st,ta)}}))); }
 function edTestBoss(){ const a=edArena(); if(!a){ edMsg("Place a boss first"); return; } const S=c=>c!==null&&(SOLID.has(c)||c==="H"||c==="J"||c==="k"||c==="n"), free=c=>c!==null&&!S(c)&&c!=="^"&&c!=="L"; let sp=null; for(const [lo,hi] of [[a.b.y-1,a.b.y+1],[a.b.y-9,a.b.y+1]]) for(let x=a.x0+1;x<a.x1-1&&!sp;x++) for(let y=hi;y>lo;y--) if(free(edGet(x,y-1))&&free(edGet(x,y-2))&&(S(edGet(x,y))||edGet(x,y)==="-")){ sp={x:x+0.5,y}; break; }
   if(!sp){ edMsg("No ground to stand on in the boss room"); return; } edSave(); startLevel(decodeLevel(edEncode()),{test:true,spawn:sp,lvIdx:LV_BY_ID[ED.lv]}); }
-{ const p=edAction; edAction=function(id){ if(/^cat\d/.test(id)){ ED.cat=+id[3]; ED.palX=0; return; } if(id==="code") return edCopyTap(); if(id==="boss") return edTestBoss(); if(id==="back"&&ED.lv) return edLeave(); return p(id); }; }
+{ const p=edAction; edAction=function(id){ if(/^cat\d/.test(id)){ ED.cat=+id[3]; ED.palX=0; return; } if(id==="code") return edCopyTap(); if(id==="orig") return edBackOrig(); if(id==="boss") return edTestBoss(); if(id==="back"&&ED.lv) return edLeave(); return p(id); }; }
 { const p=edSet; edSet=function(x,y,c){ if(c===ED_X) c="x"; if(c==="Z"||c==="("){ const L2=ED.L, cc=c.charCodeAt(0), i=y*L2.W+x; if(x>=0&&y>=0&&x<L2.W&&y<L2.H) for(let j=0;j<L2.grid.length;j++) if(L2.grid[j]===cc&&j!==i){ edRec(j,c,"."); L2.grid[j]=46; } } return p(x,y,c); }; }
 { const p=edResize; edResize=function(w,h){ p(w,h); ED.L.world=edWorld(); }; }
-{ const p=showEdSettings; showEdSettings=function(){ p(); if(!ED.lv) return; const box=UI.querySelector(".box"), two=(txt,fn)=>{ let a=false; const b=el("button",{class:"ghost",textContent:txt,on:{click:()=>{ if(!a){ a=true; b.textContent="Sure?"; b.className="warn"; return; } hideUI(); fn(); }}}); return b; };
-    box.append(el("label",{textContent:"This level"}),el("div",{class:"bar"},two("Discard changes",()=>{ const id=ED.lv; draftSet(id,null); ED=null; edOpenLevel(id); edMsg("Back to the saved level"); }),el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>edCopyTap()}}))); }; }
+{ const p=showEdSettings; showEdSettings=function(){ p(); if(!ED.lv) return; const box=UI.querySelector(".box");
+    box.append(el("label",{textContent:"This level"}),el("div",{class:"bar"},el("button",{class:"ghost",textContent:"Back to original",on:{click:()=>edBackOrig()}}),el("button",{class:"ghost",textContent:"Copy code",on:{click:()=>edCopyTap()}}))); }; }
 
 // ---- Vorschau von Tor und Kampfraum im Editor ----
 function edDrawArena(ox,oy,t){ if((ED.arT=(ED.arT||0)-1)<=0){ ED.arT=12; ED.ar=edArena(); } const a=ED.ar; if(!a) return; const T=TS, gy=a.b.y; cx.save(); cx.fillStyle="rgba(255,150,60,.10)"; cx.fillRect((a.x0-ox)*T,(-oy)*T,(a.x1-a.x0)*T,gy*T); cx.strokeStyle="rgba(255,170,90,.8)"; cx.lineWidth=T*0.06; cx.setLineDash([T*0.3,T*0.2]); cx.strokeRect((a.x0-ox)*T,-oy*T,(a.x1-a.x0)*T,gy*T); cx.setLineDash([]);

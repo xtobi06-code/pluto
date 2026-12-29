@@ -77,6 +77,7 @@ function edLayout(){
   const tw=n*it+(n-1)*gap, scroll=tw>pw, maxX=Math.max(0,tw-pw); if(ED) ED.palX=clamp(ED.palX||0,0,maxX);
   const tx0=scroll?m-(ED?ED.palX:0):(SW-tw)/2, py=SH-mb-it;
   const th=SH*0.075, tabW=Math.min(SH*0.26,(pw-gap*3)/4), tabY=py-m*0.5-th; ED_CATS.forEach((q,i)=>btns.push({id:"cat"+i,x:SW/2-(tabW*4+gap*3)/2+i*(tabW+gap),y:tabY,w:tabW,h:th}));
+  if(ED&&ED.lv&&ED.dirty){ const x0=SW/2+(tabW*4+gap*3)/2+gap*3, w=Math.min(tabW*1.5,SW-m-x0); btns.push({id:"orig",x:SW-m-w,y:tabY,w,h:th}); }
   const tools=TL.map((t,i)=>({c:t.c,x:tx0+i*(it+gap),y:py,w:it,h:it}));
   return {m,top:my+bs+m*0.5,bs,btns,tools,palTop:tabY-m*0.4,nameX:m+bs*1.3,nameMax:x+bs-m-bs*1.3,scroll,maxX,palL:m,palR:SW-m};
 }
@@ -214,7 +215,7 @@ function drawEditor(dt){
   edIconBtn(B("settings"),s=>{cx.lineWidth=s*0.07;cx.beginPath();cx.arc(0,0,s*0.12,0,7);cx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;cx.beginPath();cx.moveTo(Math.cos(a)*s*0.17,Math.sin(a)*s*0.17);cx.lineTo(Math.cos(a)*s*0.25,Math.sin(a)*s*0.25);cx.stroke();}});
   if(B("export")) edIconBtn(B("export"),s=>{cx.beginPath();cx.moveTo(0,s*0.12);cx.lineTo(0,-s*0.2);cx.moveTo(-s*0.11,-s*0.09);cx.lineTo(0,-s*0.2);cx.lineTo(s*0.11,-s*0.09);cx.moveTo(-s*0.2,s*0.02);cx.lineTo(-s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.2);cx.lineTo(s*0.2,s*0.02);cx.stroke();});
   const lbl=(b,txt,pri)=>{ edIconBtn(b,s=>{},pri); cx.save(); cx.fillStyle="#fff"; let z=b.h*0.36; cx.font=font(z,800); const tw=cx.measureText(txt).width, mx=b.w*0.84; if(tw>mx) cx.font=font(z*mx/tw,800); cx.textAlign="center"; cx.textBaseline="middle"; cx.fillText(txt,b.x+b.w/2,b.y+b.h/2); cx.restore(); };
-  lbl(B("here"),"▶\uFE0E Here"); lbl(B("test"),"▶\uFE0E Start",!ED.lv); if(B("boss")) lbl(B("boss"),"▶\uFE0E Boss"); if(B("code")) lbl(B("code"),"Copy code",!!ED.dirty); ED_CATS.forEach((q,i)=>lbl(B("cat"+i),q[0],(ED.cat||0)===i));
+  lbl(B("here"),"▶\uFE0E Here"); lbl(B("test"),"▶\uFE0E Start",!ED.lv); if(B("boss")) lbl(B("boss"),"▶\uFE0E Boss"); if(B("code")) lbl(B("code"),"Copy code",!!ED.dirty); if(B("orig")) lbl(B("orig"),"Back to original"); ED_CATS.forEach((q,i)=>lbl(B("cat"+i),q[0],(ED.cat||0)===i));
   cx.save(); cx.fillStyle="#fff"; cx.font=font(Lo.bs*0.4,800); cx.textAlign="left"; cx.textBaseline="middle";
   let nm=ED.name; while(nm.length>3&&cx.measureText(nm+" ✎").width>Lo.nameMax) nm=nm.slice(0,-2)+"…";
   cx.fillText(nm+" ✎",Lo.nameX,Lo.m+Lo.bs/2); cx.restore();

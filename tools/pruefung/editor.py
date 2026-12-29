@@ -26,9 +26,15 @@ async def main():
             print(subprocess.run([sys.executable,REPO+'/tools/uebernehmen.py','/tmp/code.txt'],capture_output=True,text=True).stdout)
             print('Einlesen im Spiel',await A.evaluate("t=>{ const o=parseCode(t); return !!o&&o.d===edEncode().d; }",t)); await A.evaluate("()=>hideUI()")
             await A.reload(); await A.wait_for_timeout(4000); print('Entwurf nach Neuladen',await A.evaluate("()=>{ setDev(true); edOpenLevel('12-F',true); return [ED.dirty,rleDec(edEncode().d).split('-').length-1]; }"))
-            await A.evaluate("()=>edLeave()"); await A.wait_for_timeout(300); await A.screenshot(path='/tmp/d3d.png'); await A.evaluate("()=>hideUI()")
+            await ed('orig'); await A.wait_for_timeout(300); print('Original?',await A.evaluate("()=>UI.innerText.replace(/\\n+/g,' | ')")); await A.screenshot(path='/tmp/d3e.png'); await knopf('Cancel')
+            await ed('back'); await A.wait_for_timeout(1300); print('Karte',await A.evaluate("()=>[state,!!ED,UI.style.display,!!mapDraft('12-F'),!!mapDraft('12-5')]")); await A.screenshot(path='/tmp/d3d.png')
+            await A.evaluate("()=>mapStart()"); await A.wait_for_timeout(700); print('Go spielt Entwurf',await A.evaluate("()=>[state,playOpts.draft,[...L.grid].filter(c=>c===45).length]"))
+            r0=await A.evaluate("()=>JSON.stringify(save.levels['12-F']||null)+save.coins"); await A.evaluate("()=>{ const F=ents.find(e=>e.k==='rocket'); L.bossDead=true; if(L.boss) L.boss.alive=false; P.x=P.ox=F.x; P.y=P.oy=F.y; }"); await A.wait_for_timeout(5000); print('Ende',await A.evaluate("()=>state"),'nichts gewertet',r0==await A.evaluate("()=>JSON.stringify(save.levels['12-F']||null)+save.coins")); await A.screenshot(path='/tmp/d3g.png')
+            await A.evaluate("()=>edResume()"); await A.wait_for_timeout(300); print('zurück im Editor',await A.evaluate("()=>[state,ED.lv,ED.dirty]"))
+            await A.evaluate("()=>setDev(false)"); print('ohne Developer Mode',await A.evaluate("()=>!!mapDraft('12-F')")); await A.evaluate("()=>setDev(true)")
             # kaputte Festung
             print('Prüfung',await A.evaluate("()=>{ const f=edFort(); ED.stroke={ch:[]}; edSet(Math.floor(f.r.x)-20,f.r.y-1,'F'); const c=edChecks(); return c.hard; }")); await A.evaluate("()=>{ edStrokeCancel(); }")
+            await ed('orig'); await A.wait_for_timeout(300); await knopf('Back to original'); await A.wait_for_timeout(300); print('Original zurück',await A.evaluate("()=>[ED.dirty,!!mapDraft('12-F'),ED.msg]"))
             await A.evaluate("()=>edTest(false)"); await A.wait_for_timeout(800); print('Test',await A.evaluate("()=>[state,!!L.fort]")); 
             print(f[:6])
     finally: w.kill(); aus(s)
