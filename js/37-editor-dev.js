@@ -8,7 +8,9 @@ const lvPick=o=>{ const r={}; for(const k of LV_PARTS) r[k]=o[k]; return r; };
 const LV_ORIG=LEVELS.map(lvPick);
 let LIVE={v:0,levels:{}}, liveAt=0;
 function lvOk(o){ try{ if(!o||!THEMES[o.t]||!(o.w>=20&&o.w<=400&&o.h>=10&&o.h<=60)||typeof o.d!=="string"||o.d.length>30000||/\d{5}/.test(o.d)) return false; const s=rleDec(o.d); return s.length===o.w*o.h&&s.includes("S")&&s.includes("F"); }catch(e){ return false; } }
-function liveApply(j){ LIVE=j; LEVELS.forEach((l,i)=>{ const o=j.levels[l.id]; Object.assign(l,LV_ORIG[i],o&&lvOk(o)?lvPick(o):{}); }); }
+/* Fingerabdruck des eingebauten Levels. Wurde es seit dem Speichern im Spiel selbst erneuert (dann stecken die Änderungen schon darin), gilt wieder das eingebaute */
+function lvPrint(o){ let h=2166136261; const s=o.w+"x"+o.h+":"+rleDec(o.d); for(let i=0;i<s.length;i++) h=Math.imul(h^s.charCodeAt(i),16777619)>>>0; return h.toString(36); }
+function liveApply(j){ LIVE=j; LEVELS.forEach((l,i)=>{ const o=j.levels[l.id]; Object.assign(l,LV_ORIG[i],o&&lvOk(o)&&(!o.b||o.b===lvPrint(LV_ORIG[i]))?lvPick(o):{}); }); }
 try{ const j=JSON.parse(localStorage.getItem(LIVE_KEY)); if(j&&j.levels) liveApply(j); }catch(e){}
 async function liveFetch(){ if(!accAvailable()) return; liveAt=Date.now(); try{ const r=await fetch(ACC_URL+"/levels?v="+LIVE.v), j=await r.json(); if(j&&j.lock&&DEV&&!DEVKEY){ setDev(false); } if(j&&j.levels&&j.v!==LIVE.v){ liveApply(j); try{ localStorage.setItem(LIVE_KEY,JSON.stringify(j)); }catch(e){} } }catch(e){} }
 setTimeout(liveFetch,300);
@@ -76,7 +78,7 @@ function edChecks(){ const hard=[], soft=[], fort=/F$/.test(ED.lv||""); if(!edCo
   if(fort){ if(!edCount("Z")) hard.push("The boss is missing."); else { const a=edArena(); if(!a.k) hard.push("The boss room can’t close: place a Boss gate or a wall at least 3 blocks high left of the boss."); if(a.x1>=ED.L.W) soft.push("There is no wall on the right side of the boss room."); if(a.x1-a.x0<12) soft.push("The boss room is very narrow ("+(a.x1-a.x0)+" blocks)."); }
     const o=rleDec(LV_ORIG[LV_BY_ID[ED.lv]].d); for(const c of "XGctQ") if(o.includes(c)&&!edCount(c)) soft.push("The boss fight needs: "+TOOLS.find(t=>t.c===c).n+"."); }
   if(edCount("p")%2) soft.push("Teleporters only work in pairs."); if(edCount("*")!==3) soft.push("The level has "+edCount("*")+" of 3 stars."); return {hard,soft}; }
-async function edPublish(reset){ const id=ED.lv, o=reset?null:lvPick(edEncode()); edMsg("Saving …"); ED.msgT=20; const r=await devReq("level",{key:DEVKEY,id,level:o}); if(r.err==="bad_key"||r.err==="wrong_pass") devStore("");
+async function edPublish(reset){ const id=ED.lv, o=reset?null:lvPick(edEncode()); if(o) o.b=lvPrint(LV_ORIG[LV_BY_ID[id]]); edMsg("Saving …"); ED.msgT=20; const r=await devReq("level",{key:DEVKEY,id,level:o}); if(r.err==="bad_key"||r.err==="wrong_pass") devStore("");
   if(!r.ok){ openUI(el("h2",{textContent:"Not saved"}),el("p",{textContent:(DEV_ERR[r.err]||"Something went wrong.")+" Your draft stays on this device."}),el("div",{class:"bar end"},el("button",{class:"pri",textContent:"OK",on:{click:()=>hideUI()}}))); if(ED) ED.msgT=0; return; }
   const j={v:r.v,levels:{...LIVE.levels}}; if(o) j.levels[id]=o; else delete j.levels[id]; liveApply(j); try{ localStorage.setItem(LIVE_KEY,JSON.stringify(j)); }catch(e){} draftSet(id,null);
   if(ED&&ED.lv===id){ if(!reset&&ED.leave){ ED=null; goMap(); return; } if(reset) edOpenLevel(id); else edSave(); edMsg(reset?"Original restored for everyone ✓":"Saved for everyone ✓"); } }

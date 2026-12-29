@@ -109,11 +109,11 @@ async function devRoute(req, env, url) {
   if (url.pathname === "/dev/check") return json({ ok: true }, 200, h);
   if (url.pathname !== "/dev/level") return json({ err: "unknown" }, 404, h);
   if (!/^(?:[1-9]|1[0-4])-[1-6F]$/.test(b.id) || (b.level !== null && !levelOk(b.level))) return json({ err: "bad_level" }, 400, h);
-  const l = b.level; return pass(await ask("lvset", { id: b.id, level: l && { n: l.n, t: l.t, w: l.w, h: l.h, d: l.d } }));
+  const l = b.level; return pass(await ask("lvset", { id: b.id, level: l && { n: l.n, t: l.t, w: l.w, h: l.h, d: l.d, ...(typeof l.b === "string" && /^[a-z0-9]{1,8}$/.test(l.b) ? { b: l.b } : {}) } }));
 }
 const levelStore = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName("lv:levels")); // Konten heißen "u:…", kann also nie kollidieren
 function levelOk(l) { if (!l || typeof l !== "object" || typeof l.n !== "string" || l.n.length > 60 || !/^\w{1,20}$/.test(l.t) || !Number.isInteger(l.w) || !Number.isInteger(l.h) || l.w < 20 || l.w > 400 || l.h < 10 || l.h > 60) return false;
-  if (typeof l.d !== "string" || l.d.length > 30000 || !/^[\x21-\x7e]+$/.test(l.d) || /\d{5}/.test(l.d) || /\d$/.test(l.d)) return false;
+  if (typeof l.d !== "string" || l.d.length > 30000 || !/^[\x21-\x7e\xa1-\xff]+$/.test(l.d) || /\d{5}/.test(l.d) || /\d$/.test(l.d)) return false;
   let n = 0; const c = {}; for (const m of l.d.matchAll(/(\d*)(\D)/g)) { const k = m[1] ? +m[1] : 1; n += k; c[m[2]] = (c[m[2]] || 0) + k; } return n === l.w * l.h && c.S === 1 && c.F === 1; }
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 async function pbkdf2(pass, saltHex) { const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
