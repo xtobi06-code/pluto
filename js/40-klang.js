@@ -62,7 +62,7 @@ SFX.bossPhase=()=>{ syn(110,0.6,{to:131,vol:0.075,at:0.22}); syn(165,0.55,{to:19
 SFX.bossHurt=()=>{ const k=0.95+Math.random()*0.1; syn(208*k,0.15,{to:147*k,vol:0.13,at:0.008}); syn(312*k,0.09,{to:220*k,vol:0.03,at:0.008}); hiss(0.11,{vol:0.16,lp:480,lpTo:170,at:0.004,brown:true}); };
 SFX.spit=()=>{ hiss(0.13,{vol:0.05,lp:1100,lpTo:350,at:0.012}); syn(247,0.14,{to:131,vol:0.07,at:0.01}); };
 SFX2.laserWarn=()=>{ for(const d of [0,0.13]) syn(392,0.1,{vol:0.045,at:0.02,delay:d}); };
-SFX2.laser=()=>{ syn(740,0.34,{to:185,vol:0.05,type:"triangle",at:0.01,lp:1300,lpTo:420}); syn(370,0.36,{to:92,vol:0.07,at:0.01}); syn(746,0.34,{to:188,vol:0.03,type:"triangle",at:0.01,lp:1300,lpTo:420}); };
+SFX2.laser=()=>{ syn(740,0.34,{to:185,vol:0.034,type:"triangle",at:0.01,lp:1300,lpTo:420}); syn(370,0.36,{to:92,vol:0.0476,at:0.01}); syn(746,0.34,{to:188,vol:0.0204,type:"triangle",at:0.01,lp:1300,lpTo:420}); };
 /* hält so lange wie der Strahl selbst */ SFX2.beam=()=>{ syn(165,2.35,{to:330,vol:0.055,at:0.2,hold:1.6,vib:0.03,vf:6}); syn(247,2.35,{to:494,vol:0.018,at:0.3,hold:1.4,vib:0.03,vf:6}); };
 /* Blitz: lauter winzige Funken in unregelmäßigen Abständen, darunter das 100-Hertz-Brummen der Leitung */
 const spark=(n,len,vol,fall=1)=>{ for(let i=0;i<n;i++){ const q=Math.pow(Math.random(),1.5)*len; tick1(1300+Math.random()*2300,0.003+Math.random()*0.007,vol*(0.4+0.6*Math.random())*(1-fall*q/len*0.7),q,1.1); } };
@@ -71,7 +71,7 @@ SFX2.zap=()=>{ spark(22,0.3,0.12,0.6); for(const [f,v] of [[100,0.07],[200,0.03]
 SFX2.port=()=>{ for(const [f,d] of [[220,0],[277,0.03],[330,0.06]]) syn(f,0.24,{to:f*1.5,vol:0.017,at:0.09,delay:d,vib:0.02,vf:11}); syn(110,0.2,{to:82,vol:0.04,at:0.012}); };
 /* Wiederkehrende Hindernisse: nur in Hörweite, weiter weg leiser, und nie mehrere gleichzeitig übereinander.  k = Lautstärke 0..1 */
 SFX2.gate=k=>{ syn(740,0.3,{to:247,vol:0.034*k,type:"triangle",at:0.01,lp:1200,lpTo:420}); syn(370,0.3,{to:123,vol:0.045*k,at:0.01}); syn(123,1.3,{vol:0.045*k,at:0.08,hold:0.95,vib:0.012,vf:13}); syn(247,1.3,{vol:0.014*k,type:"triangle",at:0.08,hold:0.95,lp:600}); };
-SFX2.geyser=k=>{ hiss(0.8,{vol:0.05*k,lp:500,mid:1300,lpTo:350,at:0.08,hold:0.2}); hiss(0.8,{vol:0.26*k,lp:300,lpTo:120,at:0.04,hold:0.25,brown:true}); };
+SFX2.geyser=k=>{ hiss(0.8,{vol:0.0375*k,lp:500,mid:1300,lpTo:350,at:0.08,hold:0.2}); hiss(0.8,{vol:0.195*k,lp:300,lpTo:120,at:0.04,hold:0.25,brown:true}); };
 const HZ_LAST={}; function hazardSnd(e,kind){ const d=Math.hypot(e.x-P.x,((e.y0??e.y)-P.y)*0.5); if(d>13||P.dead||state!=="play") return; const n=performance.now(), k=clamp(1.15-d/13,0.15,1); if(n-(HZ_LAST[kind]||0)<180) return; HZ_LAST[kind]=n; SFX2[kind](k); }
 // ---- Pluto und Spielwelt ----
 SFX.hurt=()=>{ syn(262,0.2,{to:165,vol:0.1,type:"triangle",at:0.01,lp:750,lpTo:350}); syn(131,0.18,{to:98,vol:0.08,at:0.01}); };

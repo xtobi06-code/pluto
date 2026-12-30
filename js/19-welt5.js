@@ -79,7 +79,7 @@ function drawRod(r,sx,sy,t){ const T=TS, e=r.boss, ph=e?bossPhase(e):1, top=sy-T
   if(ph>=3&&r.ch>0){ cx.strokeStyle="#fff6a0"; cx.lineWidth=T*0.05; cx.beginPath(); cx.arc(sx,top,T*0.32,-Math.PI/2,-Math.PI/2+Math.PI*2*r.ch/5); cx.stroke(); } }
 { const prevUpd=updateMech; updateMech=function(e){ if(e.k==="rod") return updateRod(e); return prevUpd(e); };
   const prevEnt=drawMechEnt; drawMechEnt=function(e,sx,sy,t,ox,oy){ if(e.k==="rod") return drawRod(e,sx,sy,t); return prevEnt(e,sx,sy,t,ox,oy); }; }
-function stormFireBolts(e,tg,ph){ SFX2.laserWarn(); const offs=ph>=3?[-4.2,-1.4,1.4,4.2]:ph>=2?[-3.6,0,3.6]:[-3,0,3]; let xs=offs.map(o=>clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6));
+function stormFireBolts(e,tg,ph){ const offs=ph>=3?[-4.2,-1.4,1.4,4.2]:ph>=2?[-3.6,0,3.6]:[-3,0,3]; let xs=offs.map(o=>clamp(tg.x+o,e.ax0+0.6,e.ax1-0.6));
   /* Ableiter in der Nähe ziehen einen Blitz an; fährt der Ableiter weiter, wandert der Blitz mit (sonst ging er ab Phase 2 fast immer daneben) */ const rs=[]; for(const r of stormRods()){ if(Math.abs(r.x-tg.x)<4){ let bi=0; xs.forEach((x,i)=>{ if(Math.abs(x-r.x)<Math.abs(xs[bi]-r.x)) bi=i; }); xs[bi]=r.x; rs[bi]=r; } }
   for(const [i,x] of xs.entries()){ const b={k:"laser",rod:rs[i],x,y0:e.y-0.4,t:0,warn:ph>=3?0.95:1.05,fire:0.35,storm:true}; ents.push(b); e.bolts.push(b); } }
 function updateStorm(e,tg,face){ const ph=bossPhase(e), lo=e.ax0+2.5, hi=e.ax1-2.5, bob=Math.sin(levelTime*1.8)*0.2; bossPhaseCheck(e);

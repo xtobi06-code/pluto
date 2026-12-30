@@ -82,7 +82,7 @@ function drawGen(e,sx,sy,t){ if(!e.alive){ if(e.boom>0){ cx.fillStyle=`rgba(255,
     cx.strokeStyle=`rgba(255,122,224,${0.25+0.25*pul})`; cx.lineWidth=TS*0.06; cx.setLineDash([TS*0.2,TS*0.15]); cx.lineDashOffset=-t*TS*2; cx.beginPath(); cx.moveTo(sx,sy-TS*1.0); cx.lineTo(bx,by); cx.stroke(); cx.setLineDash([]); }
 }
 function updateLaser(e){ e.t+=TICK; const on=e.t>e.warn&&e.t<e.warn+e.fire;
-  if(e.t>e.warn&&!e.fired){ e.fired=true; SFX2.laser(); trauma=Math.min(1,trauma+0.25); }
+  if(e.t>e.warn&&!e.fired){ e.fired=true; btImpact(e); trauma=Math.min(1,trauma+0.25); }
   if(on&&!P.dead&&Math.abs(P.x-e.x)<0.5&&P.y>e.y0) hurt();
   if(on&&tick%2===0){ const gy=floorAt(Math.floor(e.x)); if(gy>=0) parts.push({x:e.x+(Math.random()-.5)*0.4,y:gy,vx:(Math.random()-.5)*5,vy:-2-Math.random()*3,t:0,life:0.35,c:"#ffb6f0",r:0.07}); }
   if(e.t>e.warn+e.fire) e.gone=true; }
