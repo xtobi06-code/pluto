@@ -15,7 +15,7 @@ function drawTile(c,x,y,sx,sy,t){
     cx.fillStyle="rgba(255,255,255,.7)"; cx.fillRect(sx+TS*0.2,sy+TS*0.08,TS*0.12,TS*0.84);
     cx.strokeStyle="rgba(45,111,156,.5)"; cx.lineWidth=TS*0.035; cx.beginPath(); cx.moveTo(sx+TS*0.5,sy+TS*0.2); cx.lineTo(sx+TS*0.65,sy+TS*0.45); cx.lineTo(sx+TS*0.45,sy+TS*0.7); cx.stroke();
     if(top){ cx.fillStyle="#dff6ff"; cx.beginPath(); cx.moveTo(sx+TS*0.1,sy); cx.lineTo(sx+TS*0.3,sy-TS*0.35); cx.lineTo(sx+TS*0.5,sy-TS*0.05); cx.lineTo(sx+TS*0.7,sy-TS*0.45); cx.lineTo(sx+TS*0.9,sy); cx.closePath(); cx.fill(); cx.strokeStyle="#2d6f9c"; cx.lineWidth=TS*0.04; cx.stroke(); } }
-  else if(c==="v") cx.drawImage(SPR.spikeDown,sx,sy);
+  else if(c==="v") cx.drawImage(SPR.spikeDecke&&(y<1||SOLID.has(tch(x,y-1)))?SPR.spikeDecke:SPR.spikeDown,sx,sy);
   else if(c==="L") drawLava(x,y,sx,sy,t);
   else if(c==="|"&&state==="editor"){ cx.strokeStyle="rgba(255,120,140,.9)"; cx.lineWidth=TS*0.08; cx.setLineDash([TS*0.15,TS*0.12]); cx.beginPath(); cx.moveTo(sx+TS/2,sy+TS*0.05); cx.lineTo(sx+TS/2,sy+TS*0.95); cx.stroke(); cx.setLineDash([]);
     cx.fillStyle="rgba(255,120,140,.9)"; cx.beginPath(); cx.moveTo(sx+TS*0.15,sy+TS/2); cx.lineTo(sx+TS*0.35,sy+TS*0.35); cx.lineTo(sx+TS*0.35,sy+TS*0.65); cx.fill(); cx.beginPath(); cx.moveTo(sx+TS*0.85,sy+TS/2); cx.lineTo(sx+TS*0.65,sy+TS*0.35); cx.lineTo(sx+TS*0.65,sy+TS*0.65); cx.fill(); }
