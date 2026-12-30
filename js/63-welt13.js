@@ -57,7 +57,7 @@ addMon("zoomer",{c:"ï",n:"Zoomer (fast, brakes before it turns)",w:0.95,h:0.62}
 // Die Jagd: Sie sprintet durch die Halle, rennt die Wand hoch und greift von dort an: mal stößt sie sich gleich von der Wand ab, mal läuft sie kopfüber am Träger entlang bis über den Spieler.
 // Ein Ring am Boden zeigt immer, wo sie landet. Drei Spulen stehen in der Halle, einige davon geladen: Landet sie an einer geladenen, bleibt sie benommen liegen, und man springt ihr auf den Rücken.
 // Phase 1: zwei Spulen geladen. Phase 2: sie täuscht an, und die Landung schickt Strom über den Boden. Phase 3: nur noch eine Spule, dafür setzt sie zweimal nach (auch das sind Gelegenheiten).
-const VO_H=6.6, VO_R=1.8, voCoils=e=>{ const m=(e.ax0+e.ax1)/2, d=Math.min(7.5,(e.ax1-e.ax0)/2-4); return [m-d,m,m+d]; };
+const VO_H=6.6, VO_R=1.8, voCoils=e=>{ const m=(e.ax0+e.ax1)/2, d=Math.min(7.5,(e.ax1-e.ax0)/2-3.2); return [m-d,m,m+d]; };
 const voLit=(e,x,r=VO_R)=>{ const C=voCoils(e); for(let i=0;i<3;i++) if(e.co&&e.co[i]&&Math.abs(C[i]-x)<r) return i; return -1; };
 /* neue Ladung: nie genau dieselbe wie zuletzt */
 function voLoad(e,ph){ const k=Math.floor(hash(e.cn=(e.cn||0)+1,31)*2)+1; e.ck=((e.ck??0)+k)%3; e.co=[0,1,2].map(i=>ph>2?i===e.ck:i!==e.ck); }
@@ -66,7 +66,7 @@ function voLand(e,ph,letzter){ const i=voLit(e,e.x); e.y=e.gY; e.ro=0; e.t=0; e.
   e.st="land"; SFX.slam(); dust(e.x,e.gY,8); if(ph===2||ph>2&&letzter) for(const d of [-1,1]) monShot(e.x+d*1.4,e.gY-0.14,d*5.4,0,0,1.6,"strom"); }
 BOSS_CALL[13]=()=>{ hiss(0.8,{vol:0.07,lp:500,mid:1800,lpTo:400,at:0.12,brown:true}); syn(110,0.6,{to:220,vol:0.06,at:0.05}); };
 /* Der Rahmen, an dem sie läuft, liegt ganz im Bild: links neben dem Eingang, rechts vor dem Ausgang */
-function voRahmen(b){ const f=L.fort; if(!f||b.vr) return; b.vr=1; b.px0=b.ax0; b.px1=b.ax1; b.ax0=Math.max(b.ax0,f.h0+1.6); b.ax1=Math.min(b.ax1,f.h1-4.9); }
+function voRahmen(b){ const f=L.fort; if(!f||b.vr) return; b.vr=1; b.px0=b.ax0; b.px1=b.ax1; b.ax0=Math.max(b.ax0,f.h0+4.1); b.ax1=Math.min(b.ax1,f.h1-4.9); }
 BOSS2[13]={cols:["#ffffff","#ff5fc8","#5ff4ff","#ffe27a"],vul:e=>e.st==="stun",
  setup(b){ b.w=1.8; b.h=1.35; b.st="ruf"; b.ro=0; b.po="rev"; b.x0=null; b.mk=null; b.hop=0; b.fe=0; b.dz=0; voLoad(b,1); },
  hurt(e){ e.st="flieh"; e.t=0; e.go=0; e.x0=null; e.mk=null; e.hop=0; e.leer=bossPhase(e)===2; },
