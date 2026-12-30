@@ -19,7 +19,6 @@ function coDealt(a,b,c){ const B=L.boss, g=CO.ids.get(b), live=B&&B.alive; if(L.
   case 5: if(g&&!g.gone){ g.gone=true; if(g.k==="mine"){ SFX.bubPop(); sparkle(g.x,g.y,"#ff9ac0",9); } } break;
   case 6: { const l=(L.lanterns||[])[b]; if(l&&!l.off&&!(l.flare>0)){ l.flare=3.5; l.on=true; l.flash=1; l.burned=false; l.cd=0; SFX.coin(); sparkle(l.x,l.y-0.6,"#bff3ff",18); trauma=Math.min(1,trauma+0.15); } break; }
   case 8: if(live&&B.md) mirrorSet(B,b,c?1:-1); break;
-  case 9: if(live&&B.bar!=null) voltSet(B,b); break;
   } }
 /* gerufene Gegner: verschwinden beim Treffer sofort aus dem Bild und zählen für den Boss auf beiden Geräten ab demselben Schritt nicht mehr */
 { const p=killEnemy; killEnemy=function(e,flip){ if(coOn()&&!CO.rx&&!CO.ap&&e.alive&&e.id>=CO_NID&&e.type!=="icicle"){ if(e.hidden&&e.kT>CO.k) return; e.hidden=true; SFX.stomp(); sparkle(e.x,e.y-0.3,"#b6ff7a",10); e.kT=coDeal(1,e.id,flip?1:0); return; } return p(e,flip); }; }
