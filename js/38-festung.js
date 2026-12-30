@@ -154,7 +154,7 @@ function drawFgate(e,sx,sy,t){ const f=L&&L.fort, T=TS, C=HALL[BG.theme]||HALL.s
   if(u>0){ cx.save(); cx.globalCompositeOperation="lighter"; const g=cx.createRadialGradient(sx,sy-T,T*0.3,sx,sy-T,T*4.5); g.addColorStop(0,`rgba(${C.glow},${0.42*u})`); g.addColorStop(1,`rgba(${C.glow},0)`); cx.fillStyle=g; cx.fillRect(sx-T*4.5,sy-T*5.5,T*9,T*6.5); cx.restore(); if(o>=1) gateArrow(sx,sy-T*3.6+Math.sin(t*5)*T*0.14,T*0.34); } }
 function gateArrow(x,y,r){ if(r<1) return; cx.save(); cx.lineJoin="round"; cx.beginPath(); cx.moveTo(x-r,y-r*0.7); cx.lineTo(x,y+r*0.8); cx.lineTo(x+r,y-r*0.7); cx.lineTo(x,y-r*0.2); cx.closePath(); cx.strokeStyle="#101a52"; cx.lineWidth=r*0.36; cx.stroke(); cx.fillStyle="#ffc23a"; cx.fill(); cx.restore(); }
 { const p=drawMechUnder; drawMechUnder=function(ox,oy,t){ p(ox,oy,t); if(!L) return; for(const e of ents) if(e.k==="fgate"){ const sx=(e.x-ox)*TS, sy=(e.y-oy)*TS; if(sx>-TS*6&&sx<SW+TS*6) drawFgate(e,sx,sy,t); }
-    const f=L.fort; if(f&&f.iy!=null&&!mpA()&&fortZone(P.x)==="hall") hallPortal((f.h0+HG_X-ox)*TS,(f.iy-oy)*TS), gateDraw((f.h0+HG_X-ox)*TS,(f.iy-oy)*TS,f.back??0,true); }; }
+    const f=L.fort; if(f&&f.iy!=null&&!mpA()&&fortZone(P.x)==="hall") BG.theme!=="neonburg"&&hallPortal((f.h0+HG_X-ox)*TS,(f.iy-oy)*TS), gateDraw((f.h0+HG_X-ox)*TS,(f.iy-oy)*TS,f.back??0,true); }; }
 
 // ---- Hintergrund wählen ----
 { const p=drawBG; drawBG=function(camX){ if(!FORT_IN[BG.theme]||!HALL[BG.theme]) return p(camX); if(L&&state!=="editor"&&L.fort){ const z=fortZone((MP.spec||P).x); if(z==="hall") return hallBG(camX); if(z==="roof") return roofBG(camX); } outBG(camX); }; }
