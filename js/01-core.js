@@ -28,7 +28,7 @@ const COYOTE = 6, BUFFER = 8;                // Ticks
 const CORNER = 0.18;                          // max. seitliches Nudging (Kacheln)
 let VIEW_H = 11, FIT = 19;                    // sichtbare Kachelhöhe; so viele Kacheln müssen mindestens nebeneinander passen
 const JUMP_ROOM = 5.3;                         // Kacheln Luft über dem Kopf im Stand                            // sichtbare Kachelhöhe
-const PW = 0.66, PH = 0.92;                   // Spieler-Hitbox
+let PW = 0.66, PH = 0.92;                     // Spieler-Hitbox (Kampagne 2: das Größen-Gerät ändert sie, siehe A1-k2-kern.js)
 
 // ---------- Canvas / Skalierung ---------------------------------
 const cv = document.getElementById("c"); let cx = cv.getContext("2d");
