@@ -2,7 +2,7 @@
 //  GERÄTE DER KAMPAGNE 2, zweiter Teil: Blink, Magnet, Burrow, Echo, Freeze, Glide
 //  Was sich im Level bewegt, steht im Level als Liste ob (Koordinaten wie im Raster) und liegt danach in L.kob2
 // ================================================================
-{ const p=k2L; k2L=function(gd,name,theme,w,h,fn){ let ob=null; const l=p(gd,name,theme,w,h,A=>{ A.ob=(...a)=>{ (ob||(ob=[])).push(a); }; fn(A); }); if(ob) l.ob=ob; return l; }; }
+{ const p=k2L; k2L=function(gd,name,theme,w,h,fn){ let ob=null; const l=p(gd,name,theme,w,h,A=>{ A.ob=(...a)=>{ if(a[0]==="wind"){ a[3]=a[3]<=2?0:a[3]+K2_UP; a[4]+=K2_UP; } else a[2]+=K2_UP; (ob||(ob=[])).push(a); }; fn(A); }); if(ob) l.ob=ob; return l; }; }
 const k2Ob=()=>{ const l=LEVELS[playOpts.idx], d=L.H-l.h; return (l.ob||[]).map(o=>[o,d]); };
 
 // ================================================================

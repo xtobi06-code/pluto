@@ -9,7 +9,9 @@ const isK2=l=>!!l&&l.id[0]==="K";
 /* o: n Name, d Satz für die Auswahl, hint Satz beim Start, c [hell, mittel, dunkel], icon(g,r,t), use(), pre(), post(inp), hold(inp), draw(ox,oy,t), under(ox,oy,t), ready() */
 function k2G(id,o){ K2[id]=Object.assign({id,c:["#ffffff","#8fb4ff","#2a3a9c"]},o); K2O.push(id); }
 /* Level bauen: A.f füllt Rechtecke (x0,x1,y0,y1,Zeichen), A.t schreibt nach rechts, A.v nach unten */
+const K2_UP=6;
 function k2L(gd,name,theme,w,h,fn){ const R=Array.from({length:h},()=>Array(w).fill(".")), A={w,h,f(x0,x1,y0,y1,c){ for(let y=Math.max(0,y0);y<=Math.min(h-1,y1);y++) for(let x=Math.max(0,x0);x<=Math.min(w-1,x1);x++) R[y][x]=c; },t(x,y,s){ [...s].forEach((c,i)=>{ if(c!==" "&&x+i<w&&y>=0&&y<h) R[y][x+i]=c; }); },v(x,y,s){ [...s].forEach((c,i)=>{ if(c!==" "&&y+i<h) R[y+i][x]=c; }); }}; fn(A);
+  /* Luft nach oben, damit niemand aus dem Bild fliegt; Wände, die oben anstoßen, wachsen mit */ if(!/^(grav|mag)$/.test(gd)){ const z=R[0].map(c=>"#BIŹśŚĢ".includes(c)?c:"."); for(let i=0;i<K2_UP;i++) R.unshift(z.slice()); h+=K2_UP; }
   const nr=K2L.filter(q=>q.gd===gd).length+1, l={id:`K-${gd}-${nr}`,n:name,t:theme,w,h,d:rleEnc(R.map(r=>r.join("")).join("")),gd}; LV_BY_ID[l.id]=LEVELS.length; LEVELS.push(l); K2L.push(l); return l; }
 
 // ---- Start, Rücksetzen --------------------------------------------
@@ -24,6 +26,8 @@ function k2Size(b){ PW=b?1.3:0.66; PH=b?1.84:0.92; }
 const K2_PL="āēĩ", K2_DO="ĀĒĨ", K2_PC=["#ffd23a","#5ff4ff","#ff7ad8"];
 { const p=mechDecode; mechDecode=function(ch,x,y){ if(!K2N) return p(ch,x,y); const k=L.k2||(L.k2={on:{},st:{}}); let i=K2_PL.indexOf(ch); if(i>=0){ (L.kpl||(L.kpl=[])).push({x,y:y+1,g:i}); return "."; } i=K2_DO.indexOf(ch); if(i>=0){ (L.kdo||(L.kdo=[])).push({x,y,g:i}); return "B"; } const G=K2[K2N], t=G.tile&&G.tile(ch,x,y,k); return t!=null?t:p(ch,x,y); }; }
 
+/* Bild: beim Fliegen mehr Platz nach oben */
+{ const p=updateCam; updateCam=function(){ if(L&&L.gd&&L.gd!=="grav"&&P&&!P.ground&&!P.win&&!MP.spec&&cam.ay!=null&&cam.ly===cam.y) cam.ay=Math.min(cam.ay,P.y-PH-2.4); p(); }; }
 // ---- Schritt ------------------------------------------------------
 const k2Me=()=>!!(L&&L.gd&&P&&!P.dead&&!P.win&&P.x>-50), k2Held=()=>keys.KeyX||keys.KeyJ||keys.ShiftLeft||keys.ShiftRight||[...pointers.values()].some(p=>p.role==="fire")||!!input.gdHeld;
 { const p=fire; fire=function(){ if(!L||!L.gd) return p(); if(!k2Me()||P.wait) return; const G=K2[L.gd]; if(P.gcd>0) return; if(G.use()===false){ P.gNo=0.25; SFX.k2no(); } }; }
