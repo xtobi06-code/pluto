@@ -59,9 +59,10 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Jedes neue Element und jeder Boss funktioniert von Anfang an im Koop und wird dort geprüft (`koop_welten.py`, `koop_bosse.py`).
 - Kein Rempeln, vier gemeinsame Herzen, der Boss zielt abwechselnd.
 
-## 9. Sternkarte des zweiten Systems
-- Zwei große Sonnen, um jede kreisen fünf Welten (9–13 und 14–18). Es muss aufgeräumt wirken, nichts darf sich überdecken.
-- Danach folgt später ein drittes System mit eigenem Aufbau.
+## 9. Sternkarten und Galaxie
+- System 1: Welten 1–8. System 2 (zwei Sonnen): 9–14, bleibt so. System 3: Welten 15–22 (acht Welten), eigener Aufbau. System 4 folgt mit Welt 23 und weiter.
+- Aufgeräumt, alle Planeten auf einen Blick, nichts darf sich überdecken. Jedes System hat eine eigene Gestalt.
+- Eine Galaxie ist der Weg von Sonnensystem zu Sonnensystem.
 
 ## 10. Bevor etwas herausgeht
 - Jedes Level: Lösung, Sterne mit Rückweg, Münzen, Sackgassen (`levelcheck.py`, `sterncheck.py`), geschwächter Sprung, Wiederholungen (`muster.py`), leere Strecken (`leere.py`).
