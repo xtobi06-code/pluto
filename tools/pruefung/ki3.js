@@ -76,3 +76,9 @@
   if(b.akt===2&&b.st==='ball'){ const D=P.x-b.x; if(Math.abs(D)<4.5&&b.bh<=0&&!(b.vor>0)){ const w=Math.sign(D)||1; if((w>0?b.ax1-P.x:P.x-b.ax0)>1.2) return {d:w,h:true}; } if(b.bh>2.2&&Math.abs(D)<4) return {d:b.bv>0?-1:1}; }
   const i=(b.akt===2?(P.x<b.x?0:1):Math.abs(P.x-c-RM_K[0])<Math.abs(P.x-c-RM_K[1])?0:1), z=c+RM_K[i], dx=Math.abs(P.x-z); if(P.kaL>0.1) return {d:0}; if(b.st==='zeigt'||b.st==='mischt'&&b.kn<b.wn-1) return {d:lauf(z+(i?-2.4:2.4),0.4)}; if(dx<2.6&&P.ground) return {d:lauf(z,0.1),j:true,h:true}; return {d:lauf(z,0.12),h:true}; };
 }
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Tilt: unter die blaue Kugel laufen und sie versetzt köpfen, damit sie zu ihm fliegt */
+ A[23]=(b,m)=>{ const k=(b.ku||[]).find(k=>!k.r); if((b.st==='wackelt'||b.st==='faellt')&&Math.abs(P.x-b.x)<3){ const w=P.x<b.ax0+3?1:P.x>b.ax1-3?-1:P.x<b.x?-1:1; return {d:w}; } if(b.st==='unten'&&Math.abs(P.x-b.x)<2.6&&P.ground) return {d:P.x<b.x?-1:1};
+  for(const r of b.ku||[]) if(r.r){ let x=r.x, y=r.y, vx=r.vx, vy=r.vy; for(let i=1;i<28;i++){ vy+=TI_G/60; x+=vx/60; y+=vy/60; if(x<b.ax0+TI_R||x>b.ax1-TI_R) vx=-vx; if(y>b.gY-TI_R){ y=b.gY-TI_R; vy=-TI_HV*0.82; } if(Math.abs(x-P.x)<1.35&&Math.abs(y-(P.y-0.6))<1.4) return {d:x>P.x?-1:1,h:true}; } }
+  if(!k) return {d:lauf((b.ax0+b.ax1)/2,2)}; let x=k.x, y=k.y, vx=k.vx, vy=k.vy, t=0; for(;t<110;t++){ vy+=TI_G/60; x+=vx/60; y+=vy/60; if(x<b.ax0+TI_R||x>b.ax1-TI_R) vx=-vx; if(y>b.gY-TI_R){ y=b.gY-TI_R; vy=-TI_HV*0.9; } if(vy>0&&y>b.gY-2.35) break; } const zx=b.x+(b.st==='schwebt'?Math.cos(b.sw)*(8+2*bossPhase(b))*(0.62+0.13*bossPhase(b))*0.6:0), v=clamp((zx-x)/0.72,-6,6), z=clamp(x-v/7,b.ax0+0.6,b.ax1-0.6); if(b.st==='treff') return {d:lauf(x+2,0.5)}; return {d:lauf(z,0.1)}; };
+}
