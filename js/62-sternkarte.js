@@ -6,7 +6,7 @@
 /* Bahnwinkel der Planeten: erst um die linke Sonne, dann um die rechte */
 function sysU(k){ const m=solM(), l=Math.ceil(m/2), q=(j,n)=>n===1?0.5:n===2?[0.2,0.62][j]:lerp(0.15,0.85,j/(n-1)), at=j=>j<l?0.5+q(j,l):1.5+q(j-l,m-l), a=clamp(Math.floor(k),0,m-1), b=Math.min(a+1,m-1); return Math.PI*(lerp(at(a),at(b),clamp(k-a,0,1))+(k<0?k*0.4:0)); }
 function sysXY(u){ const S=SH, A=Math.min(SW*0.5-SAFE*DPR-S*0.2,S*0.86); return {x:SW/2+Math.cos(u)*A,y:S*0.448+Math.sin(2*u)*S*0.2}; }
-const sysAt=pos=>sysXY(sysU(pos-SOL_N));
+/* Platz des Schiffs: gezählt ab der ersten Welt des Systems, das gerade zu sehen ist */ const sysAt=pos=>sysXY(sysU(pos-sysLo()));
 function sysGeom(i){ const p=sysAt(i), a=clamp(1-Math.abs(i-SOL.pos),0,1), e=a*a*(3-2*a); return {x:p.x,y:p.y,R:SH*(0.074+0.028*e),d:i-SOL.pos}; }
 /* Plasmabrücke: Die große Sonne gibt der kleinen Stoff ab. Sie liegt hinter beiden Sonnen und endet verdeckt unter ihnen, deshalb hat sie nirgends eine Schnittkante.
    Mehrere schmaler werdende Lagen machen den Rand weich, dazu wandern Lichtknoten hinüber */
