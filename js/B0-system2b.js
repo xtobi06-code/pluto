@@ -3,7 +3,7 @@
 //  15 Sky Harbor (Seilplattformen) · 16 Sunken Dunes (Treibsand) · 17 Giant Garden (Blütenwelle) · 18 Ghost Moor (Irrlichtstege)
 //  Element, Monster, Boss und Festung je Welt: B1–B4. Vorgaben: docs/VORGABEN.md
 // ================================================================
-const W2N=LEVELS.length/7-14; // so viele der vier Welten sind fertig
+const W2N=[15,16,17,18].filter(w=>LEVELS.some(l=>l.id===w+"-F")).length; // so viele der vier Welten sind fertig
 WORLDS.push(...[{name:"World 15 · Sky Harbor",theme:"hafen",ids:LV7(15)},{name:"World 16 · Sunken Dunes",theme:"duenen",ids:LV7(16)},{name:"World 17 · Giant Garden",theme:"garten",ids:LV7(17)},{name:"World 18 · Ghost Moor",theme:"moor",ids:LV7(18)}].slice(0,W2N));
 Object.assign(WORLD_LOOK,{
   hafen:      {sky:["#1f62c4","#6cb8f0","#ffeec4"],land:["#f6f4ff","#8fb4e4","#4a78bc"],form:"harbor",body:"daymoon",mat:"planks",g:["#a4643c","#74402a"],c:["#fff0d0","#e4b478"],b:["#ffe9c8","#d08a54","#7c4228"],sp:"#d8dcf0",stars:0},
@@ -98,7 +98,7 @@ Object.assign(BASE2,{
  moor({g,u,x,G,B,A,top,m,poly,E,door,V}){ moBaum(g,x-1.8*u,G+top*u,1.9*u,{m:"#6c8074",d:"#24383c"},5,true); g.fillStyle="#38342c"; for(const q of [-0.7,0.6]) g.fillRect(x+(m+q)*u,G+(top-0.3)*u,0.13*u,0.32*u); g.fillStyle=V(top-1.15,top-0.2,...B.h); g.fillRect(x+(m-0.8)*u,G+(top-1.1)*u,1.6*u,0.95*u); g.fillStyle="rgba(30,26,22,.35)"; for(let i=1;i<4;i++) g.fillRect(x+(m-0.8)*u,G+(top-1.1+i*0.24)*u,1.6*u,0.03*u); poly("#4c5c44",m-1.08,top-1.02,m-0.1,top-1.86,m+1.08,top-1.02); poly("#7c9460",m-1.08,top-1.02,m-0.1,top-1.86,m-0.02,top-1.62,m-0.72,top-1.02); door(m,B.w[0]); g.strokeStyle="#24201c"; g.lineWidth=0.04*u; g.beginPath(); g.moveTo(x+(m+0.98)*u,G+(top-1.04)*u); g.lineTo(x+(m+0.98)*u,G+(top-0.84)*u); g.stroke(); sHalo(g,x+(m+0.98)*u,G+(top-0.72)*u,0.6*u,"255,190,90",0.95); E(m+0.98,top-0.72,0.1,0.13,"#ffe8a8"); }});
 
 // ---- Karten anmelden ----
-for(const [i,seed] of [[14,262],[15,281],[16,305],[17,327]]){ const Wd={P:Object.assign({},M2_P6),worldW:54,groundY:7.5,seed,nodes:M2_NODES}; M2_WORLDS.push(Wd); mapStyle(Wd,i); }
+for(const [i,seed] of [[14,262],[15,281],[16,305],[17,327]]) if(WORLDS[i]){ const Wd={P:Object.assign({},M2_P6),worldW:54,groundY:7.5,seed,nodes:M2_NODES}; M2_WORLDS.push(Wd); mapStyle(Wd,i); }
 // ---- Stationen auf der Karte: je Welt eine eigene Bauform, oben immer dieselbe runde Fläche ----
 Object.assign(M2_PIL,{
  /* Holzsteg auf Pfählen, unten in den Wolken */

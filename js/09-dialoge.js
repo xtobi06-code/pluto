@@ -110,7 +110,7 @@ function mapSelect(k){
   if(k===MAP.cur) return;
   MAP.travel={to:k,seg:MAP.cur+(k>MAP.cur?0:-1),t:k>MAP.cur?0:1,dir:k>MAP.cur?1:-1};
 }
-function mapNext(){ const w=MAP.w+1; uiClick(); goSolar(); solGo(w===SOL_N?SOL_GATE[0]:w); }
+function mapNext(){ const w=MAP.w+1; uiClick(); goSolar(); if(w===SOL_N) solGo(SOL_GATE[0]); else if(sysOf(w)!==sysOf(w-1)) goGalaxy(sysOf(w)); else solGo(w); }
 function mapStart(){ if(coRoom()){ coStart(); return; } if(MAP.travel||MAP.reveal||!slotOpen(MAP.w,MAP.cur)) return; const id=WORLDS[MAP.w].ids[MAP.cur]; if(!idBuilt(id)) return; save.map={w:MAP.w,cur:MAP.cur}; persist(); goFull(); loadLevel(LV_BY_ID[id]); }
 function updateMap(dt){
   MAP.t+=dt; if(MAP.newWorld>0) MAP.newWorld-=dt;
@@ -143,7 +143,7 @@ function drawMap(dt){
     const bw=ph*1.5, bh=ph*0.62; if(coRoom()) coMapGo(px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,ph); else { const nx=MAP.sel===6&&MAP.cur===6&&!MAP.travel&&sv&&sv.done&&MAP.w<WORLDS.length-1&&worldOpen(MAP.w+1); button("Go!",px+pw-bw/2-ph*0.2,py+ph/2,bw,bh,()=>mapStart(),!nx); /* nach der Festung direkt weiter zum nächsten Planeten */ if(nx){ const x1=px+pw+SH*0.03, w1=Math.min(SH*0.5,SW-SH*0.03-x1); button("Next world",x1+w1/2,py+ph/2,w1,bh,()=>mapNext(),true); } mapEditBtn(px,py,pw,ph); } }
   else { cx.save(); cx.textAlign="center"; cx.font=font(SH*0.06,900); cx.fillStyle="#ffd45a"; cx.globalAlpha=Math.min(1,MAP.reveal.t*3); cx.fillText("New level unlocked!",SW/2,SH*0.9); cx.restore(); }
   if(MAP.fadeIn>0){ MAP.fadeIn-=dt*2.5; cx.save(); cx.globalAlpha=clamp(MAP.fadeIn,0,1); cx.fillStyle="#1c0f4a"; cx.fillRect(0,0,SW,SH); cx.restore(); }
-  if(MAP.newWorld>0){ const S=SH, a=clamp(MAP.newWorld*2,0,1)*clamp((3-MAP.newWorld)*4,0,1), t=MAP.w===SOL_N-1?"The wormhole is open!":"New world unlocked!", w=S*0.86, y=my+bs*1.2, h=S*0.11; cx.save(); cx.globalAlpha=a; cx.fillStyle="rgba(20,32,92,.88)"; hullPath(cx,SW/2-w/2,y,w,h,h*0.2); cx.fill(); hgText(t,SW/2,y+h*0.53,S*0.056,"#ffe27a","center",900,w*0.92); cx.restore(); }
+  if(MAP.newWorld>0){ const S=SH, a=clamp(MAP.newWorld*2,0,1)*clamp((3-MAP.newWorld)*4,0,1), t=MAP.w===SOL_N-1?"The wormhole is open!":sysOf(MAP.w+1)!==sysOf(MAP.w)?"A new star system is calling!":"New world unlocked!", w=S*0.86, y=my+bs*1.2, h=S*0.11; cx.save(); cx.globalAlpha=a; cx.fillStyle="rgba(20,32,92,.88)"; hullPath(cx,SW/2-w/2,y,w,h,h*0.2); cx.fill(); hgText(t,SW/2,y+h*0.53,S*0.056,"#ffe27a","center",900,w*0.92); cx.restore(); }
 }
 function mapTap(x,y){ if(MAP.reveal) return; for(const b of uiButtons){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ uiAct(b); return; } }
   if(m2Active()&&M2.cache){ let best=-1,bd=1e9; for(let k=0;k<7;k++){ const s=m2NodeScreen(k), dd=Math.hypot(x-s.x,y-(s.y+s.u*0.3)); if(dd<s.u*1.5&&dd<bd){ bd=dd; best=k; } } if(best>=0) mapSelect(best); return; } }

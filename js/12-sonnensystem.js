@@ -10,7 +10,7 @@ function solOpen(i){ return i<WORLDS.length&&worldOpen(i); }
 function worldStars(w){ let n=0,m=0; WORLDS[w].ids.forEach(id=>{ if(!idBuilt(id)) return; const c=lvStarCount(id); m+=c; n+=idStars(id).slice(0,c).filter(Boolean).length; }); return [n,m]; }
 function worldLevelsDone(w){ return WORLDS[w].ids.filter(id=>idDone(id)).length; }
 
-function goSolar(){ hideUI(); state="solar"; paused=false; SOL.pos=SOL.target=MAP.w; SOL.sys=MAP.w>=SOL_N?1:0; SOL.warp=null; SOL.vel=0; SOL.lp=null; SOL.zoom=null; SOL.enter=0; SOL.drag=null; ensureBG("krater"); }
+function goSolar(){ hideUI(); state="solar"; paused=false; SOL.pos=SOL.target=MAP.w; SOL.sys=sysOf(MAP.w); SOL.gal=null; SOL.warp=null; SOL.vel=0; SOL.lp=null; SOL.zoom=null; SOL.enter=0; SOL.drag=null; ensureBG("krater"); }
 function solSelect(i){ solGo(clamp(i,0,solCount()-1)); }
 function solEnter(i){ if(i>=WORLDS.length){ SOL.shake=0.4; SFX.bump(); return; } uiClick(); /* gesperrte Welten darf man ansehen */ if(MAP.w!==i){ MAP.w=i; MAP.cur=MAP.sel=0; save.map={w:i,cur:0}; persist(); }
   SOL.zoom={i,t:0}; }
