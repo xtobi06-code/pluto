@@ -94,3 +94,12 @@
   if(J){ const s=J.x<b.x?-1:1, dj=Math.abs(J.x-b.x), z=J.x+s*0.5; if(!P.ground&&P.jl>=(b.n===3?3:2)){ if(dj<5.2&&(m.los||P.vy<-14)) { m.los=1; return {d:hoch>GA_ST+GA_TH*b.n-0.5||Math.abs(D)>GA_R[3-b.n]+1.2?lauf(b.x+(b.bk||0)*b.dir*0.75,0.15):0,h:true}; } } if(P.jl<2) m.los=0; if(P.ground) return {d:lauf(z,0.15),j:Math.abs(P.x-z)<2.6&&Math.abs(P.x-z)>0.4||Math.abs(P.x-z)<0.4,h:true}; return {d:lauf(z,0.12),h:true}; }
   m.los=0; if(Math.abs(D)<4) return {d:weg(b.x),h:true}; if(b.wu) return {d:lauf(b.wu.x+(b.wu.x<b.x?-2.2:2.2),0.3)}; return {d:0}; };
 }
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Admiral Quack: in der Lücke stehen, bis der Stein kommt, dann hinter den goldenen Stein und anstoßen */
+ A[25]=(b,m)=>{ const D=P.x-b.x, spring=k=>(P.x-k.x)*k.v>0&&Math.abs(P.x-k.x)<2.0; for(const k of b.du) if(spring(k)&&P.y>b.gY-1.3) return {d:P.ground?(m.ld||0):0,j:P.ground,h:true};
+  if((b.st==='ducken'||b.st==='satz')&&Math.abs(P.x-b.x1)<3) return {d:P.x<b.ax0+3?1:P.x>b.ax1-3?-1:P.x<b.x1?-1:1}; if((b.st==='ducken'||b.st==='satz')&&b.x1!=null){ return {d:lauf(b.x1+(b.x1<P.x?14:-14),2)}; }
+  const S=[...new Set(b.dm.map(d=>d.s))], s=S.length>1?(D<0?-1:1):S[0]; const R=b.dm.filter(d=>d.s===s), g=R.find(d=>d.g), l=R.find(d=>d.fehlt); const weg=()=>{ const k=b.kr; if(k&&Math.abs(P.x-k.x)<1.1&&k.t>0.75&&k.t<1.6) return {d:P.x<k.x?-1:1}; return null; }; const w=weg(); if(w) return w;
+  if(b.st==='anlauf'||b.st==='stoss'&&b.t<0.9){ const e=R.filter(d=>d.f<0||d.bo).map(d=>Math.abs(d.x-b.x)); const r=Math.max(0,...e)+QK_L+0.8; if(Math.abs(D)<r) return {d:s,h:true}; return {d:0}; }
+  if(b.st==='wache'||b.st==='reihe'){ if(l) { if(!b.kr) return {d:m.ld=lauf(l.x,0.3)}; return {d:Math.abs(b.kr.x-l.x)<1.3&&b.kr.t<0.75?0:m.ld=lauf(l.x+s*2.4,0.3)}; } if(g&&g.f<0){ const u=(P.x-g.x)*s; if(!m.an&&u<1.2){ return {d:m.ld=s}; } m.an=1; if(g.up<1) return {d:0}; return {d:m.ld=-s}; } }
+  m.an=0; if(Math.abs(D)<5) return {d:s||1}; return {d:0}; };
+}
