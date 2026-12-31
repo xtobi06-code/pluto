@@ -36,6 +36,7 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - **Jeder wird auf seine eigene Art besiegt.** Kein bloßes „warten, draufspringen“. Die Umgebung, sein eigener Angriff oder ein Trick ist der Schlüssel, und der darf sich bei keinem anderen Boss wiederholen.
 - Drei Phasen, die sich nicht nur im Tempo unterscheiden. In jeder kommt etwas dazu, gern verändert sich der Raum.
 - Schwerer als die der Welten 9–14 (die waren leichter als die des ersten Systems), aber fehlerfrei schaffbar: Jeder Angriff ist angesagt, nichts trifft ohne Vorwarnung, keine Stelle, an der man sicher stehen bleiben kann.
+- **Keine Wand zwischen Spieler und Boss, hinter der man wartet**, und kein Boss, der immer wieder an derselben Stelle hängt. (Der alte Amber Rex rammte nur seinen Pfeiler: zu leicht, nicht besonders.) Nach dem Bau den Film ansehen und fragen: Bewegt sich der Kampf durch den ganzen Saal? Muss man etwas tun, das man sonst nirgends tut?
 - Hinweistexte bleiben aus. Man muss es sehen können: was gefährlich ist, was offen liegt.
 - Figuren mit Gewicht: Ein Raubtier läuft und springt, es schwebt nicht. Laufzyklus vorwärts, Füße haben Kontakt.
 - Keine Doppelungen im Aussehen. Belegt sind: Ritter mit Schwert, Golem, Wurm, Ufo, Sturmauge, Ringscheibe, Krake, **Kuttengestalt/Hirte mit Stab, Sichelträger**, Fleischblume, Zahnradriese, Anglerfisch, Kristallkaiserin, Raubkatze aus Strom. **Also keine Kutte, kein Stab, keine Sense, nichts, was so gelesen werden kann.**

@@ -60,14 +60,15 @@
   if(!best) return {d:Math.abs(D)<4?Math.sign(D):0}; const d=lauf(best[0],0.5); if(best[1]&&Math.abs(D)<4.2&&d*D<0){ if(P.ground) return {d:Math.abs(D)<2.6?-d:d,j:Math.abs(D)>=2.6,h:true}; return {d,h:true,j:P.vy>-3&&P.airJumps>0}; } if(!P.ground) return {d,h:true,j:P.vy>1&&P.airJumps>0&&Math.abs(D)<3&&b.fo!==2}; return {d}; };
 }
 { const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
- /* Amber Rex: am Pfeiler warten, nach dem Rammstoß an der Harzwand hinauf und auf die Blase */
- A[21]=(b,m)=>{ const c=(b.ax0+b.ax1)/2, px=i=>c+RX_P[i], D=P.x-b.x, tf=rxFach(b,P.x), f=rxFach(b,b.x), top=b.gY-RX_H; if(P.pte) return {d:0};
-  const hoch=(i,bis)=>{ const s=P.x<px(i)?1:-1; if(P.amb){ return P.y>bis?{d:s,j:true,h:true}:{d:s}; } if(P.ground&&Math.abs(P.x-px(i))>3.2) return {d:s}; if(P.ground) return {d:s,j:true,h:true}; if(P.ambL>0) return {d:s,h:true}; return {d:s,h:true,j:P.vy>1.5&&P.airJumps>0&&P.y>bis+0.4}; };
-  for(const w of b.wl) if((P.x-w.x)*w.d>-0.4&&Math.abs(P.x-w.x)<2.4&&P.ground) return {d:0,j:true,h:true}; for(const o of ents) if(o.k==='rxstein'&&!o.gone&&Math.abs(o.zx-P.x)<1.5&&P.ground) return {d:P.x<o.zx?-1:1};
-  if(b.st==='steckt'&&b.st2>=0) return hoch(b.st2,top-1.6);
-  if(b.st==='satzV') return {d:0}; if(b.st==='satz'){ if(Math.abs(P.x-b.zx)<3.4){ const w=P.x<b.zx?-1:1; return {d:w}; } return {d:0}; } if(b.st==='harz') return {d:0};
-  if(tf===f){ /* im selben Fach */ const i=f===0?0:f===2?1:D>0?1:0, vor=b.st==='ansatz'||b.st==='ansturm'||b.st==='bissV'||b.st==='bruell'; if(b.bl[i]<=0&&(vor||Math.abs(D)<6)){ return hoch(i,b.gY-3.7); } if(Math.abs(D)<4.5&&P.ground) return {d:Math.sign(D),j:Math.abs(D)<3.4,h:true}; return {d:lauf(px(i)-Math.sign(px(i)-P.x)*2.2,0.4)}; }
-  /* außerhalb: nahe an die Wand, hinter der er steht */ const i=tf===0?0:tf===2?1:(f===0?0:1); const s=P.x<px(i)?-1:1; return {d:lauf(px(i)+s*2.6,0.3)}; };
+ /* Amber Rex: ausweichen, wenn die Zacken anliegen von oben auf den Rücken, zum heißen Becken lenken und beim Bocken hüpfen */
+ A[21]=(b,m)=>{ const D=P.x-b.x, a=Math.abs(D), d=b.dir||1, ph=bossPhase(b), rand=w=>P.x<b.ax0+1.2?1:P.x>b.ax1-1.2?-1:w, px=rxPx(b,b.po); if(P.pte) return {d:0};
+  if(P.rx){ const rest=ph===3?(b.sz>0?RX_SA-b.sz:9):b.bz>0?RX_TE-b.bz:9, j=rest<0.3&&P.rh<=0; if(ph===3){ const L1=clamp(b.x+(b.rs||b.dir)*RX_SW,b.ax0+1.9,b.ax1-1.9), w=px-b.x, ziel=Math.abs(w)>RX_SW?Math.sign(w):Math.abs(w)<RX_SW-1.2?-Math.sign(w)||1:Math.sign(w); if(b.bz>0.2) return {d:Math.sign(w)||1,j}; return {d:Math.abs(Math.abs(w)-RX_SW)<0.6?Math.sign(w):ziel,j}; } return {d:Math.sign(px-b.x)||1,j}; }
+  for(const w of b.wl) if((P.x-w.x)*w.d>-0.4&&Math.abs(P.x-w.x)<2.4&&P.ground) return {d:0,j:true,h:true}; for(const o of ents) if(o.k==='rxstein'&&!o.gone&&Math.abs(o.zx-P.x)<1.5&&P.ground) return {d:rand(P.x<o.zx?-1:1)};
+  if(b.st==='satzV'||b.st==='satz'){ const z=b.zx??b.x; return {d:Math.abs(P.x-z)<4?rand(P.x<z?-1:1):0}; } if(b.st==='harz'||b.st==='ruf') return {d:a<5?rand(Math.sign(D)||1):0};
+  if(b.st==='ansturm'){ if(D*d>0&&a<6.8&&a>1.5&&P.ground) return {d:0,j:true,h:true}; if(!P.ground) return {d:D*d>-2.5?-d:0,h:true,j:P.vy>-8&&P.airJumps>0}; return {d:a<2.6&&D*d<0?-d:0}; }
+  if(b.st==='schwanzV'||b.st==='schwanz'){ if(D*d<0&&a<5) return P.ground?{d:b.st==='schwanzV'&&b.t<0.36?-d:0,j:b.st==='schwanz'||b.t>0.4,h:true}:{d:0,h:true}; return {d:0}; }
+  if(rxAuf(b)&&!(P.rxL>0)&&b.st!=='bissV'){ if(P.ground) return a>4.4?{d:-Math.sign(D)}:a<2.0?{d:rand(Math.sign(D)||1)}:{d:-Math.sign(D),j:true,h:true}; return {d:Math.abs(D+d*0.3)<0.25?0:-Math.sign(D+d*0.3),h:true,j:P.vy>-4&&P.airJumps>0&&P.y>b.y-3.9}; }
+  if(!P.ground) return {d:a<3.4?rand(Math.sign(D)||1):0,h:true}; return {d:a<6?rand(Math.sign(D)||1):0,j:a<3&&D*d>0&&b.st==='bissV'}; };
 }
 { const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
  /* Ringmaster: in die nähere Kanone, Flugbahn vorausrechnen, zünden */

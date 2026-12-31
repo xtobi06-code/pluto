@@ -52,7 +52,6 @@ def lf():
     L = B(268, 28, 21); G = 21; L.box(8, 150, 0, 1, 'B')
     L.on(10, 'j'); L.box(20, 22, G-8, G-1, 'B'); harz(L, 19, G-7, G-2); L.pit(23, 48); hals(L, 29, G-5); L.box(36, 37, G-15, G-6, 'B'); harz(L, 35, G-14, G-7); harz(L, 38, G-14, G-7); hals(L, 43, G-2); L.star(40, G-13); L.on(56, 'g'); L.on(64, 'C')
     L.box(72, 73, 2, G-6, 'B'); L.box(80, 82, G-12, G-1, 'B'); harz(L, 74, G-14, G-7); harz(L, 79, G-11, G-3); L.star(75, G-16); L.pit(83, 104); L.isl(84, 88, G-9, 1); hals(L, 95, G-7); L.box(102, 106, G-5, G-1, 'B'); L.on(114, 'ź', G-6); L.on(122, 'C')
-    L.pit(130, 146); hals(L, 138, G-1); L.box(136, 140, 2, G-12, 'B'); L.star(145, G-7); L.on(152, 's'); L.tail(164); c = 164+59; L.box(c-9, c-8, G-5, G-1, 'B'); L.box(c+8, c+9, G-5, G-1, 'B')
-    for x in (c-10, c-7, c+7, c+10): harz(L, x, G-5, G-2)
+    L.pit(130, 146); hals(L, 138, G-1); L.box(136, 140, 2, G-12, 'B'); L.star(145, G-7); L.on(152, 's'); L.tail(164)
     return "Fossil Keep", L
 if __name__ == "__main__": save(21, "bernstein", "knochenburg", [l1, l2, l3, l4, l5, l6, lf])
