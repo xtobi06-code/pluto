@@ -60,7 +60,7 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Kein Rempeln, vier gemeinsame Herzen, der Boss zielt abwechselnd.
 
 ## 9. Sternkarten und Galaxie
-- System 1: Welten 1–8. System 2 (zwei Sonnen): 9–14, bleibt so. System 3: Welten 15–22 (acht Welten), eigener Aufbau. System 4 folgt mit Welt 23 und weiter.
+- System 1: Welten 1–8. System 2 (zwei Sonnen): 9–14, bleibt so. System 3: Welten 15–22 (acht Welten), eigener Aufbau. System 4 „Comet Veil“: Welten 23–30 (acht Welten auf einer Welle, `docs/WELTEN4.md`). Das nächste beginnt mit Welt 31.
 - Aufgeräumt, alle Planeten auf einen Blick, nichts darf sich überdecken. Jedes System hat eine eigene Gestalt.
 - Eine Galaxie ist der Weg von Sonnensystem zu Sonnensystem.
 

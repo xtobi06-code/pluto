@@ -10,5 +10,15 @@ Je Welt sechs Level und eine Festung. Regeln: VORGABEN.md. Eine Datei je Welt (`
 | 27 | Maple Hollow | Ahornblätter: ǔ schaukelt hinunter, ŀ ŉ gleiten 18 Felder; 27-3 geht von oben nach unten | Watch owl (ǵ): sieht nur Bewegung, stehen bleiben, solange die Augen offen sind | Bristleback: Igel, dessen Stacheln Laub aufspießen. Durch Laubhaufen locken, bis er als Laubkugel niesen muss | Scarecrow |
 | 28 | Firework Bay | Raketen zum Aufspringen (ŏ hoch, ĕ ĭ schräg), oben schleudern sie einen weiter | Fizzle (ǫ): zündet die eigene Lunte, rennt los, reißt andere Monster mit | Professor Whizbang: Roter Panda unter einem Lampion, zu hoch für Sprünge. Mit seinen Raketen über ihn; Phase 2 nur eine trockene, Phase 3 zündet sie eine Flamme auf der Zündschnur | Skyrocket |
 | 29 | Rift Ruins | Risse paarweise (ĸ Boden, ǰ Decke, ȧ ȯ Wand): Fallgeschwindigkeit bleibt erhalten, jeder Durchgang im Fall gibt einen Ring (P.wlC 0–3) und mehr Höhe/Weite. Seitlich reicht es mit einem Ring sicher 8 Felder, mit dreien 12 | Diskuswerfer (ȟ): die Scheibe ist unten gefährlich, oben ein Fahrstuhl hin und zurück | Janus: Marmorbüste mit zwei Gesichtern. Zwischen Boden- und Deckenriss fallen, bis drei Ringe leuchten, dann auf den Kopf; er kneift Risse zu, zerbricht in zwei Hälften (nur die wache zählt), am Ende sind die Risse über Kreuz verbunden. Risse schlucken seinen Blick | Twofold |
+| 30 | Comet Heart (Finale) | Sterne (ư) nacheinander berühren oder anschießen: dazwischen zieht sich eine Lichtlinie, die neun Sekunden trägt, auch schräg (bis 13 Felder, Steigung 0,85). Jeder Stern gibt einen Schwung nach oben. Abstände: 8–9 eben, 8 bei 2 hinauf, 7 bei 3 hinauf; der zweite Stern höchstens 4 über dem Boden und 5 hinter der Kante. 30-5 enthält ein Stück aus jeder Welt des Systems | Star weaver (ǩ): sitzt auf einem Stern und läuft über jede Linie, die man dort anschließt | Cetus: Wal, der die Sterne verschluckt hat. Linie durch seinen Leib ziehen, während er zwischen zwei Sternen schwimmt; Phase 2 hält die erste ihn nur fest, eine zweite muss durch ihn; Phase 3 ein geschlossenes Dreieck um ihn. Zuletzt gibt er die Sterne frei und wird selbst zum Sternbild | Starwright |
 
 Nicht noch einmal Neon: Das ist Welt 13.
+
+
+## Lehren aus diesem System
+- Plattformen, deren Höhe vom eigenen Spieler abhängt (Lichtlinien), dürfen im Weltschritt des Koop nicht bewegt werden (`P.x<-50` → nichts tun), und der Mitspieler braucht dort seine eigene Höhe (`81-koop.js`, Zeile mit `r.pl`).
+- Ein Monster, das zwei Spieler zugleich auslösen können, entscheidet nach Parität der Zeit; zustandsgetriebene Monster gehören in `CO_TAKT`.
+- Schienen, Risse, Raketen: Alles, was nur an der Zeit hängt, muss auch `levelcheck.py` kennen (Liste `FN`, Ausnahme bei `TE`, Zustand `L.xxS`).
+- Kein Boss steht direkt nach dem Loskommen dort, wo man selbst steht: kurze Schonzeit (`e.gn`).
+- Im Bosssaal bleiben Boden und alles, was man braucht, immer im Bild (Kamera fest in der Höhe).
+- Ein einzelner hoher Ton ist am Handy lauter als ein ganzer Aufprall: mit `boss_ton.py` prüfen, Ziel unter 35.
