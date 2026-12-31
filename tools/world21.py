@@ -24,8 +24,8 @@ def l3():
     # hohler Baum: Harzschächte im Zickzack
     W, H = 50, 64; L = B(W, H, 59); G = 59
     L.box(0, 1, 5, G-1, '#'); L.box(W-2, W-1, 5, G-1, '#'); L.on(14, 'g')
-    L.box(30, 31, G-14, G-1, '#'); L.box(23, 24, G-17, G-5, '#'); harz(L, 25, G-16, G-6); harz(L, 29, G-13, G-3); L.star(20, G-14); L.isl(18, 20, G-12, 1); L.isl(32, 40, G-14, 2); L.put(36, G-15, 'C'); harz(L, 22, G-14, G-6)
-    harz(L, W-3, G-24, G-17); L.box(40, 41, G-28, G-19, '#'); harz(L, 42, G-27, G-20); L.star(44, G-29); L.isl(30, 39, G-22, 2); L.put(33, G-23, 's'); L.isl(20, 24, G-25, 1); L.put(21, G-26, 'C')
+    L.box(30, 31, G-14, G-1, '#'); L.box(23, 24, G-17, G-5, '#'); harz(L, 25, G-16, G-6); harz(L, 29, G-13, G-3); L.star(20, G-14); L.isl(18, 20, G-12, 1); L.isl(32, 41, G-14, 2); L.put(36, G-15, 'C'); harz(L, 22, G-14, G-6)
+    harz(L, W-3, G-24, G-16); L.box(40, 41, G-28, G-19, '#'); harz(L, 42, G-27, G-20); L.star(44, G-29); L.isl(30, 39, G-22, 2); L.put(33, G-23, 's'); L.isl(20, 24, G-25, 1); L.put(21, G-26, 'C')
     hals(L, 14, G-27); L.isl(5, 8, G-33, 1); L.box(12, 13, G-46, G-37, '#'); harz(L, 2, G-45, G-35); harz(L, 11, G-45, G-38); L.star(6, G-47); L.isl(14, 22, G-46, 2); L.put(18, G-47, 'C')
     L.isl(27, 29, G-48, 1); L.box(34, 35, G-54, G-48, '#'); harz(L, 33, G-53, G-49); L.isl(36, 47, G-52, 2); L.put(40, G-53, 'j'); L.put(44, G-53, 'F'); return "Hollow Tree", L
 def l4():
