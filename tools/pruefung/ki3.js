@@ -128,3 +128,13 @@
   let q=null, bd=99; for(const r of R){ if(r.nass||rkZeit(r)>=0) continue; let w=2.6; if(ph===3){ if(!b.fl||b.fl.t<0.7) continue; const k=(r.x-b.fl.x)*b.fl.s; if(k<1) continue; w=k/6.2+2.4; } const d=Math.abs(bx(w)-r.x)+Math.abs(P.x-r.x)*0.25; if(d<bd){ bd=d; q=r; } } if(!q) return {d:lauf(R[1].x+2.2,0.4)}; const dx=q.x-P.x, a=Math.abs(dx), w=ph===3?(q.x-b.fl.x)*b.fl.s/6.2:0.4, gut=Math.abs(bx((ph===3?w:0.4)+2.3)-q.x)<4.2&&b.st==='schwebt';
   if(P.ground&&!P.plat){ if(a>2.7) return {d:Math.sign(dx)}; if(a<1.5) return {d:-Math.sign(dx)||1}; return gut&&(ph<3||w<1.7)?{d:Math.sign(dx),j:true,h:true}:{d:0}; } return {d:lauf(q.x,0.15),h:true,j:P.vy>0&&P.airJumps>0&&hoch<2.1}; };
 }
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Janus: über einen Riss springen, in der Schleife bleiben, bis drei Ringe leuchten, dann auf den wachen Kopf hinaussteuern */
+ A[29]=(b,m)=>{ const R=b.ri.map(n=>L.wl[n]), U=R.filter(q=>q.d==='u'&&!q.aus&&!q.fl), ph=bossPhase(b), c=P.wlC||0, c0=(b.ax0+b.ax1)/2, zx=b.zwei>0.5&&b.wa===1?2*c0-b.x:b.x, z2=b.zwei>0.5?2*c0-b.x:b.x, hoch=b.gY-P.y, bl=b.bl, rand=w=>P.x<b.ax0+1?1:P.x>b.ax1-1?-1:w;
+  if(!P.ground&&c){ const u=R.reduce((p,q)=>Math.abs(q.x-P.x)<Math.abs(p.x-P.x)?q:p), dz=zx-P.x; if(m.los&&hoch<2.4&&Math.abs(dz)>2.6) m.los=0; if(c>=3&&b.st!=='treff'&&!(b.binv>0)&&!(b.zwei>0.02&&b.zwei<0.98)&&P.vy>0&&hoch>6&&Math.abs(dz)<6.8) m.los=1; if(m.los) return {d:lauf(zx,0.3),j:P.airJumps>0&&P.vy>4&&hoch<6.4&&Math.abs(dz)>1.6,h:true}; if(bl&&(b.st==='blick'&&b.t<0.45||b.t>0.5)&&hoch<4.6&&hoch>1.7&&P.vy>0&&P.airJumps>0) return {d:lauf(u.x,0.12),j:true,h:true}; return {d:lauf(u.x,0.12),h:true}; }
+  m.los=0; for(const d of b.dr) if(!d.da&&d.t>0.15&&Math.abs(d.x-P.x)<1.25&&P.ground) return {d:rand(P.x<d.x?-1:1)};
+  if(bl&&(b.st==='blick'||b.t>0.62)&&P.ground) return {d:0,j:true,h:true}; if(bl&&!P.ground&&P.airJumps>0&&P.vy>3&&hoch<2.6&&hoch>1.3) return {d:0,j:true,h:true};
+  for(const x of [zx,z2]) if(Math.abs(P.x-x)<2.3&&hoch<3.4){ return {d:rand(P.x<x?-1:1)}; }
+  if(!U.length) return {d:0}; const u=U.slice().sort((p,q)=>Math.abs(p.x-P.x)+(Math.min(Math.abs(p.x-zx),Math.abs(p.x-z2))<2.4?20:0)-Math.abs(q.x-P.x)-(Math.min(Math.abs(q.x-zx),Math.abs(q.x-z2))<2.4?20:0))[0], dx=u.x-P.x; const im=[zx,z2].find(x=>(x-P.x)*dx>0&&Math.abs(x-P.x)<Math.abs(dx)); if(im!=null&&Math.abs(im-P.x)<4.2) return P.ground?{d:Math.abs(im-P.x)<3.4?rand(-Math.sign(dx)):Math.sign(dx),j:Math.abs(im-P.x)>3.4,h:true}:{d:Math.sign(dx),h:true,j:P.vy>-3&&P.airJumps>0};
+  if(!P.ground) return {d:lauf(u.x,0.12),h:true,j:P.airJumps>0&&P.vy>0&&Math.abs(dx)<1.2&&hoch>1.6&&hoch<3.2}; return {d:Math.sign(dx)||1,j:Math.abs(dx)<2.3,h:true}; };
+}
