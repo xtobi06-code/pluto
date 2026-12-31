@@ -36,3 +36,43 @@
   if(l&&b.st==='laeuten'){ const G=OM_G[ph-1], R=OM_R[ph-1], tr=3*G-b.t, s=l.x>b.x?1:-1, D=Math.abs(b.x-l.x)-R-0.3, v=(P.x-l.x)*s; if(D>OM_V[ph-1]*tr&&Math.abs(l.vx)<3) return {d:lauf(rand(l.x+s*R*0.4),0.6)}; if(v<-0.3){ m.u=0; return {d:s}; } if(l.vx*s>3&&v<2) return {d:s}; /* vor der Laterne: zurück über sie springen */ if(!P.ground) return {d:-s,h:true}; return {d:-s,j:v<2.4&&v>0.6,h:true}; }
   if(b.st==='moor'||b.st==='griff'||b.st==='hol') return {d:0}; /* sonst Abstand zum Ende, an dem er steht */ const D=P.x-b.x, zu=b.x<c?1:-1, z=b.st==='rand'||b.st==='hebt'?(b.x<c?b.ax0+13:b.ax1-13):b.x+(D<0?-9:9); if(Math.abs(D)<3.4&&(z-P.x)*D<0) return {d:Math.sign(z-P.x),j:true,h:true}; return {d:lauf(rand(z),0.8)}; };
 }
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Ironhorn: über die Lok springen, vor dem Hebel warten, für den Eisenwagen ziehen und über alles hüpfen, was rollt */
+ A[19]=(b,m)=>{ const d=b.dir, D=(P.x-b.x)*d; if(b.st==='fahrt'||b.st==='pfeif'){ if(b.st==='fahrt'&&D>-3){ if(P.ground) return {d:0,j:D<b.v*0.42+2.7,h:true}; return {d:D<4?-d:0,h:true,j:P.vy>-4&&P.airJumps>0}; } if(b.st==='pfeif'){ const z=b.x+d*17; return {d:D>0&&D<9?d:lauf(clamp(z,b.ax0+3,b.ax1-3),1)}; } return {d:0}; }
+  const hx=ihHeb(b), bx=ihPuf(b), z=hx-d*1.7, V=IH_V[bossPhase(b)-1]; if(b.st!=='laden'&&b.st!=='schub') return {d:0};
+  /* ausweichen */ for(const w of b.wg){ const q=(P.x-w.x)*w.d; if(q>-2.2&&q<w.v*0.27+2.0){ if(P.ground&&P.plat==null) return {d:0,j:true,h:true}; if(!P.ground) return {d:w.f||w.ret?-w.d:0,h:true,j:w.f&&P.vy>-2&&P.airJumps>0&&q>-1}; } if(P.plat&&P.plat.type==='iw'){ return {d:w.ret?-w.d:0,j:w.ret,h:true}; } }
+  const e=b.wg.find(w=>!w.f&&!w.ret), f=b.wg.filter(w=>w.f&&!w.ret&&(!e||(e.x-w.x)*d<0)); if(b.pu>0||!e) return {d:lauf(z,0.3)}; const tE=((bx-e.x)*d-1.5)/e.v, tF=f.length?Math.max(...f.map(w=>((bx-w.x)*d-0.5)/w.v)):-1; if(tF<0.05&&tE<IH_AN[bossPhase(b)-1]-0.25) return {d:lauf(hx,0.2)}; return {d:lauf(z,0.3)}; };
+}
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Thousandfold: auf eine Seite stellen, auf deren Gegenseite er sitzt; sonst ausweichen */
+ A[20]=(b,m)=>{ if(P.pgn) return {d:0}; const F=tfSeiten(), D=P.x-b.x, W=x=>clamp(x,b.ax0+0.8,b.ax1-0.8), weg=(x,r)=>{ if(Math.abs(P.x-x)>r) return null; const w=P.x<b.ax0+r?1:P.x>b.ax1-r?-1:P.x<x?-1:1; return {d:w}; };
+  const ok=q=>{ const [s,u]=pgLage(q); return u<0&&P.plat===q.pl&&tfZone(q,1-s,b.x,0.2)&&P.pgl!==q.n+1; };
+  if(b.st==='platt'||b.st==='schreck') return {d:0};
+  for(const f of ents) if(f.k==='tffeder'&&!f.gone&&Math.abs(f.x-P.x)<1.1&&f.y>P.y-3.2) return {d:f.x<P.x?1:-1};
+  if(b.st==='hop'||b.st==='satz'){ const re=Math.max(0,(-b.vy+Math.sqrt(b.vy*b.vy+76*Math.max(0,b.gY-b.y)))/38), z=b.x+b.vx*re, r=weg(z,b.st==='satz'?3:2.5); if(r) return r; }
+  if((b.st==='maul'&&b.t>0.42||b.st==='zunge'&&b.t<0.45)&&D*b.dir>0&&Math.abs(D)<9.6) return {d:Math.abs(D)<3.5?b.dir:0,j:P.ground||P.vy>0&&P.airJumps>0,h:true};
+  if(b.st==='sprint'&&D*b.dir>-0.5){ if(P.ground) return {d:0,j:Math.abs(D)<5.6,h:true}; return {d:-b.dir,h:true,j:P.vy>-3&&P.airJumps>0}; } if(b.st==='sprint'&&!P.ground) return {d:-b.dir,h:true};
+  if(b.st==='lauer') return {d:Math.abs(D)<4?Math.sign(D):0};
+  if(b.st==='ziel'||b.st==='flug'){ const c=F.map(q=>{ const [s,u]=pgLage(q); return u<0&&tfZone(q,1-s,b.zx,0)?q.hx+(s?1:-1)*2.4:null; }).filter(x=>x!=null).sort((p,q)=>Math.abs(p-P.x)-Math.abs(q-P.x))[0]; if(c!=null&&b.st==='ziel'||c!=null&&Math.abs(P.x-b.zx)>1.8) return {d:lauf(c,0.4)}; return weg(b.zx,2.2)||{d:0}; }
+  if(b.fo===2&&(b.st==='kreis'||b.st==='auf'||b.st==='sitz'||b.st==='falten')){ const z=F.map(q=>{ const [s,u]=pgLage(q); return u<0?q.hx+(s?-1:1)*2.2:null; }).filter(x=>x!=null&&(b.st==='kreis'||Math.abs(x-b.x)>4)).sort((p,q)=>Math.abs(p-P.x)-Math.abs(q-P.x))[0]; if(z!=null){ const dx=z-P.x; if(Math.abs(dx)<0.4) return {d:0}; if((z-b.x)*D<0&&Math.abs(D)<3.4&&b.st!=='kreis') return {d:Math.sign(D)}; return {d:Math.sign(dx)}; } }
+  const g=F.find(ok); if(g&&(b.y>b.gY-0.1||b.st==='hop')) return {d:0};
+  let best=null, bs=99; const am=b.y>b.gY-0.1&&b.st!=='zunge'&&b.st!=='maul'; for(const q of F){ const [s,u]=pgLage(q); if(u>=0) continue; const v=s?1:-1, zu=am&&tfZone(q,1-s,b.x,0.4), sp=q.hx+v*(zu?q.len-1.1:q.len+1.3), quer=(sp-b.x)*D<0; if(sp<b.ax0+0.6||sp>b.ax1-0.6) continue; const k=(zu?0:6+Math.abs(q.hx-v*3-b.x)*0.5)+Math.abs(sp-P.x)*0.5+(quer?5:0); if(k<bs){ bs=k; best=[sp,quer,zu]; } }
+  if(!best) return {d:Math.abs(D)<4?Math.sign(D):0}; const d=lauf(best[0],0.5); if(best[1]&&Math.abs(D)<4.2&&d*D<0){ if(P.ground) return {d:Math.abs(D)<2.6?-d:d,j:Math.abs(D)>=2.6,h:true}; return {d,h:true,j:P.vy>-3&&P.airJumps>0}; } if(!P.ground) return {d,h:true,j:P.vy>1&&P.airJumps>0&&Math.abs(D)<3&&b.fo!==2}; return {d}; };
+}
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Amber Rex: am Pfeiler warten, nach dem Rammstoß an der Harzwand hinauf und auf die Blase */
+ A[21]=(b,m)=>{ const c=(b.ax0+b.ax1)/2, px=i=>c+RX_P[i], D=P.x-b.x, tf=rxFach(b,P.x), f=rxFach(b,b.x), top=b.gY-RX_H; if(P.pte) return {d:0};
+  const hoch=(i,bis)=>{ const s=P.x<px(i)?1:-1; if(P.amb){ return P.y>bis?{d:s,j:true,h:true}:{d:s}; } if(P.ground&&Math.abs(P.x-px(i))>3.2) return {d:s}; if(P.ground) return {d:s,j:true,h:true}; if(P.ambL>0) return {d:s,h:true}; return {d:s,h:true,j:P.vy>1.5&&P.airJumps>0&&P.y>bis+0.4}; };
+  for(const w of b.wl) if((P.x-w.x)*w.d>-0.4&&Math.abs(P.x-w.x)<2.4&&P.ground) return {d:0,j:true,h:true}; for(const o of ents) if(o.k==='rxstein'&&!o.gone&&Math.abs(o.zx-P.x)<1.5&&P.ground) return {d:P.x<o.zx?-1:1};
+  if(b.st==='steckt'&&b.st2>=0) return hoch(b.st2,top-1.6);
+  if(b.st==='satzV') return {d:0}; if(b.st==='satz'){ if(Math.abs(P.x-b.zx)<3.4){ const w=P.x<b.zx?-1:1; return {d:w}; } return {d:0}; } if(b.st==='harz') return {d:0};
+  if(tf===f){ /* im selben Fach */ const i=f===0?0:f===2?1:D>0?1:0, vor=b.st==='ansatz'||b.st==='ansturm'||b.st==='bissV'||b.st==='bruell'; if(b.bl[i]<=0&&(vor||Math.abs(D)<6)){ return hoch(i,b.gY-3.7); } if(Math.abs(D)<4.5&&P.ground) return {d:Math.sign(D),j:Math.abs(D)<3.4,h:true}; return {d:lauf(px(i)-Math.sign(px(i)-P.x)*2.2,0.4)}; }
+  /* außerhalb: nahe an die Wand, hinter der er steht */ const i=tf===0?0:tf===2?1:(f===0?0:1); const s=P.x<px(i)?-1:1; return {d:lauf(px(i)+s*2.6,0.3)}; };
+}
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Ringmaster: in die nähere Kanone, Flugbahn vorausrechnen, zünden */
+ A[22]=(b,m)=>{ const c=(b.ax0+b.ax1)/2; if(P.kf>0) return {d:0}; if(P.kan){ const i=P.kan-1, q=rmMund(b,i); let vx=q[2]*RM_VS, vy=q[3]*RM_VS, x=q[0], y=q[1]+0.6; const ph=b.akt; for(let k=1;k<70;k++){ x+=vx/60; vy+=RM_G/60; y+=vy/60; if(y>=b.gY) break; let bx=b.x, by=b.y, w=0.5, o=2.2, u=0; if(b.st==='trapez'){ const s=b.sw+k/60, th=0.8*Math.sin(s*1.32)*Math.min(1,s/1.5); bx=c+Math.sin(th)*9; by=b.gY-13.4+Math.cos(th)*9+1.1; } else if(b.st==='ball'){ bx=b.x+b.bv*k/60; w=1.2; u=3; } else if(b.st==='wahl'||b.st==='mischt'&&b.kn>=b.wn){ w=1; if([0,1,2].some(j=>j!==b.im&&b.kp!==j&&Math.abs(x-rmKx(b,j,1))<1.9&&y>b.gY-7.2&&y-1.2<b.gY-3.4)) return {d:0}; } else return {d:0}; if(Math.abs(x-bx)<w&&y>by-o&&y-1.2<by+u) return {d:0,j:P.kt>0.16}; } return {d:0}; }
+  for(const o of ents) if(o.k==='rmkarte'&&!o.gone){ const T0=Math.hypot(P.x-o.x,P.y-0.6-o.y)/Math.hypot(o.vx,o.vy); if(T0<0.45){ const s=o.vx*(P.y-0.6-o.y)-o.vy*(P.x-o.x); if(Math.abs(s)/Math.hypot(o.vx,o.vy)<1.3) return P.ground&&Math.abs(o.vy)<4?{d:0,j:true,h:true}:{d:s>0?-1:1}; } }
+  if(b.akt===2&&b.st==='ball'){ const D=P.x-b.x; if(Math.abs(D)<4.5&&b.bh<=0&&!(b.vor>0)){ const w=Math.sign(D)||1; if((w>0?b.ax1-P.x:P.x-b.ax0)>1.2) return {d:w,h:true}; } if(b.bh>2.2&&Math.abs(D)<4) return {d:b.bv>0?-1:1}; }
+  const i=(b.akt===2?(P.x<b.x?0:1):Math.abs(P.x-c-RM_K[0])<Math.abs(P.x-c-RM_K[1])?0:1), z=c+RM_K[i], dx=Math.abs(P.x-z); if(P.kaL>0.1) return {d:0}; if(b.st==='zeigt'||b.st==='mischt'&&b.kn<b.wn-1) return {d:lauf(z+(i?-2.4:2.4),0.4)}; if(dx<2.6&&P.ground) return {d:lauf(z,0.1),j:true,h:true}; return {d:lauf(z,0.12),h:true}; };
+}
