@@ -27,8 +27,10 @@ class B(Lv):
         s.box(x0+80, x0+81, 0, G-1, 'B'); s.put(x0+99, G-1, 'F'); s.put(x0+91, G-2, 'o'); s.put(x0+95, G-2, 'o'); s.put(x0+93, G-3, 'o')
         for a, b, y, c in plats: s.row(x0+a, x0+b, y, c)
 MZ = json.load(open(f'{R}/tools/muenzen.json')) if os.path.exists(f'{R}/tools/muenzen.json') else {}
+# zusätzliche Monster in ruhigen Strecken (dichte.py)
+DI = json.load(open(f'{R}/tools/dichte.json')) if os.path.exists(f'{R}/tools/dichte.json') else {}
 def save(w, theme, fort, fns):
     out = []
     for i, f in enumerate(fns):
-        k = 'F' if i == 6 else str(i+1); n, L = f(); [L.put(x, y, 'o') for x, y in MZ.get(f'{w}-{k}', []) if L.rows()[y][x] == '.']; o = enc(f"{w}-{k}  {n}", fort if i == 6 else theme, L); o["id"] = f"{w}-{k}"; out.append(o); st = o["d"].count('*'); assert sum(r.count('*') for r in L.rows()) == 3, (o["n"], 'Sterne'); print(o["n"], o["w"], o["h"])
+        k = 'F' if i == 6 else str(i+1); n, L = f(); [L.put(x, y, 'o') for x, y in MZ.get(f'{w}-{k}', []) if L.rows()[y][x] == '.']; [L.put(x, y, c) for x, y, c in DI.get(f'{w}-{k}', []) if L.rows()[y][x] in '.o']; o = enc(f"{w}-{k}  {n}", fort if i == 6 else theme, L); o["id"] = f"{w}-{k}"; out.append(o); st = o["d"].count('*'); assert sum(r.count('*') for r in L.rows()) == 3, (o["n"], 'Sterne'); print(o["n"], o["w"], o["h"])
     json.dump(out, open(f'{R}/levels/welt{w}.json', 'w'), ensure_ascii=False, indent=1)

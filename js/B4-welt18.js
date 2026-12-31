@@ -30,7 +30,7 @@ SFX.schnabel=()=>{ hiss(0.12,{vol:0.07,lp:2600,lpTo:900,hp:480,at:0.004}); clank
 // ---- Boss: Old Mire. Beim dritten Glockenschlag greift das Moor nach allem, was nicht im Laternenlicht steht ----
 // Der Fährmann aus Rinde und Moos wirft seine Laterne in den Saal. Man rennt sie weg von ihm und bleibt selbst im Licht: Steht er beim dritten Schlag im Dunkeln, packt ihn sein eigenes Moor.
 // Phase 1 großer Lichtkreis · Phase 2 kleiner, dazu ein falsches Licht · Phase 3 noch kleiner, zwei falsche, er rudert schneller; zwischen den Runden Schlammwürfe und die Fahrt mit dem Kahn
-const OM_R=[5.4,4.6,3.9], OM_V=[3.3,3.9,4.5], OM_G=[1.05,0.95,0.86];
+const OM_R=[4.8,4.1,3.5], OM_V=[3.6,4.3,4.9], OM_G=[0.98,0.88,0.8];
 BOSS_CALL[18]=()=>{ /* tiefes Knarren und Unken */ hiss(0.8,{vol:0.06,lp:700,mid:1200,lpTo:420,hp:240,at:0.25,trem:9}); syn(110,0.8,{to:82,vol:0.07,at:0.15}); syn(220,0.6,{to:174,vol:0.03,at:0.15,vib:0.05,vf:5}); };
 SFX.moorGlocke=(n)=>{ [196,392.4,588,784,1080].forEach((f,i)=>syn(f*(n===3?0.84:1),[2.2,1.6,1.1,0.7,0.4][i],{vol:[0.036,0.036,0.026,0.016,0.009][i],at:0.004})); hiss(0.05,{vol:0.05,lp:2600,lpTo:900,hp:600,at:0.002}); };
 SFX.laterne=()=>{ clank(880,0,0.03,0.18,3600); clank(1240,0.07,0.018,0.14,4200); hiss(0.12,{vol:0.05,lp:2400,lpTo:900,hp:500,at:0.004}); }; SFX.moorGriff=()=>{ hiss(0.7,{vol:0.13,lp:800,mid:1500,lpTo:350,hp:200,at:0.05,trem:14}); syn(98,0.5,{to:62,vol:0.09,at:0.01}); }; SFX.moorPlatsch=()=>{ hiss(0.22,{vol:0.08,lp:1300,lpTo:400,hp:220,at:0.005}); btBub(3,0.02,260,420,0.18); };
@@ -50,7 +50,7 @@ BOSS2[18]={cols:["#c8d8a0","#7c9460","#ffb45a","#8a7c64"],vul:e=>e.st!=="griff",
    case "griff": if(e.t<0.05) e.R=OM_R[ph-1]; if(e.t>1.9&&!L.bossDead){ e.st="hol"; e.t=0; } break;
    case "hol": /* die Laterne fliegt zurück in seine Hand */ if(l){ const zx=e.x+e.dir*1.2, zy=e.gY-2.2, k=1-Math.exp(-TICK*7); l.fl=2; l.x+=(zx-l.x)*k; l.y+=(zy-l.y)*k; if(e.t>0.55){ e.la=null; e.fa=[]; SFX.laterne(); } } if(e.t>0.75){ e.la=null; e.st=["schlamm","fahrt"][e.n%2]; if(ph===1&&e.n<2) e.st="schlamm"; e.t=0; e.sk=0; e.fd=0; } break;
    /* Schlammwürfe: drei Klumpen, jeder dorthin, wo man gerade steht */
-   case "schlamm": e.dir=tg.x<e.x?-1:1; if(e.sk<ph+1&&e.t>0.55+e.sk*0.55){ e.sk++; const T=0.95, x=clamp(tg.x,e.ax0+0.8,e.ax1-0.8); ents.push({k:"schlammk",m3:1,temp:1,x:e.x+e.dir*1.1,y:e.gY-2.6,ox:e.x,oy:e.gY-2.6,vx:(x-e.x-e.dir*1.1)/T,vy:(2.6-0.5*30*T*T)/T,by:e.gY,zx:x,T,t:0}); SFX.moorPlatsch(); } if(e.t>0.55+(ph+1)*0.55+0.8){ e.st="rand"; e.t=0; } break;
+   case "schlamm": e.dir=tg.x<e.x?-1:1; if(e.sk<ph+2&&e.t>0.5+e.sk*0.46){ e.sk++; const T=0.95, x=clamp(tg.x,e.ax0+0.8,e.ax1-0.8); ents.push({k:"schlammk",m3:1,temp:1,x:e.x+e.dir*1.1,y:e.gY-2.6,ox:e.x,oy:e.gY-2.6,vx:(x-e.x-e.dir*1.1)/T,vy:(2.6-0.5*30*T*T)/T,by:e.gY,zx:x,T,t:0}); SFX.moorPlatsch(); } if(e.t>0.5+(ph+2)*0.46+0.7){ e.st="rand"; e.t=0; } break;
    /* Fahrt: paddelt los und rauscht durch den Saal */
    case "fahrt": if(!e.fd){ e.fd=tg.x<e.x?-1:1; e.fz=e.fd<0?lo:hi; if(Math.abs(e.fz-e.x)<9){ e.fd=-e.fd; e.fz=e.fd<0?lo:hi; } e.dir=e.fd; } if(e.t>0.85){ const v=[8.2,9.2,10.2][ph-1]; e.x=clamp(e.x+e.fd*v*TICK,lo,hi); e.dir=e.fd; e.ru=(e.ru||0)+v*TICK; if(tick%2===0) parts.push({x:e.x-e.fd*1.4,y:e.gY-0.05,vx:-e.fd*(1+Math.random()*3),vy:-2-Math.random()*4,t:0,life:0.45,c:Math.random()<0.5?"#5c7a4c":"#a8c088",r:0.1,g:16}); if(tick%14===0) SFX.moorPlatsch(); if(e.x===e.fz){ trauma=Math.min(1,trauma+0.3); SFX.bump(); e.st="rand"; e.t=0; } } break;
    default: e.st="ruf"; e.t=0; }

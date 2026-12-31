@@ -380,6 +380,7 @@ function updateEnt(e){
     if(solidAt(Math.floor(e.x+Math.sign(e.vx)*0.15),Math.floor(e.y-0.18))||e.life<=0){ e.gone=true; sparkle(e.x,e.y-0.2,"#ffb347",6); break; }
     if(tick%2===0) parts.push({x:e.x-Math.sign(e.vx)*0.2,y:e.y-0.18,vx:0,vy:0,t:0,life:0.18,c:"#ffcf7a",r:0.07});
     for(const o of ents) if(o.k==="enemy"&&o.alive&&!o.hidden&&!o.under&&Math.abs(o.x-e.x)<o.w/2+0.2&&e.y>o.y-o.h-0.1&&e.y-0.36<o.y){
+      if(monWehrt(o,e)){ e.gone=true; break; }
       if(o.hard){ e.gone=true; SFX.crack(); sparkle(e.x,e.y-0.2,"#dff6ff",6); break; }
       if(e.pierce){ if(e.hit.has(o)) continue; e.hit.add(o); } else e.gone=true; if(o.type==="boss") hitBoss(o,0.2,true); else killEnemy(o,true); if(!e.pierce) break; }
     if(!e.gone) for(const o of ents) if(o.k==="gen"&&o.alive&&Math.abs(o.x-e.x)<0.5&&e.y>o.y-1.2&&e.y-0.36<o.y){ e.gone=true; hitGen(o,1); break; }

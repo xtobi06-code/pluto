@@ -25,6 +25,9 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Gegner so gesetzt, dass der Weg abwechslungsreich ist, nicht auf Landeplätzen, die man nicht sehen kann.
 - Keine Sackgassen, in denen man feststeckt. Nichts Verdecktes oder Überflüssiges herumstehen lassen.
 - Was sich bewegen kann, bewegt sich, wenn man darauf steht. Eine Plattform, die aus Absicht stehen bleibt, wirkt wie ein Fehler.
+- Kein Monster mit eigener Idee fällt auf einen Schuss von vorn: Es hat eine Seite oder einen Moment (`js/E1-monsterregeln.js`, für neue Monster dort eintragen).
+- Mindestens vier Monster je 100 Felder, ruhige Strecken höchstens etwa 20 Felder (`tools/dichte.py` füllt auf, Ergebnis in `tools/dichte.json`).
+- Im Bosskampf gibt es keine Stelle, an der man stehen bleiben kann, auch nicht in Phase 1 und nicht am Rand. Messen mit `bossdruck.py`: überall mindestens etwa 8 Treffer je Minute im Stehen. Gerade Zahl an Fächergeschossen geht links und rechts vorbei, also ungerade.
 - Hindernisse, die man abwarten soll (Sandfall, Strahl), sind auf ganzer Fläche wirksam: weder durchhüpfen noch darin stehen bleiben.
 - Plattformen, die man braucht, kommen zu einem. Niemand soll raten, wo er stehen muss.
 - Frühe Welten leicht, späte fordernd, aber fair.
