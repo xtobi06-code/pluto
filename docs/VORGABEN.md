@@ -1,0 +1,70 @@
+# Vorgaben für Pluto
+
+Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Level und jedem Boss durchgehen. Aussehen im Einzelnen: `STIL.md`, ältere Boss-Messwerte: `BOSSE.md`.
+
+## 1. Kern des Spiels
+- Steuerung bleibt schlicht: links, rechts, springen (Doppelsprung mit schwächerem zweiten Sprung), Blaster. **Keine weiteren Knöpfe oder Fähigkeiten.** Neues steckt im Level, nicht in der Steuerung. (Die Geräte aus „Campaign 2“ wirken überladen und bleiben ein versteckter Versuch.)
+- Sprung immer gleich hoch. Querformat, Handy zuerst.
+- Oberfläche komplett Englisch. Unterhaltung und Berichte Deutsch.
+- Nichts darf an bekannte Spiele erinnern (keine ?-Blöcke, keine Geister, die beim Hinsehen erstarren, keine Röhren usw.).
+- Name, App Store und Wirtschaftlichkeit ruhen.
+
+## 2. Aufbau einer Welt
+- Sechs Level und eine Festung mit Boss. Eigene Palette, Landform, Himmelskörper, Bodenmaterial, Musikstimmung, Startbasis, Karte, Planet.
+- **Ein neues Element**, das man in den ersten Sekunden versteht und das bis 6 immer wieder anders gefordert wird.
+- **Ein neues Monster, das wirklich etwas Neues kann**, nicht nur anders aussieht. Klare Ankündigung vor dem Angriff.
+- Ein Boss mit eigener Idee, ein Skin nach dem Boss.
+- Die Festung passt zum Stil der Welt und ist an einer großen Form sofort zu erkennen.
+
+## 3. Level
+- **Nichts wiederholen:** Jedes Level hat einen eigenen Einfall, jeder Abschnitt eine eigene Form. Keine Schablonen (Plateau mit Stachelgraben, Treppe hoch, Treppe runter), keine zweimal gebaute Stelle, keine gleichen Sternplätze. Jedes Level endet anders.
+- Gelände statt langer flacher Böden. Keine leeren Laufstrecken.
+- Sterne liegen auf Umwegen, sind sichtbar oder zu ahnen und **immer erreichbar, mit Rückweg**. Nie nur mit perfektem Sprung.
+- Sprünge brauchen Spielraum: Prüfung auch mit etwas schwächerem Sprung (×0,965).
+- Checkpoints nicht innerhalb von zehn Feldern hintereinander.
+- Gegner so gesetzt, dass der Weg abwechslungsreich ist, nicht auf Landeplätzen, die man nicht sehen kann.
+- Keine Sackgassen, in denen man feststeckt. Nichts Verdecktes oder Überflüssiges herumstehen lassen.
+- Plattformen, die man braucht, kommen zu einem. Niemand soll raten, wo er stehen muss.
+- Frühe Welten leicht, späte fordernd, aber fair.
+
+## 4. Monster
+- Dürfen einen herausfordern, nicht nur Deko sein („holen einen nie ein“ war ein Mangel).
+- Bewegung passt zum Körper: läuft nicht rückwärts, schwebt nicht grundlos, zittert nicht.
+- Abläufe hängen an `e.t` und der Karte, damit sie zu zweit gleich laufen.
+
+## 5. Bosse
+- **Jeder wird auf seine eigene Art besiegt.** Kein bloßes „warten, draufspringen“. Die Umgebung, sein eigener Angriff oder ein Trick ist der Schlüssel, und der darf sich bei keinem anderen Boss wiederholen.
+- Drei Phasen, die sich nicht nur im Tempo unterscheiden. In jeder kommt etwas dazu, gern verändert sich der Raum.
+- Schwerer als die der Welten 9–14 (die waren leichter als die des ersten Systems), aber fehlerfrei schaffbar: Jeder Angriff ist angesagt, nichts trifft ohne Vorwarnung, keine Stelle, an der man sicher stehen bleiben kann.
+- Hinweistexte bleiben aus. Man muss es sehen können: was gefährlich ist, was offen liegt.
+- Figuren mit Gewicht: Ein Raubtier läuft und springt, es schwebt nicht. Laufzyklus vorwärts, Füße haben Kontakt.
+- Keine Doppelungen im Aussehen. Belegt sind: Ritter mit Schwert, Golem, Wurm, Ufo, Sturmauge, Ringscheibe, Krake, **Kuttengestalt/Hirte mit Stab, Sichelträger**, Fleischblume, Zahnradriese, Anglerfisch, Kristallkaiserin, Raubkatze aus Strom. **Also keine Kutte, kein Stab, keine Sense, nichts, was so gelesen werden kann.**
+- Kampf sieht dramatisch aus, aber die Arena bleibt lesbar: Echte Wände statt halb hineinragender Pfosten.
+- Schüsse und Strahlen lange genug zu sehen (Strahl etwa 0,5 s Ansage).
+
+## 6. Aussehen
+- Kein „vibe-coded“-Look: keine einfarbigen Klötze, keine Himmelskörper ohne Detail, keine Leuchtkreise mit harter Kante, keine abgeschnittenen Effekte, nichts Halbes im Bild.
+- Planet mit Ring: Ring hinten läuft hinter dem Planeten.
+- Funken sind Zickzack-Bögen, Feuer sind Flammen, Wasser hat eine Oberfläche.
+- Menüfarben bleiben Blau und Orange.
+- Neue Welten müssen sich auf einen Blick von allen anderen unterscheiden.
+
+## 7. Klang
+- Weich, leise, realistisch. Keine Melodien, nichts Schrilles, nichts, was sich stapelt.
+- Muss am Handy hörbar sein (Anteile über 400 Hz).
+- Jeder Angriff hat einen eigenen, zu ihm passenden Ton.
+
+## 8. Zu zweit
+- Alles läuft auf beiden Geräten gleich und zur selben Zeit. Das hat Vorrang vor allem anderen.
+- Jedes neue Element und jeder Boss funktioniert von Anfang an im Koop und wird dort geprüft (`koop_welten.py`, `koop_bosse.py`).
+- Kein Rempeln, vier gemeinsame Herzen, der Boss zielt abwechselnd.
+
+## 9. Sternkarte des zweiten Systems
+- Zwei große Sonnen, um jede kreisen fünf Welten (9–13 und 14–18). Es muss aufgeräumt wirken, nichts darf sich überdecken.
+- Danach folgt später ein drittes System mit eigenem Aufbau.
+
+## 10. Bevor etwas herausgeht
+- Jedes Level: Lösung, Sterne mit Rückweg, Münzen, Sackgassen (`levelcheck.py`, `sterncheck.py`), geschwächter Sprung, Wiederholungen (`muster.py`), leere Strecken (`leere.py`).
+- Jeder Boss: Testspieler siegt ohne Treffer, im Einzelspiel und zu zweit, Töne geprüft.
+- Alles einmal ansehen: Bilder von jedem Level, Film von jedem Bosskampf.
+- Kommt derselbe Mangel zweimal vor, gehört er hier hinein.
