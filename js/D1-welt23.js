@@ -48,7 +48,7 @@ Object.assign(SFX,{tiKopf:()=>{ syn(330,0.16,{to:660,vol:0.06,at:0.002}); hiss(0
 BOSS2[23]={cols:["#3cd0bc","#ff8c3c","#ffe45c","#b83c38"],vul:e=>e.st!=="treff",
  setup(b){ b.w=3.4; b.h=3; b.st="ruf"; b.ku=[]; b.sw=0; b.y=b.oy=b.gY-6; b.bw=0; b.sl=0; b.pu=[0,0]; b.mu=0; b.nr=0; },
  hurt(e){ e.st="treff"; e.t=0; e.ku=e.ku.filter(k=>k.r); },
- update(e,tg){ const ph=bossPhase(e); bossPhaseCheck(e); const c=(e.ax0+e.ax1)/2, go=s=>{ e.st=s; e.t=0; }, oben=e.gY-4.8; e.oy=e.y; e.bw+=TICK*(ph>2?2.5:2.0); for(const i of [0,1]) if(e.pu[i]>0) e.pu[i]-=TICK; if(e.mu>0) e.mu-=TICK; e.dir=tg.x<e.x?-1:1;
+ update(e,tg){ const ph=bossPhase(e); bossPhaseCheck(e); const c=(e.ax0+e.ax1)/2, go=s=>{ e.st=s; e.t=0; }, oben=e.gY-4.5; e.oy=e.y; e.bw+=TICK*(ph>2?2.5:2.0); for(const i of [0,1]) if(e.pu[i]>0) e.pu[i]-=TICK; if(e.mu>0) e.mu-=TICK; e.dir=tg.x<e.x?-1:1;
   const spuck=r=>{ const s=hash(e.nr++,5)<0.5?-1:1; e.ku.push({r,x:e.x,y:e.y+0.4,ox:e.x,oy:e.y,vx:s*(3.2+1.6*hash(e.nr,6)),vy:-3,t:0,sch:0,n:e.nr}); e.mu=0.35; SFX.tiSpuck(); };
   switch(e.st){
    case "ruf": e.x=c; e.y=oben; if(e.t>1.1) go("schwebt"); break;
@@ -56,7 +56,7 @@ BOSS2[23]={cols:["#3cd0bc","#ff8c3c","#ffe45c","#b83c38"],vul:e=>e.st!=="treff",
    /* TILT: rüttelt und kracht herunter */ case "wackelt": e.x+=clamp(tg.x-e.x,-5.5*TICK,5.5*TICK); if(e.t>0.95){ e.x=clamp(e.x,e.ax0+2,e.ax1-2); go("faellt"); } break;
    case "faellt": e.y+=(6+e.t*60)*TICK; if(e.y>=e.gY-0.3){ e.y=e.gY-0.3; SFX.tiKrach(); trauma=Math.min(1,trauma+0.5); dust(e.x,e.gY,14); for(const k of e.ku) if(k.y>e.gY-3){ k.vy=-TI_HV*0.8; } go("unten"); } break;
    case "unten": if(e.t>0.7){ e.y+=(oben-e.y)*0.09; if(e.t>1.6) go("schwebt"); } break;
-   case "treff": e.x+=clamp(c-e.x,-4*TICK,4*TICK); e.y+=(oben-0.6-e.y)*0.05; if(e.t>1.5&&!L.bossDead) go("schwebt"); break;
+   case "treff": e.x+=clamp(c-e.x,-4*TICK,4*TICK); e.y+=(oben+0.2-e.y)*0.05; if(e.t>1.5&&!L.bossDead) go("schwebt"); break;
    default: go("schwebt"); }
   /* Kugeln */ for(const k of e.ku){ k.ox=k.x; k.oy=k.y; k.t+=TICK; if(k.sch>0) k.sch-=TICK; k.vy+=TI_G*TICK; k.x+=k.vx*TICK; k.y+=k.vy*TICK; const lo=e.ax0+TI_R, hi=e.ax1-TI_R; if(k.x<lo||k.x>hi){ k.x=clamp(k.x,lo,hi); k.vx*=-0.92; SFX.tiBoden(); } if(k.y>e.gY-TI_R&&k.vy>0){ k.y=e.gY-TI_R; k.vy=-TI_HV*(k.r?0.82:0.9); k.vx=clamp(k.vx,-5.5,5.5); if(Math.abs(k.vx)<1.6) k.vx=(k.vx<0?-1:1)*2.4; k.sch=0; SFX.tiBoden(); } if(k.y<e.gY-13){ k.y=e.gY-13; k.vy=Math.abs(k.vy)*0.5; }
    /* kreisende Prallköpfe schützen ihn */ if(ph>1&&e.st!=="treff") for(let i=0;i<ph-1;i++){ const [bx,by]=tiPilz(e,i), dx=k.x-bx, dy=k.y-by, r=Math.hypot(dx,dy); if(r<TI_R+0.62&&r>0.01&&(k.vx*dx+k.vy*dy)<0){ k.vx=dx/r*8; k.vy=dy/r*9; k.sch=0; e.pu[i]=0.3; SFX.bumper(i); } }
