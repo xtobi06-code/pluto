@@ -1,7 +1,7 @@
 """Zu zweit durch alle Welten: python3 koop_welten.py [3-1 5 …: Level oder ganze Welt] [Sekunden je Level]
 Beide Figuren springen alle vier Sekunden an eine andere Stelle des Levels und spielen dort. Verglichen werden Gegner, Plattformen, Felder, Lava, Wendeblöcke, Laternen, Münzen."""
 from koop import *
-VOLL="()=>{ for(const l of LEVELS) save.levels[l.id]={stars:[false,false,false],done:true,bestTime:60,bestCoins:0}; CO_B.length=0; for(let i=0;i<WORLDS.length;i++) CO_B.push(i); mpSendPresence(true); }"
+VOLL="()=>{ for(const l of LEVELS) save.levels[l.id]={stars:[false,false,false],done:true,bestTime:60,bestCoins:0}; mpSendPresence(true); }"
 MEHR="""()=>{ window.CL=[]; { const p=collectCoin; collectCoin=function(...a){ CL.push([CO.k,CO.q,"c",+a[0].toFixed(1),+P.x.toFixed(1)]); return p(...a); }; const q=killEnemy; killEnemy=function(e,f){ const v=L.coins; const r=q(e,f); if(L.coins!==v) CL.push([CO.k,CO.q,"k",e.id,L.coins-v,e.alive]); return r; }; } const s=REC.set.bind(REC); REC.set=(k,o)=>{ o.r=L.rise?+(L.rise.on?L.rise.y:99).toFixed(1):0; o.f=(L.flip||0)+"|"+(L.lanterns||[]).map(e=>+!!e.on).join(""); return s(k,o); };
  window.HIN=x=>{ x=clamp(x,3,L.W-6); for(let d=0;d<40;d++) for(const c of [Math.floor(x)+d,Math.floor(x)-d]) if(c>2&&c<L.W-4) for(let y=2;y<L.H-1;y++) if((SOLID.has(tch(c,y))||tch(c,y)==="-")&&!SOLID.has(tch(c,y-1))&&!SOLID.has(tch(c,y-2))&&tch(c,y-1)!=="^"&&!ents.some(e=>e.k==="enemy"&&e.alive&&Math.abs(e.x-c)<2)){ if(P.dead||P.win) return 0; P.x=P.ox=c+0.5; P.y=P.oy=y; P.vx=P.vy=0; P.vine=P.bub=0; P.inv=1.5; return c; } return 0; }; }"""
 async def main():

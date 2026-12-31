@@ -2,7 +2,7 @@
 Beide Geräte spielen den Kampf (nur mit der echten Mechanik des Bosses, teils an die passende Stelle gesetzt) und müssen Schritt für Schritt denselben Boss, dieselben Lebenspunkte und dieselben Geschosse zeigen."""
 from koop import *
 import bosskampf
-VOLL="()=>{ for(const l of LEVELS) save.levels[l.id]={stars:[false,false,false],done:true,bestTime:60,bestCoins:0}; CO_B.length=0; for(let i=0;i<WORLDS.length;i++) CO_B.push(i); mpSendPresence(true); }"
+VOLL="()=>{ for(const l of LEVELS) save.levels[l.id]={stars:[false,false,false],done:true,bestTime:60,bestCoins:0}; mpSendPresence(true); }"
 KI2=r"""()=>{ const A=TAKT, auf=b=>{ if(P.vy<0&&Math.abs(P.x-b.x)<2&&P.y<b.y) return; P.x=P.ox=b.x+(MP.host?-0.3:0.3); P.y=b.y-b.h-0.25; P.oy=P.y-0.1; P.vy=6; P.ground=false; };
  const flucht=(b,m)=>{ if(CO.k%25===0) m.z=Math.random()<0.5?-1:1; return {d:P.x<b.ax0+1.5?1:P.x>b.ax1-1.5?-1:m.z||1,j:Math.random()<0.06,h:true}; }, da=(m,n)=>CO.k-(m.l||0)>n&&(m.l=CO.k,1);
  const fest=x=>{ let r=null; for(let c=Math.floor(b0().ax0)+1;c<b0().ax1;c++) for(let y=Math.round(b0().sy)-6;y<L.H-1;y++) if((SOLID.has(tch(c,y))||tch(c,y)==="-")&&tch(c,y-1)==="."&&tch(c,y-2)==="."){ if(!r||Math.abs(c+0.5-x)<Math.abs(r[0]-x)) r=[c+0.5,y]; break; } return r; }, b0=()=>L.boss;

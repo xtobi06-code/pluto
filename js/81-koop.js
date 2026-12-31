@@ -5,7 +5,7 @@
 //  Die eigene Figur reagiert sofort. Ob man getroffen wird, entscheidet das eigene Bild.
 //  Beim Boss kennt jedes Gerät dieselben Zielpunkte und denselben Zufall. Treffer gelten auf beiden ab demselben, knapp in der Zukunft liegenden Schritt.
 // ================================================================
-const CO_H=4, CO_B=WORLDS.map((w,i)=>i), coPlay=(w,k)=>k<6||CO_B.includes(w); /* gemeinsame Herzen; Festungen, die zu zweit spielbar sind (normale Level: alle) */
+const CO_H=4, coPlay=(w,k)=>w>=0&&w<WORLDS.length&&k>=0&&k<7; /* gemeinsame Herzen; zu zweit geht jedes Level und jede Festung (nicht beim Laden festhalten: spätere Welten kommen erst danach dazu) */
 const CO={want:0,q:0,on:false,k:0,t0:0,lv:-1,log:[],got:0,buf:new Map(),at:[],ids:new Map(),tg:[],hist:new Map(),dv:0,fb:false,rx:0,ap:0};
 const coRoom=()=>!!MP.room&&!PT.solo&&(MP.cfg?MP.cfg.m==="coop":!!CO.want);
 MP_MODES.coop={n:"Co-op"};
