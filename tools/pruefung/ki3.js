@@ -103,3 +103,14 @@
   if(b.st==='wache'||b.st==='reihe'){ if(l) { if(!b.kr) return {d:m.ld=lauf(l.x,0.3)}; return {d:Math.abs(b.kr.x-l.x)<1.3&&b.kr.t<0.75?0:m.ld=lauf(l.x+s*2.4,0.3)}; } if(g&&g.f<0){ const u=(P.x-g.x)*s; if(!m.an&&u<1.2){ return {d:m.ld=s}; } m.an=1; if(g.up<1) return {d:0}; return {d:m.ld=-s}; } }
   m.an=0; if(Math.abs(D)<5) return {d:s||1}; return {d:0}; };
 }
+{ const A=TAKT, lauf=(x,z=0.25)=>Math.abs(x-P.x)<z?0:Math.sign(x-P.x);
+ /* Inkwyrm: leere Glieder in Schusshöhe anmalen, bunte meiden, dem Abgestürzten auf den Kopf */
+ A[26]=(b,m)=>{ const c=(b.ax0+b.ax1)/2, my=P.y-0.6; if(!b.tr||!b.tr.length) return {d:0}; if(b.st==='schwer'){ const D=b.x-P.x, a=Math.abs(D); if(b.y<b.gY-0.3) return {d:a<3?(D>0?-1:1):0}; if(P.ground){ if(a<1.6) return {d:D>0?-1:1}; return {d:Math.sign(D),j:a<4.2,h:true}; } return {d:lauf(b.x,0.2),h:true}; } if(b.st==='treff'||b.st==='ruf') return {d:Math.abs(P.x-b.x)<4?(P.x<b.x?-1:1):0};
+  if(b.li&&(b.st==='linie'&&b.t>0.6||b.st==='strich')){ const tief=b.li.y>b.gY-2; if(tief){ const D=(P.x-b.x)*b.li.s; return {d:0,j:P.ground?b.st==='strich'&&D>0&&D<8.5:P.vy>2&&P.airJumps>0&&D>-1,h:true}; } return {d:0}; }
+  const S=[]; for(let i=1;i<IW_N;i++){ const [x,y]=iwG(b,i); S.push([x,y,b.fa[i-1]]); } const vx=(b.x-b.ox)*60, hart=[[b.x+vx*0.2,b.y-0.8],...S.filter(s=>s[2]>=0)], rand=w=>P.x<b.ax0+1.5?1:P.x>b.ax1-1.5?-1:w;
+  for(const d of b.dr) if((!d.da||d.da<0.55)&&Math.abs(d.x-P.x)<1.35) return {d:P.x<d.x?(d.x<b.ax0+2?1:-1):(d.x>b.ax1-2?-1:1),h:true}; for(const r of b.rg){ const x=r.x+r.vx*0.25, y=r.y+r.vy*0.25; if(Math.hypot(x-P.x,y-my)<1.5) return {d:x>P.x?-1:1,j:P.ground&&y>my,h:true}; }
+  const eng=hart.some(s=>Math.abs(s[0]-P.x)<3.1), leer=S.filter(s=>s[2]<0&&s[0]>b.ax0+0.5&&s[0]<b.ax1-0.5).map(s=>[s[0],s[1],Math.abs(s[0]-P.x)]).sort((p,q)=>p[2]-q[2]), t=leer.find(s=>s[2]>0.9&&s[2]<9&&Math.abs(s[1]-(P.y-0.45))<0.75);
+  if(t){ const w=Math.sign(t[0]-P.x); return P.face===w?{d:0,f:!(P.fireCd>0),h:true}:{d:w,h:true}; }
+  if(!P.ground){ if(eng){ const h=hart.reduce((p,q)=>Math.abs(q[0]-P.x)<Math.abs(p[0]-P.x)?q:p); return {d:rand(P.x<h[0]?-1:1)}; } const n=leer.find(s=>s[2]>0.9&&s[2]<8); return {d:n&&P.face!==Math.sign(n[0]-P.x)?Math.sign(n[0]-P.x):0,j:!!n&&P.airJumps>0&&P.vy>0&&n[1]<P.y-1.4,h:true}; }
+  const n=leer.find(s=>s[2]>1.5&&s[2]<7.5&&s[1]>b.gY-5); if(n&&!eng) return {d:P.face!==Math.sign(n[0]-P.x)?Math.sign(n[0]-P.x):0,j:true,h:true}; const z=clamp(b.x-Math.sign(vx||1)*6.5,b.ax0+3,b.ax1-3); return {d:eng?rand(P.x<b.x?-1:1):lauf(z,1.5)}; };
+}
