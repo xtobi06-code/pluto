@@ -87,7 +87,7 @@ async function mpEnterRoom(code,asHost){
   try{ r=await api.join("pluto-"+code.toLowerCase()); MP.fallback=false; }
   catch(e){ MP.fallback=true; r={presence:p=>api.presence({rm:code,gm:p}),peers:()=>api.peers().filter(p=>p.presence&&p.presence.rm===code).map(p=>({peer:p.peer,sameTab:p.sameTab,isMe:p.isMe,guest:p.guest,presence:p.presence.gm||{}})),
       onPeers:fn=>api.onPeers(()=>fn()),leave:()=>api.presence({rm:null,gm:null})}; }
-  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ if(m[0]===9e9){ ptBotMoves(peer,m); return; } if(m[0]===8e9){ coGot(peer,m); return; } const q=MP.remotes.get(peer); /* noch aus dem vorigen Minispiel: gehört nicht in diese Arena */ if(m[8]&&ptOn()&&PT.cur&&m[8]!==PT.cur.s%1e6) return; if(q){ mpPush(q,m,true); const z=q.buf[q.buf.length-1]; if(z&&z.t===m[7]){ z.pl=m[9]; z.px=m[10]; } } }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
+  MP.room=r; if(r.onMove) r.onMove((peer,m)=>{ if(m[0]===9e9){ ptBotMoves(peer,m); return; } if(m[0]===8e9){ coGot(peer,m); return; } const q=MP.remotes.get(peer); /* noch aus dem vorigen Minispiel: gehört nicht in diese Arena */ if(m[8]&&ptOn()&&PT.cur&&m[8]!==PT.cur.s%1e6) return; if(q){ mpPush(q,m,true); const z=q.buf[q.buf.length-1]; if(z&&z.t===m[7]){ z.pl=m[9]>=0?m[9]:null; z.px=m[10]; z.xb=m.length>11?[+m[11]||0,+m[12]||0,+m[13]||0]:null; } } }); MP.unsub=r.onPeers(()=>mpRoomChanged(),()=>{ mpToast("Lost connection to the room"); });
   mpSendPresence(true); MP.ui="room"; mpRenderUI();
 }
 async function mpLeaveRoom(silent){
@@ -184,7 +184,7 @@ function mpSendPresence(force){
 function mpSendMove(force){ if(!MP.inGame||!P||!L||!MP.room||!MP.room.canMove||!MP.room.canMove()||CLK.off==null) return; const now=performance.now(), key=(P.ground?1:0)|(P.dead?2:0)|(P.hidden?4:0)|(P.vx>0.5?8:P.vx<-0.5?16:0)|(P.vy<-1?32:0)|(P.airJumps?64:0)|(P.face>0?128:0), gap=now-(MP.moveT||0); if(!force&&gap<(key!==MP.moveKey?14:33)) return; if(force&&gap<14) return;
   const r2=v=>Math.round(v*100)/100, fl=(!P.ground&&!P.dead?1:0)|(P.dead?2:0)|(P.hidden||P.win&&!coOn()?4:0)|(P.shield?8:0)|(P.blaster?16:0)|(P.nova>0?32:0)|(P.shoes>0?64:0)|(P.boost>0||P.jetT>0&&COSM.jet.cur()!=="std"?128:0)|(P.ground?256:0)|(P.mega>0?512:0); const m=[r2(P.x),r2(P.y),P.face,fl,r2(P.walk),r2(P.vx+(PT.kx||0)),r2(P.vy)];
   /* wer still steht, meldet sich nur noch als Lebenszeichen: Beim Lesen und Warten liefen sonst 30 gleiche Nachrichten je Sekunde über den Server */ const still=!m[5]&&!m[6]&&MP.moveL&&MP.moveR===MP.room&&m.every((v,i)=>v===MP.moveL[i]); if(still&&gap<300) return;
-  MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock()),ptOn()&&PT.cur?PT.cur.s%1e6:0,...(coOn()&&P.plat&&P.ground&&P.plat.id!=null?[P.plat.id,Math.round((P.x-P.plat.x)*100)/100]:[])]); }
+  MP.moveT=now; MP.moveKey=key; MP.moveL=m; MP.moveR=MP.room; MP.room.move([...m,Math.round(mpClock()),ptOn()&&PT.cur?PT.cur.s%1e6:0,...(coOn()?[...(P.plat&&P.ground&&P.plat.id!=null?[P.plat.id,Math.round((P.x-P.plat.x)*100)/100]:[-1,0]),...coZst()]:[])]); }
 // ---- Host -------------------------------------------------------
 function mpHostSet(patch){ if(!MP.host) return; const old=MP.hcfg; MP.hcfg=Object.assign({},MP.hcfg,patch); MP.cfg=MP.hcfg; mpCfgChanged(old); mpSendPresence(true); }
 /* Start und Leitung übernehmen die Spielarten (51-party.js, 70-modi.js) */
@@ -229,8 +229,8 @@ function mpDrawRemotes(ox,oy){
     cx.save(); if(q.fl&2){ cx.globalAlpha=0.5; cx.translate(sx,sy-TS*0.5); cx.rotate(t*6); cx.translate(-sx,-(sy-TS*0.5)); }
     drawAstronaut(sx,sy,{skin:r.pres&&r.pres.sk,jet:r.pres&&r.pres.jt,big:true,face:q.f,sqx:q.sx||1,sqy:q.sy||1,walk:q.w,air:!!(q.fl&1),boost:q.fl&128?0.8:0,blink:((t*60+r.peer.length*37)|0)%220<6,blaster:!!(q.fl&16),gun:r.pres&&r.pres.gn,mega:!!(q.fl&512),shoes:!!(q.fl&64),nova:!!(q.fl&32),acc:mpTagCol(r)});
     cx.restore();
-    if(q.fl&8){ cx.fillStyle="rgba(143,233,255,.25)"; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
-    if(!q.sx) mpNameTag(sx,sy-TS*1.42,r.n,mpTagCol(r),it?"IT":null);
+    if(q.fl&8){ const R=TS*0.86, gl=cx.createRadialGradient(sx,sy-TS*0.66,R*0.6,sx,sy-TS*0.66,R); gl.addColorStop(0,"rgba(143,233,255,0)"); gl.addColorStop(0.85,"rgba(143,233,255,.35)"); gl.addColorStop(1,"rgba(200,250,255,.7)"); cx.fillStyle=gl; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.86,0,7); cx.fill(); }
+    if(!q.sx||q.fx) mpNameTag(sx,sy-TS*1.42,r.n,mpTagCol(r),it?"IT":null);
   }
   if(c&&c.m==="tag"&&c.it===MP.myPeer&&P&&!P.hidden){ const ix=lerp(P.ox,P.x,1), sx=(ix-ox)*TS, sy=(P.y-oy)*TS; cx.strokeStyle=`rgba(255,70,70,${0.6+0.3*Math.sin(t*8)})`; cx.lineWidth=TS*0.07; cx.beginPath(); cx.arc(sx,sy-TS*0.66,TS*0.92,0,7); cx.stroke(); }
 }

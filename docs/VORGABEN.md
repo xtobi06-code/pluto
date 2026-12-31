@@ -24,6 +24,8 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Checkpoints nicht innerhalb von zehn Feldern hintereinander.
 - Gegner so gesetzt, dass der Weg abwechslungsreich ist, nicht auf Landeplätzen, die man nicht sehen kann.
 - Keine Sackgassen, in denen man feststeckt. Nichts Verdecktes oder Überflüssiges herumstehen lassen.
+- Was sich bewegen kann, bewegt sich, wenn man darauf steht. Eine Plattform, die aus Absicht stehen bleibt, wirkt wie ein Fehler.
+- Hindernisse, die man abwarten soll (Sandfall, Strahl), sind auf ganzer Fläche wirksam: weder durchhüpfen noch darin stehen bleiben.
 - Plattformen, die man braucht, kommen zu einem. Niemand soll raten, wo er stehen muss.
 - Frühe Welten leicht, späte fordernd, aber fair.
 
@@ -59,6 +61,8 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Alles läuft auf beiden Geräten gleich und zur selben Zeit. Das hat Vorrang vor allem anderen.
 - Jedes neue Element und jeder Boss funktioniert von Anfang an im Koop und wird dort geprüft (`koop_welten.py`, `koop_bosse.py`).
 - Kein Rempeln, vier gemeinsame Herzen, der Boss zielt abwechselnd.
+- **Alles, was der eine macht, sieht der andere.** Zeichnet ein neues Element etwas nur für `P` (Schirm, Blase, Schweif, Haltung), gehört dasselbe für den Partner in `js/E0-partnerbild.js`. Hängt man an etwas Beweglichem, dort in `coAnker` eintragen. Prüfen: `partnerbild.py`, mit `--bilder` auch ansehen.
+- Freigaben nie beim Laden aus `WORLDS` berechnen (die späteren Welten kommen erst danach dazu) und in Prüfprogrammen nie von Hand freischalten. `koop_frei.py` startet jede Festung über den echten Weg.
 
 ## 9. Sternkarten und Galaxie
 - System 1: Welten 1–8. System 2 (zwei Sonnen): 9–14, bleibt so. System 3: Welten 15–22 (acht Welten), eigener Aufbau. System 4 „Comet Veil“: Welten 23–30 (acht Welten auf einer Welle, `docs/WELTEN4.md`). Das nächste beginnt mit Welt 31.
