@@ -46,7 +46,7 @@ def l6():
     L.pit(192, 230); L.row(194, 195, G-3, 'b'); seil(L, 198, G-4, 205, G-7); L.isl(210, 216, G-8, 1); L.put(213, G-9, 'g'); L.row(219, 221, G-6, 'b'); seil(L, 223, G-4, 227, G-3); L.on(237, 'j'); L.on(243, 'g'); L.on(251, 'F'); return "Squall Line", L
 def lf():
     L = B(262, 24, 19); G = 19; L.box(8, 140, 0, 1, 'B')
-    L.on(9, 's'); L.pit(16, 44); L.box(23, 24, 2, G-4, 'B'); seil(L, 17, G-3, 27, G-1, bb=1); L.isl(34, 36, G-4, 1); L.star(35, G-8); seil(L, 38, G-5, 42, G-2); L.on(50, 'C'); L.box(55, 55, G-1, G-1, 'B'); L.on(57, 'ķ'); L.row(61, 69, G-1, '^'); L.row(62, 68, 9, 'v'); L.box(60, 70, 2, 8, 'B'); L.box(74, 76, G-3, G-1, 'B')
+    L.on(9, 's'); L.pit(16, 44); L.box(20, 29, 2, G-9, 'B'); L.row(20, 29, G-8, 'v'); seil(L, 17, G-2, 26, G-1, bb=1); L.isl(34, 36, G-4, 1); L.star(35, G-8); seil(L, 38, G-5, 42, G-2); L.on(50, 'C'); L.box(55, 55, G-1, G-1, 'B'); L.on(57, 'ķ'); L.row(61, 69, G-1, '^'); L.row(62, 68, 9, 'v'); L.box(60, 70, 2, 8, 'B'); L.box(74, 76, G-3, G-1, 'B')
     L.pit(82, 112); seil(L, 83, G-2, 90, G-4); L.isl(96, 97, G-7, 1); L.star(91, G-10); L.put(100, 5, 'u'); seil(L, 101, G-7, 108, G-3, bb=1); L.on(118, 'C'); L.on(125, 'j'); L.box(131, 132, G-2, G-1, 'B'); L.isl(135, 138, G-5, 1); L.star(137, G-8); L.on(143, 'g')
-    L.tail(154); seil(L, 154+47, G-2, 154+57, G-2); return "Stormsail Dock", L
+    L.tail(154); seil(L, 154+54, G-2, 154+62, G-2); return "Stormsail Dock", L
 if __name__ == "__main__": save(15, "hafen", "segelburg", [l1, l2, l3, l4, l5, l6, lf])

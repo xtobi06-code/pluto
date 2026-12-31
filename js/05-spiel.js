@@ -333,6 +333,7 @@ function killEnemy(e,flip){ e.alive=false; e.squash=0; e.flip=!!flip; e.vy=flip?
 /* Der Boss rührt sich erst, wenn sich die Wand hinter dem Spieler geschlossen hat */
 function bossSleeps(e){ return e.type==="boss"&&e.alive&&(coOn()?coSleeps():!MP.inGame&&!!L.lock&&!L.lock.on); }
 function updateEnt(e){
+  if(e.m3){ updateMech(e); return; } /* Geschosse und Geräte der Welten ab 15 */
   const near=Math.abs(e.x-(cam.x+VIEW_W/2))<VIEW_W/2+5||(e.type==="boss"&&e.seen)||e.temp;
   switch(e.k){
   case "coin": if(Math.abs(P.x-e.x)<0.65&&Math.abs((P.y-PH/2)-e.y)<0.75){ collectCoin(e.x,e.y); e.gone=true; } break;
