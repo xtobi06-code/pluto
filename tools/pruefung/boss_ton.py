@@ -2,7 +2,7 @@
 import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bosskampf as BK, json
 from gemeinsam import *
-JS=r"""async ([id,sek,hp])=>{ let T=0; const P0=performance.now(); performance.now=()=>P0+T*1000; muted=false; const A=new OfflineAudioContext(1,24000*(sek+3),24000); Object.defineProperty(A,'currentTime',{configurable:true,get:()=>T+0.05}); AC=A; audioInit=()=>{}; if(typeof recLade==='function') await recLade();
+JS=r"""async ([id,sek,hp])=>{ let T=0; const P0=performance.now(); performance.now=()=>P0+T*1000; muted=false; const A=new OfflineAudioContext(1,24000*(sek+3),24000); Object.defineProperty(A,'currentTime',{configurable:true,get:()=>T+0.05}); AC=A; audioInit=()=>{};
  const h1=A.createBiquadFilter(), h2=A.createBiquadFilter(), D=A.destination; for(const h of [h1,h2]){ h.type='highpass'; h.frequency.value=400; h.Q.value=0.6; } h1.connect(h2).connect(D); Object.defineProperty(A,'destination',{configurable:true,get:()=>h1});
  startLevel(decodeLevel(LEVELS[LV_BY_ID[id]]),{idx:LV_BY_ID[id]}); state='play'; P.wait=false; banner=0; fortGo(false); const b=L.boss, w=+id.split('-')[0], m={}, S=[]; if(hp) b.hp=hp; let tot=0; const h0=hurt; hurt=()=>{};
  const boden=x=>{ for(let y=Math.max(2,Math.round(b.sy??b.y)-9);y<L.H;y++) if((solidAt(x,y)||tch(x,y)==='-')&&!solidAt(x,y-1)&&!solidAt(x,y-2)&&tch(x,y-1)!=='L') return y; return null; }; const nimm=()=>{ const c=b.x; for(let d=3;d<16;d+=0.5) for(const s of [1,-1]){ const x=Math.floor(c+s*d); if(x<(L.fort?L.fort.h0+2:2)||x>(L.fort?L.fort.h1-3:L.W-3)) continue; const y=boden(x); if(y!=null&&tch(x,y)!=='L'){ P.x=P.ox=x+0.5; P.y=P.oy=y; P.vy=0; return; } } }; let ruhe=0;
