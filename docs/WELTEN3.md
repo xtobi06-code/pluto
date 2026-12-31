@@ -7,9 +7,18 @@ Je Welt sechs Level und eine Festung. Regeln: VORGABEN.md. Neue Dateien: `js/B0�
 | 16 | Sunken Dunes | Treibsand, sinkende Steine, Sandfälle | Scarab Roller: schiebt eine Kugel, besiegt rollt sie andere um | Sandstone Sphinx: bricht durch Platten, die sie selbst beim Springen zerbricht | |
 | 17 | Giant Garden | Blütenwelle: Blüten gehen nacheinander auf und zu | Pollen Bumble: Pollen wird zum Dornbusch | Morpha: Raupe, Kokon, Motte | |
 | 18 | Ghost Moor | Irrlicht fliegt vor und lässt Stege leuchten | Stilt Heron: unter den Stelzen durch | Old Mire: Laterne am Ring in der Hand (kein Stab, keine Kutte). Wer beim Glockenschlag im Dunkeln steht, den packt das Moor | |
-| 19 | Iron Express | Züge fahren nach Fahrplan durch das Level, man fährt auf den Dächern | | Lokomotive: Weichen stellen | |
-| 20 | Paper Peaks | Seiten klappen um das Scharnier und tragen einen hinüber | | Origami-Wesen, das sich in andere Tiere faltet | |
-| 21 | Amber Jungle | Langhälse heben den Kopf und tragen einen hinauf | | T-Rex, den man ins Harz lockt | |
-| 22 | Starlight Circus (Finale) | Zirkusbälle: Man läuft oben und rollt sie mit | | Zirkusdirektor, eine Vorstellung in drei Akten | |
+| 19 | Iron Express | Züge nach Fahrplan (č ĝ ĵ ņ): auf den Dächern fahren, hohe Abteilwagen und niedrige Flachwagen; Flügelsignale (ŧ) | Handcar Duo (ğ): zwei pumpen im Wechsel, rauschen heran | Ironhorn: stößt Wagen durch den Saal; Hebel klappt den Federpuffer hoch, der Eisenwagen kommt zu ihm zurück, der Feuerwagen soll durch | Stoker |
+| 20 | Paper Peaks | Klappseiten (ř ű ţ): stehen bleiben, die Seite trägt einen übers Scharnier, abspringen jederzeit | Pop-up Jaw (ő): liegt flach, klappt auf | Thousandfold: Frosch, Kranich, Tiger; zwischen die Buchseiten klappen | Foldmaster |
+| 21 | Amber Jungle | Harzwände (ŵ): kleben und abspringen; Langhälse (ļ) heben einen hinauf | Pterosaur (ź): packt und trägt davon, tut nicht weh | Amber Rex: rammt einen Pfeiler und steckt fest, dann oben auf die Harzblase springen | Bonehunter |
+| 22 | Starlight Circus (Finale) | Zirkusbälle (ŭ) rollen über Stacheln; Feuerreifen (ů), Zeile G-4 durchrollen, G-5 springen | Seal (ŷ): nur ohne Ball verwundbar | The Ringmaster: Kanonenschuss auf Trapez, Riesenball und drei Zauberkästen | Showstopper |
 
 Ideen für System 4: Flipperwelt, Tinteninseln, Süßigkeiten, versunkene Stadt.
+
+
+## Lehren aus 19–22
+- Neue Dateien: `C0` (Look), `C1`–`C4` (je Welt), `C5` (Festungen). Wege für Münzen: `tools/spuren.py`, dann `tools/muenzen.py`.
+- Monster, die jemanden bemerken, melden das über `monRuf`/`MON_RUF` (C1), sonst laufen sie im Koop auseinander. Gleichstand vermeiden: Gastgeber gerade, Gast ungerade Schritte.
+- Plattformen, deren Lage nur von `levelTime` abhängt, in `levelcheck.py` bei `FN` eintragen: Die Suche wird viel schneller.
+- Haltegriffe (Seite, Harz, Ball, Kanone, Flugsaurier) laufen alle über `mechHold`; im Tod in `mechPre` lösen.
+- Pfeiler im Bosssaal beim Ausmessen ausblenden (`arenaLockFind`).
+- Koop: belegte Typen bis 60, neue ab 61.
