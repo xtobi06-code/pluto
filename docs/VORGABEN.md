@@ -27,6 +27,8 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Was sich bewegen kann, bewegt sich, wenn man darauf steht. Eine Plattform, die aus Absicht stehen bleibt, wirkt wie ein Fehler.
 - Kein Monster mit eigener Idee fällt auf einen Schuss von vorn: Es hat eine Seite oder einen Moment (`js/E1-monsterregeln.js`, für neue Monster dort eintragen).
 - Mindestens vier Monster je 100 Felder, ruhige Strecken höchstens etwa 20 Felder (`tools/dichte.py` füllt auf, Ergebnis in `tools/dichte.json`).
+- Wie man einen Boss trifft, muss man sehen können: am besten in allen Phasen derselbe Gedanke, und das, was man benutzen soll, leuchtet oder reckt sich. Kein Ziel, das man nur aus dem Code kennt (Morphas Faden).
+- Nach dem Tod beginnt jeder Boss in Phase 1 mit frischem Zustand (`js/E2-bossneustart.js`, prüfen mit `neustart.py`).
 - Im Bosskampf gibt es keine Stelle, an der man stehen bleiben kann, auch nicht in Phase 1 und nicht am Rand. Messen mit `bossdruck.py`: überall mindestens etwa 8 Treffer je Minute im Stehen. Gerade Zahl an Fächergeschossen geht links und rechts vorbei, also ungerade.
 - Hindernisse, die man abwarten soll (Sandfall, Strahl), sind auf ganzer Fläche wirksam: weder durchhüpfen noch darin stehen bleiben.
 - Plattformen, die man braucht, kommen zu einem. Niemand soll raten, wo er stehen muss.
