@@ -9,7 +9,7 @@ async def main():
         for w,h,s in ((844,390,47),(667,375,0),(932,430,59),(1024,768,0),(1180,820,0)):
             pg=await L.seite(w=w,h=h); await pg.evaluate("s=>{ SAFE=s; const r=resize; resize=function(){ r(); SAFE=s; }; window.takt=n=>{ for(let i=0;i<n*30;i++) frameIn(last+33.4); }; for(const W of WORLDS) for(const id of W.ids) save.levels[id]={stars:[1,1,1],done:true,bestTime:142.3,bestCoins:9}; save.coins=1234; MP.name='Maximiliano123'; }",s); await pg.evaluate(FANG)
             sc=[("Titel","toMenu()"),("Auswahl","showModes()"),("Party Brett","MODES[1].go(); PT.mode='board'"),("Party Mix","PT.mode='mix'"),("Party Einzeln","PT.mode='free'"),("Trap Lab","srOpen('lab')"),("Showdown","srOpen('show')"),("Comet Chase","srOpen('chase')"),("acht Spieler","ptBots([1,2,3,0,1,2,3].map(v=>ptNewBot(v)))")]
-            sc+=[(f"System {i}",f"MAP.w={i}; goSolar(); takt(1)") for i in (0,4,7,8,13)]+[(f"Karte {i+1}",f"MAP.w={i}; MAP.cur=MAP.sel=6; goMap(); takt(1)") for i in range(0,14)]
+            sc+=[(f"System {i}",f"MAP.w={i}; goSolar(); takt(1)") for i in (0,7,13,14,18,22,26,29)]+[(f"Karte {i+1}",f"MAP.w={i}; MAP.cur=MAP.sel=6; goMap(); takt(1)") for i in range(0,30,1 if "alles" in sys.argv else 3)]
             sc+=[(f"Hangar {t}",f"showHangar({t!r}); takt(0.6)") for t in ("","equip","skins","weapons","shop","path","boss","boss2")]
             sc+=[("Level","MAP.w=0; MAP.cur=MAP.sel=0; goMap(); mapStart(); takt(0.4)"),("Pause","paused=true"),("Ende","paused=false; L.stars=[true,true,true]; const F=ents.find(e=>e.k==='rocket'); P.wait=false; P.x=F.x; P.y=F.y-0.1; takt(8)"),("Aus","loadLevel(0); takt(0.3); L.lives=1; P.wait=false; die(); takt(4)")]
             for n,js in sc:

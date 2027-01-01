@@ -54,7 +54,7 @@ const tfForm=e=>bossPhase(e), tfSeiten=()=>(L.pag||[]).filter(q=>q.bo);
 /* auf welcher Seite wird er getroffen? Aufschlagfläche des noch liegenden Blattes */
 const tfZone=(q,s,x,r=0.8)=>s?x>q.hx+0.1&&x<q.hx+q.len+r:x<q.hx-0.1&&x>q.hx-q.len-r;
 BOSS2[20]={cols:["#ff8a78","#ffffff","#ffc85a","#d84c48"],vul:e=>e.st!=="platt"&&e.st!=="falten",
- setup(b){ b.w=2.4; b.h=2.0; b.st="ruf"; b.y=b.oy=b.gY; b.n=0; b.fz=1; b.fo=1; b.zu=0; b.ls=null; b.kl=0; const c=(b.ax0+b.ax1)/2; for(let i=-1;i<2;i++) pgNeu(c+i*TF_D,b.gY-0.28,TF_L,i<0?0:1,{bo:1,col:i+1}); },
+ setup(b){ b.w=2.4; b.h=2.0; b.st="ruf"; b.y=b.oy=b.gY; b.n=0; b.fz=1; b.fo=1; b.zu=0; b.ls=null; b.kl=0; const c=(b.ax0+b.ax1)/2, da=tfSeiten(); /* nach dem Tod dieselben drei Seiten zurückschlagen, nicht neue darüberlegen */ if(da.length) for(const q of da) L.pgS[q.n]={s:q.s0,f:-1,e:0}; else for(let i=-1;i<2;i++) pgNeu(c+i*TF_D,b.gY-0.28,TF_L,i<0?0:1,{bo:1,col:i+1}); },
  hurt(e){ e.st="platt"; e.t=0; e.vx=e.vy=0; e.y=e.gY; e.zu=0; },
  update(e,tg){ const ph=bossPhase(e); bossPhaseCheck(e); const lo=e.ax0+1.4, hi=e.ax1-1.4, F=tfSeiten(), go=s=>{ e.st=s; e.t=0; }, am=e.y>=e.gY-0.05; e.oy=e.y;
   /* Seiten beobachten: Beim Umklappen erschrickt er und bleibt sitzen, beim Aufschlag ist er platt */
