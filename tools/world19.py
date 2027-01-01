@@ -20,7 +20,7 @@ def l3():
     # Rangierturm: Züge kreuz und quer, jeder trägt eine Etage höher
     W, H = 62, 58; L = B(W, H, 53); G = 53
     L.box(0, 5, 4, G-1, '#'); L.box(W-6, W-1, 4, G-1, '#'); L.box(1, 5, G-3, G-1, '.'); L.put(3, G-1, 'S'); L.on(20, 'ğ'); L.isl(28, 31, G-3, 1); L.isl(35, 38, G-6, 1)
-    zug(L, 6, 55, G-10, "hl"); L.isl(48, 52, G-13, 1); L.put(50, G-14, 'C'); L.isl(42, 44, G-16, 1); L.star(12, G-15)
+    zug(L, 6, 55, G-10, "hl"); L.isl(48, 52, G-13, 1); L.put(50, G-14, 'C'); L.isl(42, 44, G-16, 1); L.star(39, G-16)
     zug(L, 55, 6, G-20, "lh"); sig(L, 30, G-21); L.star(30, G-25); L.isl(10, 14, G-23, 1); L.isl(17, 19, G-26, 1); L.put(11, G-24, 'C')
     zug(L, 6, 55, G-30, "h"); L.isl(26, 28, G-34, 1); L.isl(32, 36, G-34, 1); L.put(34, G-35, 's'); L.isl(45, 49, G-33, 1); L.isl(51, 53, G-36, 1); L.star(52, G-39); L.isl(43, 46, G-39, 1); L.put(44, G-40, 'C')
     zug(L, 55, 6, G-43, "hh"); L.isl(8, 12, G-46, 1); L.isl(15, 34, G-47, 2); L.put(26, G-48, 'g'); L.put(32, G-48, 'F'); return "Switchback Yard", L

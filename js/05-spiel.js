@@ -53,7 +53,7 @@ function startLevel(src,opts={}){ if(!(MP.inGame&&MP.cfg&&MP.cfg.m==="party")) s
   { const li=opts.idx!=null&&opts.idx>=0?opts.idx:(opts.lvIdx!=null&&opts.lvIdx>=0?opts.lvIdx:-1), lv=li>=0?LEVELS[li]:null; L.world=lv&&lv.id?clamp(parseInt(lv.id)||1,1,WORLDS.length):1; }
   mechInit(); arenaSetup();
   if(L.boss){ const w=L.world; L.boss.maxHp=L.boss.hp=[0,3,4,4,5,5][w]||6; L.boss.rageBase=w>=3?1:0; if(w===2){ L.boss.w=2.0; L.boss.h=2.1; } bossSetup(L.boss); L.boss.spdK=[0,0.8,0.95,1.08,1.22,1.36][w]||1+Math.min(7,w-1)*0.12; }
-  L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>e.idx=i);
+  L.starTotal=si; ents.filter(e=>e.k==="star").sort((a,b)=>a.x-b.x||a.y-b.y).forEach((e,i)=>{ const q=typeof STERN_PLATZ==="object"&&!opts.mp&&LEVELS[lvlIdx]&&STERN_PLATZ[LEVELS[lvlIdx].id]; e.idx=q?+q[i]:i; }); /* Nummer = Speicherplatz; gezeigt wird in der Reihenfolge des Weges (stStelle) */
   if(!opts.mp&&lvlIdx>=0&&LEVELS[lvlIdx]){ const have=idStars(LEVELS[lvlIdx].id), gone=opts.co?coStarsBoth(lvlIdx):have; L.stars=[0,1,2].map(i=>!!have[i]); ents=ents.filter(e=>!(e.k==="star"&&gone[e.idx])); } /* schon geholte Sterne bleiben geholt */
   if(opts.spawn) L.start=opts.spawn;
   else if(!src.rows.some(r=>r.includes("S"))){ // kein Start gesetzt -> erste Standfläche von links

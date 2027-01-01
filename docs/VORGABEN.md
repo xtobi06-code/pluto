@@ -24,6 +24,8 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Checkpoints nicht innerhalb von zehn Feldern hintereinander.
 - Gegner so gesetzt, dass der Weg abwechslungsreich ist, nicht auf Landeplätzen, die man nicht sehen kann.
 - Keine Sackgassen, in denen man feststeckt. Nichts Verdecktes oder Überflüssiges herumstehen lassen.
+- Sterne werden in der Reihenfolge gezeigt, in der man an ihnen vorbeikommt, nicht von links nach rechts (`tools/sternfolge.py`, nach neuen Türmen oder umgezogenen Sternen neu rechnen). Gespeichert bleibt die Lage.
+- Jeder Stern ist vom Weg aus zu sehen und liegt nicht hinter einem. Auch nachsehen, ob etwas hindurchfährt (Züge).
 - Was sich bewegen kann, bewegt sich, wenn man darauf steht. Eine Plattform, die aus Absicht stehen bleibt, wirkt wie ein Fehler.
 - Kein Monster mit eigener Idee fällt auf einen Schuss von vorn: Es hat eine Seite oder einen Moment (`js/E1-monsterregeln.js`, für neue Monster dort eintragen).
 - Mindestens vier Monster je 100 Felder, ruhige Strecken höchstens etwa 20 Felder (`tools/dichte.py` füllt auf, Ergebnis in `tools/dichte.json`).
