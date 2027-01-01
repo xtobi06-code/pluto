@@ -19,7 +19,7 @@ def l3():
     L.on(9, 'g'); L.isl(12, 14, G-3, 1); bl(L, (17, G-6), (11, G-9)); L.isl(4, 8, G-12, 1); L.put(6, G-13, 'C'); bl(L, (10, G-15), (16, G-17)); L.isl(21, 24, G-20, 1); L.put(22, G-21, 'j'); bl(L, (15, G-23)); L.isl(8, 11, G-26, 1); L.star(3, G-28); L.isl(2, 4, G-25, 1)
     bl(L, (13, G-29), (19, G-31)); L.isl(24, 28, G-33, 1); L.put(26, G-34, 'C'); bl(L, (18, G-36)); L.isl(12, 14, G-39, 1); L.star(13, G-42); bl(L, (22, G-39), (29, G-40)); L.isl(35, 42, G-41, 2); L.put(38, G-42, 'g')
     # Abstieg: Schwebestrecke zwischen Dornen
-    L.put(46, G-43, 'ž'); L.isl(52, 56, G-31, 1); L.row(52, 56, G-32, '^'); L.put(48, G-33, 'o'); L.put(60, G-33, 'ž'); L.isl(66, 70, G-22, 1); L.row(66, 70, G-23, '^'); L.star(77, G-27); L.isl(44, 47, G-24, 1); L.put(45, G-25, 'C'); L.isl(74, 78, G-15, 1); L.put(50, G-19, 'ž'); L.isl(54, 60, G-10, 1); L.put(57, G-11, 'ď'); L.put(57, G-11, '.'); L.put(57, G-15, 'ď')
+    L.put(46, G-43, 'ž'); L.isl(52, 56, G-31, 1); L.row(52, 56, G-32, '^'); L.put(48, G-33, 'o'); L.put(60, G-33, 'ž'); L.isl(66, 70, G-22, 1); L.row(66, 70, G-23, '^'); L.star(77, G-27); [L.put(x, y, 'o') for x, y in ((62, G-31), (64, G-30), (66, G-29), (68, G-28), (70, G-28), (72, G-27), (74, G-27))]; L.isl(44, 47, G-24, 1); L.put(45, G-25, 'C'); L.isl(74, 78, G-15, 1); L.put(50, G-19, 'ž'); L.isl(54, 60, G-10, 1); L.put(57, G-11, 'ď'); L.put(57, G-11, '.'); L.put(57, G-15, 'ď')
     L.box(30, 31, G-14, G-1, '#'); L.pit(33, 62); L.isl(38, 41, G-6, 1); L.isl(47, 49, G-3, 1); L.isl(63, 66, G-2, 2); L.put(79, G-1, 'F'); L.put(71, G-1, 's'); return "Beanstalk", L
 def l4():
     # Schweben durch Dornengänge
