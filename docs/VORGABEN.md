@@ -28,7 +28,9 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Jeder Stern ist vom Weg aus zu sehen und liegt nicht hinter einem. Auch nachsehen, ob etwas hindurchfährt (Züge).
 - Nach dem Tod stehen Boss, Gegner und Aufbau genau so da wie beim Betreten (`js/E2-bossneustart.js`; Prüfung `zufall.py`, `nachsieg.py`). Wer in `setup` etwas in Listen legt, räumt es beim nächsten Mal auf.
 - Zu zweit kann nur getroffen werden, wer sich nach Start oder Rückkehr schon bewegt hat. Flaggen stehen immer auf festem Boden.
-- Vor größeren Auslieferungen: `zufall.py`, `tipper.py`, `koop_ablauf.py`.
+- Zu zweit wartet niemand auf ein schweigendes Gerät: nach sechs Sekunden ohne Meldung geht es allein weiter, bei Rückkehr wieder gemeinsam (`js/E5-koop-da.js`). Ein Start holt den anderen aus jedem Menü; geht es nicht, steht da, warum.
+- Was der Erste verbraucht, muss für den Zweiten wiederkommen (`verbraucht.py`).
+- Vor größeren Auslieferungen: `zufall.py`, `tipper.py`, `koop_ablauf.py`, `koop_rand.py`, `koop_zufall.py`.
 - Was sich bewegen kann, bewegt sich, wenn man darauf steht. Eine Plattform, die aus Absicht stehen bleibt, wirkt wie ein Fehler.
 - Kein Monster mit eigener Idee fällt auf einen Schuss von vorn: Es hat eine Seite oder einen Moment (`js/E1-monsterregeln.js`, für neue Monster dort eintragen).
 - Mindestens vier Monster je 100 Felder, ruhige Strecken höchstens etwa 20 Felder (`tools/dichte.py` füllt auf, Ergebnis in `tools/dichte.json`).

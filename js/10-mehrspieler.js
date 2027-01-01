@@ -23,7 +23,7 @@ function mpMode(){ return MP.cfg?MP.cfg.m:"party"; }
 const MP_SERVER=(()=>{ try{ const q=new URLSearchParams(location.search).get("server"); if(q&&/^ws:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)) return q; }catch(e){} return "wss://pluto.xtobi06.workers.dev"; })();
 /* Geheimer Schlüssel dieses Geräts: Damit ist man nach App-Wechsel oder Neuladen wieder derselbe Spieler. Ein zweiter Tab bekommt einen eigenen */
 const MP_KEY=(()=>{ const mk0=()=>{ const a=new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,"0")).join(""); }; let k=null; try{ k=sessionStorage.getItem("pluto_key"); if(!k){ const q=JSON.parse(localStorage.getItem("pluto_key")||"null"); if(q&&/^[0-9a-f]{32}$/.test(q.k)&&Date.now()-q.t>2500) k=q.k; } if(!k) k=mk0(); sessionStorage.setItem("pluto_key",k); }catch(e){ k=k||mk0(); } return k; })();
-function mpKeyBeat(){ try{ localStorage.setItem("pluto_key",JSON.stringify({k:MP_KEY,t:Date.now()})); if(MP.room&&MP.code&&!PT.solo) localStorage.setItem("pluto_room",JSON.stringify({c:MP.code,t:Date.now(),g:MP.inGame||coRoom()?1:0})); }catch(e){} }
+function mpKeyBeat(){ try{ localStorage.setItem("pluto_key",JSON.stringify({k:MP_KEY,t:Date.now()})); if(MP.room&&MP.code&&!PT.solo) localStorage.setItem("pluto_room",JSON.stringify({c:MP.code,t:Date.now(),g:MP.inGame||coRoom()?1:0,co:coRoom()?1:0})); }catch(e){} }
 function mpWsRoom(name){
   const R={my:{},myPeer:null,others:new Map(),arr:Object.freeze([]),handlers:new Set(),ws:null,open:false,closed:false,raf:0,beat:0,tries:0,bye:new Set(),lastIn:0};
   const rebuild=()=>{ const a=[]; if(R.myPeer) a.push(Object.freeze({peer:R.myPeer,sameTab:true,isMe:true,guest:false,presence:R.my}));
@@ -119,14 +119,14 @@ function mpHostQuit(){ const h=MP.hostPeer, r=h&&MP.remotes.get(h); return !!(h&
 function mpElectHost(){
   if(MP.room&&MP.room.connected&&!MP.room.connected()) return; /* selbst gerade ohne Verbindung: nichts entscheiden */
   // Host = wer h:1 trägt; bei zwei Hosts gewinnt die höhere Host-Epoche (he), dann die kleinere Kennung.
-  const cand=[...MP.remotes.values()].filter(r=>r.pres.h===1&&!r.away&&!r.isBot).map(r=>({peer:r.peer,he:r.pres.he|0}));
+  const cand=[...MP.remotes.values()].filter(r=>r.pres.h===1&&!r.away&&!r.isBot&&!(coRoom()&&coStill(r))).map(r=>({peer:r.peer,he:r.pres.he|0}));
   if(MP.host&&MP.myPeer) cand.push({peer:MP.myPeer,he:MP.he|0});
   cand.sort((a,b)=>b.he-a.he||(a.peer<b.peer?-1:a.peer>b.peer?1:0));
   let hp=cand.length?cand[0].peer:null; const now=performance.now();
   if(hp){ MP.lastHostSeen=now; }
   else if(now-(MP.lastHostSeen||0)>(mpHostQuit()?400:4000)){ // Host länger als 4 s weg (kurzes App-Wechseln zählt nicht) oder ausdrücklich gegangen → der kleinste übernimmt, der den Stand der Partie kennt. Wer gerade erst (wieder) hereinkommt, würde sonst mit einer leeren Runde weitermachen
     const kn=[...MP.remotes.values()].filter(r=>!r.away&&!r.isBot), all=kn.filter(r=>r.pres.k!==0).map(r=>r.peer); if(MP.myPeer&&MP.cfg) all.push(MP.myPeer); if(!all.length){ all.push(...kn.map(r=>r.peer)); if(MP.myPeer) all.push(MP.myPeer); } all.sort(); hp=all[0]||null;
-    if(hp&&hp===MP.myPeer&&!MP.host){ MP.host=true; MP.he=((MP.cfg&&MP.cfg.he)|0)+1; MP.hcfg=Object.assign({m:"party",l:"A1",en:0,seq:0,ph:"lobby"},MP.cfg||{},{he:MP.he}); MP.lastHostSeen=now; mpSendPresence(true); mpHostChanged(); } }
+    if(hp&&hp===MP.myPeer&&!MP.host){ MP.host=true; MP.he=((MP.cfg&&MP.cfg.he)|0)+1; MP.hcfg=Object.assign({m:CO.want?"coop":"party",l:"A1",en:0,seq:0,ph:"lobby"},MP.cfg||{},{he:MP.he}); MP.lastHostSeen=now; mpSendPresence(true); mpHostChanged(); } }
   else hp=MP.hostPeer&&!MP.remotes.has(MP.hostPeer)&&MP.hostPeer!==MP.myPeer?null:MP.hostPeer;
   if(MP.host&&hp&&hp!==MP.myPeer&&MP.myPeer){ MP.host=false; MP.hcfg=null; mpHostChanged(); }
   const old=MP.cfg;
