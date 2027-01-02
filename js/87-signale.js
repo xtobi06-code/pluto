@@ -26,9 +26,9 @@ const SG_SND=[[523,659],[392,330],[440,587],[587,494],[523,784],[440,277]];
 function sgSnd(i,own){ const [a,b]=SG_SND[i], v=own?0.6:1; syn(a,0.11,{vol:0.05*v,at:0.012}); syn(b,0.18,{to:i===5?b*0.8:0,vol:0.05*v,at:0.014,delay:0.09}); syn(b*2,0.12,{vol:0.007*v,at:0.02,delay:0.09}); }
 
 // ---- Verschicken und empfangen -----------------------------------
-function sgSend(i){ const now=performance.now(); if(!sgOn()||!SG[i]||SGS.me&&now-SGS.me.t<650) return; const n=1+Date.now()%1e9; SGS.me={i,t:now}; SGS.out=[n,i]; SGS.press=i; SGS.pt=now; if(CO.on&&coOn()) coQuick(113,n,i); mpSendPresence(true); sgSnd(i,true); SGS.open=0; if(typeof bzSignal==="function") bzSignal(i); }
-function sgGot(n,i){ i|=0; const d=((n-SGS.got)%1e9+1e9)%1e9; /* nur Neueres: Der Zustand hinkt der Schnellmeldung hinterher */ if(!SG[i]||!(n>0)||!d||d>5e8) return; SGS.got=n; SGS.he={i,t:performance.now()}; sgSnd(i,false); }
-{ const p=coFast; coFast=function(e){ if(e[0]===113){ if(SGS.peer!=null) sgGot(e[1],e[2]); return; } p(e); }; }
+function sgSend(i){ const now=performance.now(); if(!sgOn()||!SG[i]||SGS.me&&now-SGS.me.t<650) return; const n=1+Date.now()%1e9; SGS.me={i,t:now}; SGS.out=[n,i]; SGS.press=i; SGS.pt=now; if(CO.on&&coOn()) coQuick(118,n,i); mpSendPresence(true); sgSnd(i,true); SGS.open=0; if(typeof bzSignal==="function") bzSignal(i); }
+function sgGot(n,i){ i|=0; const d=((n-SGS.got)%1e9+1e9)%1e9; /* nur Neueres: Der Zustand hinkt der Schnellmeldung hinterher */ if(!SG[i]||!(n>0)||SGS.got&&(!d||d>5e8)) return; /* vor dem ersten Zuruf gibt es nichts zu vergleichen: sonst blieb er je nach Uhrzeit für immer stumm */ SGS.got=n; SGS.he={i,t:performance.now()}; sgSnd(i,false); }
+{ const p=coFast; coFast=function(e){ if(e[0]===118){ if(SGS.peer!=null) sgGot(e[1],e[2]); return; } p(e); }; }
 { const p=mpBuildPresence; mpBuildPresence=function(){ const q=p(); if(coRoom()) q.sg=SGS.out; return q; }; }
 { const p=coCare; coCare=function(){ p(); const r=coMate(); if(!r){ SGS.peer=null; SGS.he=null; return; } const m=Array.isArray(r.pres.sg)?r.pres.sg:null; if(SGS.peer!==r.peer){ /* was vor dem Wiederkommen war, zählt nicht */ SGS.peer=r.peer; SGS.got=m?+m[0]:0; SGS.he=null; return; } if(m) sgGot(+m[0],m[1]); }; }
 
@@ -56,7 +56,7 @@ function sgButton(){ const now=performance.now(), S=SH, b=sgGeom(), dt=clamp((no
 // ---- Zeichnen im Level -------------------------------------------
 { const p=drawWorld; drawWorld=function(a){ SGS.al=a; p(a); }; } { const p=mpDrawRemotes; mpDrawRemotes=function(ox,oy){ SGS.ox=ox; SGS.oy=oy; p(ox,oy); if(!coOn()) return; const r=coMate(), c=r&&r.cur; if(SGS.he&&c&&!(c.fl&6)) sgRings(SGS.he,(c.x-ox)*TS,(c.y-oy)*TS); if(SGS.me&&!P.hidden&&!P.dead) sgRings(SGS.me,(lerp(P.ox,P.x,SGS.al)-ox)*TS,(lerp(P.oy,P.y,SGS.al)-oy)*TS); }; }
 { const p=mpDrawHUD; mpDrawHUD=function(){ p(); if(!coOn()||!CO.on||state!=="play"||P.win) return; const S=SH, r=coMate(), c=r&&r.cur, X=x=>clamp(x,S*0.1+SAFE*DPR,SW-S*0.1-SAFE*DPR), Y=y=>clamp(y,S*0.24,S*0.86);
-  if(SGS.he&&c){ let x=(c.x-SGS.ox)*TS, y=(c.y-1.62-SGS.oy)*TS; const x0=(c.x-SGS.ox)*TS, y0=(c.y-0.6-SGS.oy)*TS; if(!(c.fl&6)&&(x0<-TS*0.4||x0>SW+TS*0.4||y0<-TS*0.4||y0>SH+TS*0.4)){ /* über dem Kopf im Pfeil am Rand */ const m=S*0.085+SAFE*DPR; x=clamp(x0,m,SW-m); y=clamp(y0,S*0.3,x>SW*0.8?S*0.43:S*0.66)-S*0.075; } sgBubble(SGS.he,X(x),Y(y),1.08); }
+  if(SGS.he&&c){ let x=(c.x-SGS.ox)*TS, y=(c.y-1.62-SGS.oy)*TS; const x0=(c.x-SGS.ox)*TS, y0=(c.y-0.6-SGS.oy)*TS; if(x0<-TS*0.4||x0>SW+TS*0.4||y0<-TS*0.4||y0>SH+TS*0.4){ /* über dem Kopf im Pfeil am Rand */ const m=S*0.085+SAFE*DPR; x=clamp(x0,m,SW-m); y=clamp(y0,S*0.3,x>SW*0.8?S*0.43:S*0.66)-S*0.075; } sgBubble(SGS.he,X(x),Y(y),1.08); }
   if(SGS.me) sgBubble(SGS.me,X((lerp(P.ox,P.x,SGS.al)-SGS.ox)*TS),Y((lerp(P.oy,P.y,SGS.al)-1.5-SGS.oy)*TS),0.92);
   if(sgOn()) sgButton(); }; }
 addEventListener("keydown",e=>{ if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!sgOn()) return; if(/^Digit[1-6]$/.test(e.code)) sgSend(+e.code[5]-1); else if(e.code==="KeyT") SGS.open=SGS.open?0:performance.now(); });

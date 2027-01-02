@@ -17,7 +17,7 @@ async def main():
         await B.evaluate("()=>{ P.x=P.ox=P.x+40; P.inv=9; P.y=P.oy=6; }"); await A.wait_for_timeout(2600); await tipp(B); await tipp(B,3); await A.wait_for_timeout(350); await s(A)
         for k in range(4):
             await A.wait_for_timeout(750); await A.keyboard.press(str(k+1))
-        await A.wait_for_timeout(500); print(await A.evaluate("()=>[LS,P.x,input.jumpEdge]")); print(await B.evaluate("()=>LS"))
+        await A.wait_for_timeout(500); a=await A.evaluate("()=>LS"); b=await B.evaluate("()=>LS"); print(a,b); print("ok" if [q[1] for q in a if q[0]=="da"]==[q[1] for q in b if q[0]=="weg"] and [q[1] for q in b if q[0]=="da"]==[q[1] for q in a if q[0]=="weg"] else "FEHLER: Zurufe kommen nicht an")
         for g in (A,B): await g.evaluate("()=>{ P.inv=9; const c=coRk(coRkNr()); P.x=P.ox=c.x-1; P.y=P.oy=c.y-0.2; P.vy=0; P.dead=false; }")
         await A.wait_for_timeout(1500); await s(A,B); await A.wait_for_timeout(4000); print(await A.evaluate("()=>[state,sgOn()]")); print([await g.evaluate("()=>JSON.stringify([save.levels['1-3'],bzMine()])") for g in (A,B)]); await tipp(A); await A.wait_for_timeout(200); await tipp(A,4); await tipp(B); await tipp(B,2); await A.wait_for_timeout(450); await s(A,B)
         bogen(f,'/tmp/s2/sig.png',2,874); print(L.fehler[:4])

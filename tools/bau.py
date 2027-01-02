@@ -29,8 +29,22 @@ class B(Lv):
 MZ = json.load(open(f'{R}/tools/muenzen.json')) if os.path.exists(f'{R}/tools/muenzen.json') else {}
 # zusätzliche Monster in ruhigen Strecken (dichte.py)
 DI = json.load(open(f'{R}/tools/dichte.json')) if os.path.exists(f'{R}/tools/dichte.json') else {}
+FLG = {18: 151, 20: 157, 22: 169, 24: 166, 25: 173, 27: 168, 29: 174}  # von Hand gesetzt, wo die Regel keine freie Stelle findet
+def festung(L, n, w=0):
+    """Das Tor speichert selbst: keine Flagge kurz davor. Nur wenn die Strecke sonst zu lang wird, eine weit vorher. Dach rechts der Rakete immer neun Felder."""
+    R = L.rows(); G = L.G; tor = next(x for r in R for x, c in enumerate(r) if c == '{'); fl = sorted(x for r in R for x, c in enumerate(r) if c == 'C' and x < tor)
+    if tor-fl[-1] < 20:
+        x = fl.pop(); y = next(y for y in range(L.H) if R[y][x] == 'C'); L.put(x, y, '.'); R = L.rows()
+        if tor-fl[-1] > 62:
+            frei = lambda x: all(R[G][q] == '#' and all(R[G-d][q] in '.o' for d in (1, 2, 3)) for q in range(x-2, x+3)) and not any(R[G-d][q] not in '.o#B-' for q in range(x-4, x+5) for d in (1, 2, 3, 4, 5))
+            ziel = fl[-1]+(tor-fl[-1])*0.55; k = [x for x in range(fl[-1]+30, tor-27) if frei(x)]
+            if w in FLG: L.put(FLG[w], G-1, 'C')
+            elif k: L.put(min(k, key=lambda x: abs(x-ziel)), G-1, 'C')
+            else: print("keine Stelle für die Flagge", n)
+    fx = next(x for r in L.rows() for x, c in enumerate(r) if c == 'F'); mehr = fx+10-L.W
+    if mehr > 0: L.g = [r+[r[-1]]*mehr for r in L.g]; L.W += mehr
 def save(w, theme, fort, fns):
     out = []
     for i, f in enumerate(fns):
-        k = 'F' if i == 6 else str(i+1); n, L = f(); [L.put(x, y, 'o') for x, y in MZ.get(f'{w}-{k}', []) if L.rows()[y][x] == '.']; [L.put(x, y, c) for x, y, c in DI.get(f'{w}-{k}', []) if L.rows()[y][x] in '.o']; o = enc(f"{w}-{k}  {n}", fort if i == 6 else theme, L); o["id"] = f"{w}-{k}"; out.append(o); st = o["d"].count('*'); assert sum(r.count('*') for r in L.rows()) == 3, (o["n"], 'Sterne'); print(o["n"], o["w"], o["h"])
+        k = 'F' if i == 6 else str(i+1); n, L = f(); [L.put(x, y, 'o') for x, y in MZ.get(f'{w}-{k}', []) if L.rows()[y][x] == '.']; [L.put(x, y, c) for x, y, c in DI.get(f'{w}-{k}', []) if L.rows()[y][x] in '.o']; (festung(L, n, w) if i == 6 and w >= 15 else None); o = enc(f"{w}-{k}  {n}", fort if i == 6 else theme, L); o["id"] = f"{w}-{k}"; out.append(o); st = o["d"].count('*'); assert sum(r.count('*') for r in L.rows()) == 3, (o["n"], 'Sterne'); print(o["n"], o["w"], o["h"])
     json.dump(out, open(f'{R}/levels/welt{w}.json', 'w'), ensure_ascii=False, indent=1)

@@ -38,7 +38,7 @@ def l6():
     L = B(258, 28, 21); G = 21
     L.on(10, 'ŷ'); ball(L, 18); st(L, 22, 60); reif(L, 30, G-4); L.isl(35, 37, G-6, 1); reif(L, 42, G-5); L.put(47, 5, 'u'); reif(L, 53, G-5); L.star(36, G-7); L.box(65, 67, G-4, G-1, '#'); L.isl(62, 63, G-2, 1); L.on(74, 'C')
     L.box(82, 90, G-7, G-1, '#'); L.isl(79, 80, G-3, 1); L.isl(76, 77, G-5, 1); ball(L, 85, G-7); L.box(91, 104, G-4, G-1, '#'); L.row(93, 103, G-5, '^'); L.pit(105, 134); L.row(105, 118, G-2, '-'); L.row(108, 116, G-3, '^'); reif(L, 112, G-7); L.isl(122, 125, G-1, 2); L.put(124, G-2, 'ŷ'); L.isl(130, 131, G-3, 1); L.star(98, G-11); L.on(142, 's'); L.on(150, 'C')
-    L.box(158, 210, 0, G-9, '#'); L.row(160, 208, G-8, 'v'); ball(L, 160); st(L, 164, 206); reif(L, 172, G-4); reif(L, 182, G-5); L.box(190, 191, G-7, G-6, '#'); reif(L, 199, G-5); L.star(182, G-5); L.box(212, 214, G-3, G-1, '#'); L.on(222, 'C'); L.on(230, 'ŷ'); L.on(238, 'j'); L.on(249, 'F'); return "Grand Parade", L
+    L.box(158, 210, 0, G-9, '#'); L.row(160, 208, G-8, 'v'); ball(L, 160); st(L, 164, 206); reif(L, 172, G-4); reif(L, 182, G-5); reif(L, 199, G-5); L.star(182, G-5); L.box(212, 214, G-3, G-1, '#'); L.on(222, 'C'); L.on(230, 'ŷ'); L.on(238, 'j'); L.on(249, 'F'); return "Grand Parade", L
 def lf():
     L = B(272, 25, 18); G = 18; L.box(8, 150, 0, 1, 'B')
     L.on(9, 'ŷ'); ball(L, 17); st(L, 21, 46); reif(L, 28, G-5); L.box(34, 36, G-6, G-6, 'B'); L.row(34, 36, G-5, 'v'); reif(L, 42, G-4); L.star(35, G-7); L.box(51, 52, G-3, G-1, 'B'); L.on(59, 's'); L.on(68, 'C')

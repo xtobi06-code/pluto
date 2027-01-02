@@ -83,6 +83,15 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Aufgeräumt, alle Planeten auf einen Blick, nichts darf sich überdecken. Jedes System hat eine eigene Gestalt.
 - Eine Galaxie ist der Weg von Sonnensystem zu Sonnensystem.
 
+- Der Weg in der Galaxie liegt genau auf einem Spiralarm (`galArm` in `B8-galaxie.js`): Systeme, gepunktete Linie, Sterne und Lichter benutzen dieselbe Kurve.
+
+## 9b. Zeichnen ohne lose Teile
+- Körper, Hälse, Schwänze, Beine, Knochen und Ranken aus einem Zug (`leib`, `glied`, `knochen` in `C0-system2c.js`), nicht aus einzelnen Ellipsen und Vierecken.
+- Zacken, Mähnen, Kämme und Kronen sind eine Form mit gemeinsamem Fuß, der im Körper verläuft (`kamm`). Nichts schwebt frei um eine Figur, nichts endet mit einer harten Kante auf ihr.
+- Im Boden keine Bildchen je Kachel: große Funde liegen als Einlagen quer über mehrere Felder (`C6-einlagen.js`), Nachbarn sind nie gleich.
+- Keine Flagge kurz vor einer Festung, das Tor speichert selbst. Ist die Strecke sonst länger als 62 Felder, eine Flagge 26 bis 45 Felder davor (`festung` in `tools/bau.py`).
+- Keine Blöcke, die nur herumhängen: Jeder Block trägt, versperrt oder schützt.
+
 ## 10. Bevor etwas herausgeht
 - Jedes Level: Lösung, Sterne mit Rückweg, Münzen, Sackgassen (`levelcheck.py`, `sterncheck.py`), geschwächter Sprung, Wiederholungen (`muster.py`), leere Strecken (`leere.py`).
 - Jeder Boss: Testspieler siegt ohne Treffer, im Einzelspiel und zu zweit, Töne geprüft.

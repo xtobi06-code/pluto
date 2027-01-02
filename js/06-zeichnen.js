@@ -35,7 +35,8 @@ function tcBuild(kx,ky){
   try{ for(let y=Math.max(0,Y0-1);y<=Math.min(L.H-1,Y0+CH);y++) for(let x=Math.max(0,X0-1);x<=Math.min(L.W-1,X0+CH);x++){
       const c=tch(x,y); if(c===".") continue; const inside=x>=X0&&x<X0+CH&&y>=Y0&&y<Y0+CH;
       if(DYN.has(c)||L.bumps.has(x+","+y)){ if(inside) dyn.push(x,y); continue; }
-      drawTile(c,x,y,(x-X0)*TS,(y-Y0)*TS,t); } }
+      drawTile(c,x,y,(x-X0)*TS,(y-Y0)*TS,t); }
+    einlMalen(g,X0,Y0,CH); }
   finally{ cx=main; }
   const key=tcKey(kx,ky), e={cv:cvs,dyn}; TC.map.set(key,e);
   if(HAS_BMP) createImageBitmap(cvs).then(b=>{ if(TC.map.get(key)===e&&e.cv===cvs){ e.cv=b; tcFree(cvs); } else if(b.close) b.close(); }).catch(()=>{});
