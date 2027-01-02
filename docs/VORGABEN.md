@@ -88,6 +88,7 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 ## 9b. Zeichnen ohne lose Teile
 - Körper, Hälse, Schwänze, Beine, Knochen und Ranken aus einem Zug (`leib`, `glied`, `knochen` in `C0-system2c.js`), nicht aus einzelnen Ellipsen und Vierecken.
 - Zacken, Mähnen, Kämme und Kronen sind eine Form mit gemeinsamem Fuß, der im Körper verläuft (`kamm`). Nichts schwebt frei um eine Figur, nichts endet mit einer harten Kante auf ihr.
+- **Kein Umriss** um Figuren, Bosse, Monster und Blöcke, auch kein dunkler Rand aus einer größeren Form dahinter. Überdecken sich gleichfarbige Teile, trennt sie ein weicher Schatten, der nur innen liegt (`figur` und `SAUM` in `C0-system2c.js`, angemeldet in `D9c-figuren.js`). Maßstab sind Voltra, die Prism Empress und die Skins.
 - Im Boden keine Bildchen je Kachel: große Funde liegen als Einlagen quer über mehrere Felder (`C6-einlagen.js`), Nachbarn sind nie gleich.
 - Keine Flagge kurz vor einer Festung, das Tor speichert selbst. Ist die Strecke sonst länger als 62 Felder, eine Flagge 26 bis 45 Felder davor (`festung` in `tools/bau.py`).
 - Keine Blöcke, die nur herumhängen: Jeder Block trägt, versperrt oder schützt.
