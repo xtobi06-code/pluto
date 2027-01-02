@@ -31,8 +31,9 @@ const BLASTERS=[
  {id:"frost",name:"Frost Ray",price:40,
   gun(g,mg){ bGrip(g,"#2b5c8f","#173a63");
     if(mg) for(const s of [-1,1]){ bP(g,[[0.05,-0.15+s*0.28],[0.2,-0.15+s*0.5],[0.78,-0.15+s*0.44],[0.42,-0.15+s*0.24]]); bF(g,"#8fe6ff","#2b7fb8",0.06); }
+    kamm(g,[[-0.62,-0.42,-0.7,-0.8],[-0.34,-0.44,-0.4,mg?-1.1:-0.99],[-0.04,-0.44,-0.02,-0.82]],"#78bbe6",{tief:[0,0.06],tal:0.14,b:0.08,h:0.17,d:["#78bbe6",0.11]});
     bP(g,[[-0.95,-0.2],[-0.6,-0.5],[0.25,-0.5],[0.5,-0.32],[0.5,0.02],[0.2,0.18],[-0.7,0.18]]); bF(g,bL(g,-0.5,0.2,"#ffffff","#a9e4ff","#5bb4e8"),"#1f5f96",0.08);
-    for(const [x,h] of [[-0.62,0.35],[-0.32,mg?0.62:0.52],[0,0.35]]){ bP(g,[[x-0.13,-0.46],[x-0.04,-0.46-h],[x+0.13,-0.46]]); bF(g,"#d8f6ff","#3f93c9",0.05); }
+    /* Eiskamm wächst aus dem Lauf */ kamm(g,[[-0.62,-0.42,-0.7,-0.8],[-0.34,-0.44,-0.4,mg?-1.1:-0.99],[-0.04,-0.44,-0.02,-0.82]],bL(g,-0.3,-1.0,"#ffffff","#c8f0ff","#eefaff"),{tief:[0,0.06],tal:0.14,b:0.08,h:0.17});
     bP(g,[[0.42,-0.36],[1.08,-0.15],[0.42,0.06]]); bF(g,"#c9f3ff","#2b7fb8",0.06);
     g.strokeStyle="rgba(255,255,255,.95)"; g.lineWidth=0.07; g.beginPath(); g.moveTo(-0.6,-0.32); g.lineTo(0.15,-0.32); g.stroke(); },
   shot(g,mg,t){ bGlow(g,0,0,2,"rgba(130,225,255,.75)","rgba(130,225,255,0)"); g.rotate(t*4); g.lineCap="round"; for(const [w,c] of [[0.42,"#2b8fd0"],[0.2,"#ffffff"]]){ g.strokeStyle=c; g.lineWidth=w; for(let i=0;i<3;i++){ g.rotate(Math.PI/3); g.beginPath(); g.moveTo(-1,0); g.lineTo(1,0); for(const s of [-1,1]){ g.moveTo(s*0.55,0); g.lineTo(s*0.85,0.35); g.moveTo(s*0.55,0); g.lineTo(s*0.85,-0.35); } g.stroke(); } } }},
