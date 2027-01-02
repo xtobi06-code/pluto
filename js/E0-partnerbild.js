@@ -5,8 +5,8 @@
 //  Prüfung: tools/pruefung/partnerbild.py
 // ================================================================
 /* Zustand als drei Zahlen: Bits, eine Zeit, eine Nummer */
-function coZst(){ const an=P.dead||P.hidden?0:P.vine?1:P.bub?2:P.pte?3:P.pgn?4:P.rx?5:P.kan?6:0; const nr=an===1?P.vine:an===2?P.bub:an===3?P.pte.id||0:an===4?P.pgn:an===6?P.kan:0;
-  const zt=an===4?P.pga:an===5?(P.rh>0?Math.sin((1-P.rh/RX_HO)*Math.PI)*1.5:0):P.pus>0?P.pus:P.pgw>0?P.pgw:0; return [(P.inv>0?1:0)|(P.jl||0)<<1|(P.wlC||0)<<3|an<<6|(P.pus>0?512:0)|(P.pgw>0&&!P.pgn?1024:0),Math.round(zt*100)/100,nr]; }
+function coZst(){ const an=P.dead||P.hidden?0:P.vine?1:P.bub?2:P.pte?3:P.pgn?4:P.rx?5:P.kan?6:P.baN?7:0; const nr=an===7?P.baN:an===1?P.vine:an===2?P.bub:an===3?P.pte.id||0:an===4?P.pgn:an===6?P.kan:0;
+  const zt=an===7?P.baO||0:an===4?P.pga:an===5?(P.rh>0?Math.sin((1-P.rh/RX_HO)*Math.PI)*1.5:0):P.pus>0?P.pus:P.pgw>0?P.pgw:0; return [(P.inv>0?1:0)|(P.jl||0)<<1|(P.wlC||0)<<3|an<<6|(P.pus>0?512:0)|(P.pgw>0&&!P.pgn?1024:0),Math.round(zt*100)/100,nr]; }
 const coXb=q=>{ const x=q&&q.xb; if(!x) return null; const b=x[0]|0; return {inv:b&1,jl:b>>1&3,wlC:b>>3&7,an:b>>6&7,pus:b&512?x[1]:0,pgw:b&1024?x[1]:0,zt:x[1]||0,nr:x[2]||0}; };
 /* der sichtbare andere: Stelle, Zustand, Tempo; sonst null */
 function coMateBild(){ if(!coOn()||!CO.on) return null; const r=coMate(), q=r&&r.cur; if(!q||q.fl&6) return null; return {x:q.x,y:q.y,vx:r.mvx||0,vy:r.mvy||0,ground:!!(q.fl&256),pl:r.pl,...coXb(q)}; }
@@ -17,6 +17,7 @@ function coAnker(z){ switch(z.an){
   case 3: { const e=CO.ids.get(z.nr); return e&&e.alive&&!e.gone?[e.x+e.dir*0.05,e.y+PH+0.12]:null; }
   case 4: { const q=L.pag&&L.pag[z.nr-1]; if(!q) return null; const [s,u]=pgLage(q), w=u<0?(s?0:Math.PI):pgWink(s,u); return [q.hx+Math.cos(w)*z.zt,q.y-Math.sin(w)*z.zt]; }
   case 5: { const e=L.boss; return e&&e.alive&&bossW(e)===21?[e.x-0.25*(e.dir||1),e.y-2.95-z.zt]:null; }
+  case 7: { const e=L.baM&&baE(z.nr-1); if(!e||e.aus) return null; const o=clamp(z.zt,-1,1); return [e.x+o,e.y-BA_R-Math.sqrt(BA_R*BA_R-o*o)]; }
   case 6: { const e=L.boss; if(!e||bossW(e)!==22) return null; const m=rmMund(e,z.nr-1); return [m[0]-m[2]*0.5,m[1]-m[3]*0.5+PH*0.45]; } } return null; }
 { const p=coShow; coShow=function(dt){ const r=coMate(), alt=r&&r.cur; p(dt); const q=r&&r.cur; if(!q||P.win) return; const z=coXb(q);
     if(z&&z.an&&!(q.fl&6)){ const a=coAnker(z), nah=a&&Math.hypot(a[0]-q.x,a[1]-q.y)<5; if(nah){ if(r.anN!==z.an*1e8+z.nr){ r.anN=z.an*1e8+z.nr; r.anO=alt?[clamp(alt.x-a[0],-2,2),clamp(alt.y-a[1],-2,2)]:[0,0]; } const k=Math.exp(-dt*9); r.anO[0]*=k; r.anO[1]*=k; q.x=a[0]+r.anO[0]; q.y=a[1]+r.anO[1]; } } else { if(r.anN){ r.anN=0; r.abO=alt?[clamp(alt.x-q.x,-2,2),clamp(alt.y-q.y,-2,2)]:null; } if(r.abO){ const k=Math.exp(-dt*9); r.abO[0]*=k; r.abO[1]*=k; q.x+=r.abO[0]; q.y+=r.abO[1]; if(Math.abs(r.abO[0])+Math.abs(r.abO[1])<0.02) r.abO=null; } }

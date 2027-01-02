@@ -280,9 +280,10 @@ Object.assign(ENEMY_DRAW,{
 //  Ursprung (0,0) = Tor unten Mitte, Einheit u, y nach oben negativ; höchstens 3,6 u breit je Seite und 5 u hoch.
 //  o.flag(x,y) meldet eine Fahnenstange, o.light(x,y) ein Blinklicht (nur auf der Karte).
 // ================================================================
-function fortKit(g,u){ const K={
+function fortKit(g,u){ const voll=c=>c.length===4&&/^rgba/.test(c[3])&&c.slice(0,3).every(q=>q[0]==="#")?c.slice(0,3):c, K={
   P:(f,...q)=>wPoly(g,f,q.map(v=>v*u)), E:(x,y,a,b,f,r=0)=>sOval(g,x*u,y*u,a*u,b*u,f,r), H:(x,y,r,c,a)=>sHalo(g,x*u,y*u,r*u,c,a),
-  G:(x0,x1,...c)=>sL(g,x0*u,0,x1*u,0,...c), V:(y0,y1,...c)=>sL(g,0,y0*u,0,y1*u,...c),
+  /* Wandfarben tragen als vierte die durchscheinende Farbe der Steinfugen mit: Die gehört nicht in den Verlauf, sonst wird die Wand rechts durchsichtig */
+  G:(x0,x1,...c)=>sL(g,x0*u,0,x1*u,0,...voll(c)), V:(y0,y1,...c)=>sL(g,0,y0*u,0,y1*u,...voll(c)),
   R:(x,y,w,h,f,r=0)=>{ g.fillStyle=f; if(r){ rr(g,x*u,y*u,w*u,h*u,r*u); g.fill(); } else g.fillRect(x*u,y*u,w*u,h*u); },
   /* Mauer mit Lichtkante links, Schatten rechts und ein paar Steinfugen */
   wall(x,y,w,h,c,n=3){ K.R(x,y,w,h,K.G(x,x+w,c[0],c[1],c[1],c[2])); g.fillStyle=c[3]||"rgba(40,14,80,.16)"; for(let i=0;i<n;i++){ const a=hash(i+x*7,y*5+3), b=hash(i+y*3,x*9+1); rr(g,(x+w*(0.12+a*0.6))*u,(y+h*(0.15+b*0.7))*u,u*0.24,u*0.1,u*0.03); g.fill(); } },

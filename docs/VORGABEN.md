@@ -30,6 +30,8 @@ Was im Verlauf der Entwicklung festgelegt wurde. Vor jeder neuen Welt, jedem Lev
 - Zu zweit kann nur getroffen werden, wer sich nach Start oder Rückkehr schon bewegt hat. Flaggen stehen immer auf festem Boden.
 - Zu zweit wartet niemand auf ein schweigendes Gerät: nach sechs Sekunden ohne Meldung geht es allein weiter, bei Rückkehr wieder gemeinsam (`js/E5-koop-da.js`). Ein Start holt den anderen aus jedem Menü; geht es nicht, steht da, warum.
 - Was der Erste verbraucht, muss für den Zweiten wiederkommen (`verbraucht.py`).
+- Dinge, die Spieler bewegen und die aneinanderstoßen (Bälle), rechnen beide Geräte gleich: Eingaben mit Schrittnummer, bei Verspätung zurückspulen (`js/C4-welt22.js`, Prüfung `koop_baelle.py`). Nicht an die verzögert gezeigte Figur kleben.
+- Benutzbares verschwindet nicht vor der Nase, und man kommt überall wieder herunter. Töne nur bei echtem Aufprall und in Hörweite, nie in jedem Schritt.
 - Vor größeren Auslieferungen: `zufall.py`, `tipper.py`, `koop_ablauf.py`, `koop_rand.py`, `koop_zufall.py`.
 - Was sich bewegen kann, bewegt sich, wenn man darauf steht. Eine Plattform, die aus Absicht stehen bleibt, wirkt wie ein Fehler.
 - Kein Monster mit eigener Idee fällt auf einen Schuss von vorn: Es hat eine Seite oder einen Moment (`js/E1-monsterregeln.js`, für neue Monster dort eintragen).
